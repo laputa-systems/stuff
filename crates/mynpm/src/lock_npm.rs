@@ -298,12 +298,21 @@ pub fn parse_npm_lock(text: &str, options: NpmOptions) -> Result<ProjectRecord> 
             Some(v) if value::is_null(v) => None,
             Some(v) => Some(value::req_str(v, &format!("{label}.resolved"))?),
         };
+        // The tarball of the package around it carries a bundled package, so npm records no source for it.
+        if resolved_raw.is_none() && entry.get("inBundle").and_then(|v| v.as_bool()) == Some(true) {
+            continue;
+        }
         let (resolved, had_credentials) = sanitize_resolved(resolved_raw, &format!("{label}.resolved"))?;
         let integrity = require_integrity(entry.get("integrity"), &format!("{label}.integrity"))?;
         if let Some(link) = entry.get("link")
             && link.as_bool().is_none() {
                 return Err(Error::Input(format!("{label}.link must be a boolean")));
             }
+        // With omit-lockfile-registry-resolved, npm leaves the source out for registry packages alone.
+        let source_kind = match classify_source(resolved.as_deref(), is_link, had_credentials) {
+            SourceKind::Unknown if integrity.is_some() => SourceKind::Registry,
+            kind => kind,
+        };
         let aliases = if name == requested { vec![] } else { vec![requested.clone()] };
         records.push(PackageRecord {
             key: key.clone(),
@@ -311,7 +320,7 @@ pub fn parse_npm_lock(text: &str, options: NpmOptions) -> Result<ProjectRecord> 
             version: version.clone(),
             integrity,
             resolved: resolved.clone(),
-            source_kind: classify_source(resolved.as_deref(), is_link, had_credentials),
+            source_kind,
             aliases,
             flags: parse_flags(entry, &label)?,
             platform: parse_platform(entry, &label)?,
@@ -401,5 +410,20 @@ mod tests {
             ..opts()
         };
         assert!(parse_npm_lock(&read_lock("package-lock-v2.json"), bad).is_err());
+    }
+
+    #[test]
+    fn a_missing_source_means_a_bundled_or_a_registry_package() {
+        let integrity = format!("sha512-{}==", "A".repeat(86));
+        let lock = format!(
+            r#"{{"lockfileVersion":3,"packages":{{"":{{"dependencies":{{"outer":"1.0.0"}}}},
+            "node_modules/outer":{{"version":"1.0.0","integrity":"{integrity}","bundleDependencies":["inner"]}},
+            "node_modules/outer/node_modules/inner":{{"version":"1.0.0","inBundle":true}},
+            "node_modules/own":{{"version":"1.0.0","inBundle":true,"resolved":"https://registry.npmjs.org/own/-/own-1.0.0.tgz","integrity":"{integrity}"}},
+            "node_modules/stray":{{"version":"1.0.0"}}}}}}"#
+        );
+        let project = parse_npm_lock(&lock, opts()).unwrap();
+        let kinds: Vec<_> = project.packages.iter().map(|record| (record.name.as_str(), record.source_kind.as_str())).collect();
+        assert_eq!(kinds, [("outer", "registry"), ("own", "registry"), ("stray", "unknown")]);
     }
 }

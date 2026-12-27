@@ -163,6 +163,7 @@
         for (const row of document.querySelectorAll("[data-href]")) {
             row.setAttribute("data-href", carryTiers(row.getAttribute("data-href") ?? ""));
         }
+        document.dispatchEvent(new Event("fleet-tiers"));
     }
     function saveTiers() {
         window.history.replaceState(null, "", carryTiers(window.location.pathname.split("/").pop() || "index.html") + window.location.hash);

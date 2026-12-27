@@ -1,5 +1,5 @@
 {
- "commit": "aec1003313967756dd2acffd75eb73fc097f06ca",
+ "commit": "1b506fd9b4c737e98f66e80b50a359ea932c97c3",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -12,7 +12,7 @@
     "shape": "script"
    },
    {
-    "command": "python3 tools/enable_chromium_sandbox.py",
+    "command": "sh tools/enable_chromium_sandbox.sh",
     "kind": "ci-run",
     "line": 69,
     "name": "run",
@@ -162,22 +162,10 @@
     "path": "py/tools/verify_wheel.py"
    },
    {
-    "executable": false,
-    "language": "python",
-    "lines": 8,
-    "path": "tools/enable_chromium_sandbox.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 34,
-    "path": "tools/fingerprint_diff.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 233,
-    "path": "tools/setup.py"
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "tools/enable_chromium_sandbox.sh"
    },
    {
     "executable": false,
@@ -190,18 +178,6 @@
     "language": "shell",
     "lines": 80,
     "path": "tools/test-parallel.sh"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 184,
-    "path": "tools/test-shadowdriver-tab.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 147,
-    "path": "tools/tests/test_setup.py"
    }
   ]
  },
@@ -215,41 +191,21 @@
   },
   "python": {
    "application": 107,
-   "orchestration": 11
+   "orchestration": 6
   },
   "shell": {
-   "orchestration": 2
+   "bootstrap": 2,
+   "orchestration": 3
   },
   "typescript": {
    "application": 14
   },
   "xsh": {
-   "application": 1
+   "application": 3,
+   "orchestration": 5
   }
  },
- "interpreters": [
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "tools/fingerprint_diff.py",
-   "role": "orchestration",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "tools/setup.py",
-   "role": "orchestration",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": ".github/workflows/ci.yml",
-   "role": "orchestration",
-   "surface": "workflow"
-  }
- ],
+ "interpreters": [],
  "problems": [],
  "repository": "joshuarli/shadowdriver",
  "schema": 1,
@@ -263,7 +219,8 @@
   "make_recipes": {
    "legacy": 2,
    "script": 11,
-   "tool": 16
+   "tool": 15,
+   "xsh": 1
   }
  },
  "state": "complete",
@@ -276,18 +233,14 @@
  ],
  "totals": {
   "by_language": {
-   "python": 11,
-   "shell": 2
+   "python": 6,
+   "shell": 3
   },
   "ci_runs": 2,
-  "eligible_files": 13,
-  "executables": 1,
-  "interpreters": [
-   "python"
-  ],
-  "legacy_runtimes": [
-   "python"
-  ],
+  "eligible_files": 9,
+  "executables": 2,
+  "interpreters": [],
+  "legacy_runtimes": [],
   "make_recipes": 13
  }
 }

@@ -12,6 +12,7 @@
 # each non-empty registry with its real package manager in read-only mode.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+STUFF=${CARGO_TARGET_DIR:-"$ROOT/target"}/debug/stuff
 
 NPM_REGISTRY=${NPM_REGISTRY:-${STUFF_NPM_BASE:-https://npm.17166969.xyz}/current}
 PYPI_INDEX_URL=${PYPI_INDEX_URL:-${STUFF_PYPI_BASE:-https://pypi.17166969.xyz}/current/simple/}
@@ -19,10 +20,10 @@ PYPI_INDEX_URL=${PYPI_INDEX_URL:-${STUFF_PYPI_BASE:-https://pypi.17166969.xyz}/c
 fail() { echo "FAIL: $1"; exit 1; }
 
 echo "--- stuff doctor --sample-artifacts"
-"$ROOT/target/debug/stuff" doctor --sample-artifacts || fail "remote doctor checks failed"
+"$STUFF" doctor --sample-artifacts || fail "remote doctor checks failed"
 
 first_pkg() {
-  json=$("$ROOT/target/debug/stuff" ls --registry "$1" --json) || fail "stuff ls --registry $1 failed"
+  json=$("$STUFF" ls --registry "$1" --json) || fail "stuff ls --registry $1 failed"
   printf '%s\n' "$json" |
     jaq -r '.catalogs[0].packages[0] | if . == null then "null null" else "\(.name) \(.latest)" end' ||
     fail "could not parse stuff ls output for $1"

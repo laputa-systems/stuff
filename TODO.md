@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 281
+Next: 284
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -130,6 +130,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
+### STUF-264 · P2 · Qualify repomod lint after its three repeated-work fixes
+
+- **Area:** repomod / performance
+- **Where:** `xsh/repomod/platform_support.xsh`, `action_uses.xsh` (`offset`, `position`), `rust_collections.xsh` (`mask`)
+- **Problem:** On 2026-12-25 a lint with 72 rules used 127 s of CPU on xsh, 51 s on laputa and 38 s on stuff, on a busy host. `xsht profile` identified repeated platform regex scans, action source prefix scans and Rust source masking. The three source fixes landed together in [#635](https://github.com/laputa-systems/stuff/pull/635) (from #620, #621 and #623). The fixed three-repository affected-rule checks gave byte-identical findings (195 platform, 19 action and 3,921 Rust), 11 discovery/rewrite outputs and 247 masked-byte digests; 83 affected-rule native tests passed without skips. The platform-only paired CPU median B/A was 0.403 in #620 (A/A 0.990 and 1.017); neither this nor the affected-rule comparisons qualifies a complete lint or the other rules' timing.
+- **Recommendation:** Repeat the full 72-rule lint before and after the three fixes on the same fixed xsh, laputa and stuff inputs, with the same pinned runtime, policy and rule roster, and compare complete findings and matched interleaved process-tree CPU times. Profile the optimized lint once more and stop if nothing of the same kind is left.
+- **Acceptance:** The complete findings on xsh, laputa and stuff are identical before and after, the changed helpers have tests, and interleaved CPU times are recorded. Include A/A controls; a busy or noisy host does not establish a speed claim.
+- **Fix with:** make-it-fast
+- **Effort:** M
+
 ### STUF-271 · P2 · Confirm pi-build's runtime locks install from stuff on native Linux
 
 - **Area:** npm registry
@@ -148,6 +158,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Get owner approval to publish a rebuilt musl toolchain image, repin its Dockerfile to v12 and publish it. Move the consumers with the two rules' fixers.
 - **Acceptance:** Both rules pass on Stuff and on every active consumer.
 - **Fix with:** fleet-release
+- **Effort:** M
+
+### STUF-281 · P2 · The dependency snapshot rejects valid lock files and fails four repositories
+
+- **Area:** Fleet / dependency inventory
+- **Where:** xsh/repomod/dependency_cargo.xsh:147 (`Cargo.lock has no package list`); xsh/repomod/dependency_python.xsh:315 (`uv.lock has no package list`); xsh/repomod/dependency_artifact_locks.xsh:89 (`sources.lock.json has no inputs list`); the failed rows in fleet/dependencies/v1/index.json
+- **Problem:** On 2026-12-27 `fleet/repomod deps snapshot` marks 4 of 117 repositories as failed, the same 4 as in the snapshot before it. Three have valid files. joshuarli/niceforge's Cargo.lock and laputa-systems/fz's uv.lock list no packages, because the projects lock none. laputa-systems/xgit's sources.lock.json is its own format (`schema_version` 1 with an `upstream` record), not the one the reader expects. The fourth, joshuarli/bctl, fails with `captured output exceeded the capture limit of 16777216 bytes`; which command prints that much has not been established. The dashboard therefore has no current dependency data for these repositories.
+- **Recommendation:** Read a versioned Cargo.lock or uv.lock without packages as an empty lock, and keep the error for a file that is not a lock. Recognize the inputs format of sources.lock.json before claiming the file, and report another format without failing the repository. Find the oversized Git output for bctl and stream it to a file or split it.
+- **Acceptance:** `fleet/repomod deps snapshot` reports 0 failed for these four repositories, and tests cover an empty Cargo.lock, an empty uv.lock, a foreign sources.lock.json and a malformed lock that still fails.
+- **Fix with:** none
 - **Effort:** M
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
@@ -315,15 +335,15 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
-### STUF-279 · P3 · No command rebuilds a lost registry from this machine's state
+### STUF-282 · P3 · XSH's git.fetch_blobs can fail in a long-lived partial clone, and loc.xsh works around it
 
-- **Area:** Publishing / recovery
-- **Where:** crates/stuff/src/publish/transaction.rs (`refuse_a_lost_registry`); crates/stuff/src/publish/cargo/run.rs (`leftovers`); docs/PUBLISHING.md#fix-common-failures
-- **Problem:** A publish refuses when the registry has no live generation although this machine promoted one, and it names the `stuff rollback` that brings the generation back. That helps only while the store still has the generation. If the whole store is lost, the records and archives in the local state are still there, but no command publishes them again. For Cargo, the way back used to be a side effect: a publish added every version the machine held. It now adds only the versions it was asked for, so each one would have to be named with `-p`.
-- **Recommendation:** Add an explicit command or flag, such as `stuff republish <registry> --from-local-state`, that lists what the machine holds and what it would publish, publishes it on a second confirmation, and leaves out versions that no complete generation ever served. Cover Cargo first, then npm, PyPI and OCI, whose local state holds less. It must refuse while the registry has a live generation.
-- **Acceptance:** Against a fake store that lost every object, the command brings back each version this machine promoted with its original checksum, names the ones it can't restore, and leaves out a version that a stopped run packed.
-- **Fix with:** durable-state
-- **Effort:** M
+- **Area:** Fleet / XSH standard library
+- **Where:** laputa-systems/xsh stdlib/git.xsh (`fetch_blobs`); the `fetch.negotiationAlgorithm=noop` overlay in xsh/repomod/loc.xsh (`hydrate`); other callers of `git.fetch_blobs` in xsh/repomod
+- **Problem:** On 2026-12-27 the fetch that `git.fetch_blobs` runs failed on Threadripper's checkouts of laputa-systems/xgit (66 blobs) and joshuarli/sc4 (at least 100) with `did not send all necessary objects`, although the blobs were in the branch's current tree. The same fetch with `fetch.negotiationAlgorithm=noop` got all 66 in xgit. The likely cause is that the clone names the commits it has and GitHub assumes it has their files too. The exact trigger is unproven: fresh `--filter=blob:none` clones of xgit, xsh, stuff and loc fetched everything with both settings, and so did a local file:// server. Only the line counter has the workaround, so another caller can report blobs as unavailable that GitHub does have.
+- **Recommendation:** Set `fetch.negotiationAlgorithm=noop` inside `git.fetch_blobs`, since it asks for named blobs and has nothing to negotiate. Then move Stuff to that XSH release and delete the overlay in loc.xsh.
+- **Acceptance:** An XSH test shows that `fetch_blobs` sends no `have` lines (GIT_TRACE_PACKET), and `fleet/repomod loc snapshot` completes for every repository without the overlay.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
@@ -335,3 +355,12 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
+### STUF-283 · P4 · A PyPI publisher keeps every manifest and wheel it ever served
+
+- **Area:** Publishing / recovery
+- **Where:** crates/stuff/src/publish/pypi_restore.rs (`keep`, `keep_wheel`); docs/PUBLISHING.md#rebuild-a-lost-registry
+- **Problem:** Each `stuff publish pypi` and `stuff republish pypi` adds the new generation's manifest and its wheels to `$STUFF_STATE_HOME/pypi/served`, so that `stuff republish pypi --from-local-state` can rebuild a lost registry. Nothing removes a file there. Every publish leaves a manifest that lists all wheels, and a wheel that no later generation serves stays for good. A disk that fills up stops the publish before it promotes. The amount on a real publisher is not measured; normal publishes carry every wheel forward, so the wheels should grow with the registry and the manifests with the number of publishes.
+- **Recommendation:** After a promotion, under the publish lock, keep the manifests of the promoted generation and of those that `stuff rollback` can still name, and remove the other manifests and the wheels that none of the kept ones lists. Never remove anything before the promotion is recorded, or when a kept manifest can't be read. Decide with the owner how many generations to keep, as the kept wheels are the only copy left when a store loses everything.
+- **Acceptance:** Against a fake store, publishes that drop a wheel leave neither its file nor the manifests past the limit, a rebuild after that brings back everything the last generation served, a rollback to a kept generation can still be rebuilt, and a publish stopped at any point removes nothing that the live generation needs.
+- **Fix with:** durable-state
+- **Effort:** S

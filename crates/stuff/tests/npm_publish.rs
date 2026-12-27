@@ -24,6 +24,7 @@ use stuff::publish::config::Config;
 use stuff::publish::inventory;
 use stuff::publish::npm;
 use stuff::publish::r2::{Credentials, R2Client};
+use stuff::publish::restore::{self, Restore};
 use stuff::publish::snapshot::Snapshot;
 use stuff::publish::{Environment, NpmPublish, Options, PublishRequest, Request, Registry, Status};
 use support::{md5_etag, write_executable, lower_hex, FakeS3, ACCESS_KEY, SECRET_KEY};
@@ -400,6 +401,7 @@ impl Exchange for RecordingExchange {
             NETWORK_TARBALL => Ok(FetchedResponse {
                 status: 200,
                 location: None,
+                retry_after: None,
                 body: self.tarball.clone(),
             }),
             NETWORK_PACKUMENT => {
@@ -410,6 +412,7 @@ impl Exchange for RecordingExchange {
                 Ok(FetchedResponse {
                     status: 200,
                     location: None,
+                    retry_after: None,
                     body: body.into_bytes(),
                 })
             }
@@ -482,6 +485,26 @@ fn a_lockfile_package_absent_from_live_and_state_is_downloaded_and_published() {
     let text = String::from_utf8(manifest).unwrap();
     assert!(text.contains(NETWORK_NAME), "{text}");
     assert!(text.contains("retained-demo"), "{text}");
+}
+
+#[test]
+fn a_package_that_brings_its_dependencies_along_is_mirrored() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    live_with_retained(work.path(), &fake);
+    let tarball_bytes = tarball(NETWORK_NAME, NETWORK_VERSION);
+    let lockfile = network_lockfile(work.path(), &integrity(&tarball_bytes));
+    let text = fs::read_to_string(&lockfile).unwrap();
+    let inner = format!("}},\"node_modules/{NETWORK_NAME}/node_modules/inner\":{{\"version\":\"1.0.0\",\"inBundle\":true,\"license\":\"MIT\"}}}}}}");
+    fs::write(&lockfile, format!("{}{inner}", text.strip_suffix("}}}").unwrap())).unwrap();
+    let outcome = stuff::publish::npm::publish_with_exchange(
+        &NpmPublish { lockfile: lockfile.to_string_lossy().into_owned(), project: "demo".to_string() },
+        Options::default(),
+        &environment(work.path(), &fake, &std::env::var("PATH").unwrap()),
+        &RecordingExchange::new(tarball_bytes),
+    )
+    .unwrap();
+    assert_eq!(outcome.packages, [format!("{NETWORK_NAME}@{NETWORK_VERSION}")]);
 }
 
 #[test]
@@ -1319,10 +1342,10 @@ impl Exchange for PlatformExchange {
         self.requests.lock().unwrap().push(url.as_str().to_string());
         for package in &self.packages {
             if url.as_str() == package.tarball_url() {
-                return Ok(FetchedResponse { status: 200, location: None, body: package.tarball.clone() });
+                return Ok(FetchedResponse { status: 200, location: None, retry_after: None, body: package.tarball.clone() });
             }
             if url.as_str() == format!("https://registry.npmjs.org/{}", package.name) {
-                return Ok(FetchedResponse { status: 200, location: None, body: package.packument().into_bytes() });
+                return Ok(FetchedResponse { status: 200, location: None, retry_after: None, body: package.packument().into_bytes() });
             }
         }
         Err(mynpm::error::Error::Operation(format!("unexpected upstream request {url}")))
@@ -1537,4 +1560,213 @@ fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
     for name in ["flatdemo", "retained-demo", FIRST_PARTY, "@scope/other"] {
         assert!(current_file(&store, name).is_some(), "{name} was dropped");
     }
+}
+
+fn restore_npm(environment: &Environment, confirm: Option<&str>) -> Result<restore::RestoreOutcome, stuff::publish::PublishError> {
+    let request = Restore { confirm: confirm.map(str::to_string), ..Restore::default() };
+    restore::run(Registry::Npm, &request, environment)
+}
+
+fn sha512(bytes: &[u8]) -> String {
+    lower_hex(Sha512::digest(bytes))
+}
+
+#[test]
+fn a_registry_that_lost_every_object_comes_back_from_the_local_state() {
+    let work = tempfile::tempdir().unwrap();
+    let lost = FakeS3::start_retry();
+    live_with_retained(work.path(), &lost);
+    let path = std::env::var("PATH").unwrap();
+    let (ui, ui_bytes) = pack(work.path(), "ui-1", FIRST_PARTY, "0.1.0", b"export {};");
+    let first = stuff::publish::run(tarball_request(&[&ui], false), &environment(work.path(), &lost, &path)).unwrap();
+    let served: Vec<_> = ["flatdemo", "retained-demo", FIRST_PARTY].map(|name| (name, current_file(&lost, name))).into();
+    // Two runs that keep their tarballs here and stop before the promotion. They also take the place of the
+    // first generation in the local site.
+    let (other, other_bytes) = pack(work.path(), "other", "@scope/other", "0.1.0", b"export {};");
+    lost.reject_current(4, None);
+    stuff::publish::run(tarball_request(&[&other], false), &environment(work.path(), &lost, &path))
+        .expect_err("the promotion is refused");
+    let network_bytes = tarball(NETWORK_NAME, NETWORK_VERSION);
+    let lockfile = network_lockfile(work.path(), &integrity(&network_bytes));
+    lost.reject_current(4, None);
+    npm::publish_with_exchange(
+        &NpmPublish { lockfile: lockfile.to_string_lossy().into_owned(), project: "demo".to_string() },
+        Options::default(),
+        &environment(work.path(), &lost, &path),
+        &RecordingExchange::new(network_bytes.clone()),
+    )
+    .expect_err("the promotion is refused");
+    drop(lost);
+
+    let store = FakeS3::start_retry();
+    let environment = environment(work.path(), &store, &path);
+    let state = work.path().join("stuff-state/npm");
+    let state_before = tree(&state);
+    let plan = restore_npm(&environment, None).expect("show the plan");
+    assert!(!plan.published && plan.index_complete, "{plan:?}");
+    assert_eq!((&plan.promoted, &plan.generation), (&first.generation, &first.generation));
+    assert_eq!(plan.restored.native, ["@scope/ui@0.1.0"]);
+    assert_eq!(plan.restored.upstream, ["flatdemo@1.2.3", "retained-demo@1.0.0"]);
+    assert_eq!(plan.left_out.native, ["@scope/other@0.1.0"]);
+    assert_eq!(plan.left_out.upstream, ["network-demo@2.0.0"]);
+    assert!(plan.missing.is_empty(), "{plan:?}");
+
+    let error = restore_npm(&environment, Some(&"0".repeat(64))).expect_err("a generation that no plan named");
+    assert_eq!(error.exit_code(), 3, "{error}");
+    assert!(remote_snapshot(&store).is_empty(), "nothing may go out before the plan is confirmed");
+    assert!(tree(&state) == state_before, "a plan or a refusal changed the local state");
+
+    store.reject_current(1, None);
+    restore_npm(&environment, Some(&plan.generation)).expect_err("the promotion is refused");
+    let outcome = restore_npm(&environment, Some(&plan.generation)).expect("publish the plan after a stopped upload");
+    assert!(outcome.published, "{outcome:?}");
+    for (name, packument) in &served {
+        assert!(packument.is_some() && &current_file(&store, name) == packument, "{name} came back changed");
+    }
+    for bytes in [&ui_bytes, &fs::read(TARBALL_FIXTURE).unwrap(), &tarball("retained-demo", "1.0.0")] {
+        assert_eq!(remote_body(&store, &format!("tarballs/{}.tgz", sha512(bytes))).as_ref(), Some(bytes));
+    }
+    for bytes in [&other_bytes, &network_bytes] {
+        let digest = sha512(bytes);
+        assert!(!store.state().iter().any(|object| object.key.contains(&digest)), "a version that was never served came back");
+    }
+
+    let live = remote_snapshot(&store);
+    for confirm in [None, Some(plan.generation.as_str())] {
+        let error = restore_npm(&environment, confirm).expect_err("the registry is live again");
+        assert_eq!(error.exit_code(), 3, "{error}");
+        assert!(error.to_string().contains(&first.generation), "{error}");
+    }
+    assert!(remote_snapshot(&store) == live, "a refused rebuild changed the store");
+    let outcome = stuff::publish::run(tarball_request(&[&ui], false), &environment).expect("publish after the rebuild");
+    assert_eq!((outcome.status, outcome.generation), (Status::Unchanged, first.generation));
+}
+
+/// A second loss right after a rebuild must not be worse than the first one.
+#[test]
+fn a_rebuilt_registry_names_what_is_missing_and_can_be_rebuilt_again() {
+    let work = tempfile::tempdir().unwrap();
+    let lost = FakeS3::start_verified();
+    live_with_retained(work.path(), &lost);
+    let path = std::env::var("PATH").unwrap();
+    let (old, old_bytes) = pack(work.path(), "ui-1", FIRST_PARTY, "0.1.0", b"export {};");
+    let (new, new_bytes) = pack(work.path(), "ui-2", FIRST_PARTY, "0.2.0", b"export default 2;");
+    let (other, _) = pack(work.path(), "other", "@scope/other", "0.1.0", b"export {};");
+    stuff::publish::run(tarball_request(&[&old], false), &environment(work.path(), &lost, &path)).unwrap();
+    let first = stuff::publish::run(tarball_request(&[&new, &other], false), &environment(work.path(), &lost, &path)).unwrap();
+    drop(lost);
+    let objects = work.path().join("stuff-state/npm/objects/sha512");
+    let copies = work.path().join("stuff-cache/npm/site/mirror/tarballs");
+    // One version loses both copies, and the other one keeps only the copy in the site.
+    for (bytes, whole) in [(&new_bytes, false), (&old_bytes, true)] {
+        let name = format!("{}.tgz", sha512(bytes));
+        fs::remove_file(objects.join(&name)).unwrap();
+        fs::write(objects.join(&name), &bytes[..40]).unwrap();
+        if !whole {
+            fs::remove_file(copies.join(&name)).unwrap();
+        }
+    }
+
+    let store = FakeS3::start_verified();
+    // What the coordinator does to an emptied store: it writes the marker back, and nothing else.
+    store.seed(BUCKET, "current", first.generation.as_bytes(), "text/plain");
+    let error = stuff::publish::run(tarball_request(&[&new], false), &environment(work.path(), &store, &path))
+        .expect_err("the marker alone is no live generation");
+    assert!(error.to_string().contains("stuff republish npm --from-local-state"), "{error}");
+    let run = |extra: &[&str]| {
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_stuff"))
+            .env_clear()
+            .envs(environment(work.path(), &store, &path).variables())
+            .args(["republish", "npm", "--from-local-state"])
+            .args(extra)
+            .output()
+            .expect("run stuff republish");
+        let text = String::from_utf8_lossy(&output.stdout).into_owned();
+        assert!(output.status.success(), "{text}{}", String::from_utf8_lossy(&output.stderr));
+        text
+    };
+    let text = run(&[]);
+    let generation = text
+        .lines()
+        .last()
+        .and_then(|line| line.trim().strip_prefix("stuff republish npm --from-local-state --confirm "))
+        .unwrap_or_else(|| panic!("the plan doesn't end with the command that publishes it:\n{text}"));
+    assert_ne!(generation, first.generation);
+    assert!(text.starts_with("npm has no live generation"), "{text}");
+    assert!(text.contains("and 2 mirrored versions from registry.npmjs.org"), "{text}");
+    let missing = text.split("Can't bring back 1 version").nth(1).expect("the plan names the missing version");
+    assert!(missing.contains("\n  @scope/ui@0.2.0\n"), "{text}");
+    assert_eq!(mutation_count(&store, 0), 0, "a plan wrote to the store");
+
+    let text = run(&["--confirm", generation, "--json"]);
+    let outcome: Value = deser_json::from_str(&text).expect("one JSON object");
+    let field = |name: &str| outcome.as_map().unwrap().get(name).unwrap().as_str().map(str::to_string);
+    assert_eq!(field("registry").as_deref(), Some("npm"));
+    assert_eq!(field("status").as_deref(), Some("published"));
+    assert_eq!(field("generation").as_deref(), Some(generation));
+    let ui = packument(&store, FIRST_PARTY);
+    let member = |name: &str| ui.as_map().unwrap().get(name).unwrap().as_map().unwrap().clone();
+    assert_eq!(member("dist-tags").get("latest").and_then(|tag| tag.as_str()), Some("0.1.0"));
+    assert!(member("versions").get("0.2.0").is_none());
+
+    // The next loss comes before any other publish, and takes the local site along.
+    fs::remove_dir_all(work.path().join("stuff-cache/npm/site")).unwrap();
+    let again = restore_npm(&environment(work.path(), &FakeS3::start_verified(), &path), None).expect("plan another rebuild");
+    assert_eq!((again.promoted.as_str(), again.generation.as_str()), (generation, generation));
+    assert_eq!(again.restored.native, ["@scope/other@0.1.0", "@scope/ui@0.1.0"]);
+    stuff::publish::run(tarball_request(&[&new], false), &environment(work.path(), &store, &path))
+        .expect("publish the missing version again");
+}
+
+#[test]
+fn a_rebuilt_package_whose_newest_version_is_gone_has_a_latest_version() {
+    let work = tempfile::tempdir().unwrap();
+    let lost = FakeS3::start_verified();
+    let path = std::env::var("PATH").unwrap();
+    let (old, _) = pack(work.path(), "ui-1", FIRST_PARTY, "0.1.0", b"export {};");
+    let (new, new_bytes) = pack(work.path(), "ui-2", FIRST_PARTY, "0.2.0", b"export default 2;");
+    stuff::publish::run(tarball_request(&[&old, &new], false), &environment(work.path(), &lost, &path)).unwrap();
+    for directory in ["stuff-state/npm/objects/sha512", "stuff-cache/npm/site/mirror/tarballs"] {
+        fs::remove_file(work.path().join(directory).join(format!("{}.tgz", sha512(&new_bytes)))).unwrap();
+    }
+
+    let store = FakeS3::start_verified();
+    let environment = environment(work.path(), &store, &path);
+    let latest = || {
+        let packument = packument(&store, FIRST_PARTY);
+        let tags = packument.as_map().unwrap().get("dist-tags").unwrap().as_map().unwrap().clone();
+        tags.get("latest").and_then(|tag| tag.as_str()).map(str::to_string)
+    };
+    let plan = restore_npm(&environment, None).expect("show the plan");
+    assert_eq!(plan.missing.native, ["@scope/ui@0.2.0"]);
+    restore_npm(&environment, Some(&plan.generation)).expect("publish the plan");
+    assert_eq!(latest().as_deref(), Some("0.1.0"));
+    stuff::publish::run(tarball_request(&[&new], false), &environment).expect("publish the lost version again");
+    assert_eq!(latest().as_deref(), Some("0.2.0"));
+}
+
+#[test]
+fn a_rebuild_refuses_a_manifest_that_does_not_match_its_generation() {
+    let work = tempfile::tempdir().unwrap();
+    let lost = FakeS3::start_verified();
+    live_with_retained(work.path(), &lost);
+    let path = std::env::var("PATH").unwrap();
+    let store = FakeS3::start_verified();
+    let environment_for = |fake| environment(work.path(), fake, &path);
+    let error = restore_npm(&environment_for(&store), None).expect_err("nothing was ever promoted here");
+    assert_eq!(error.exit_code(), 2, "{error}");
+
+    let (ui, _) = pack(work.path(), "ui-1", FIRST_PARTY, "0.1.0", b"export {};");
+    let first = stuff::publish::run(tarball_request(&[&ui], false), &environment_for(&lost)).unwrap();
+    let manifest = work.path().join("stuff-cache/npm/site/mirror/generations").join(&first.generation).join("manifest.json");
+    let text = fs::read_to_string(&manifest).unwrap();
+    let damaged = text.replace(">=2.0.0", ">=3.0.0");
+    assert_ne!(damaged, text);
+    fs::write(&manifest, damaged).unwrap();
+    let error = restore_npm(&environment_for(&store), None).expect_err("the metadata is not what was served");
+    assert!(error.to_string().contains("does not match its name"), "{error}");
+    fs::remove_file(&manifest).unwrap();
+    let error = restore_npm(&environment_for(&store), None).expect_err("no manifest is left");
+    assert!(error.to_string().contains("no longer has its manifest"), "{error}");
+    assert!(remote_snapshot(&store).is_empty());
 }

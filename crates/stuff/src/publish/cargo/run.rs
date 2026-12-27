@@ -9,6 +9,7 @@ use stuff_store::{HashAlg, Site, sync_dir, sync_immutable_file, write_file_durab
 use super::adopt::{NativeRecord, UpstreamRecord};
 use super::render::{CargoUrls, render, sha256_hex};
 use super::server::{PublishServer, ServerConfig};
+use super::stop::Stop;
 use super::snapshot::{self, LiveSnapshot, merge_native, merge_upstream, reset_directory};
 use super::store::Store;
 use super::{Limits, Rejection, RejectionKind};
@@ -40,6 +41,7 @@ pub fn publish(
     }
     let registry = request.registry.as_deref().unwrap_or(DEFAULT_REGISTRY);
     validate_registry_name(registry)?;
+    check_request(request, registry, environment)?;
 
     let Begun { config, layout, staging, work_state, site_dir, pending, live, shared } =
         begin(options, environment)?;
@@ -65,7 +67,7 @@ pub fn publish(
         environment,
     };
     let workspace = command.workspace()?;
-    require_committed(&workspace.root, environment)?;
+    require_committed(&workspace.root, environment, |_| true)?;
     let published_store = Store::new(&layout.state_dir);
     let selection = Selection { request, workspace: &workspace, config: &config, pending: &pending, live: &live };
     let staged = selection.unpromoted(&published_store)?;
@@ -144,6 +146,7 @@ pub fn publish(
         .map(|(id, _)| id.clone())
         .collect();
     available.sort();
+    let stop = Stop::install()?;
     let mut published = Ok(());
     let mut selected = Vec::new();
     for package in &request.packages {
@@ -155,7 +158,7 @@ pub fn publish(
             package.split_once('@').is_none_or(|(_, requested)| requested == version)
         });
         if !skip {
-            published = command.run(package, &available);
+            published = command.run(package, &available, &stop);
             if published.is_err() {
                 break;
             }
@@ -175,6 +178,7 @@ pub fn publish(
         });
         published = published.and(restored);
     }
+    let published = published.and(stop.finish());
     drop(server);
     let store = Store::new(&layout.state_dir);
     if let Err(error) = published {
@@ -216,6 +220,30 @@ pub fn publish(
             ids
         },
     )
+}
+
+/// Finds what is wrong with the request before the publish waits for another one or reads the registry. The
+/// publish looks at the workspace again when its turn comes.
+fn check_request(request: &CargoPublish, registry: &str, environment: &Environment) -> Result<(), PublishError> {
+    let config = Config::load(&Paths::from_environment(environment).config_file())?;
+    let public_index_url = config.cargo.urls().native_index_url();
+    let command = CargoPublishCommand {
+        manifest_path: request.manifest_path.as_deref(),
+        registry,
+        registry_index_url: &public_index_url,
+        patch_index_url: &public_index_url,
+        token: "",
+        cargo_home: &CargoLayout::from_environment(environment).cargo_home,
+        environment,
+    };
+    let workspace = command.workspace()?;
+    for name in request.packages.iter().filter_map(|package| crate_name_of(package)) {
+        if !workspace.versions.contains_key(name) {
+            return Err(PublishError::Usage(format!("the workspace at {} has no crate {name}", workspace.root.display())));
+        }
+    }
+    // A publish of the same workspace changes its Cargo.lock for a while, and this one then waits for it.
+    require_committed(&workspace.root, environment, |file| !file.ends_with("Cargo.lock"))
 }
 
 /// The versions that a run was asked to publish, against the store as the run found it.
@@ -410,20 +438,20 @@ pub(super) fn publish_generation(
     Ok(outcome)
 }
 
-struct SiteBuild<'a> {
-    snapshot: &'a crate::publish::snapshot::Snapshot,
-    shared: &'a crate::publish::snapshot::SharedStore,
-    site_dir: &'a Path,
-    native: &'a [NativeRecord],
-    upstream: &'a [UpstreamRecord],
-    stores: &'a [Store],
-    live: &'a LiveSnapshot,
-    urls: &'a CargoUrls,
-    auth_required: bool,
+pub(super) struct SiteBuild<'a> {
+    pub snapshot: &'a crate::publish::snapshot::Snapshot,
+    pub shared: &'a crate::publish::snapshot::SharedStore,
+    pub site_dir: &'a Path,
+    pub native: &'a [NativeRecord],
+    pub upstream: &'a [UpstreamRecord],
+    pub stores: &'a [Store],
+    pub live: &'a LiveSnapshot,
+    pub urls: &'a CargoUrls,
+    pub auth_required: bool,
 }
 
 impl SiteBuild<'_> {
-    fn run(&self) -> Result<FxHashMap<String, ObjectMeta>, PublishError> {
+    pub(super) fn run(&self) -> Result<FxHashMap<String, ObjectMeta>, PublishError> {
         let site_dir = self.site_dir;
         let blobs_dir = site_dir.join("blobs");
         let site = Site::new(site_dir.to_path_buf());
@@ -589,10 +617,7 @@ impl CargoPublishCommand<'_> {
             .output()
             .map_err(|error| PublishError::Usage(format!("could not run cargo metadata: {error}")))?;
         if !output.status.success() {
-            return Err(PublishError::Usage(format!(
-                "cargo metadata failed:\n{}",
-                String::from_utf8_lossy(&output.stderr).trim_end()
-            )));
+            return Err(tool_failure("cargo metadata failed".to_string(), &String::from_utf8_lossy(&output.stderr)));
         }
         let text = String::from_utf8_lossy(&output.stdout);
         let malformed = || PublishError::Integrity("cargo metadata output is malformed".to_string());
@@ -623,7 +648,7 @@ impl CargoPublishCommand<'_> {
         Ok(Workspace { root, versions })
     }
 
-    fn run(&self, package: &str, available: &[(String, String)]) -> Result<(), PublishError> {
+    fn run(&self, package: &str, available: &[(String, String)], stop: &Stop) -> Result<(), PublishError> {
         let registry = self.registry;
         let mut command = Command::new("cargo");
         command
@@ -653,9 +678,7 @@ impl CargoPublishCommand<'_> {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-        let output = command.output().map_err(|error| {
-            PublishError::Usage(format!("could not run cargo publish: {error}"))
-        })?;
+        let output = stop.output(&mut command)?;
         if output.status.success() {
             return Ok(());
         }
@@ -667,16 +690,14 @@ impl CargoPublishCommand<'_> {
         if already_published(&text, registry) {
             return Ok(());
         }
-        Err(PublishError::Usage(format!(
-            "cargo publish {package} failed:\n{}",
-            text.trim_end()
-        )))
+        Err(tool_failure(format!("cargo publish {package} failed"), &text))
     }
 }
 
 /// `cargo publish` refuses uncommitted files, but the loopback index makes it rewrite a committed
 /// `Cargo.lock` before it looks, so the check happens here and Cargo runs with `--allow-dirty`.
-fn require_committed(root: &Path, environment: &Environment) -> Result<(), PublishError> {
+/// A changed file for which `counts` says no is not held against the workspace.
+fn require_committed(root: &Path, environment: &Environment, counts: impl Fn(&str) -> bool) -> Result<(), PublishError> {
     let output = Command::new("git")
         .env_clear()
         .envs(environment.variables())
@@ -692,15 +713,17 @@ fn require_committed(root: &Path, environment: &Environment) -> Result<(), Publi
         if errors.contains("not a git repository") {
             return Ok(());
         }
-        return Err(PublishError::Usage(format!("git status failed:\n{}", errors.trim_end())));
+        return Err(tool_failure("git status failed".to_string(), &errors));
     }
-    if output.stdout.is_empty() {
+    let changed = String::from_utf8_lossy(&output.stdout);
+    if !changed.lines().any(counts) {
         return Ok(());
     }
-    Err(PublishError::Usage(format!(
-        "commit these files before publishing:\n{}",
-        String::from_utf8_lossy(&output.stdout).trim_end()
-    )))
+    Err(tool_failure("commit these files before publishing".to_string(), &changed))
+}
+
+fn tool_failure(summary: String, output: &str) -> PublishError {
+    PublishError::Tool { summary, output: output.trim_matches(['\r', '\n']).trim_end().to_string() }
 }
 
 fn registry_variable(registry: &str, key: &str) -> String {
@@ -751,6 +774,9 @@ pub(super) fn publish_to_rejection(error: PublishError) -> Rejection {
         PublishError::Usage(detail) | PublishError::Config(detail) => {
             Rejection::new(RejectionKind::Input, detail)
         }
+        error @ (PublishError::Tool { .. } | PublishError::Interrupted(_)) => {
+            Rejection::new(RejectionKind::Input, error.to_string())
+        }
         PublishError::Conflict(detail) => Rejection::new(RejectionKind::Conflict, detail),
         PublishError::Integrity(detail) => Rejection::new(RejectionKind::Integrity, detail),
         PublishError::Transport(detail) => Rejection::new(RejectionKind::Network, detail),
@@ -780,7 +806,7 @@ fn message_of(rejection: &Rejection) -> String {
         .to_string()
 }
 
-fn store_error(error: stuff_store::Error) -> PublishError {
+pub(super) fn store_error(error: stuff_store::Error) -> PublishError {
     use stuff_store::Error;
     match error {
         Error::Input(message) => PublishError::Usage(message),

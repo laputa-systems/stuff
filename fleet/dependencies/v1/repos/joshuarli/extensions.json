@@ -121,12 +121,6 @@
    "purl": "pkg:command/ps"
   },
   {
-   "display_name": "python3",
-   "ecosystem": "command",
-   "name": "python3",
-   "purl": "pkg:command/python3"
-  },
-  {
    "display_name": "rm",
    "ecosystem": "command",
    "name": "rm",
@@ -179,6 +173,12 @@
    "ecosystem": "command",
    "name": "true",
    "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
   },
   {
    "display_name": "wc",
@@ -5265,19 +5265,27 @@
    "path": "Makefile"
   },
   {
-   "blob": "9c67bf0573d42c84eaf2ff9bf8780ad640c39f4a",
-   "path": "letterboxd-archive-cli/ops/crawl-watchdog.sh"
+   "blob": "be9b4f90d56c4f6203dc92bf050a4de49a6b605a",
+   "path": "letterboxd/letterboxd"
   },
   {
-   "blob": "59eeb0f0b82d5e3fe8df292e0635c38e8ce84802",
-   "path": "letterboxd-archive-cli/ops/drive-snapshot.sh"
+   "blob": "462bbf678a6ee5ee21a8438937aa4ece26aa54d0",
+   "path": "letterboxd/ops/crawl-watchdog.sh"
   },
   {
-   "blob": "e312371da64c2a61636c365b1cc7787581647ade",
-   "path": "letterboxd-archive-cli/ops/supervised-crawl.sh"
+   "blob": "a021bcc5aa297030f71bb417eadebde6b839fa93",
+   "path": "letterboxd/ops/drive-snapshot.sh"
   },
   {
-   "blob": "7264bc2f9925d27401db3251bf201e5b16ee7d3f",
+   "blob": "af069aa72d73734fe2e0594efce96a1fd0e7473c",
+   "path": "letterboxd/ops/supervised-crawl.sh"
+  },
+  {
+   "blob": "45255fb3bb51554bec8f2e50c2608a2fe9cf68de",
+   "path": "letterboxd/xsh"
+  },
+  {
+   "blob": "8da31a26d3e0045cf6777d65f592be13c7f7c51c",
    "path": "package.json"
   },
   {
@@ -5309,7 +5317,7 @@
    "path": "scripts/bench.test.ts"
   },
   {
-   "blob": "ff1063a7fc0f9164f4d201fc3ab304405108d9ad",
+   "blob": "99a14e255a54aaebe58ab652a0d81c8778a771dd",
    "path": "scripts/build-extensions.mjs"
   },
   {
@@ -5351,9 +5359,13 @@
   {
    "blob": "dce39664d24327b567fbb35e41d69fc425daaed1",
    "path": "scripts/workloads/x-export.mjs"
+  },
+  {
+   "blob": "6408c666481ea2fd3bea34e968a12d84c70ac818",
+   "path": "x-profile/x-profile"
   }
  ],
- "inputs_fingerprint": "04d634b117b0dd30c48a7501aaffcdb0ccf2899a700bcb4d3f11e254d582b6e8",
+ "inputs_fingerprint": "e4fd71105c9f7b607708752a172c36aaf17e069934a23b8174a32f1dceb1e98a",
  "instances": [
   {
    "commit": null,
@@ -5579,19 +5591,6 @@
   {
    "commit": null,
    "component": "pkg:command/node",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/node#shell",
-   "purl": "pkg:command/node",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/node",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/node#workflow",
@@ -5656,11 +5655,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/ps",
+   "component": "pkg:command/printf",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/ps#shell",
-   "purl": "pkg:command/ps",
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5669,11 +5668,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/python3",
+   "component": "pkg:command/ps",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/python3#shell",
-   "purl": "pkg:command/python3",
+   "id": "pkg:command/ps#shell",
+   "purl": "pkg:command/ps",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5817,6 +5816,19 @@
    "first_party": false,
    "id": "pkg:command/true#shell",
    "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

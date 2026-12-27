@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
+import contextlib
 import datetime
+import io
 import os
 import pathlib
 import sys
 import tempfile
 import unittest
+import urllib.error
 import urllib.parse
+import urllib.request
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -190,6 +194,60 @@ class MultipartFlowTests(unittest.TestCase):
                     with self.fail_requests(method, name, status, 1):
                         self.run_upload(b"abcdefghij")
                     self.assertEqual(self.server.objects[("bucket", "path/artifact")][0], b"abcdefghij")
+
+    def drop_requests(self, method, query_name, count, after=False):
+        actual = urllib.request.urlopen
+        remaining = [count]
+
+        def urlopen(request, **kwargs):
+            names = urllib.parse.parse_qs(urllib.parse.urlsplit(request.full_url).query, keep_blank_values=True)
+            if remaining[0] and request.method == method and query_name in names:
+                remaining[0] -= 1
+                if after:
+                    actual(request, **kwargs).close()
+                raise urllib.error.URLError(ConnectionResetError(104, "Connection reset by peer"))
+            return actual(request, **kwargs)
+
+        return patch("urllib.request.urlopen", urlopen)
+
+    def test_a_dropped_connection_at_any_step_is_retried(self):
+        with patch.object(r2.time, "sleep"):
+            for method, name, after in [
+                ("POST", "uploads", False),
+                ("PUT", "partNumber", True),
+                ("POST", "uploadId", False),
+                ("POST", "uploadId", True),
+            ]:
+                with self.subTest(step=name, answered=after):
+                    self.server.objects.clear()
+                    with self.drop_requests(method, name, 1, after):
+                        self.run_upload(b"abcdefghij")
+                    self.assertEqual(self.server.objects[("bucket", "path/artifact")][0], b"abcdefghij")
+
+    def test_an_object_that_shows_a_moment_after_a_lost_answer_counts(self):
+        joining = {}
+
+        def sleep(_):
+            if joining:
+                self.server.objects.update(joining)
+            else:
+                joining.update(self.server.objects)
+                self.server.objects.clear()
+
+        with patch.object(r2.time, "sleep", sleep), self.drop_requests("POST", "uploadId", 1, after=True):
+            self.run_upload(b"abcdefghij")
+        self.assertEqual(self.server.objects[("bucket", "path/artifact")][0], b"abcdefghij")
+
+    def test_a_connection_that_stays_down_is_named_and_not_the_file(self):
+        os.environ["R2_PUT_ATTEMPTS"] = "3"
+        errors = io.StringIO()
+        down = self.drop_requests("PUT", "partNumber", 100)
+        with patch.object(r2.time, "sleep"), down, contextlib.redirect_stderr(errors), self.assertRaises(SystemExit):
+            self.run_upload(b"abcdefghij")
+        self.assertIn("no answer from 127.0.0.1", errors.getvalue())
+        self.assertIn("Connection reset by peer", errors.getvalue())
+        self.assertNotIn("could not read", errors.getvalue())
+        self.assertEqual(self.server.requests[-1][0], "DELETE")
 
     def test_retries_are_bounded_and_the_upload_is_aborted(self):
         os.environ["R2_PUT_ATTEMPTS"] = "3"

@@ -1,8 +1,17 @@
 {
  "commit": "27012522d7b7a11d4fd9d772bf2ecbeb0e11ced8",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Dockerfile":127,"Makefile":50,"Markdown":426,"Rust":9319,"TOML":115},"commit":"52261d0436244446f86df9584badbea78f2708c1","date":"2026-12-18","error":null,"tree":"a62f5b284a1ddc5f2a0b9081a117794ce8384748"},
+   {"code":{"Dockerfile":127,"Makefile":50,"Markdown":426,"Rust":9319,"TOML":115},"commit":"ecdae3b06f65484a3220906a481976a657572e49","date":"2026-12-21","error":null,"tree":"0064ad8c8cb70d4ee5e432dfc96fabd7727ded06"},
+   {"code":{"Dockerfile":127,"Makefile":50,"Markdown":426,"Rust":9319,"TOML":115},"commit":"907f5a78e283fc6461a377131defc2c4dd787760","date":"2026-12-25","error":null,"tree":"196b96eaaf2167f766ee0de43d02d6c2877e017e"},
+   {"code":{"Dockerfile":144,"Makefile":50,"Markdown":426,"Rust":9320,"TOML":115},"commit":"27012522d7b7a11d4fd9d772bf2ecbeb0e11ced8","date":"2026-12-27","error":null,"tree":"a9c4da23bd523c971b2625b9e7bcab98f9cef4c4"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 354841,
@@ -18,18 +27,6 @@
    },
    {
     "bytes": 60051,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 10,
-       "comment": 0,
-       "shebang": 0,
-       "total": 10
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 7,
     "lines": {
      "blank": 204,
@@ -80,7 +77,6 @@
   "paths": [
    "joshuarli/yt"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 429132,
    "file_count": 38,
@@ -93,7 +89,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/yt",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

@@ -1,5 +1,5 @@
 {
- "commit": "1f93b38b692352d649d43174a6333fa8e7081fdf",
+ "commit": "99f8ce86a4dc624284400dd39efa9d8c49d1efe8",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -736,7 +736,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 49,
+    "lines": 125,
     "path": "cloudflare/scripts/capture-project.sh"
    },
    {
@@ -922,7 +922,7 @@
    {
     "executable": false,
     "language": "typescript",
-    "lines": 71,
+    "lines": 213,
     "path": "cloudflare/test/scripts/capture.test.ts"
    },
    {
@@ -1606,7 +1606,7 @@
    "surface": "shell"
   },
   {
-   "count": 8,
+   "count": 3,
    "interpreter": "node",
    "path": "cloudflare/scripts/capture-project.sh",
    "role": "orchestration",

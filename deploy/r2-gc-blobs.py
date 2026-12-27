@@ -13,8 +13,9 @@ Anything younger than --grace-minutes (default 60, the upload session
 lifetime) is kept: blobs uploaded within it, generations whose manifest was
 written within it, and the blobs.json of a recent generation that has no
 manifest yet. A recent generation without a readable blobs.json blocks all
-deletion. Before every delete batch the helper re-reads `current`, the
-manifests, and the generation set, and aborts if any of them changed.
+deletion. Before every delete batch, and before every retry of one, the helper
+re-reads `current`, the manifests, and the generation set, and aborts if any
+of them changed.
 """
 
 import argparse
@@ -36,8 +37,6 @@ GENERATION_PREFIX = "generations/"
 MANIFEST_PREFIX = "manifests/"
 CURRENT_KEY = "current"
 DELETE_BATCH = 256
-DELETE_RETRIES = 5
-RETRYABLE = {429, 500, 502, 503, 504}
 
 
 def load_gc():
@@ -204,7 +203,7 @@ def report(args, plan):
 
 
 def delete_batches(args, plan, list_meta, get_body, delete_batch):
-    for start in range(0, len(plan["drop"]), DELETE_BATCH):
+    def check(_unsure=None):
         meta_objects = list_meta(args.meta_bucket)
         current = None
         if CURRENT_KEY in meta_objects:
@@ -212,7 +211,9 @@ def delete_batches(args, plan, list_meta, get_body, delete_batch):
             current = body.decode("utf-8", "replace").strip() if body is not None else None
         if meta_signature(meta_objects, current) != plan["signature"]:
             fail(f"{args.meta_bucket} metadata changed during blob gc; rerun gc")
-        delete_batch(plan["drop"][start : start + DELETE_BATCH])
+
+    for start in range(0, len(plan["drop"]), DELETE_BATCH):
+        delete_batch(plan["drop"][start : start + DELETE_BATCH], check)
 
 
 def referenced_blobs(meta_bucket, retained, get_body):
@@ -244,25 +245,8 @@ def s3_get_body(api, endpoint, bucket, key):
     return gc.get_object(api, endpoint, bucket, key)
 
 
-def delete_s3(api, endpoint, bucket, keys, jobs):
-    gc = load_gc()
-    failures = []
-    with ThreadPoolExecutor(max_workers=jobs) as pool:
-        futures = {
-            pool.submit(gc.delete_one, api, endpoint, bucket, key): key for key in keys
-        }
-        for future in as_completed(futures):
-            error = future.result()
-            if error is not None:
-                failures.append(error)
-    if failures:
-        fail(
-            f"{bucket} could not delete {len(failures)} blobs: "
-            + "; ".join(failures[:5])
-        )
-
-
-def delete_local(bucket, keys, jobs):
+def delete_local(bucket, keys, jobs, check):
+    check()
     failures = []
 
     def worker(key):
@@ -301,14 +285,14 @@ def main(argv):
 
         list_meta = s3_list_meta
 
-        def delete_batch(keys):
-            delete_s3(api, endpoint, args.blob_bucket, keys, jobs)
+        def delete_batch(keys, check):
+            gc.delete_batch(api, endpoint, args.blob_bucket, keys, jobs, check)
     else:
         get_body = local_get
         list_meta = local_list
 
-        def delete_batch(keys):
-            delete_local(args.blob_bucket, keys, jobs)
+        def delete_batch(keys, check):
+            delete_local(args.blob_bucket, keys, jobs, check)
 
     with publish_lock(args.meta_bucket), service.gc_lease(args.meta_bucket) if service is not None else nullcontext() as lease:
         meta_objects = list_meta(args.meta_bucket)
@@ -319,7 +303,8 @@ def main(argv):
             print("dry run: no objects deleted")
             return 0
         if lease is not None:
-            def delete_batch(keys):
+            def delete_batch(keys, check):
+                check()
                 for key in keys:
                     lease.delete("gc-object", key=key)
         delete_batches(args, plan, list_meta, get_body, delete_batch)
@@ -330,5 +315,5 @@ def main(argv):
 if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))
-    except PublicationError as error:
+    except (ConnectionError, PublicationError) as error:
         fail(str(error))

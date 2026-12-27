@@ -100,12 +100,27 @@ fn resolve_local(input: Option<&str>) -> crate::error::Result<Option<LocalSite>>
     input.map(|p| LocalSite::resolve(std::path::Path::new(p))).transpose()
 }
 
+/// Every selected registry's catalog; the first one that can't be read is the error.
 pub fn load_catalogs(
     sources: &RegistrySources,
     filter: Option<&str>,
 ) -> crate::error::Result<Vec<stuff_catalog::Catalog>> {
+    let (catalogs, failures) = load_readable_catalogs(sources, filter)?;
+    match failures.into_iter().next() {
+        Some((_, error)) => Err(error),
+        None => Ok(catalogs),
+    }
+}
+
+/// The catalogs that can be read, and for each other selected registry the reason. A mistake in the
+/// request itself is an error of the whole.
+pub fn load_readable_catalogs(
+    sources: &RegistrySources,
+    filter: Option<&str>,
+) -> crate::error::Result<(Vec<stuff_catalog::Catalog>, Vec<(&'static str, Error)>)> {
     let any_local = sources.any_local();
     let mut out = Vec::new();
+    let mut failures = Vec::new();
     for (name, is_local) in sources.selected(filter) {
         if filter.is_none() && any_local && !is_local {
             continue;
@@ -115,38 +130,37 @@ pub fn load_catalogs(
                 "{name} has no local source; pass --{name}-dir or --{name}-base to read it"
             )));
         }
-        let catalog = match (name, sources.local(name)) {
-            ("cargo", Some(local)) => local.load_catalog()?,
-            ("npm", Some(local)) => local.load_catalog()?,
-            ("pypi", Some(local)) => local.load_catalog()?,
-            ("oci", Some(local)) => local.load_catalog()?,
-            ("mirror", Some(local)) => local.load_catalog()?,
-            ("cargo", None) => crate::source::fetch_catalog(&sources.cargo_base)?,
-            ("npm", None) => crate::source::fetch_catalog(&sources.npm_base)?,
-            ("oci", None) => crate::source::fetch_catalog(&sources.oci_base)?,
-            ("mirror", None) => crate::source::fetch_catalog(&sources.mirror_base)?,
-            (_, None) => crate::source::fetch_catalog(&sources.pypi_base)?,
-            (_, Some(_)) => unreachable!("every registry has a local arm"),
-        };
-        let expected = match name {
-            "cargo" => stuff_catalog::Registry::Cargo,
-            "npm" => stuff_catalog::Registry::Npm,
-            "oci" => stuff_catalog::Registry::Oci,
-            "mirror" => stuff_catalog::Registry::Mirror,
-            _ => stuff_catalog::Registry::Pypi,
-        };
-        if catalog.registry != expected {
-            return Err(Error::Conflict(format!(
-                "{name} catalog has unexpected registry {}",
-                catalog.registry.as_str()
-            )));
+        match load_catalog(sources, name) {
+            Ok(catalog) => out.push(catalog),
+            Err(error @ Error::Usage(_)) => return Err(error),
+            Err(error) => failures.push((name, error)),
         }
-        out.push(catalog);
     }
     out.sort_by(|a: &stuff_catalog::Catalog, b: &stuff_catalog::Catalog| {
         a.registry.as_str().cmp(b.registry.as_str())
     });
-    Ok(out)
+    Ok((out, failures))
+}
+
+fn load_catalog(sources: &RegistrySources, name: &str) -> crate::error::Result<stuff_catalog::Catalog> {
+    let (base, expected) = match name {
+        "cargo" => (&sources.cargo_base, stuff_catalog::Registry::Cargo),
+        "npm" => (&sources.npm_base, stuff_catalog::Registry::Npm),
+        "oci" => (&sources.oci_base, stuff_catalog::Registry::Oci),
+        "mirror" => (&sources.mirror_base, stuff_catalog::Registry::Mirror),
+        _ => (&sources.pypi_base, stuff_catalog::Registry::Pypi),
+    };
+    let catalog = match sources.local(name) {
+        Some(local) => local.load_catalog()?,
+        None => crate::source::fetch_catalog(base)?,
+    };
+    if catalog.registry != expected {
+        return Err(Error::Conflict(format!(
+            "{name} catalog has unexpected registry {}",
+            catalog.registry.as_str()
+        )));
+    }
+    Ok(catalog)
 }
 
 fn cargo_shard(lower_name: &str) -> Option<String> {
@@ -224,17 +238,11 @@ fn doctor_checks(
             format!("skipped: pass --{name}-dir to include it"),
         ));
     }
-    let catalogs = match load_catalogs(&sources, filter) {
-        Ok(c) => c,
-        Err(e) => {
-            if matches!(&e, Error::Usage(_)) {
-                return Err(e);
-            }
-            checks.push(Check::fail("catalog load", e));
-            return Ok(checks);
-        }
-    };
-    if catalogs.is_empty() {
+    let (catalogs, failures) = load_readable_catalogs(&sources, filter)?;
+    for (name, error) in &failures {
+        checks.push(Check::fail("catalog load", format!("{name}: {error}")));
+    }
+    if catalogs.is_empty() && failures.is_empty() {
         return Err(Error::usage("no registries selected"));
     }
     for catalog in &catalogs {
@@ -635,6 +643,10 @@ fn run_remote_checks(
         Ok((status, _)) => checks.push(Check::fail(format!("{name} immutable catalog"), format!("HTTP {status}"))),
         Err(e) => checks.push(Check::fail(format!("{name} immutable catalog"), e)),
     }
+    if catalog.packages.is_empty() && name != "oci" {
+        checks.push(Check::pass(format!("{name} endpoints"), "empty catalog: nothing further to check"));
+        return;
+    }
     if name == "mirror" {
         checks.push(mirror_remote_sums_check(&base, catalog));
     } else {
@@ -804,7 +816,7 @@ fn report(checks: &[Check]) {
             CheckState::Fail => "FAIL",
             CheckState::Skip => "skip",
         };
-        println!("{status}: {} — {}", check.name, check.detail);
+        crate::outln!("{status}: {} — {}", check.name, check.detail);
     }
 }
 
@@ -1224,6 +1236,7 @@ mod tests {
             positionals: Vec::new(),
             request: None,
             repair: None,
+            restore: None,
         }
     }
 

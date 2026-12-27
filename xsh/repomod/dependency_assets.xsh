@@ -295,7 +295,7 @@ export proc write_assets(
   defer { vendor.close() }
   let sheets = child_directory(assets, p"ui-dashboard")?
   defer { sheets.close() }
-  for name in ["app.css", "app.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] {
+  for name in ["app.css", "app.js", "lines.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] {
     copy_asset(source, fp"repomod/dependencies/assets/{name}".require()?, assets, fp"{name}".require()?)
   }
 

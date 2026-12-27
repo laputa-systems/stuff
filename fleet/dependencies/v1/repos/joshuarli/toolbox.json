@@ -352,7 +352,7 @@
   },
   {
    "condition": null,
-   "constraint": "[pin:v10.3.3]",
+   "constraint": "[pin:v10.4.2]",
    "evidence": [
     {
      "locator": "jobs.checks.steps[2].uses",
@@ -363,14 +363,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v10.3.3",
+   "resolved_version": "v10.4.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/astral-sh/setup-uv@v10.3.3#"
+   "to": "pkg:github/astral-sh/setup-uv@v10.4.2#"
   },
   {
    "condition": null,
-   "constraint": "[pin:v10.3.3]",
+   "constraint": "[pin:v10.4.2]",
    "evidence": [
     {
      "locator": "jobs.lint.steps[2].uses",
@@ -381,14 +381,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v10.3.3",
+   "resolved_version": "v10.4.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/astral-sh/setup-uv@v10.3.3#"
+   "to": "pkg:github/astral-sh/setup-uv@v10.4.2#"
   },
   {
    "condition": null,
-   "constraint": "v0.16.1",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.checks.steps[1].uses",
@@ -399,14 +399,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v0.16.1",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
-   "constraint": "v0.16.1",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.lint.steps[1].uses",
@@ -417,10 +417,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v0.16.1",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
@@ -699,11 +699,11 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "5585d4df60936ce4676100259cdc6c671eb106c2",
+   "blob": "94f3d286b1d6cdc4dcc0989c0ea2c5556c02e2dd",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "db32fc9de366c8aaf5c015449108509debf566cc",
+   "blob": "eb0391ba9115b788be29b569476c5dbe0ba12d55",
    "path": ".github/workflows/lint.yml"
   },
   {
@@ -723,7 +723,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "66a83d86bd584083c8ca271c1852caf0950b0eca3666109f17b03706b32e5924",
+ "inputs_fingerprint": "786b724b310c3bb4fae511041cc6af25f4eaab11882e94c8217ce6178d73d24b",
  "instances": [
   {
    "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",
@@ -886,26 +886,26 @@
    "component": "pkg:github/astral-sh/setup-uv",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/astral-sh/setup-uv@v10.3.3#",
-   "purl": "pkg:github/astral-sh/setup-uv@v10.3.3",
+   "id": "pkg:github/astral-sh/setup-uv@v10.4.2#",
+   "purl": "pkg:github/astral-sh/setup-uv@v10.4.2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/astral-sh/setup-uv",
-   "version": "v10.3.3"
+   "version": "v10.4.2"
   },
   {
    "commit": null,
    "component": "pkg:github/laputa-systems/buildlib#setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#",
-   "purl": "pkg:github/laputa-systems/buildlib@v0.16.1#setup",
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#setup",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "v0.16.1"
+   "version": "v0.17.0"
   },
   {
    "commit": null,

@@ -78,7 +78,7 @@ stuff publish npm --tarball /tmp/packs/joshuarli-ui-0.1.0.tgz --dry-run
 stuff publish npm --tarball /tmp/packs/joshuarli-ui-0.1.0.tgz
 ```
 
-The publish extends the live generation exactly as a lockfile publish does, so every mirrored package and version stays. The tarball is stored in the shared tarball store and served at `current/-/tarballs/<sha512>.tgz`; the packument carries `dist.integrity` (sha512), `dist.shasum`, `dist-tags.latest` (the newest publish; of versions published together, the highest stable one), `time`, and these `package.json` fields: `description`, `license`, `type`, `main`, `module`, `types`, `exports`, `sideEffects`, `bin`, `engines`, `os`, `cpu`, `libc`, and the dependency maps (`dependencies`, `optionalDependencies`, `peerDependencies`, `peerDependenciesMeta`, `bundleDependencies`).
+The publish extends the live generation exactly as a lockfile publish does, so every mirrored package and version stays. The tarball is stored in the shared tarball store and served at `current/-/tarballs/<sha512>.tgz`; the packument carries `dist.integrity` (sha512), `dist.shasum`, `dist-tags.latest` (the newest publish; of versions published together, the highest stable one), `time`, and these `package.json` fields: `description`, `license`, `type`, `main`, `module`, `types`, `exports`, `sideEffects`, `bin`, `engines`, `os`, `cpu`, `libc`, and the dependency maps (`dependencies`, `optionalDependencies`, `peerDependencies`, `peerDependenciesMeta`, `bundleDependencies`). `bundledDependencies` is served as `bundleDependencies`. A `preinstall`, `install` or `postinstall` script is announced as `hasInstallScript`, which npm needs to run it; the scripts themselves are not copied.
 
 Rules, all exit 3 on violation:
 
@@ -86,7 +86,7 @@ Rules, all exit 3 on violation:
 - A first-party name cannot reuse a name the mirror hosts (any mirrored version or metadata-only stub).
 - A later lockfile publish cannot mirror another version of a first-party name from upstream.
 
-First-party records live in the generation manifest as artifacts marked `"firstParty": true`, with no local state of their own, so later mirror publishes and `stuff republish npm` carry them forward and a machine with no state sees them. Consumers install by version:
+First-party records live in the generation manifest as artifacts marked `"firstParty": true`, and nothing reads them from local state but a [rebuild](#rebuild-a-lost-registry), so later mirror publishes and `stuff republish npm` carry them forward and a machine with no state sees them. Consumers install by version:
 
 ```ini
 @joshuarli:registry=https://npm.17166969.xyz/current/
@@ -147,7 +147,7 @@ Rules, all exit 3 on violation:
 - A first-party name cannot reuse a name the mirror hosts.
 - A later mirror publish cannot add another version of a first-party name.
 
-First-party wheels live in the generation manifest as rows marked `"first_party": true`, with no local state of their own, so later mirror publishes and `stuff republish pypi` carry them forward and a machine with no state sees them. Rows of mirrored wheels are unchanged, so existing generations and their ids are unaffected; older binaries reject a manifest that contains a first-party row. Consumers install by version:
+First-party wheels live in the generation manifest as rows marked `"first_party": true`, and nothing reads them from local state but a [rebuild](#rebuild-a-lost-registry), so later mirror publishes and `stuff republish pypi` carry them forward and a machine with no state sees them. Rows of mirrored wheels are unchanged, so existing generations and their ids are unaffected; older binaries reject a manifest that contains a first-party row. Consumers install by version:
 
 ```sh
 uv pip install --index-url https://pypi.17166969.xyz/current/simple/ laputa-buildlib==0.1.0
@@ -174,7 +174,7 @@ A built wheel is used for the targets it fits. Those targets download no upstrea
 
 Validation is the mirror's: new native-target wheels are installed and imported inside the execution boundary, foreign-target wheels are inspected statically, and `stuff` runs no build backend for a built wheel. The wheel becomes a mirrored `manifest.json` row with no `first_party` key and no schema change, so later mirror publishes and `stuff republish pypi` carry it forward like any other row, and `stuff doctor` reads it the same way. Nothing re-derives a mirrored row from upstream.
 
-The built wheel lives in the staging selection only: it is never written to the persistent wheel cache, so a dry run does not add it to local state. A wheel filename names one set of bytes:
+The built wheel lives in the staging selection only: it is never written to the persistent wheel cache, and a dry run does not add it to local state. A wheel filename names one set of bytes:
 
 - The same filename with different bytes than the wheel cache or the live generation holds exits 3.
 - Repeating the same command after a successful publish reports `unchanged` and promotes nothing.
@@ -565,6 +565,29 @@ stuff republish npm
 stuff republish pypi
 ```
 
+## Rebuild a lost registry
+
+When the store lost its objects, no generation is left to roll back to. A publish then refuses with exit 3, because it would leave only the named packages in the registry. This shows what the publishing machine can still bring back:
+
+```sh
+stuff republish cargo --from-local-state
+stuff republish cargo --from-local-state --confirm GENERATION
+stuff republish npm --from-local-state
+stuff republish npm --from-local-state --confirm GENERATION
+stuff republish pypi --from-local-state
+stuff republish pypi --from-local-state --confirm GENERATION
+stuff republish oci --from-local-state
+stuff republish oci --from-local-state --confirm GENERATION
+```
+
+Without `--confirm` the command only prints a plan. It starts from the generation that this machine promoted last and finds that generation's index (for npm, its manifest) in the local site or the download cache under `$STUFF_CACHE_HOME`, because the local state also holds versions that no one was ever served. The plan lists the versions it can bring back, each with the archive and checksum it was served with, the versions whose archive is gone, and the versions it leaves out because a stopped run packed them or a rollback took them back. With `--confirm` it publishes the plan that named `GENERATION`, and refuses if the plan has changed since. When nothing is missing, that is the lost generation again, unless a newer `stuff` renders it differently.
+
+Both refuse with exit 3 while the registry has a live generation. If the plan says that the store still holds a generation, try `stuff rollback REGISTRY GENERATION` first. A generation that another machine promoted later is not known here. Without the index or manifest of the lost generation the command refuses too; publish the packages again from their sources.
+
+A pypi publish keeps nothing of its rendered site, so each pypi publish and `stuff republish pypi` puts a copy of the manifest and the wheels it serves under `$STUFF_STATE_HOME/pypi/served`. That takes about as much space as the registry's wheels, less those in the wheel cache, and spares later publishes from downloading them again. Only publishes since this was added can be rebuilt. A pypi version comes back with all its wheels or not at all, so that a first-party version that lacks one can be published again.
+
+An oci publish never downloads the layers that the registry already has. So an image comes back when its layers are still in the blob bucket, or when this machine published them itself. An image index comes back only with all its images. If the index or one of its images is lost, the other images still come back, without the tag: pull them by the digest that the plan names. A signature or SBOM comes back only with the image it describes. Mirror the images that are missing again with `stuff publish oci --inventory`. When another machine promoted later and this one has published since, the local site no longer has the generation that this machine promoted, and the command refuses.
+
 ## Shared stores
 
 Generation-scoped aliases (`wheels/`, `tarballs/`, `-/tarballs/`, listed in `deploy/shared-store-paths.txt`) are not uploaded. The Worker resolves them to the shared store, including direct `generations/<id>/...` requests. Files over the 300 MB single-PUT cap upload through S3 multipart and are skipped when the remote multipart ETag already matches.
@@ -671,7 +694,7 @@ Exact error strings live in the CLI (`crates/stuff/tests/cli.rs` pins the contra
 - Another publisher moved `current`, or this machine lags the live generation — pull the new generation, re-plan, and republish; a no-op republish does not clear a stale promoted record.
 - A local immutable file differs from the remote, or a pulled object fails its manifest ETag — find which side is wrong; immutable objects are never overwritten.
 - An object exceeds the 300 MB single-PUT cap — set `R2_S3_*` for multipart.
-- The registry has no live generation, but this machine promoted one — bring that generation back with the `stuff rollback` command the message names; remove the named record only when the registry was emptied on purpose.
+- The registry has no live generation, but this machine promoted one — bring that generation back with the `stuff rollback` command the message names, or [rebuild a cargo, npm, pypi or oci registry](#rebuild-a-lost-registry) that lost its objects; remove the named record only when the registry was emptied on purpose.
 - Another publish, rollback, or GC holds the lease — wait for it to finish.
 - A proposed catalog drops versions served by the live generation — re-plan against the current publication; use explicit rollback for a deliberate generation switch.
 

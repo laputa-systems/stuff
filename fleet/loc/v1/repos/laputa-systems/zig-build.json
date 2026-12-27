@@ -1,8 +1,33 @@
 {
  "commit": "c676be06acbd23611c8230343da581ac365130a8",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":527,"CMake":8,"JSON":125,"Makefile":38,"Markdown":271,"Python":1355,"TOML":10},"commit":"be14f0289fd9951eb3f233ab62e4724987e64145","date":"2026-11-30","error":null,"tree":"b223199061a4ce9dabb06b6220511a38b31d0d01"},
+   {"code":{"Bash":479,"CMake":8,"JSON":133,"Makefile":38,"Markdown":1130,"Python":4056,"TOML":10,"Zig":740},"commit":"68ec62eba2e29ccbc3f368324be2a9404ce7d424","date":"2026-12-01","error":null,"tree":"0aa49f3abf982b080ab01d3808dcd940dc9d38a8"},
+   {"code":{"Bash":526,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1186,"Python":4751,"TOML":10,"Zig":740},"commit":"b1c00ec2dc48d59790b7befa0dbf5aaad3b6ede0","date":"2026-12-02","error":null,"tree":"0178e5264ca7c4ba25fff44d5988c54c79eea6bb"},
+   {"code":{"Bash":526,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1240,"Python":4751,"TOML":10,"Zig":740},"commit":"911d9d14df7901043789be10e4bc1981b3dab262","date":"2026-12-03","error":null,"tree":"52fa5f9b8da0f763e32d0e9bfb6870dcfe321c08"},
+   {"code":{"Bash":526,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1240,"Python":4751,"TOML":24,"Zig":740},"commit":"032599f04022bd87f5e16f08e1e901e044844934","date":"2026-12-04","error":null,"tree":"e44ae3b3da2837c8c947d364c67bc5ff95f40b1e"},
+   {"code":{"Bash":531,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1240,"Python":4751,"TOML":24,"Zig":740},"commit":"731e93639f3de73e5c36b3baf6581deebe84a331","date":"2026-12-05","error":null,"tree":"4b34c8d36c95ac0a4e973903e7689ac72ecab518"},
+   {"code":{"Bash":531,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1248,"Python":4847,"TOML":24,"Zig":740},"commit":"5680c234c67269d0d1da0e10f8478f6fe9db4ddc","date":"2026-12-06","error":null,"tree":"860fb1b2cfeae360009c0e024d1faca79ff2176f"},
+   {"code":{"Bash":531,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1248,"Python":4847,"TOML":24,"Zig":740},"commit":"f2ad23b32ed109758f3831c88598df46a1d8294e","date":"2026-12-07","error":null,"tree":"57bc34e75cd364c2e76c362b73ad910dc94678cb"},
+   {"code":{"Bash":531,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1250,"Python":4847,"TOML":24,"Zig":740},"commit":"27c350dcab908c2992bb1f2138a8437ae1079780","date":"2026-12-12","error":null,"tree":"3eba53984c6af4908f4a4f4e6c4b9bd108ec1580"},
+   {"code":{"Bash":587,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1380,"Python":4847,"TOML":24,"Zig":740},"commit":"87935b51270e68f03a9768a58d918775002dcaa5","date":"2026-12-13","error":null,"tree":"5a831debcf2d5be375e0e19bdc98fe76767a4365"},
+   {"code":{"Bash":587,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1382,"Python":4847,"TOML":24,"Zig":740},"commit":"95ad82866f8192ef6750d7c6eb7fdceb665184cd","date":"2026-12-14","error":null,"tree":"639781ffd90470e3d752859a937ea8a01d904745"},
+   {"code":{"Bash":587,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1382,"Python":4847,"TOML":24,"Zig":740},"commit":"ae926186922eeb78d292c71d3ae5608d134e19b2","date":"2026-12-16","error":null,"tree":"d5a350ef80314a3cd525cf89cd99de492b66a98a"},
+   {"code":{"Bash":587,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1383,"Python":4847,"TOML":24,"Zig":740},"commit":"55e76ed11a4d68a84c19e4e48108a954010279b3","date":"2026-12-17","error":null,"tree":"080d83ecde170768532acfe5aac260cf8c63070a"},
+   {"code":{"Bash":581,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1383,"Python":4847,"TOML":24,"Zig":740},"commit":"e4e60c9978752b53a8aee6d69d113438ec42dda0","date":"2026-12-20","error":null,"tree":"ca14de9e7e66a4883d5b055b70117559aa590368"},
+   {"code":{"Bash":581,"C":5,"CMake":8,"JSON":152,"Makefile":38,"Markdown":1383,"Python":4847,"TOML":24,"Zig":740},"commit":"b76d529fb1b37ec94e719cb172d54100a262bfff","date":"2026-12-21","error":null,"tree":"a3121e8cbeaf7464ba14859982765a99bb703853"},
+   {"code":{"Bash":757,"C":5,"CMake":8,"INI":2,"JSON":152,"Makefile":38,"Markdown":1402,"Python":3317,"TOML":24,"XSH":2731,"Zig":740},"commit":"e0bb8fd06f50fd17ec7a2d25b0cd2ba7fe7ab485","date":"2026-12-23","error":null,"tree":"c8c9d34df9a6ed85f70e2dd57e7edf7a4988c5e2"},
+   {"code":{"Bash":757,"C":5,"CMake":8,"INI":2,"JSON":152,"Makefile":38,"Markdown":1407,"Python":3317,"TOML":24,"XSH":2730,"Zig":740},"commit":"746e93acb9839444319af90227fcd51363da8ef7","date":"2026-12-24","error":null,"tree":"5e4007e7030f468742981fbb7f959c627c40af06"},
+   {"code":{"Bash":757,"C":5,"CMake":8,"INI":2,"JSON":152,"Makefile":38,"Markdown":1400,"Python":3317,"TOML":24,"XSH":2730,"Zig":740},"commit":"da8b3c470de553f7e140078cd804dff2d6df18e4","date":"2026-12-25","error":null,"tree":"9f918857e76439e8dff2090549722868d71ebf90"},
+   {"code":{"Bash":757,"C":5,"CMake":8,"INI":2,"JSON":152,"Makefile":38,"Markdown":1408,"Python":3317,"TOML":24,"XSH":2730,"Zig":740},"commit":"eb44fcd4c5c6b3042c1f1692fe7ceea90f311ae4","date":"2026-12-26","error":null,"tree":"0deee4a9109e68dc19093a882bf45790e6d83818"},
+   {"code":{"Bash":757,"C":5,"CMake":8,"INI":2,"JSON":152,"Makefile":38,"Markdown":1389,"Python":3317,"TOML":24,"XSH":2730,"Zig":740},"commit":"c676be06acbd23611c8230343da581ac365130a8","date":"2026-12-27","error":null,"tree":"9865d9b46a0cb144e0c2880113e01295bef1c597"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 174262,
@@ -30,38 +55,6 @@
    },
    {
     "bytes": 275199,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 33,
-       "comment": 0,
-       "shebang": 0,
-       "total": 33
-      },
-      "name": "JSON"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 29,
-       "comment": 0,
-       "shebang": 0,
-       "total": 29
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 6,
-       "comment": 0,
-       "shebang": 0,
-       "total": 6
-      },
-      "name": "Zig"
-     }
-    ],
     "file_count": 14,
     "lines": {
      "blank": 422,
@@ -172,7 +165,6 @@
   "paths": [
    "laputa-systems/zig-build"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 629518,
    "file_count": 112,
@@ -185,7 +177,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/zig-build",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

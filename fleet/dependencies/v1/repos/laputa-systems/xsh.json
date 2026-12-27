@@ -5871,6 +5871,60 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.native-program.steps[0].uses",
+     "path": ".github/workflows/native-lex.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.native-program.steps[4].uses",
+     "path": ".github/workflows/native-lex.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.native-program.steps[6].uses",
+     "path": ".github/workflows/native-lex.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.preflight.steps[1].uses",
      "path": ".github/workflows/release.yml"
     }
@@ -6411,6 +6465,24 @@
    "constraint": "v7.0.2",
    "evidence": [
     {
+     "locator": "jobs.native-program.steps[8].uses",
+     "path": ".github/workflows/native-lex.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.2",
+   "evidence": [
+    {
      "locator": "jobs.package-linux.steps[8].uses",
      "path": ".github/workflows/release.yml"
     }
@@ -6538,6 +6610,24 @@
    "evidence": [
     {
      "locator": "jobs.native-lex.steps[3].uses",
+     "path": ".github/workflows/native-lex.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v0.16.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#forge-restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.16.1",
+   "evidence": [
+    {
+     "locator": "jobs.native-program.steps[3].uses",
      "path": ".github/workflows/native-lex.yml"
     }
    ],
@@ -6754,6 +6844,24 @@
    "evidence": [
     {
      "locator": "jobs.native-lex.steps[2].uses",
+     "path": ".github/workflows/native-lex.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v0.16.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.16.1",
+   "evidence": [
+    {
+     "locator": "jobs.native-program.steps[2].uses",
      "path": ".github/workflows/native-lex.yml"
     }
    ],
@@ -8458,6 +8566,28 @@
   },
   {
    "condition": null,
+   "constraint": "2",
+   "evidence": [
+    {
+     "locator": "dependencies.data-encoding",
+     "path": "crates/xsh-net/Cargo.toml"
+    },
+    {
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/xsh-net:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.11.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/data-encoding@2.11.0#"
+  },
+  {
+   "condition": null,
    "constraint": "0.3",
    "evidence": [
     {
@@ -8465,7 +8595,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[1]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -8487,7 +8617,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[3]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -8502,6 +8632,28 @@
   },
   {
    "condition": null,
+   "constraint": "=0.10.0",
+   "evidence": [
+    {
+     "locator": "dependencies.h12tiny-core",
+     "path": "crates/xsh-net/Cargo.toml"
+    },
+    {
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/xsh-net:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.10.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/h12tiny-core@0.10.0#"
+  },
+  {
+   "condition": null,
    "constraint": "0.1",
    "evidence": [
     {
@@ -8509,7 +8661,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[5]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -8531,7 +8683,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[4]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -8553,7 +8705,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[6]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -8575,7 +8727,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[7]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -8597,7 +8749,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[8]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -8619,7 +8771,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[9]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -8641,7 +8793,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[10]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -8663,7 +8815,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[12]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -8685,7 +8837,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[13]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -8707,7 +8859,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[14]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -8729,7 +8881,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[15]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -8751,7 +8903,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[16]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[18]",
      "path": "Cargo.lock"
     }
    ],
@@ -8773,7 +8925,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[17]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[19]",
      "path": "Cargo.lock"
     }
    ],
@@ -8795,7 +8947,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[18]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[20]",
      "path": "Cargo.lock"
     }
    ],
@@ -8817,7 +8969,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[20]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[22]",
      "path": "Cargo.lock"
     }
    ],
@@ -8839,7 +8991,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[21]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[23]",
      "path": "Cargo.lock"
     }
    ],
@@ -8861,7 +9013,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[22]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[24]",
      "path": "Cargo.lock"
     }
    ],
@@ -8883,7 +9035,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[19]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[21]",
      "path": "Cargo.lock"
     }
    ],
@@ -8905,7 +9057,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[23]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[25]",
      "path": "Cargo.lock"
     }
    ],
@@ -8927,7 +9079,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[2]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -8949,7 +9101,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[11]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -8971,7 +9123,7 @@
      "path": "crates/xsh-net/Cargo.toml"
     },
     {
-     "locator": "package[name=xsh-net,version=0.0.1].dependencies[24]",
+     "locator": "package[name=xsh-net,version=0.0.1].dependencies[26]",
      "path": "Cargo.lock"
     }
    ],
@@ -21625,7 +21777,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "e85055f861fc9f12b76b33dcb96977bc8d780f5e",
+   "blob": "09909d6544a8f01659aed97517d2bd8c80dedecb",
    "path": ".github/workflows/native-lex.yml"
   },
   {
@@ -21645,7 +21797,7 @@
    "path": ".niceforge/toolchain"
   },
   {
-   "blob": "c6b94f2040103a3b35a2ab97a92d1aeff1fa68d5",
+   "blob": "9c523c4e397863d69a186530d7e64735602e5c5f",
    "path": "Cargo.lock"
   },
   {
@@ -21785,7 +21937,7 @@
    "path": "crates/xsh-fuzz/Cargo.toml"
   },
   {
-   "blob": "dff75c44ac5fe4c359682dbe3e95c3ec6e122084",
+   "blob": "497a36655cce6676e8596cd9c7b2e967039628cf",
    "path": "crates/xsh-net/Cargo.toml"
   },
   {
@@ -22201,7 +22353,7 @@
    "path": "third_party/regex-lite/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "5fbe6eec0f5179924b47d002d0dd587b815289873b882aa889ae8bc156903bd1",
+ "inputs_fingerprint": "c10ff90cffc4d55b165857cd3a39529610fff80d7da0ef7e1f1ca58583abacab",
  "instances": [
   {
    "commit": null,

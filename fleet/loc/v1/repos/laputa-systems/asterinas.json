@@ -1,8 +1,103 @@
 {
- "commit": "9d56b506638dc9e480ccc5a0f7bacdd8599552fa",
+ "commit": "9c4f3b373f50a6223c03491a3b8eca7e51e01da5",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Assembly":1914,"Bash":3981,"C":25300,"Dockerfile":309,"JSON":21,"Makefile":1157,"Markdown":10116,"Nix":1689,"Python":123,"Rust":170594,"TOML":1770,"YAML":1203},"commit":"c8935f97b1c857ebf2756467ae09b388a759baa1","date":"2026-09-01","error":null,"tree":"3be152d3b0958912a63517d6729ebe4f88dbecd3"},
+   {"code":{"Assembly":1914,"Bash":4016,"C":25300,"Dockerfile":310,"JSON":21,"Makefile":1158,"Markdown":10116,"Nix":1724,"Python":123,"Rust":170785,"TOML":1772,"YAML":1264},"commit":"29b0f4bcf111efb590ee14768c624ecf1e81bbd7","date":"2026-09-02","error":null,"tree":"d1261666ad0540beb65223b024cbf74ea179bf1d"},
+   {"code":{"Assembly":1914,"Bash":4023,"C":25300,"Dockerfile":310,"JSON":21,"Makefile":1158,"Markdown":10116,"Nix":1731,"Python":123,"Rust":170785,"TOML":1772,"YAML":1264},"commit":"e60087be133ce30657ca648415fa48f7d8d0c310","date":"2026-09-03","error":null,"tree":"594bbdeb746ddf3cd15cff278ac7587b53e14491"},
+   {"code":{"Assembly":1914,"Bash":4023,"C":25446,"Dockerfile":310,"JSON":21,"Makefile":1158,"Markdown":10116,"Nix":2019,"Python":123,"Rust":171403,"TOML":1772,"YAML":1264},"commit":"864b9138be22d5436ef30692c0b2e5d35dafaef4","date":"2026-09-04","error":null,"tree":"35a4e96f0194878e8e4b0a8361a705288cc8d0bb"},
+   {"code":{"Assembly":1914,"Bash":4023,"C":25446,"Dockerfile":310,"JSON":21,"Makefile":1158,"Markdown":10116,"Nix":2019,"Python":123,"Rust":171432,"TOML":1772,"YAML":1264},"commit":"2de6b07ee933a033081029f940f741bec678a3c2","date":"2026-09-05","error":null,"tree":"adfa30f575beba82deac18bf7830aee57b03e234"},
+   {"code":{"Assembly":1914,"Bash":4023,"C":25446,"Dockerfile":310,"JSON":21,"Makefile":1158,"Markdown":10116,"Nix":2019,"Python":123,"Rust":171432,"TOML":1772,"YAML":1264},"commit":"e60f6de4e991d3ad66fc61d0340a363a2096bd85","date":"2026-09-06","error":null,"tree":"5a0f03aea0196a789a45570334a5680ae76dffd1"},
+   {"code":{"Assembly":1914,"Bash":4026,"C":25446,"Dockerfile":310,"JSON":21,"Makefile":1158,"Markdown":10116,"Nix":2019,"Python":123,"Rust":172752,"TOML":1787,"YAML":1264},"commit":"1601bf53792fd81420a4f3c1da3119e84d5b36ef","date":"2026-09-08","error":null,"tree":"1fb45aa91cb1daed8004cfc6055b61df504f94a3"},
+   {"code":{"Assembly":2275,"Bash":4050,"C":25446,"Dockerfile":310,"JSON":21,"Makefile":1160,"Markdown":10119,"Nix":2021,"Python":123,"Rust":174324,"TOML":1796,"YAML":1264},"commit":"819d6628c882eab21b0074720b47af8ded042107","date":"2026-09-09","error":null,"tree":"3b87d7f22c95f2c6e7188e0324fadba80e7c32b9"},
+   {"code":{"Assembly":2275,"Bash":4050,"C":25446,"Dockerfile":310,"JSON":21,"Makefile":1160,"Markdown":10119,"Nix":2021,"Python":123,"Rust":174378,"TOML":1796,"YAML":1264},"commit":"414f27702dee7c2f25672295c7aa9b83f247877e","date":"2026-09-10","error":null,"tree":"583c85a00f43df76694b1e230ba6729c0dbadaa7"},
+   {"code":{"Assembly":2275,"Bash":4051,"C":25570,"Dockerfile":310,"JSON":21,"Makefile":1160,"Markdown":10119,"Nix":2021,"Python":123,"Rust":174801,"TOML":1796,"YAML":1264},"commit":"ee1e5d12aa4104d1d0a02dc42be56ee684935c14","date":"2026-09-11","error":null,"tree":"e4fee181952b2011519c91dd177a925d2ae1d46a"},
+   {"code":{"Assembly":2275,"Bash":4052,"C":25630,"Dockerfile":310,"JSON":21,"Makefile":1160,"Markdown":10119,"Nix":2021,"Python":123,"Rust":174829,"TOML":1796,"YAML":1264},"commit":"a5449e62b0a5a0affccb6087ea3543a2fdf66052","date":"2026-09-12","error":null,"tree":"fcfc7cb1d5cd3734f6878188286905093eff4edb"},
+   {"code":{"Assembly":2275,"Bash":4053,"C":25663,"Dockerfile":310,"JSON":21,"Makefile":1162,"Markdown":10119,"Nix":2021,"Python":123,"Rust":174836,"TOML":1796,"YAML":1264},"commit":"ab90d2941875c619a430fa6fa3b65df6d25e8bc7","date":"2026-09-15","error":null,"tree":"49bfdad736bd1977f7740545cd66a000bc54917f"},
+   {"code":{"Assembly":2275,"Bash":4053,"C":25695,"Dockerfile":310,"JSON":21,"Makefile":1162,"Markdown":10119,"Nix":2021,"Python":123,"Rust":174869,"TOML":1796,"YAML":1264},"commit":"d4b407ca87de203f79c27c9a83ada1d8223fe280","date":"2026-09-16","error":null,"tree":"2c46db1132de59746c14bc875e90c78c14901117"},
+   {"code":{"Assembly":2275,"Bash":4054,"C":25834,"Dockerfile":310,"JSON":21,"Makefile":1162,"Markdown":10119,"Nix":2021,"Python":123,"Rust":174907,"TOML":1796,"YAML":1264},"commit":"15c0fb29bd7ff585237c13ea16ea1aba2d7f8964","date":"2026-09-17","error":null,"tree":"a0b958b71f9240b5a61510dd8808cf79bfcc6375"},
+   {"code":{"Assembly":2310,"Bash":4053,"C":25834,"Dockerfile":310,"JSON":21,"Makefile":1166,"Markdown":10120,"Nix":2021,"Python":123,"Rust":175589,"TOML":1826,"YAML":1264},"commit":"1ccefe036e97eb5026683c30f1b9872bb47dfe19","date":"2026-09-18","error":null,"tree":"6461652ebac0d44990c8ce5159545be4dd0a6ccc"},
+   {"code":{"Assembly":2310,"Bash":4053,"C":25836,"Dockerfile":310,"JSON":21,"Makefile":1166,"Markdown":10120,"Nix":2021,"Python":123,"Rust":175609,"TOML":1826,"YAML":1264},"commit":"415851eb38dec4fd2674149a85ccd7ec1f81b77a","date":"2026-09-19","error":null,"tree":"3e626e94a53abf0f5f4d5b39bf764df9467b5a86"},
+   {"code":{"Assembly":2312,"Bash":4053,"C":25836,"Dockerfile":310,"JSON":21,"Makefile":1166,"Markdown":10120,"Nix":2021,"Python":123,"Rust":175612,"TOML":1826,"YAML":1264},"commit":"0fa78e6012c80acc8f03caf49f89e231a9c61cee","date":"2026-09-20","error":null,"tree":"ac9f45dee07e7dad8afa5266c2dafb07b235ac85"},
+   {"code":{"Assembly":2312,"Bash":4056,"C":26187,"Dockerfile":310,"JSON":21,"Makefile":1168,"Markdown":10120,"Nix":2021,"Python":123,"Rust":177480,"TOML":1866,"YAML":1264},"commit":"9f9f784e3e04b09468012e8b50b167f3e8c872b3","date":"2026-09-21","error":null,"tree":"f7977ee83a7bb041096d2b51ec556f6ad7daec17"},
+   {"code":{"Assembly":2312,"Bash":4056,"C":26187,"Dockerfile":310,"JSON":21,"Makefile":1168,"Markdown":10120,"Nix":2021,"Python":123,"Rust":177497,"TOML":1866,"YAML":1264},"commit":"c3fc8a5409ce337b3e0d6666b66462f8a8021cdc","date":"2026-09-22","error":null,"tree":"d1df3c34d2c4128695ef7722c8cdfaea97056cd1"},
+   {"code":{"Assembly":2322,"Bash":4084,"C":26228,"Dockerfile":310,"JSON":21,"Makefile":1170,"Markdown":10270,"Nix":2481,"Python":123,"Rust":177820,"TOML":1869,"YAML":1264},"commit":"ac790aa89b2f39e700d263882e1a1301e0a77a25","date":"2026-09-23","error":null,"tree":"92d2ccb1039e091124e264c436d128adb7d7b1c9"},
+   {"code":{"Assembly":2322,"Bash":4173,"C":26228,"Dockerfile":310,"JSON":21,"Makefile":1187,"Markdown":10291,"Nix":2481,"Python":123,"Rust":178690,"TOML":1872,"YAML":1264},"commit":"c27a1ab9b7108ea1a44e5090bc580a92405f787c","date":"2026-09-24","error":null,"tree":"790c8a871aff54cc2f396af2463752b50796a5ab"},
+   {"code":{"Assembly":2322,"Bash":4290,"C":27196,"Dockerfile":310,"JSON":21,"Makefile":1193,"Markdown":10285,"Nix":2482,"Python":123,"Rust":183684,"TOML":1872,"YAML":1264},"commit":"e01871f0c9fd73052a77cc3009c5d608861cff25","date":"2026-09-25","error":null,"tree":"919afe24668924cd343444d9be513b2593e8c5dc"},
+   {"code":{"Assembly":2337,"Bash":4290,"C":27202,"Dockerfile":312,"JSON":21,"Makefile":1205,"Markdown":10288,"Nix":2492,"Python":123,"Rust":183730,"TOML":1872,"YAML":1264},"commit":"3eb661e12ebd7989db6fce53ca91bbfe97edda23","date":"2026-09-27","error":null,"tree":"5450e440d77d861e2077b07474f39aab57c954e7"},
+   {"code":{"Assembly":2337,"Bash":4346,"C":27202,"Dockerfile":312,"JSON":21,"Makefile":1205,"Markdown":10288,"Nix":2492,"Python":123,"Rust":183730,"TOML":1872,"YAML":1388},"commit":"98e71727529efdbe87f35c20bcaceb0fc2e6e8f3","date":"2026-09-28","error":null,"tree":"22116681f8aca6ef0a90065d4701ba1d8d8e8f8c"},
+   {"code":{"Assembly":2337,"Bash":4375,"C":27202,"Dockerfile":312,"JSON":21,"Makefile":1205,"Markdown":10337,"Nix":2492,"Python":123,"Rust":183865,"TOML":1872,"YAML":1388},"commit":"be72e21f4a993e09064d6eff91147c47196e092d","date":"2026-09-29","error":null,"tree":"ce3bc603e3a77df13c95b828139393b55f9bcb9e"},
+   {"code":{"Assembly":2337,"Bash":4394,"C":27449,"Dockerfile":312,"JSON":21,"Makefile":1209,"Markdown":10458,"Nix":2510,"Python":123,"Rust":187754,"TOML":1892,"YAML":1388},"commit":"a5238eb6a965a4616ce07a48f5dfbc8042c4cd44","date":"2026-09-30","error":null,"tree":"ea7da2b20e1c7ce3e075f04a65fa94e79ec0cd58"},
+   {"code":{"Assembly":2337,"Bash":4394,"C":27449,"Dockerfile":312,"JSON":21,"Makefile":1209,"Markdown":10458,"Nix":2510,"Python":123,"Rust":188243,"TOML":1892,"YAML":1388},"commit":"577826860f5ebca1210fbe27d261b2327a0ae60f","date":"2026-10-02","error":null,"tree":"2e69e89e0bc60d88c205d4a0d17ad45556244585"},
+   {"code":{"Assembly":2337,"Bash":4426,"C":27521,"Dockerfile":312,"JSON":21,"Makefile":1209,"Markdown":10458,"Nix":2510,"Python":123,"Rust":188357,"TOML":1892,"YAML":1440},"commit":"0c60537098f4c2949ad2d382aaf499de72263d76","date":"2026-10-03","error":null,"tree":"4693fdec88cd7da14bed4f1541eba593f123059c"},
+   {"code":{"Assembly":2337,"Bash":4426,"C":27521,"Dockerfile":312,"JSON":21,"Makefile":1209,"Markdown":10463,"Nix":2510,"Python":123,"Rust":189141,"TOML":1899,"YAML":1440},"commit":"73ef2b9b5fd7b1a8d9583525d8824ef31985e179","date":"2026-10-05","error":null,"tree":"2cd87281834610abf4fa92a69e0cf46793d314d0"},
+   {"code":{"Assembly":2337,"Bash":4426,"C":27521,"Dockerfile":312,"JSON":21,"Makefile":1209,"Markdown":10463,"Nix":2510,"Python":123,"Rust":189226,"TOML":1899,"YAML":1440},"commit":"3d85cb44263808723ee46c5dbbd06b330a2b3204","date":"2026-10-06","error":null,"tree":"e6b9791314fda7c3befcf7e405dbd0b210d85026"},
+   {"code":{"Assembly":2337,"Bash":4426,"C":27521,"Dockerfile":312,"JSON":21,"Makefile":1210,"Markdown":10463,"Nix":2509,"Python":123,"Rust":189336,"TOML":1902,"YAML":1440},"commit":"c4c0d992bd0fc93fa4558ca63fa7a2937b5c87ff","date":"2026-10-08","error":null,"tree":"eabb189542eed2a58c76a813a7ff1b0880b343d5"},
+   {"code":{"Assembly":2337,"Bash":4504,"C":27819,"Dockerfile":312,"JSON":21,"Makefile":1211,"Markdown":10463,"Nix":2511,"Python":123,"Rust":191917,"TOML":1904,"YAML":1428},"commit":"d3f5595ca213feb9c7fa3005976de7bd9b518da6","date":"2026-10-09","error":null,"tree":"4774f9c2b5a95cca77eefa49433a8cfa3a584062"},
+   {"code":{"Assembly":2337,"Bash":4504,"C":27819,"Dockerfile":312,"JSON":21,"Makefile":1211,"Markdown":10460,"Nix":2511,"Python":123,"Rust":191917,"TOML":1904,"YAML":1428},"commit":"7cf6fb02d097d0c9c9b1969d51fb112e2e060b1d","date":"2026-10-10","error":null,"tree":"150b7ba63c282024e3b9b554c8c4ac4d280a79a9"},
+   {"code":{"Assembly":2435,"Bash":4592,"C":27819,"Dockerfile":312,"JSON":21,"Makefile":1214,"Markdown":10605,"Nix":2539,"Python":123,"Rust":193849,"TOML":1933,"YAML":1428},"commit":"3a670449aa1ef6933c34c74b47eb4551c7aa5126","date":"2026-10-11","error":null,"tree":"d53ce0ceccce930dab38d2595a09f714472a5aeb"},
+   {"code":{"Assembly":2435,"Bash":4592,"C":27819,"Dockerfile":312,"JSON":21,"Makefile":1214,"Markdown":10605,"Nix":2539,"Python":123,"Rust":193909,"TOML":1933,"YAML":1428},"commit":"af0b77c8f11db24ba59b8d2cf29a189281b8e270","date":"2026-10-12","error":null,"tree":"e7fd2be31b88fcb6bf4710c021222e5293f14a08"},
+   {"code":{"Assembly":2435,"Bash":4598,"C":27819,"Dockerfile":312,"JSON":21,"Makefile":1214,"Markdown":10606,"Nix":2542,"Python":123,"Rust":193893,"TOML":1933,"YAML":1428},"commit":"c383128dd8d5c4f7b6fc4fce41136e1f01583397","date":"2026-10-13","error":null,"tree":"3802fbf3a1179fa0feb92e76b357457cb3a5b38c"},
+   {"code":{"Assembly":2435,"Bash":4599,"C":27878,"Dockerfile":312,"JSON":21,"Makefile":1214,"Markdown":10606,"Nix":2542,"Python":123,"Rust":193895,"TOML":1933,"YAML":1428},"commit":"745ebe54e63c35c8b8c49971b581e62e5d5ed569","date":"2026-10-14","error":null,"tree":"363d2c2175129209a17e12741bb1ddf4154235b2"},
+   {"code":{"Assembly":2435,"Bash":4600,"C":28001,"Dockerfile":312,"JSON":21,"Makefile":1214,"Markdown":10606,"Nix":2542,"Python":123,"Rust":193918,"TOML":1933,"YAML":1428},"commit":"01acaa7eeed755a32fc658e7d732b080061b4872","date":"2026-10-15","error":null,"tree":"ce5d4762108ab18b894b596f4fc06f0955312b45"},
+   {"code":{"Assembly":2435,"Bash":4600,"C":28001,"Dockerfile":312,"JSON":21,"Makefile":1214,"Markdown":10606,"Nix":2542,"Python":123,"Rust":193957,"TOML":1933,"YAML":1428},"commit":"26cb04660e20053b7fb7a91cfd7ffd21b372839f","date":"2026-10-17","error":null,"tree":"d3d3f4348e4b0bf70eed4877f047ce1a2abc232e"},
+   {"code":{"Assembly":2435,"Bash":4600,"C":28001,"Dockerfile":312,"JSON":21,"Makefile":1214,"Markdown":10606,"Nix":2542,"Python":123,"Rust":193989,"TOML":1933,"YAML":1428},"commit":"586d02fb8fea5e5a78680e46e3cb6a4611c4f4b3","date":"2026-10-20","error":null,"tree":"0ca2587c40c198685b779e8d21c4750a10d3b7f6"},
+   {"code":{"Assembly":2435,"Bash":4601,"C":28114,"Dockerfile":312,"JSON":21,"Makefile":1214,"Markdown":10606,"Nix":2542,"Python":123,"Rust":194028,"TOML":1933,"YAML":1428},"commit":"00a4842d976db6723b8224be2e57ac8105f13ee2","date":"2026-10-21","error":null,"tree":"290a566958a15c82819c45ce5f5fd650b3d0b264"},
+   {"code":{"Assembly":2435,"Bash":4601,"C":28114,"Dockerfile":312,"JSON":21,"Makefile":1216,"Markdown":10606,"Nix":2542,"Python":123,"Rust":194029,"TOML":1933,"YAML":1428},"commit":"f40d6222dc140cc278bd110757b52f3f0fb496aa","date":"2026-10-22","error":null,"tree":"72980425c4238666dd0f89656a32e1e35af376b4"},
+   {"code":{"Assembly":2435,"Bash":4602,"C":28131,"Dockerfile":312,"JSON":21,"Makefile":1216,"Markdown":10606,"Nix":2542,"Python":123,"Rust":194038,"TOML":1933,"YAML":1428},"commit":"b6c7d55ce6552b4aa85d0b6d866f50cb9ce62600","date":"2026-10-23","error":null,"tree":"28e8f7b5e4623c7987b203e62d280c5e56ddf6a8"},
+   {"code":{"Assembly":2435,"Bash":4602,"C":28131,"Dockerfile":312,"JSON":21,"Makefile":1216,"Markdown":10606,"Nix":2542,"Python":123,"Rust":194039,"TOML":1933,"YAML":1428},"commit":"ceb65e3f850096d30283137845ac01ad51dfcdaf","date":"2026-10-24","error":null,"tree":"11d2f94d4a89b6a8c3e37dc0496575766f34b016"},
+   {"code":{"Assembly":2435,"Bash":4603,"C":28265,"Dockerfile":312,"JSON":21,"Makefile":1216,"Markdown":10606,"Nix":2542,"Python":123,"Rust":194026,"TOML":1933,"YAML":1428},"commit":"3ed4fc4374065dbee49a6c93f96703d1a3e9aad2","date":"2026-10-27","error":null,"tree":"7ab4c2f55f2ec74a0cfb394bee17150cf91025a9"},
+   {"code":{"Assembly":2435,"Bash":4604,"C":28309,"Dockerfile":312,"JSON":21,"Makefile":1216,"Markdown":10606,"Nix":2542,"Python":123,"Rust":194053,"TOML":1933,"YAML":1428},"commit":"5a55fa2264a589c115f39b1dafc402c49e26090a","date":"2026-10-28","error":null,"tree":"c2a229c62e6570c1716ae1c4d8fca5c97e833606"},
+   {"code":{"Assembly":2435,"Bash":4605,"C":28345,"Dockerfile":312,"JSON":21,"Makefile":1218,"Markdown":10606,"Nix":2542,"Python":123,"Rust":194239,"TOML":1935,"YAML":1428},"commit":"e0d8b839f95f608c8a7e9c8942e01614a3b3b260","date":"2026-10-29","error":null,"tree":"df973fadc2a8958c32ec0a522aa0db1803ac179a"},
+   {"code":{"Assembly":2435,"Bash":4606,"C":28579,"Dockerfile":312,"JSON":21,"Makefile":1218,"Markdown":10606,"Nix":2542,"Python":123,"Rust":194253,"TOML":1935,"YAML":1428},"commit":"986c709158bfdc7bce535f0d03a5d93f7465dfe6","date":"2026-10-30","error":null,"tree":"dbc119fbbfc26b17cffc9bccf968341c35e94553"},
+   {"code":{"Assembly":2435,"Bash":4606,"C":28579,"Dockerfile":312,"JSON":21,"Makefile":1218,"Markdown":10606,"Nix":2542,"Python":123,"Rust":194136,"TOML":1934,"YAML":1428},"commit":"7861bff17133b941cf89329917033541d14813ab","date":"2026-10-31","error":null,"tree":"4db3bf4c22bfaddca60a7b417636fbc213eee390"},
+   {"code":{"Assembly":2476,"Bash":4606,"C":28579,"Dockerfile":325,"JSON":21,"Makefile":1218,"Markdown":10616,"Nix":2546,"Python":123,"Rust":194153,"TOML":1934,"YAML":1428},"commit":"5fa2457fa8ffb20d4ac16accfeea0e6278b596a5","date":"2026-11-03","error":null,"tree":"65f0dcc6afdfda15a478e5adef71df240e84667f"},
+   {"code":{"Assembly":2476,"Bash":4758,"C":29199,"Dockerfile":325,"JSON":21,"Makefile":1237,"Markdown":10740,"Nix":2629,"Python":123,"Rust":194482,"TOML":1934,"YAML":1428},"commit":"2ea21cd392606e83760d470b5ed04ea136312f8d","date":"2026-11-04","error":null,"tree":"3596c80246f63d684a0b946bca2ca44eff7f7617"},
+   {"code":{"Assembly":2476,"Bash":4758,"C":29199,"Dockerfile":326,"JSON":21,"Makefile":1248,"Markdown":10740,"Nix":2629,"Python":123,"Rust":194481,"TOML":1934,"YAML":1428},"commit":"925f829a3e64bd91bd9b48435b81173dfbc2860c","date":"2026-11-05","error":null,"tree":"f692647d4ef0407cf534d82f5b1c0bcdcc13d24b"},
+   {"code":{"Assembly":2476,"Bash":4759,"C":29337,"Dockerfile":326,"JSON":21,"Makefile":1248,"Markdown":10738,"Nix":2629,"Python":123,"Rust":194530,"TOML":1934,"YAML":1428},"commit":"6ea3fd644298cd4827f2c9f9c3018138bf9c03fa","date":"2026-11-06","error":null,"tree":"2f4a7ab43cfa14b02c9a0ab110dfb9be7f27e6d0"},
+   {"code":{"Assembly":2476,"Bash":4760,"C":29605,"Dockerfile":326,"JSON":21,"Makefile":1248,"Markdown":10738,"Nix":2629,"Python":123,"Rust":194586,"TOML":1934,"YAML":1428},"commit":"dc583d659489f7e195779bfa6d3e845ea6ea0782","date":"2026-11-07","error":null,"tree":"789d165074979229cca4a37c8c77debe841cb573"},
+   {"code":{"Assembly":2476,"Bash":4760,"C":29605,"Dockerfile":326,"JSON":21,"Makefile":1248,"Markdown":10738,"Nix":2629,"Python":123,"Rust":194586,"TOML":1934,"YAML":1428},"commit":"acf7dcf5ebe6289b6d45554d370aa3ace7fbf4ca","date":"2026-11-10","error":null,"tree":"42d73583e3df5d1147b3bfea1871f4debf8cc61a"},
+   {"code":{"Assembly":2476,"Bash":4761,"C":29627,"Dockerfile":326,"JSON":21,"Makefile":1248,"Markdown":10738,"Nix":2629,"Python":123,"Rust":194608,"TOML":1934,"YAML":1428},"commit":"6da091ce419013c8cb0a982c992de274e3e26132","date":"2026-11-11","error":null,"tree":"57fdee1c7b5c258f36e225a3f48f4de0a2bc8e4f"},
+   {"code":{"Assembly":2476,"Bash":4761,"C":29627,"Dockerfile":326,"JSON":21,"Makefile":1248,"Markdown":10738,"Nix":2629,"Python":123,"Rust":194616,"TOML":1934,"YAML":1428},"commit":"37a5972d141a6799d80b23ceeaa8d2e6bcae883f","date":"2026-11-12","error":null,"tree":"5e71cb96e3467e7838cd84fac667ad49154260e6"},
+   {"code":{"Assembly":2476,"Bash":4761,"C":29726,"Dockerfile":326,"JSON":21,"Makefile":1248,"Markdown":10738,"Nix":2629,"Python":123,"Rust":194703,"TOML":1934,"YAML":1428},"commit":"831edaa368c3a766ad581138750174cfc783525d","date":"2026-11-13","error":null,"tree":"cfbd99afa1613d774a595f60c1cdedc0991f9333"},
+   {"code":{"Assembly":2476,"Bash":4762,"C":29803,"Dockerfile":326,"JSON":21,"Makefile":1248,"Markdown":10738,"Nix":2629,"Python":123,"Rust":194741,"TOML":1934,"YAML":1428},"commit":"a0de2258c56b03ba1a6aa417a05f10bdc0f54ff4","date":"2026-11-14","error":null,"tree":"01aeda8aca184b994e947ab63edbc71b9605c0c4"},
+   {"code":{"Assembly":2476,"Bash":4762,"C":29803,"Dockerfile":326,"JSON":21,"Makefile":1248,"Markdown":10738,"Nix":2629,"Python":123,"Rust":194739,"TOML":1934,"YAML":1428},"commit":"32ba2886a57c12401e53e11b37b6d7c4e9d87cbf","date":"2026-11-17","error":null,"tree":"ef561d0ce61ee710757dc55e4d98091e71572d69"},
+   {"code":{"Assembly":2476,"Bash":4762,"C":29910,"Dockerfile":299,"JSON":21,"Makefile":1249,"Markdown":10731,"Nix":2770,"Python":123,"Rust":194795,"TOML":1934,"YAML":1428},"commit":"e87d8425f987820431bd35068ef2d4489bdcc735","date":"2026-11-18","error":null,"tree":"c5b5cf60ffa511fb0f82de78eadcdfd453c5e4e6"},
+   {"code":{"Assembly":2476,"Bash":4774,"C":30396,"Dockerfile":299,"JSON":21,"Makefile":1259,"Markdown":10770,"Nix":2770,"Python":123,"Rust":195394,"TOML":1936,"YAML":1428},"commit":"019cad00b389553013a0bcb304608874bc3831a0","date":"2026-11-19","error":null,"tree":"b076b8db2b3f35e991a4df54c100a2a2995a3af6"},
+   {"code":{"Assembly":2476,"Bash":4782,"C":30887,"Dockerfile":299,"JSON":21,"Makefile":1263,"Markdown":10770,"Nix":2770,"Python":123,"Rust":195663,"TOML":1937,"YAML":1428},"commit":"7fecb4ffabc72d0767277a9ffb66168bc512034c","date":"2026-11-20","error":null,"tree":"087bf7022145b08df24ba3559ccb51ae6c9cca3c"},
+   {"code":{"Assembly":2476,"Bash":4784,"C":31326,"Dockerfile":299,"JSON":21,"Makefile":1264,"Markdown":10828,"Nix":2770,"Python":123,"Rust":196118,"TOML":1937,"YAML":1428},"commit":"12374d1337d21f2d0dbe39c5cab340b41c58e553","date":"2026-11-21","error":null,"tree":"2ff21b506ddb871af29c15fa72d09f2a7073891d"},
+   {"code":{"Assembly":2476,"Bash":4784,"C":31161,"Dockerfile":299,"JSON":21,"Makefile":1264,"Markdown":10848,"Nix":2770,"Python":123,"Rust":196164,"TOML":1937,"YAML":1428},"commit":"5dd4a20aebef41db0ba441d4ac42ea2b0a31e625","date":"2026-11-24","error":null,"tree":"ddbd7759d44e99f82cb26044b8f9f6097170588b"},
+   {"code":{"Assembly":2476,"Bash":4784,"C":31195,"Dockerfile":310,"JSON":21,"Makefile":1264,"Markdown":10851,"Nix":2837,"Python":123,"Rust":196371,"TOML":1937,"YAML":1428},"commit":"879e2c51cc3e8776b9b385645c6b0bbe45b7dbd5","date":"2026-11-25","error":null,"tree":"cf4807d66a66c2e43c7ac132c3770efb794c44ce"},
+   {"code":{"Assembly":2476,"Bash":6184,"C":51255,"Dockerfile":308,"JSON":21,"Makefile":1308,"Markdown":11794,"Nix":2837,"Python":193,"Rust":255627,"TOML":2211,"YAML":1428},"commit":"62409f2c584a04acd9566303e2e7a419dc60387f","date":"2026-11-26","error":null,"tree":"59db86425738d14f7ea95ab5e6665308532e6e81"},
+   {"code":{"Assembly":2476,"Bash":6200,"C":54600,"Dockerfile":308,"JSON":41151,"Makefile":1334,"Markdown":12195,"Nix":2882,"Python":7102,"Rust":258394,"TOML":2211,"YAML":1428},"commit":"7cab273d657483afa8235c85bff02af0fdc97b20","date":"2026-11-27","error":null,"tree":"9a3c97f7fc772687e6e5ec36e17ae3f8d0c871be"},
+   {"code":{"Assembly":2476,"Bash":6200,"C":55039,"Dockerfile":308,"JSON":43646,"Makefile":1334,"Markdown":12203,"Nix":2882,"Python":7595,"Rust":260953,"TOML":2221,"YAML":1428},"commit":"15c3335c8c28ddf920a65aa37d9917c276dc79cb","date":"2026-11-28","error":null,"tree":"46826defc52fbaefc8b85fcf7d963f45455c0395"},
+   {"code":{"Assembly":2516,"Bash":6367,"C":56305,"Dockerfile":308,"JSON":47348,"Makefile":1334,"Markdown":12817,"Nix":2890,"Python":8220,"Rust":265036,"TOML":2223,"YAML":1428},"commit":"46e74e571c82ab0adb1aa8ace49b19f502cad8d4","date":"2026-11-29","error":null,"tree":"bf941397f263add558e5c8f2308d085ad780c9af"},
+   {"code":{"Assembly":2516,"Bash":6382,"C":56839,"Dockerfile":308,"JSON":51938,"Makefile":1334,"Markdown":12797,"Nix":2894,"Python":8544,"Rust":268607,"TOML":2234,"YAML":1428},"commit":"ba503afb9b5ddb7f18b028c503fb8623b0ab6d27","date":"2026-11-30","error":null,"tree":"8f4d26aede4536c856e7cfbef622773c0c82ab8d"},
+   {"code":{"Assembly":2789,"Bash":6384,"C":57024,"Dockerfile":308,"JSON":51938,"Makefile":1336,"Markdown":12854,"Nix":2894,"Python":8544,"Rust":272736,"TOML":2284,"YAML":1428},"commit":"f6e22684b132cf4af3e468c8a5e9821682f941b9","date":"2026-12-01","error":null,"tree":"57f9c4adf0fd954f71d13db134c592d9a3e52c0b"},
+   {"code":{"Assembly":2789,"Bash":6395,"C":57024,"Dockerfile":308,"JSON":51938,"Makefile":1336,"Markdown":12854,"Nix":2894,"Python":8544,"Rust":272758,"TOML":2284,"YAML":1428},"commit":"6021e22da30ffa8e9c81b848fb65040489395e99","date":"2026-12-02","error":null,"tree":"1419fd6c80bc6150d0ecdc2b5c7163d397e5f04d"},
+   {"code":{"Assembly":2789,"Bash":6595,"C":64864,"Dockerfile":331,"JSON":65740,"Makefile":1339,"Markdown":12846,"Nix":3000,"Python":11336,"Rust":277563,"TOML":2284,"YAML":1428},"commit":"d8472338335a6aad0d5a86f106b25d2c910f11ce","date":"2026-12-03","error":null,"tree":"f96c9aed1223fcad6bb887c420fa3c50db650a37"},
+   {"code":{"Assembly":2789,"Bash":6636,"C":67711,"Dockerfile":331,"JSON":70438,"Makefile":1339,"Markdown":13109,"Nix":3000,"Python":12845,"Rust":283565,"TOML":2277,"YAML":1428},"commit":"fa31208da79fbcbd4b835918e6a98c3e4d7bd97b","date":"2026-12-04","error":null,"tree":"d48f15a3afb46bcf572fcd8be94364fd62b7ea3f"},
+   {"code":{"Assembly":2789,"Bash":6636,"C":67711,"Dockerfile":333,"JSON":70438,"Makefile":1339,"Markdown":13111,"Nix":3000,"Python":12845,"Rust":283565,"TOML":2277,"YAML":1428},"commit":"c74ac0110bc688f7dbc56bae36438f1e1a4dd766","date":"2026-12-05","error":null,"tree":"250f3239f1f484c8e46fa584d7f2c5b7245fb8f1"},
+   {"code":{"Assembly":2789,"Bash":6901,"C":67752,"Dockerfile":330,"JSON":70438,"Makefile":1339,"Markdown":13111,"Nix":2997,"Python":12845,"Rust":283565,"TOML":2277,"YAML":1428},"commit":"c7f79f51a78430d5de9182694002505afebfe7a3","date":"2026-12-06","error":null,"tree":"49e1732e3c81f6843941d1f76181c767eaa4c0dc"},
+   {"code":{"Assembly":2789,"Bash":6901,"C":67752,"Dockerfile":337,"JSON":70438,"Makefile":1339,"Markdown":13111,"Nix":2997,"Python":12845,"Rust":283565,"TOML":2277,"YAML":1428},"commit":"a86441ea6a4a58c3335838e3ad28ded3c7c3ead1","date":"2026-12-07","error":null,"tree":"093341ba78d7d4dcf252fdcaf283fc334389fca1"},
+   {"code":{"Assembly":2789,"Bash":6901,"C":67752,"Dockerfile":336,"JSON":70438,"Makefile":1339,"Markdown":13357,"Nix":2997,"Python":13455,"Rust":283565,"TOML":2277,"YAML":1428},"commit":"5f9675825ae3eec64f5edc57e85587bf2babf2bc","date":"2026-12-13","error":null,"tree":"63905d1fcd5385d5005a5d9691b53ff0fd8522b2"},
+   {"code":{"Assembly":2789,"Bash":6901,"C":67752,"Dockerfile":336,"JSON":70438,"Makefile":1339,"Markdown":13554,"Nix":2997,"Python":13455,"Rust":283565,"TOML":2277,"YAML":1428},"commit":"0420f7b11ebba48526fb98c9d76ced697f9dc683","date":"2026-12-14","error":null,"tree":"c88c84abee1ace56200a332d9b2a1410aae9eafe"},
+   {"code":{"Assembly":2789,"Bash":6902,"C":67801,"Dockerfile":336,"JSON":70438,"Makefile":1339,"Markdown":13573,"Nix":2997,"Python":13455,"Rust":283620,"TOML":2277,"YAML":1428},"commit":"72f43b169ffdd2fd41f473733939e52b0b8b45cd","date":"2026-12-15","error":null,"tree":"e0f482eac20ae50d2eb6437ee22c3d120110ac9b"},
+   {"code":{"Assembly":2789,"Bash":6902,"C":68094,"Dockerfile":336,"JSON":72619,"Makefile":1339,"Markdown":13582,"Nix":2997,"Python":13733,"Rust":284540,"TOML":2279,"YAML":1428},"commit":"bbb49771cad62634020a223fddca629741a5388e","date":"2026-12-16","error":null,"tree":"996dd76fecb36b3dbda77b952345e63bce17bfff"},
+   {"code":{"Assembly":2789,"Bash":6902,"C":68094,"Dockerfile":336,"JSON":72619,"Makefile":1339,"Markdown":13582,"Nix":2997,"Python":13779,"Rust":284540,"TOML":2279,"YAML":1428},"commit":"5c35fa56ec8e1427dbfcddb32c2acf0f07243fc5","date":"2026-12-17","error":null,"tree":"44f68468d37b5de66e72e2a73f9f979f88cb25c2"},
+   {"code":{"Assembly":2789,"Bash":6902,"C":68094,"Dockerfile":336,"JSON":72619,"Makefile":1339,"Markdown":13582,"Nix":2997,"Python":13785,"Rust":284527,"TOML":2279,"YAML":1428},"commit":"d7237b01bc8532d2c4c003c2c8697563a1b18a45","date":"2026-12-18","error":null,"tree":"710094c37abe4e27c694ea8c5304105fd8c851aa"},
+   {"code":{"Assembly":2789,"Bash":6902,"C":68094,"Dockerfile":336,"JSON":72619,"Makefile":1339,"Markdown":13593,"Nix":2997,"Python":13785,"Rust":284527,"TOML":2279,"YAML":1428},"commit":"2cc8d7f9df1a9783b630b323fd75f6a851eac749","date":"2026-12-21","error":null,"tree":"126956180ce3153196def1fca79d2ad1e1ff7a25"},
+   {"code":{"Assembly":2789,"Bash":6902,"C":68094,"Dockerfile":336,"JSON":72619,"Makefile":1339,"Markdown":13593,"Nix":2997,"Python":13785,"Rust":284527,"TOML":2279,"YAML":1428},"commit":"9edab900d91b4d4274e23364a25128bffc0a917b","date":"2026-12-22","error":null,"tree":"5ccd8f078e7cebc5ca9cac0ffd6c05d6c6d1f17a"},
+   {"code":{"Assembly":2789,"Bash":6904,"C":68394,"Dockerfile":336,"JSON":72619,"Makefile":1339,"Markdown":13611,"Nix":2997,"Python":13785,"Rust":285379,"TOML":2279,"YAML":1428},"commit":"861112036a26fb172405bf2949463d376cd3d66a","date":"2026-12-24","error":null,"tree":"56baa18fb17d891c2e9dc1034e595a7f6551a82f"},
+   {"code":{"Assembly":2789,"Bash":6915,"C":69194,"Dockerfile":336,"JSON":72619,"Makefile":1341,"Markdown":13611,"Nix":2997,"Python":13785,"Rust":286419,"TOML":2279,"YAML":1428},"commit":"078f7067bcdb772971f9e9490e44b320e0a71b39","date":"2026-12-25","error":null,"tree":"ed4aa38ae3cc3ee556758f62e0899228795373c8"},
+   {"code":{"Assembly":2789,"Bash":6929,"C":69194,"Dockerfile":336,"JSON":72619,"Makefile":1343,"Markdown":13611,"Nix":2997,"Python":13785,"Rust":286419,"TOML":2279,"YAML":1428},"commit":"9b844ee3fec159b4c610b52da355ace62249bc5d","date":"2026-12-26","error":null,"tree":"813efd0a1dfdb712961cc7bdcc8a8372b35cb3b0"},
+   {"code":{"Assembly":2789,"Bash":6929,"C":69194,"Dockerfile":336,"JSON":72619,"Makefile":1343,"Markdown":13611,"Nix":2997,"Python":13785,"Rust":286419,"TOML":2279,"YAML":1428},"commit":"9c4f3b373f50a6223c03491a3b8eca7e51e01da5","date":"2026-12-27","error":null,"tree":"1be00bbb79ce5cc550cfcab9eb80c3e3b160d9d1"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 13314115,
@@ -42,138 +137,6 @@
    },
    {
     "bytes": 900967,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 287,
-       "code": 862,
-       "comment": 490,
-       "shebang": 0,
-       "total": 1639
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 131,
-       "code": 584,
-       "comment": 337,
-       "shebang": 0,
-       "total": 1052
-      },
-      "name": "Rust"
-     },
-     {
-      "lines": {
-       "blank": 6,
-       "code": 179,
-       "comment": 8,
-       "shebang": 0,
-       "total": 193
-      },
-      "name": "Nix"
-     },
-     {
-      "lines": {
-       "blank": 8,
-       "code": 151,
-       "comment": 22,
-       "shebang": 0,
-       "total": 181
-      },
-      "name": "C"
-     },
-     {
-      "lines": {
-       "blank": 6,
-       "code": 88,
-       "comment": 8,
-       "shebang": 0,
-       "total": 102
-      },
-      "name": "TOML"
-     },
-     {
-      "lines": {
-       "blank": 9,
-       "code": 56,
-       "comment": 3,
-       "shebang": 0,
-       "total": 68
-      },
-      "name": "YAML"
-     },
-     {
-      "lines": {
-       "blank": 7,
-       "code": 43,
-       "comment": 0,
-       "shebang": 0,
-       "total": 50
-      },
-      "name": "Mermaid"
-     },
-     {
-      "lines": {
-       "blank": 4,
-       "code": 29,
-       "comment": 4,
-       "shebang": 0,
-       "total": 37
-      },
-      "name": "Assembly"
-     },
-     {
-      "lines": {
-       "blank": 4,
-       "code": 19,
-       "comment": 0,
-       "shebang": 0,
-       "total": 23
-      },
-      "name": "Markdown"
-     },
-     {
-      "lines": {
-       "blank": 1,
-       "code": 17,
-       "comment": 0,
-       "shebang": 0,
-       "total": 18
-      },
-      "name": "Ignore"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 12,
-       "comment": 0,
-       "shebang": 0,
-       "total": 12
-      },
-      "name": "JSON"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 8,
-       "comment": 1,
-       "shebang": 0,
-       "total": 9
-      },
-      "name": "JSONC"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 2,
-       "comment": 0,
-       "shebang": 0,
-       "total": 2
-      },
-      "name": "Python"
-     }
-    ],
     "file_count": 166,
     "lines": {
      "blank": 4605,
@@ -284,7 +247,6 @@
   "paths": [
    "laputa-systems/asterinas"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 20451124,
    "file_count": 3435,
@@ -297,7 +259,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/asterinas",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

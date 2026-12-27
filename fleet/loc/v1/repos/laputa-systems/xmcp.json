@@ -1,8 +1,20 @@
 {
- "commit": "3f73b4016fbf8e07c7d849ed129f09bc4e0287f5",
+ "commit": "d8862cefb852658ab2a54bbebf28e23bf3c99ed4",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":43,"INI":10,"JSON":74,"JavaScript":565,"Markdown":328,"TOML":33,"XSH":5784,"YAML":2},"commit":"16e8ce662edde00d8f45220e3a7e473571b67676","date":"2026-12-21","error":null,"tree":"c639eb9c3a7094151f68bdad7d4629dede581132"},
+   {"code":{"Bash":43,"INI":10,"JSON":74,"JavaScript":580,"Markdown":559,"TOML":33,"XSH":6145,"YAML":2},"commit":"5c5d957d2ab9f1785d6779a0c2952e0e272a6d1a","date":"2026-12-22","error":null,"tree":"29c17aadb410ccfe56eba3652effb4285c4b21a2"},
+   {"code":{"Bash":43,"INI":10,"JSON":74,"JavaScript":580,"Markdown":583,"TOML":33,"XSH":6145,"YAML":2},"commit":"6be309a8a982a34c8189048f75d08f9aabbf8d35","date":"2026-12-23","error":null,"tree":"d11bf5950f4d47903e7526b0c0e52f3465553e69"},
+   {"code":{"Bash":43,"INI":10,"JSON":74,"JavaScript":580,"Markdown":594,"TOML":33,"XSH":6145,"YAML":2},"commit":"48a29951de1f03816f784ca4160f6cffb589a046","date":"2026-12-24","error":null,"tree":"bca5f06f80b697e40c6bea74f978c2ab430b6e47"},
+   {"code":{"Bash":43,"INI":10,"JSON":74,"JavaScript":580,"Markdown":588,"TOML":28,"XSH":6145,"YAML":2},"commit":"ca8ea90dedc57524ec0ad844760a19be71d34b5a","date":"2026-12-25","error":null,"tree":"ab37c0074e0f6b8a11d7d4ec3ecdd4b31f45211c"},
+   {"code":{"Bash":43,"INI":10,"JSON":74,"JavaScript":580,"Markdown":588,"TOML":28,"XSH":6145,"YAML":2},"commit":"4a94fb8fba1ba943d0dd955c3d696d4a2490d46a","date":"2026-12-26","error":null,"tree":"8bd8433bf2d3ac6408fae6765b2eb2793383faa0"},
+   {"code":{"Bash":43,"INI":10,"JSON":74,"JavaScript":580,"Markdown":588,"TOML":28,"XSH":6191,"YAML":2},"commit":"94f754915feb0611460be526eb010723b126e58c","date":"2026-12-27","error":null,"tree":"ee0c224f765b94b3e95f0a2cdad860902b34b964"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 269484,
@@ -18,28 +30,6 @@
    },
    {
     "bytes": 43517,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 6,
-       "code": 30,
-       "comment": 0,
-       "shebang": 0,
-       "total": 36
-      },
-      "name": "XSH"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 16,
-       "comment": 0,
-       "shebang": 0,
-       "total": 16
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 6,
     "lines": {
      "blank": 153,
@@ -126,7 +116,6 @@
   "paths": [
    "laputa-systems/xmcp"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 347297,
    "file_count": 62,
@@ -139,7 +128,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/xmcp",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

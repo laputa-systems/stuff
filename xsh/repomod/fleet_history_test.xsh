@@ -1,4 +1,5 @@
 ##! Progress compares the same repositories by the same method and dates changes by their commit.
+use dependency_loc_view as loc
 use fleet.intent
 use fleet_evidence as evidence
 use fleet_history as history
@@ -127,4 +128,44 @@ disposition = "paused"
   assert moved.detail == "after a repository not shown" and moved.source == "(source not shown)"
   assert [row.label for row in rows if row.change == .Evidenced] == ["implemented"]
   assert [row.label for row in rows if row.change == .Recorded] == ["paused"]
+}
+
+pure xsh(code: Int) -> List[loc.Language] {
+  [
+    {name: "XSH", files: 1, code, comment: 0, blank: 0, shebang: 0},
+    {name: "Rust", files: 1, code: 100, comment: 0, blank: 0, shebang: 0},
+    {name: "JSON", files: 1, code: 9000, comment: 0, blank: 0, shebang: 0},
+  ]
+}
+
+pure sized(name: Str, state: loc.BaselineState, date = "2026-09-01") -> loc.Repository {
+  let sizes: Map[Str, Int] = {XSH: 10, Rust: 100, JSON: 9000}
+  let code = if state == .Counted { sizes } else { null }
+  let steps: List[loc.Step] = if state == .Absent { [] } else { [{date, code}] }
+  loc.Repository(
+    name:,
+    commit: null,
+    state: .Complete,
+    languages: xsh(30),
+    error: null,
+    history: loc.History(since: date, steps:),
+  )
+}
+
+test code_size_pairs_repositories_counted_at_both_dates {
+  let state: loc.SnapshotState = .Failed
+  let failed = {...sized("failed", .Counted), state}
+  let rows = [
+    sized("a", .Counted),
+    sized("b", .Counted),
+    sized("new", .Absent),
+    sized("lost", .Unknown),
+    sized("stale", .Counted, date: "2026-08-01"),
+    failed,
+  ]
+  let found = history.code_sizes(rows, "2026-12-26")
+  assert [row.metric for row in found] == ["Lines of code", "Lines of XSH"]
+  assert found[0].before == 220.0 and found[0].after == 260.0 and found[0].compared == 2
+  assert found[1].before == 20.0 and found[1].after == 60.0 and found[1].from == "2026-09-01"
+  assert history.settled("Code size", history.Part(comparisons: history.code_sizes([], ""), gaps: [], date: "")).gaps.len() == 1
 }

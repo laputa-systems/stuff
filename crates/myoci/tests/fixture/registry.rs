@@ -32,6 +32,17 @@ pub struct Fixture {
     handle: Option<JoinHandle<()>>,
 }
 
+/// What the next blob requests get, in this order.
+#[derive(Default)]
+pub struct FailingBlobs {
+    /// Blobs to serve whole first.
+    pub whole: usize,
+    /// Then blobs whose connection drops before the last bytes.
+    pub cut: usize,
+    /// Then blobs that aren't found.
+    pub missing: usize,
+}
+
 struct State {
     repo: String,
     blobs: HashMap<String, (Vec<u8>, BlobKind)>,
@@ -39,6 +50,7 @@ struct State {
     tags: HashMap<String, String>,
     referrers: HashMap<String, Vec<String>>,
     referrers_status: u16,
+    failing_blobs: FailingBlobs,
 }
 
 impl Fixture {
@@ -53,6 +65,7 @@ impl Fixture {
             tags: HashMap::new(),
             referrers: HashMap::new(),
             referrers_status: 200,
+            failing_blobs: FailingBlobs::default(),
         }));
         let counts = Arc::new(Mutex::new(Counts::default()));
         let shutdown = Arc::new(AtomicBool::new(false));
@@ -161,6 +174,10 @@ impl Fixture {
 
     pub fn set_referrers_status(&self, status: u16) {
         self.state.lock().unwrap().referrers_status = status;
+    }
+
+    pub fn fail_blobs(&self, failing: FailingBlobs) {
+        self.state.lock().unwrap().failing_blobs = failing;
     }
 
     pub fn counts(&self) -> Counts {
@@ -296,12 +313,24 @@ fn handle_connection(
     let state = Arc::clone(&state);
     let counts = Arc::clone(&counts);
     let mut counts_guard = counts.lock().unwrap();
-    let response = route(
+    let mut response = route(
         &method,
         &target,
         &mut counts_guard,
         &state.lock().unwrap(),
     );
+    if target.contains("/blobs/") {
+        let failing = &mut state.lock().unwrap().failing_blobs;
+        if failing.whole > 0 {
+            failing.whole -= 1;
+        } else if failing.cut > 0 {
+            failing.cut -= 1;
+            response.truncate(response.len() - 5);
+        } else if failing.missing > 0 {
+            failing.missing -= 1;
+            response = error_response(404, "BLOB_UNKNOWN", "blob not found");
+        }
+    }
     drop(counts_guard);
     drop(state);
     let mut stream = stream;

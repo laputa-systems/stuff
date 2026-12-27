@@ -1,5 +1,5 @@
 {
- "commit": "79d995c83c9ee6f2a9c40ca0823b22769c847ba1",
+ "commit": "e2559ebbb9342777017eed596a2079ef418ac670",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -14,7 +14,7 @@
    {
     "command": "ref=$(./scripts/dev-x86_64.sh ci-image)",
     "kind": "ci-run",
-    "line": 41,
+    "line": 45,
     "name": "run",
     "path": ".github/workflows/arm64-libc.yml",
     "shape": "script"
@@ -22,7 +22,7 @@
    {
     "command": "scripts/lanes/rust-check.sh cargo fetch --locked",
     "kind": "ci-run",
-    "line": 44,
+    "line": 48,
     "name": "run",
     "path": ".github/workflows/arm64-libc.yml",
     "shape": "legacy"
@@ -30,15 +30,31 @@
    {
     "command": "./scripts/dev-x86_64.sh owned-atfork-registry",
     "kind": "ci-run",
-    "line": 50,
+    "line": 54,
     "name": "run",
     "path": ".github/workflows/arm64-libc.yml",
     "shape": "script"
    },
    {
+    "command": "compat/atomic-builtins/run.sh \"$STATIC\" \"${DYNAMIC#/workspace/}\"",
+    "kind": "ci-run",
+    "line": 59,
+    "name": "run",
+    "path": ".github/workflows/arm64-libc.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "compat/math-compare/run.sh \"$STATIC\"",
+    "kind": "ci-run",
+    "line": 61,
+    "name": "run",
+    "path": ".github/workflows/arm64-libc.yml",
+    "shape": "legacy"
+   },
+   {
     "command": "./scripts/dev-x86_64.sh owned-named-ipc \"$DYNAMIC\"",
     "kind": "ci-run",
-    "line": 54,
+    "line": 63,
     "name": "run",
     "path": ".github/workflows/arm64-libc.yml",
     "shape": "legacy"
@@ -46,7 +62,15 @@
    {
     "command": "./scripts/dev-x86_64.sh owned-legacy-time \"$DYNAMIC\"",
     "kind": "ci-run",
-    "line": 56,
+    "line": 65,
+    "name": "run",
+    "path": ".github/workflows/arm64-libc.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "compat/pthread-stress/run_tsd_fifo_progress.sh --dynamic-sysroot \"${DYNAMIC#/workspace/}\" --include-...",
+    "kind": "ci-run",
+    "line": 69,
     "name": "run",
     "path": ".github/workflows/arm64-libc.yml",
     "shape": "legacy"
@@ -124,25 +148,9 @@
     "shape": "legacy"
    },
    {
-    "command": "python3 -B compat/x86_64/validate_parity_ledger.py",
-    "kind": "ci-run",
-    "line": 91,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "script"
-   },
-   {
-    "command": "python3 -B compat/x86_64/standalone_checks.py \"$SCOPE\" --list | tee \"$RUNNER_TEMP/checks\"",
-    "kind": "ci-run",
-    "line": 96,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "script"
-   },
-   {
     "command": "if ! docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter; then",
     "kind": "ci-run",
-    "line": 109,
+    "line": 95,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -150,13 +158,45 @@
    {
     "command": "./scripts/dev-x86_64.sh ci-image",
     "kind": "ci-run",
-    "line": 116,
+    "line": 101,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
    },
    {
-    "command": "while IFS= read -r header; do",
+    "command": "scripts/lanes/rust-check.sh cargo fetch --locked",
+    "kind": "ci-run",
+    "line": 104,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -B scripts/test_python.py --all --host-only --jobs 4",
+    "kind": "ci-run",
+    "line": 108,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all --jobs 4",
+    "kind": "ci-run",
+    "line": 111,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "CRABC_RUST_CHECK_NETWORK=none scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --module...",
+    "kind": "ci-run",
+    "line": 115,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo grep -rlE '^(ERROR|FAIL|FAILED|[A-Za-z]*Error)\\b' --include='std*.log' .work/python-test-runs |...",
     "kind": "ci-run",
     "line": 120,
     "name": "run",
@@ -164,9 +204,49 @@
     "shape": "script"
    },
    {
+    "command": "python3 -B compat/x86_64/validate_parity_ledger.py",
+    "kind": "ci-run",
+    "line": 138,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -B compat/x86_64/standalone_checks.py \"$SCOPE\" --list | tee \"$RUNNER_TEMP/checks\"",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if ! docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter; then",
+    "kind": "ci-run",
+    "line": 156,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/dev-x86_64.sh ci-image",
+    "kind": "ci-run",
+    "line": 163,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "while IFS= read -r header; do",
+    "kind": "ci-run",
+    "line": 167,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
     "command": "scripts/lanes/rust-check.sh cargo fetch --locked",
     "kind": "ci-run",
-    "line": 133,
+    "line": 204,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -174,7 +254,7 @@
    {
     "command": "scripts/lanes/rust-check.sh cargo vendor --locked --offline --versioned-dirs /workspace/.work/x86_64...",
     "kind": "ci-run",
-    "line": 138,
+    "line": 209,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -182,7 +262,7 @@
    {
     "command": "python3 -B -c 'import perf_x86_64 as perf; perf.fetch_archive(perf.load_pin(), offline=False)'",
     "kind": "ci-run",
-    "line": 144,
+    "line": 215,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -190,7 +270,7 @@
    {
     "command": "python3 -B compat/x86_64/standalone_checks.py \"$SCOPE\"",
     "kind": "ci-run",
-    "line": 149,
+    "line": 220,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -626,7 +706,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 1690,
+    "lines": 1695,
     "path": "scripts/build_x86_64_owned_sysroot.py"
    },
    {
@@ -686,7 +766,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 351,
+    "lines": 355,
     "path": "scripts/lanes/prepare-worktree.sh"
    },
    {
@@ -752,7 +832,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 1505,
+    "lines": 1547,
     "path": "scripts/test_python.py"
    },
    {
@@ -806,7 +886,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 284,
+    "lines": 312,
     "path": "scripts/tests/test_prepare_worktree.py"
    },
    {
@@ -830,7 +910,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 1106,
+    "lines": 1147,
     "path": "scripts/tests/test_test_python.py"
    },
    {
@@ -848,12 +928,12 @@
   },
   "python": {
    "application": 50,
-   "oracle": 1050,
+   "oracle": 1066,
    "orchestration": 40
   },
   "shell": {
    "application": 1,
-   "oracle": 882,
+   "oracle": 884,
    "orchestration": 25
   },
   "typescript": {
@@ -1031,6 +1111,20 @@
    "count": 1,
    "interpreter": "bash",
    "path": "compat/allocator/run_m8_worker_transfer.sh",
+   "role": "oracle",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/atomic-builtins/run.sh",
+   "role": "oracle",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/math-compare/run.sh",
    "role": "oracle",
    "surface": "shebang"
   },
@@ -12438,6 +12532,20 @@
    "surface": "shell"
   },
   {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/atomic-builtins/run.sh",
+   "role": "oracle",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/math-compare/run.sh",
+   "role": "oracle",
+   "surface": "shell"
+  },
+  {
    "count": 3,
    "interpreter": "python",
    "path": "compat/pthread-stress/run_tsd_fifo_progress.sh",
@@ -14006,7 +14114,7 @@
    "surface": "shell"
   },
   {
-   "count": 10,
+   "count": 12,
    "interpreter": "python",
    "path": ".github/workflows/ci.yml",
    "role": "orchestration",
@@ -14032,9 +14140,9 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 34,
+   "legacy": 41,
    "make": 2,
-   "script": 18,
+   "script": 21,
    "tool": 2,
    "xsh": 1
   },
@@ -14054,7 +14162,7 @@
    "shell": 25,
    "typescript": 2
   },
-  "ci_runs": 52,
+  "ci_runs": 62,
   "eligible_files": 67,
   "executables": 26,
   "interpreters": [

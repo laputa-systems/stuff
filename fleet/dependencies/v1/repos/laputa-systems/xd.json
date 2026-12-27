@@ -329,7 +329,7 @@
  ],
  "inputs": [
   {
-   "blob": "8b2f6d9eca28c92038ab0bd598cf78a18564e4fd",
+   "blob": "2373a7fee82b0f149890c37ee2120daa9fd39bab",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -345,7 +345,7 @@
    "path": "sources.lock.json"
   }
  ],
- "inputs_fingerprint": "505aab42b8da0699bddb3089e00d0328ce6c319cb4824c8b3b83327c5a30d384",
+ "inputs_fingerprint": "0a12cb0829bb6b2a7f3495337cfac7a3831647abc4374f14f0be65288a4677ed",
  "instances": [
   {
    "commit": "52c07face589edfd1638557c3671e714f11185bc",

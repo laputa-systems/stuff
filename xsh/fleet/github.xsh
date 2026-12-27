@@ -456,8 +456,12 @@ export proc fetch_pages(
 }
 
 ## Read one GitHub search route, following every page and combining its items and metadata.
-export proc fetch_search(connection: Client, route: Str) [net, time, error] -> Result[Reply, Error] {
-  let replies = fetch_pages(connection, [route], "items")?
+export proc fetch_search(
+  connection: Client,
+  route: Str,
+  respect_limits = false,
+) [net, time, error] -> Result[Reply, Error] {
+  let replies = fetch_pages(connection, [route], "items", respect_limits:)?
   Ok(replies[0])
 }
 

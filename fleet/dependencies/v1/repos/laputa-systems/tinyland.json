@@ -1385,6 +1385,28 @@
    "constraint": "1.1",
    "evidence": [
     {
+     "locator": "dev-dependencies.rustix",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.7",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
      "locator": "dependencies.rustix",
      "path": "launcher/Cargo.toml"
     },
@@ -8177,7 +8199,7 @@
    "constraint": "0.15",
    "evidence": [
     {
-     "locator": "dependencies.drm",
+     "locator": "dev-dependencies.drm",
      "path": "tinyland/Cargo.toml"
     },
     {
@@ -8189,6 +8211,28 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
+   "resolved_version": "0.15.0",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/drm@0.15.0#"
+  },
+  {
+   "condition": "feature:physical",
+   "constraint": "0.15",
+   "evidence": [
+    {
+     "locator": "dependencies.drm",
+     "path": "tinyland/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tinyland:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
    "resolved_version": "0.15.0",
    "scope": "runtime",
    "source_kind": "registry",
@@ -8221,7 +8265,7 @@
    "constraint": "0.13",
    "evidence": [
     {
-     "locator": "dependencies.evdev",
+     "locator": "dev-dependencies.evdev",
      "path": "tinyland/Cargo.toml"
     },
     {
@@ -8233,6 +8277,28 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
+   "resolved_version": "0.13.2",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/evdev@0.13.2#"
+  },
+  {
+   "condition": "feature:physical",
+   "constraint": "0.13",
+   "evidence": [
+    {
+     "locator": "dependencies.evdev",
+     "path": "tinyland/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tinyland:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
    "resolved_version": "0.13.2",
    "scope": "runtime",
    "source_kind": "registry",
@@ -8459,7 +8525,7 @@
    "to": "pkg:local/dmabuf-io@0.1.0#"
   },
   {
-   "condition": null,
+   "condition": "feature:physical",
    "constraint": null,
    "evidence": [
     {
@@ -8472,16 +8538,16 @@
     }
    ],
    "from": "tinyland:cargo",
-   "optional": false,
+   "optional": true,
    "relation": "direct",
-   "resolution": "resolved",
+   "resolution": "conditional",
    "resolved_version": "0.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
    "to": "pkg:local/evdev-io@0.1.0#"
   },
   {
-   "condition": null,
+   "condition": "feature:physical",
    "constraint": null,
    "evidence": [
     {
@@ -8494,9 +8560,9 @@
     }
    ],
    "from": "tinyland:cargo",
-   "optional": false,
+   "optional": true,
    "relation": "direct",
-   "resolution": "resolved",
+   "resolution": "conditional",
    "resolved_version": "0.9.3",
    "scope": "runtime",
    "source_kind": "workspace",
@@ -8565,7 +8631,7 @@
    "path": "Dockerfile.test"
   },
   {
-   "blob": "7f18153ccd6195088e10df819757f2fe4f34b846",
+   "blob": "9dea1d978a78aadece6647953604d876ecbc59a0",
    "path": "Makefile"
   },
   {
@@ -8581,7 +8647,7 @@
    "path": "evdev-io/Cargo.toml"
   },
   {
-   "blob": "ed88d07946d91f8b03b775c8f8d2cdeb73ac5e9c",
+   "blob": "0c463a9e4bac650bcc43915ac6241d2d48452913",
    "path": "launcher/Cargo.toml"
   },
   {
@@ -8599,6 +8665,10 @@
   {
    "blob": "7bf68903b4a14342dad9a82de568f58a775e00e0",
    "path": "scripts/bench.sh"
+  },
+  {
+   "blob": "ef9141e90e610ecdc8930175511b9f14fb740fcf",
+   "path": "scripts/test-strength.py"
   },
   {
    "blob": "c7fc1213ef9ca2c112a30090d2db4c0d2aa03779",
@@ -8621,7 +8691,7 @@
    "path": "seatd/rust-toolchain.toml"
   },
   {
-   "blob": "761f84e75abcb3f9a6e879c7529034eb6eb871c6",
+   "blob": "b51ae0e878b839c112ce28046ca520062f4792fa",
    "path": "tinyland/Cargo.toml"
   },
   {
@@ -8689,6 +8759,10 @@
    "path": "tinyland/harness/regenerate-keymap.sh"
   },
   {
+   "blob": "f6a619ee11044d5e043e5d7b82a1ba547d0a56c4",
+   "path": "tinyland/harness/remote-only.sh"
+  },
+  {
    "blob": "72956d0d19746588ed8abfb30d22f02d14a7e72e",
    "path": "tinyland/harness/run-proof.sh"
   },
@@ -8733,7 +8807,7 @@
    "path": "tinyland/rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "c0f3f008bf2de91952546eeaa0cf727f5d4a9444571902ba23e1f59cb2dc9403",
+ "inputs_fingerprint": "ab8053a22a37578242ab83ff703db52c57da6a9c41bd9acb03caaf71d2b8b0e6",
  "instances": [
   {
    "commit": null,
@@ -11963,6 +12037,12 @@
   {
    "kind": "dynamic_value",
    "locator": "dependencies.rustix",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "launcher/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "dev-dependencies.rustix",
    "message": "named registry 'mycrates' cannot be resolved statically",
    "path": "launcher/Cargo.toml"
   },

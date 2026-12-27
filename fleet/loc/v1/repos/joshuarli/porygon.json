@@ -1,35 +1,34 @@
 {
- "commit": "54eb92a77a547e7d503dbd8133ecc522ca7cc77f",
+ "commit": "d2368963500c0d86aed8437b17b1ea8e1c9aa898",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":81,"JavaScript":29,"Markdown":2381,"Python":1221,"Rust":7719,"TOML":81},"commit":"540481aa3a6134d62d1a244169619275b48b8376","date":"2026-12-21","error":null,"tree":"4abd0d62bde29b3537662d6357e4f0d1c6224329"},
+   {"code":{"Bash":613,"C":18,"CSS":717,"HTML":62,"JSON":4789,"JavaScript":224,"Makefile":7,"Markdown":11272,"Python":3052,"Rust":33428,"TOML":115,"TypeScript":9679,"XSH":59,"YAML":1},"commit":"ef3289f2d8bddc7b6cd521423cee393d2d3f3829","date":"2026-12-23","error":null,"tree":"5d0d31a9c2ff63441e86c08b13080895a8a53ed5"},
+   {"code":{"Bash":613,"C":18,"CSS":986,"HTML":57,"JSON":4789,"JavaScript":224,"Makefile":7,"Markdown":11717,"Python":3253,"Rust":35534,"TOML":116,"TypeScript":10233,"XSH":59,"YAML":1},"commit":"0f764a7c7a27321a97378abbeed224bcf628aad6","date":"2026-12-24","error":null,"tree":"f0081d85a4abcaf9beed4d131d91ec3e0301a880"},
+   {"code":{"Bash":613,"C":18,"CSS":1005,"HTML":68,"JSON":4789,"JavaScript":224,"Makefile":7,"Markdown":11760,"Python":3253,"Rust":36119,"TOML":117,"TypeScript":10278,"XSH":59,"YAML":1},"commit":"60c0a76fff63d803a50dd896e386083b7f249751","date":"2026-12-25","error":null,"tree":"1b6efe369bafe715021cd399a09f374b3da674f3"},
+   {"code":{"Bash":613,"C":18,"CSS":1005,"HTML":68,"JSON":4789,"JavaScript":224,"Makefile":7,"Markdown":11865,"Python":3253,"Rust":36186,"TOML":117,"TypeScript":10281,"XSH":59,"YAML":1},"commit":"ee07a0bbcc5121c08479f5250c177c5ee84ce86f","date":"2026-12-26","error":null,"tree":"14031adfc684d88dc8923e382c87f55f53f04a74"},
+   {"code":{"Bash":613,"C":18,"CSS":1005,"HTML":68,"JSON":4789,"JavaScript":224,"Makefile":7,"Markdown":11865,"Python":3253,"Rust":36221,"TOML":120,"TypeScript":10281,"XSH":59,"YAML":1},"commit":"a00cb45d025a68239c4febb773f350af34e92c48","date":"2026-12-27","error":null,"tree":"c93971ca45a80dd39f4d3f97812fb3d92c515984"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 1703939,
-    "file_count": 164,
+    "bytes": 1705615,
+    "file_count": 165,
     "lines": {
-     "blank": 2648,
-     "code": 36186,
+     "blank": 2653,
+     "code": 36221,
      "comment": 517,
      "shebang": 0,
-     "total": 39351
+     "total": 39391
     },
     "name": "Rust"
    },
    {
     "bytes": 770228,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 997,
-       "comment": 2,
-       "shebang": 0,
-       "total": 999
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 23,
     "lines": {
      "blank": 1958,
@@ -113,14 +112,14 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 5611,
+    "bytes": 5655,
     "file_count": 6,
     "lines": {
      "blank": 21,
-     "code": 117,
+     "code": 120,
      "comment": 0,
      "shebang": 0,
-     "total": 138
+     "total": 141
     },
     "name": "TOML"
    },
@@ -188,20 +187,20 @@
   "paths": [
    "joshuarli/porygon"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 4715959,
-   "file_count": 314,
+   "bytes": 4717679,
+   "file_count": 315,
    "lines": {
-    "blank": 6513,
-    "code": 68486,
+    "blank": 6518,
+    "code": 68524,
     "comment": 1970,
     "shebang": 8,
-    "total": 76977
+    "total": 77020
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/porygon",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

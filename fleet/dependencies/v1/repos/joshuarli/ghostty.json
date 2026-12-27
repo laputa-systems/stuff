@@ -136,7 +136,7 @@
    "display_name": "iterm2_themes",
    "ecosystem": "artifact",
    "name": "iterm2_themes",
-   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz"
+   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz"
   },
   {
    "display_name": "jetbrains_mono",
@@ -1114,7 +1114,7 @@
   },
   {
    "condition": "lazy",
-   "constraint": "N-V-__8AAAsGCQAEFI1TGQgHrP6-PqiN1hn8kEv_6It2dC0X",
+   "constraint": "N-V-__8AAKCYCQCtv4pd3fbQeBTXLiXtbw4WWZXRZDHsNdon",
    "evidence": [
     {
      "locator": "L192",
@@ -1128,7 +1128,7 @@
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz#"
+   "to": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz#"
   },
   {
    "condition": "lazy",
@@ -1726,7 +1726,7 @@
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.lint.steps[1].uses",
@@ -1736,15 +1736,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.build.steps[1].uses",
@@ -1754,15 +1754,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.linux-x64.steps[1].uses",
@@ -1772,15 +1772,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.linux-x64-software.steps[1].uses",
@@ -1790,15 +1790,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.linux-arm64.steps[1].uses",
@@ -1808,15 +1808,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.test.steps[1].uses",
@@ -1826,11 +1826,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
@@ -4233,15 +4233,15 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "f24e0755720fa7bbedf473179a6b480cc910670f",
+   "blob": "1f6cdc2e08e019f73745df1e46375f84b03d8f08",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "f08a2baafcc311c9880ca2e616c99447a3ef91d9",
+   "blob": "29bb9420f4643fc9f2cd6ec1d08d8a49659d0893",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "36b897d4ee3e59d42cec4ead7862916d29c852c6",
+   "blob": "529b094f46570145adf2569a542d841a7726ecc6",
    "path": ".github/workflows/test.yml"
   },
   {
@@ -4257,7 +4257,7 @@
    "path": "Makefile"
   },
   {
-   "blob": "0c659e0ad41ac80390ebb686952283fc0ca10203",
+   "blob": "443725e018bdc6a33ea0c99cafad513d7e606446",
    "path": "build.zig.zon"
   },
   {
@@ -4597,7 +4597,7 @@
    "path": "test/ucs-detect.sh"
   }
  ],
- "inputs_fingerprint": "9484cc0b62f22dd92570c72707fe685aa696f3e8e551692e62ab7365c607cd60",
+ "inputs_fingerprint": "4c838c31b40ad662ae4b21d14130a8f54da7d7ac76c106dce3147b59a8445c7d",
  "instances": [
   {
    "commit": null,
@@ -4887,11 +4887,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz",
+   "component": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz#",
-   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz",
+   "id": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz#",
+   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -6914,17 +6914,17 @@
    "version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
   },
   {
-   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "commit": null,
    "component": "pkg:github/laputa-systems/buildlib#setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#",
-   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup",
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#setup",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
+   "version": "v0.17.0"
   },
   {
    "commit": null,

@@ -1,8 +1,32 @@
 {
- "commit": "89affb8c00aa6ce9a643a8d4146d8ee58e1aa0a7",
+ "commit": "c99b14759d73b2f2d09801b3431f088491786a9b",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":9,"JSON":272,"Makefile":70,"Markdown":1015,"Python":14021,"TOML":821},"commit":"64f28a5c9959f989e12b86cf07eac3a032387604","date":"2026-12-01","error":null,"tree":"7096c715e41b84e2d8edefe16192a188f3b30712"},
+   {"code":{"Bash":9,"JSON":272,"Makefile":70,"Markdown":1443,"Python":19373,"TOML":922},"commit":"0689d6d0971e6a9bc837ddc9cf1dc9d3c8598661","date":"2026-12-02","error":null,"tree":"b026845e1b46bdaa95eac75ceff57908b198ac7a"},
+   {"code":{"Bash":14,"JSON":272,"Makefile":70,"Markdown":1469,"Python":19650,"TOML":943},"commit":"77cddeb6dd9829be4edb9e06c8917d8398343d00","date":"2026-12-04","error":null,"tree":"ba5513aacd303eb15fbbc660bd9d771bbcdd883d"},
+   {"code":{"Bash":14,"JSON":272,"Makefile":70,"Markdown":1471,"Python":19650,"TOML":943},"commit":"ca4f8004725ab881cfceaf34c7f7a2de20aa7e9a","date":"2026-12-05","error":null,"tree":"2dac4231d749f79044217e0c8ba085fa6d03a165"},
+   {"code":{"Bash":14,"JSON":272,"Makefile":83,"Markdown":1471,"Python":19650,"TOML":943},"commit":"726fceac67f528f0cc891142a3d5462b8c8e60ab","date":"2026-12-06","error":null,"tree":"5a01767bdf17ac6994a533f668c74e79fb2b08b1"},
+   {"code":{"Bash":14,"JSON":272,"Makefile":84,"Markdown":1889,"Python":23399,"TOML":1296},"commit":"d20e7e8209c8766a98dbca64625a4e0394aae660","date":"2026-12-13","error":null,"tree":"c5e21400921095a4b746a5c1c9925f4d2d5a5b9e"},
+   {"code":{"Bash":279,"INI":6,"JSON":272,"Makefile":63,"Markdown":1336,"TOML":2626,"XSH":23099},"commit":"8849a92cc9088feda75a2f63334230811a1ea06a","date":"2026-12-14","error":null,"tree":"04eed511ebfd11a5ae3311504042e070c412859b"},
+   {"code":{"Bash":279,"INI":6,"JSON":272,"Makefile":63,"Markdown":1351,"TOML":2626,"XSH":23146},"commit":"334aeff697952af1b9a17597b9bd84a7dbe6092b","date":"2026-12-16","error":null,"tree":"d29471d59b06a34f76ad5d49b73b1a40c008c28d"},
+   {"code":{"Bash":279,"INI":6,"JSON":272,"Makefile":63,"Markdown":1352,"TOML":2626,"XSH":23146},"commit":"4b0e6097b754e54cf97e833f954e65448338f16c","date":"2026-12-17","error":null,"tree":"6d84d7667af0dba7e858133a2245e6191b1b310b"},
+   {"code":{"Bash":279,"INI":6,"JSON":272,"Makefile":63,"Markdown":1447,"TOML":2865,"XML":23,"XSH":23985},"commit":"1b1b8dcb6f449b3719f05885329bc415e5b31b2e","date":"2026-12-18","error":null,"tree":"9741a59ab2c8fefb55b3fce8b88351788b26dc32"},
+   {"code":{"Bash":325,"INI":6,"JSON":272,"Makefile":63,"Markdown":1447,"TOML":2817,"XML":23,"XSH":23985},"commit":"6da021e5e25e0ee7a85c3790587699c18c1172b9","date":"2026-12-19","error":null,"tree":"865a623bfa932293926bede71ea74d1d5e3aaba6"},
+   {"code":{"Bash":320,"INI":6,"JSON":272,"Makefile":63,"Markdown":1581,"TOML":2714,"XML":23,"XSH":23982},"commit":"1287b34f5b27fb1c40c7c3a7635d438304647a5d","date":"2026-12-20","error":null,"tree":"d09f4e6ee31973bf1e752f0dc93b9bd9e251754a"},
+   {"code":{"Bash":322,"INI":6,"JSON":5931,"Makefile":66,"Markdown":1875,"TOML":3488,"XML":23,"XSH":33809},"commit":"4d82471df040f5c45fbaa0d2a0b2fac31c0cde62","date":"2026-12-21","error":null,"tree":"895dbc501c421d0d1601033dc7fb184d4f75704a"},
+   {"code":{"Bash":322,"INI":6,"JSON":5931,"Makefile":66,"Markdown":1891,"TOML":3487,"XML":23,"XSH":34146},"commit":"4eb7be3ad136c83b53efbf57276ecdddb8f51c10","date":"2026-12-22","error":null,"tree":"97d18d4c936423e470ca1ae7eb0c068450f6abf2"},
+   {"code":{"Bash":322,"INI":6,"JSON":5918,"Makefile":66,"Markdown":1920,"TOML":3572,"XML":23,"XSH":34759},"commit":"975e8b5cbca610e3fa2f2740a7ab62325d53d8ca","date":"2026-12-23","error":null,"tree":"79370a8b3a897255e7a796a77cbeb7f7f15b9d8f"},
+   {"code":{"Bash":683,"INI":10,"JSON":6044,"Makefile":95,"Markdown":2594,"TOML":3616,"XML":23,"XSH":41110},"commit":"b2198b77535c9379c62911c807793eeac8bf3b83","date":"2026-12-24","error":null,"tree":"e60d85eb913c043a48f24231378092602ec11490"},
+   {"code":{"Bash":683,"INI":10,"JSON":6044,"Makefile":95,"Markdown":2635,"TOML":3670,"XML":23,"XSH":43216},"commit":"e291f99d8985cc8bfbf68463cfb3a0c744d4db46","date":"2026-12-25","error":null,"tree":"c695de7cba07ec6250a66db8a5b528592cdf089f"},
+   {"code":{"Bash":683,"INI":10,"JSON":6044,"Makefile":95,"Markdown":2635,"TOML":3746,"XML":23,"XSH":43273},"commit":"04a1289cf5783c565e4523270f40ecac3cf266ae","date":"2026-12-26","error":null,"tree":"1956f47626a6200db89f16dc75e527ad2454c3d7"},
+   {"code":{"Bash":757,"INI":11,"JSON":6960,"Makefile":101,"Markdown":3023,"TOML":3907,"XML":23,"XSH":54285},"commit":"c99b14759d73b2f2d09801b3431f088491786a9b","date":"2026-12-27","error":null,"tree":"3af28428cf23de9e97e5f0857b6e1dec9101d911"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 3010609,
@@ -42,38 +66,6 @@
    },
    {
     "bytes": 444676,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 6,
-       "code": 239,
-       "comment": 6,
-       "shebang": 0,
-       "total": 251
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 12,
-       "comment": 0,
-       "shebang": 0,
-       "total": 12
-      },
-      "name": "JSON"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 7,
-       "comment": 0,
-       "shebang": 0,
-       "total": 7
-      },
-      "name": "TOML"
-     }
-    ],
     "file_count": 23,
     "lines": {
      "blank": 921,
@@ -136,7 +128,6 @@
   "paths": [
    "joshuarli/iac"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 3931131,
    "file_count": 355,
@@ -149,7 +140,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/iac",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

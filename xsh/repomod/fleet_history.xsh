@@ -1,5 +1,6 @@
 ##! Fleet progress derived from tracked snapshots in Git history, compared like for like.
 use dependency_load
+use dependency_loc_view as loc
 use dependency_model as model
 use fleet.intent
 use fleet_evidence as evidence
@@ -532,6 +533,45 @@ proc languages(root: Path, shown: Set[Str], current: List[evidence.Language]) ->
   Ok(Part(comparisons: [], gaps: [Gap(metric: "XSH migration", reason:)], date:))
 }
 
+## Compare code lines at the newest baseline date and now, for repositories counted at both.
+export pure code_sizes(rows: List[loc.Repository], to: Str) -> List[Comparison] {
+  let date = loc.baseline_date(rows)
+  var paired = 0
+  var before = 0
+  var after = 0
+  var xsh_before = 0
+  var xsh_after = 0
+  for row in rows {
+    guard let known = loc.baseline(row) else { continue }
+    continue when row.state != .Complete or known.state != .Counted or known.date != date
+    paired += 1
+    before += loc.recorded_lines(known.code)
+    after += loc.code_lines(row.languages)
+    xsh_before += loc.recorded_lines(known.code, only: "XSH")
+    xsh_after += loc.code_lines(row.languages, only: "XSH")
+  }
+
+  let base = Comparison(
+    group: "Code size",
+    metric: "Lines of code",
+    unit: "lines",
+    before: before.float(),
+    after: after.float(),
+    from: date,
+    to:,
+    compared: paired,
+    better: .Neither,
+  )
+  [base, {...base, metric: "Lines of XSH", before: xsh_before.float(), after: xsh_after.float()}]
+}
+
+proc line_counts(root: Path, shown: Set[Str]) -> Result[Part, Error] {
+  let rows = tracked(root, "fleet/loc/v1/index.json")?
+  let date = if rows.is_empty() { "" } else { rows[0].date }
+  let counted = loc.load(root / "fleet/loc/v1")?.repositories
+  Ok(Part(comparisons: code_sizes([row for row in counted if row.name in shown], date), gaps: [], date:))
+}
+
 ## Drop comparisons that pair no repository, and say so when none is left.
 export pure settled(metric: Str, value: Part) -> Part {
   let comparisons = [row for row in value.comparisons if row.compared > 0]
@@ -545,6 +585,7 @@ export proc load(
   root: Path,
   shown: Set[Str],
   ported: Set[Str],
+  owned: Set[Str],
   rule: text.Visibility,
   measured: evidence.Evidence,
   repositories: Map[Str, model.RepositoryData],
@@ -553,6 +594,7 @@ export proc load(
     settled("Dependencies", inventory(root, shown, repositories, measured.links, rule)?),
     settled("XSH migration", languages(root, ported, [row for row in measured.languages if row.name in ported])?),
     settled("CI latency and compute", ci(root, shown, measured)?),
+    settled("Code size", line_counts(root, owned)?),
   ]
   Ok(
     History(
@@ -566,6 +608,7 @@ export proc load(
         "Dependency inventory": parts[0].date,
         "Language inventory": parts[1].date,
         "CI aggregates": parts[2].date,
+        "Line counts": parts[3].date,
       },
     ),
   )

@@ -20,7 +20,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 cargo build -q --manifest-path "$ROOT/Cargo.toml" -p myoci
-BIN=$ROOT/target/debug/myoci
+BIN=${CARGO_TARGET_DIR:-"$ROOT/target"}/debug/myoci
 "$BIN" init --state-dir "$WORK/state" >/dev/null
 "$BIN" publish --state-dir "$WORK/state" --site-dir "$WORK/site" >/dev/null
 printf 'token' > "$WORK/token"

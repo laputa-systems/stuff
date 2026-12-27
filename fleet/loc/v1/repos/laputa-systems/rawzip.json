@@ -1,8 +1,30 @@
 {
  "commit": "a7a9f078edb37e9bada2e370e00a6b29dcfcfd6d",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Markdown":789,"R":158,"Rust":12555,"TOML":102},"commit":"571e479673646848ec16b12213b7600d639971d8","date":"2026-09-01","error":null,"tree":"26f179885d7fd59af50e12ad28ae1ad6494933b5"},
+   {"code":{"Markdown":789,"R":158,"Rust":12555,"TOML":105},"commit":"48e72e6ce3f7f274cedcf5b6ba277d368561bab7","date":"2026-10-24","error":null,"tree":"aa715ccb9c6a760b2d62a168a00bb922654c6f0a"},
+   {"code":{"Markdown":801,"R":158,"Rust":12853,"TOML":106},"commit":"69c227f454b2dc276021f7b64f6a7023d5495473","date":"2026-10-26","error":null,"tree":"0a81e6c93e915d13f4d4f04bed007dac744b1f13"},
+   {"code":{"Markdown":845,"R":158,"Rust":12853,"TOML":106},"commit":"772c5786609388d56fd2ccc7c894b7669ee5fa1f","date":"2026-10-28","error":null,"tree":"cea591facf056b2d6f0a0e5a3dc15e0b031655a4"},
+   {"code":{"Makefile":3,"Markdown":840,"R":158,"Rust":12860,"TOML":105},"commit":"beba23b75f0cdb6d36ff4cd7e50a3048153fecbe","date":"2026-10-29","error":null,"tree":"9412a7040dca50fd55de72a6b1ed4c2958344d5c"},
+   {"code":{"Makefile":3,"Markdown":840,"R":158,"Rust":12860,"TOML":105},"commit":"35162d1668a8b97cefc782143e506e2c087b0b91","date":"2026-11-13","error":null,"tree":"b8fa9bfb0ff52c6dd76792af62b1fae31e46417e"},
+   {"code":{"Makefile":3,"Markdown":840,"R":158,"Rust":12860,"TOML":105},"commit":"9453e3876b6e22e6fccbd55112a996bf28c994d6","date":"2026-11-15","error":null,"tree":"38434e5d7d1f1f1f9ab9a250576002f4ce6b65b4"},
+   {"code":{"Makefile":11,"Markdown":841,"R":158,"Rust":12875,"TOML":104},"commit":"cf249a9410af377c7b7ded7c970b73db69a6db99","date":"2026-11-23","error":null,"tree":"51457dc3ba2199267f41715af12f7d5f88a14703"},
+   {"code":{"Makefile":11,"Markdown":846,"R":158,"Rust":12875,"TOML":104},"commit":"8f27f4142b6a963b98aa7292934064de0c0be5c8","date":"2026-11-26","error":null,"tree":"2944163b87fc6b1267579fda66d4df21ae534574"},
+   {"code":{"Makefile":11,"Markdown":846,"R":158,"Rust":12875,"TOML":104},"commit":"3504cf545ce624c94798e7ad1484fa7d4c74773e","date":"2026-12-02","error":null,"tree":"9d248f314364855974e728da035bbba903794d3b"},
+   {"code":{"Makefile":11,"Markdown":846,"R":158,"Rust":12875,"TOML":104},"commit":"32d17791a15ba332c799bc4580cb7e5be0965bf5","date":"2026-12-05","error":null,"tree":"006ee7621fc76406fe19b2fa7b1edd70b120bbe1"},
+   {"code":{"Makefile":11,"Markdown":846,"R":158,"Rust":12875,"TOML":104},"commit":"4613ac080f8e51f1cccbd6bf0309189f670e7fec","date":"2026-12-06","error":null,"tree":"d8dbec1d083654438a4b0a12720904120b612711"},
+   {"code":{"Makefile":11,"Markdown":846,"R":158,"Rust":12875,"TOML":104},"commit":"e3f2eff694e800833d29a335588ab20c82234c82","date":"2026-12-13","error":null,"tree":"7ff9835062871caea39b9854958c4267ed318ab1"},
+   {"code":{"Makefile":11,"Markdown":846,"R":158,"Rust":12875,"TOML":104},"commit":"bda154776d612d4cc8f5cfb41d01b6657a37e54d","date":"2026-12-14","error":null,"tree":"1da33d041b940a2134f85f61afeaf0fba0f50f94"},
+   {"code":{"Makefile":11,"Markdown":838,"R":158,"Rust":12875,"TOML":104},"commit":"63426cf9cc008cab6fd9dce459c96a6ab3a607d2","date":"2026-12-16","error":null,"tree":"38327fd8beaafd765b45656f4e6db11f765e3d9b"},
+   {"code":{"Makefile":11,"Markdown":838,"R":158,"Rust":12875,"TOML":104},"commit":"2a1a73fc242f09d8b80d9f464440817fcb805b57","date":"2026-12-21","error":null,"tree":"817a644be749420488f69abee70d7bda5dec61a3"},
+   {"code":{"Makefile":11,"Markdown":858,"R":158,"Rust":14633,"TOML":104},"commit":"a7a9f078edb37e9bada2e370e00a6b29dcfcfd6d","date":"2026-12-27","error":null,"tree":"0c11c4d57b50d59b0b93dcfdcfaa86df1e64b31e"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 703984,
@@ -18,28 +40,6 @@
    },
    {
     "bytes": 55606,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 54,
-       "code": 406,
-       "comment": 39,
-       "shebang": 0,
-       "total": 499
-      },
-      "name": "Rust"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 2,
-       "comment": 0,
-       "shebang": 0,
-       "total": 2
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 9,
     "lines": {
      "blank": 278,
@@ -90,7 +90,6 @@
   "paths": [
    "laputa-systems/rawzip"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 768376,
    "file_count": 64,
@@ -103,7 +102,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/rawzip",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

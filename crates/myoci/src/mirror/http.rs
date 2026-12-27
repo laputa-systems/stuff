@@ -2,8 +2,9 @@
 
 use crate::error::{Error, Result};
 use h12tiny_client_sync::{http, Client, ResponseBody};
-use std::io::Read;
+use std::io::{Read, Write};
 use std::time::Duration;
+use stuff_store::retry::{announce_and_sleep, is_transient_status, with_retries, Failure};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
@@ -51,12 +52,27 @@ impl RegistryHttp {
         max_body: u64,
     ) -> Result<HttpResponse> {
         let limit = max_body.min(MAX_INLINE_BODY);
-        let raw = self.open(url, accept, token, 0)?;
-        let status = raw.status;
-        let headers = raw.headers;
-        let mut body = Vec::new();
-        drain(raw.body, limit, url, &mut body)?;
-        Ok(HttpResponse { status, headers, body })
+        // The answer of a server that stays busy goes to the caller, which knows what was asked for.
+        let answered = with_retries(
+            || {
+                let raw = self.open(url, accept, token, 0).map_err(without_answer)?;
+                let mut body = Vec::new();
+                drain(raw.body, limit, url, &mut body).map_err(without_answer)?;
+                let response = HttpResponse { status: raw.status, headers: raw.headers, body };
+                if is_transient_status(response.status) {
+                    let error = status_error(url, response.status);
+                    let retry_after = response.header("retry-after").map(str::to_string);
+                    let status = response.status;
+                    return Err(Failure::of_status((error, Some(response)), status, retry_after.as_deref()));
+                }
+                Ok(response)
+            },
+            |(error, _), delay| announce_and_sleep(error, delay),
+        );
+        match answered {
+            Ok(response) | Err((_, Some(response))) => Ok(response),
+            Err((error, None)) => Err(error),
+        }
     }
 
     pub fn get_authed(
@@ -115,6 +131,16 @@ impl RegistryHttp {
         repository: &str,
         target: &std::path::Path,
     ) -> Result<u64> {
+        with_retries(|| self.get_to_file_once(url, max_bytes, repository, target), announce_and_sleep)
+    }
+
+    fn get_to_file_once(
+        &self,
+        url: &str,
+        max_bytes: u64,
+        repository: &str,
+        target: &std::path::Path,
+    ) -> std::result::Result<u64, Failure<Error>> {
         let first = self.open(url, "application/octet-stream", None, 0)?;
         let raw = if first.status == 401 {
             drop(first.body);
@@ -123,10 +149,10 @@ impl RegistryHttp {
                 .find(|(name, _)| name.eq_ignore_ascii_case("www-authenticate"))
                 .map(|(_, value)| value.clone())
             else {
-                return Err(Error::Network(format!("registry requires credentials for {url}")));
+                return Err(Failure::Permanent(Error::Network(format!("registry requires credentials for {url}"))));
             };
             let Some(bearer) = parse_bearer_challenge(&challenge) else {
-                return Err(Error::Network(format!("registry requires credentials for {url}")));
+                return Err(Failure::Permanent(Error::Network(format!("registry requires credentials for {url}"))));
             };
             let scope = bearer.scope.unwrap_or_else(|| format!("repository:{repository}:pull"));
             let query = format!(
@@ -135,15 +161,17 @@ impl RegistryHttp {
                 percent_encode(&scope)
             );
             let token_url = token_endpoint_url(&bearer.realm, &query);
-            let response = self.get_json(&token_url, "application/json", None, 1 << 20)?;
+            let response = self.get_json(&token_url, "application/json", None, 1 << 20).map_err(Failure::Permanent)?;
             if response.status != 200 {
-                return Err(Error::Network(format!(
+                return Err(Failure::Permanent(Error::Network(format!(
                     "token endpoint returned HTTP {}",
                     response.status
-                )));
+                ))));
             }
             let value: deser_value::Value = deser_json::from_slice(&response.body)
-                .map_err(|error| Error::Network(format!("token endpoint returned invalid JSON: {error}")))?;
+                .map_err(|error| {
+                    Failure::Permanent(Error::Network(format!("token endpoint returned invalid JSON: {error}")))
+                })?;
             let token = value
                 .as_map()
                 .and_then(|map| {
@@ -152,38 +180,45 @@ impl RegistryHttp {
                         .and_then(|value| value.as_str())
                 })
                 .map(str::to_string)
-                .ok_or_else(|| Error::Network("token endpoint response has no token".to_string()))?;
+                .ok_or_else(|| {
+                    Failure::Permanent(Error::Network("token endpoint response has no token".to_string()))
+                })?;
             self.open(url, "application/octet-stream", Some(&token), 0)?
         } else {
             first
         };
         if raw.status == 404 {
-            return Err(Error::Input(format!("{url} was not found")));
+            return Err(Failure::Permanent(Error::Input(format!("{url} was not found"))));
         }
         if raw.status != 200 {
-            return Err(Error::Network(format!("{url} returned HTTP {}", raw.status)));
+            let retry_after =
+                raw.headers.iter().find(|(name, _)| name == "retry-after").map(|(_, value)| value.as_str());
+            return Err(Failure::of_status(status_error(url, raw.status), raw.status, retry_after));
         }
+        let could_not = |action: &str, error: std::io::Error| {
+            Failure::Permanent(Error::Operation(format!("could not {action} {}: {error}", target.display())))
+        };
         let mut reader = raw.body;
         let _ = reader.set_read_timeout(Some(REQUEST_TIMEOUT));
-        let file = std::fs::File::create(target)
-            .map_err(|error| Error::Operation(format!("could not create {}: {error}", target.display())))?;
-        let mut writer = std::io::BufWriter::new(file);
-        std::io::copy(&mut reader.by_ref().take(max_bytes.saturating_add(1)), &mut writer)
-            .map_err(|error| Error::Network(format!("could not read {url}: {error}")))?;
-        use std::io::Write as _;
-        writer
-            .flush()
-            .map_err(|error| Error::Operation(format!("could not flush {}: {error}", target.display())))?;
-        let written = std::fs::metadata(target)
-            .map(|metadata| metadata.len())
-            .map_err(|error| Error::Operation(format!("could not stat {}: {error}", target.display())))?;
-        if written > max_bytes {
-            let _ = std::fs::remove_file(target);
-            return Err(Error::Limit(format!(
-                "response from {url} exceeds the {max_bytes}-byte limit"
-            )));
+        let mut file = std::fs::File::create(target).map_err(|error| could_not("create", error))?;
+        let mut buffer = vec![0u8; 256 * 1024];
+        let mut written = 0u64;
+        loop {
+            let read = reader.read(&mut buffer).map_err(|error| {
+                Failure::Transient(Error::Network(format!("could not read {url}: {error}")))
+            })?;
+            if read == 0 {
+                return Ok(written);
+            }
+            written += read as u64;
+            if written > max_bytes {
+                let _ = std::fs::remove_file(target);
+                return Err(Failure::Permanent(Error::Limit(format!(
+                    "response from {url} exceeds the {max_bytes}-byte limit"
+                ))));
+            }
+            file.write_all(&buffer[..read]).map_err(|error| could_not("write", error))?;
         }
-        Ok(written)
     }
 
     fn open(
@@ -192,8 +227,9 @@ impl RegistryHttp {
         accept: &str,
         token: Option<&str>,
         depth: usize,
-    ) -> Result<RawResponse> {
-        let raw = self.send_with_retry(url, accept, token)?;
+    ) -> std::result::Result<RawResponse, Failure<Error>> {
+        let refused = |message: String| Failure::Permanent(Error::Network(message));
+        let raw = self.request_raw(url, accept, token)?;
         if matches!(raw.status, 301 | 302 | 303 | 307 | 308) {
             let location = raw
                 .headers
@@ -205,38 +241,16 @@ impl RegistryHttp {
             };
             drop(raw.body);
             if depth >= MAX_REDIRECTS {
-                return Err(Error::Network(format!("too many redirects for {url}")));
+                return Err(refused(format!("too many redirects for {url}")));
             }
-            let base = stuff_url::Url::parse(url)
-                .map_err(|error| Error::Network(format!("invalid URL {url}: {error}")))?;
-            let joined = base
-                .join(&location)
-                .map_err(|error| Error::Network(format!("invalid redirect {location}: {error}")))?;
-            check_redirect_target(&joined)?;
+            let base =
+                stuff_url::Url::parse(url).map_err(|error| refused(format!("invalid URL {url}: {error}")))?;
+            let joined =
+                base.join(&location).map_err(|error| refused(format!("invalid redirect {location}: {error}")))?;
+            check_redirect_target(&joined).map_err(Failure::Permanent)?;
             return self.open(joined.as_str(), accept, None, depth + 1);
         }
         Ok(raw)
-    }
-
-    fn send_with_retry(
-        &self,
-        url: &str,
-        accept: &str,
-        token: Option<&str>,
-    ) -> Result<RawResponse> {
-        let mut attempts = 0usize;
-        loop {
-            attempts += 1;
-            match self.request_raw(url, accept, token) {
-                Ok(raw) if is_transient_status(raw.status) && attempts < 2 => continue,
-                Ok(raw) => return Ok(raw),
-                Err(error @ Error::Network(_)) if attempts < 2 => {
-                    let _ = error;
-                    continue;
-                }
-                Err(error) => return Err(error),
-            }
-        }
     }
 
     fn request_raw(
@@ -244,7 +258,7 @@ impl RegistryHttp {
         url: &str,
         accept: &str,
         token: Option<&str>,
-    ) -> Result<RawResponse> {
+    ) -> std::result::Result<RawResponse, Failure<Error>> {
         let mut builder = http::Request::builder()
             .method(http::Method::GET)
             .uri(url.to_string())
@@ -256,11 +270,11 @@ impl RegistryHttp {
         }
         let request = builder
             .body(Vec::new())
-            .map_err(|error| Error::Network(format!("request for {url}: {error}")))?;
+            .map_err(|error| Failure::Permanent(Error::Network(format!("request for {url}: {error}"))))?;
         let response = self
             .client
             .request_with_timeout(request, Some(REQUEST_TIMEOUT))
-            .map_err(|error| Error::Network(format!("could not reach {url}: {error}")))?;
+            .map_err(|error| Failure::Transient(Error::Network(format!("could not reach {url}: {error}"))))?;
         let status = response.status().as_u16();
         let headers: Vec<(String, String)> = response
             .headers()
@@ -280,20 +294,38 @@ impl RegistryHttp {
     }
 }
 
-fn drain(mut body: ResponseBody, max_body: u64, url: &str, out: &mut Vec<u8>) -> Result<()> {
+/// A failure of `get_json` that has no answer to hand to the caller.
+fn without_answer(failure: Failure<Error>) -> Failure<(Error, Option<HttpResponse>)> {
+    match failure {
+        Failure::Transient(error) => Failure::Transient((error, None)),
+        Failure::Busy(error, asked) => Failure::Busy((error, None), asked),
+        Failure::Permanent(error) => Failure::Permanent((error, None)),
+    }
+}
+
+fn status_error(url: &str, status: u16) -> Error {
+    Error::Network(format!("{url} returned HTTP {status}"))
+}
+
+fn drain(
+    mut body: ResponseBody,
+    max_body: u64,
+    url: &str,
+    out: &mut Vec<u8>,
+) -> std::result::Result<(), Failure<Error>> {
     let _ = body.set_read_timeout(Some(REQUEST_TIMEOUT));
     let mut buffer = [0u8; 64 * 1024];
     loop {
         let read = body
             .read(&mut buffer)
-            .map_err(|error| Error::Network(format!("could not read {url}: {error}")))?;
+            .map_err(|error| Failure::Transient(Error::Network(format!("could not read {url}: {error}"))))?;
         if read == 0 {
             return Ok(());
         }
         if (out.len() + read) as u64 > max_body {
-            return Err(Error::Limit(format!(
+            return Err(Failure::Permanent(Error::Limit(format!(
                 "response from {url} exceeds the {max_body}-byte limit"
-            )));
+            ))));
         }
         out.extend_from_slice(&buffer[..read]);
     }
@@ -354,10 +386,6 @@ fn is_private_address(address: &std::net::IpAddr) -> bool {
                 || (segments[0] & 0xffc0) == 0xfe80
         }
     }
-}
-
-pub fn is_transient_status(status: u16) -> bool {
-    matches!(status, 408 | 429 | 500 | 502 | 503 | 504)
 }
 
 pub fn is_loopback(host: &str) -> bool {

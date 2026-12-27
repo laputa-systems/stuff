@@ -768,7 +768,7 @@ fn build_source_file(
     std::fs::create_dir(&build_temp).map_err(|e| ctx(Error::io(format!("could not create build staging directory: {e}"), Stage::Build)))?;
     let base_env: FxHashMap<String, String> = match opts.env {
         Some(m) => m.clone(),
-        None => std::env::vars().collect(),
+        None => crate::process_policy::utf8_variables().collect(),
     };
     let mut build_env = build_environment(&base_env, stage).map_err(|e| {
         ctx(Error::io(format!("could not create build staging directory: {e}"), Stage::Build))

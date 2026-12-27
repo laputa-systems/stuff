@@ -1,8 +1,34 @@
 {
  "commit": "c42ad509cce8a225d34f9a3be07b74c1b2829388",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"CSS":272,"JSON":73,"Markdown":94,"TypeScript":923},"commit":"0e32567be2a6df59bd748e2b138a58923730b932","date":"2026-11-08","error":null,"tree":"25fa8f2c1b7e8c65e319c7bde5f93ebc0d4e77c9"},
+   {"code":{"CSS":241,"HTML":18,"JSON":91,"JavaScript":36,"Makefile":36,"Markdown":299,"TypeScript":1325},"commit":"2fd9866c2ef28e27815cb6586bf65e31a96013d1","date":"2026-11-09","error":null,"tree":"5473c340b58534e780ff8e584149124686be5209"},
+   {"code":{"CSS":270,"HTML":67,"JSON":117,"JavaScript":40,"Makefile":36,"Markdown":840,"TypeScript":2147},"commit":"c5d306927195ca5dd4e442f6826062a0c50de476","date":"2026-11-10","error":null,"tree":"3f50d95dc3c352105750fd26595bcc80083052f7"},
+   {"code":{"CSS":743,"HTML":985,"JSON":136,"JavaScript":50,"Makefile":36,"Markdown":1760,"TypeScript":13404},"commit":"44f77550562103cf6b2bedd684766c0eaa06fe65","date":"2026-11-11","error":null,"tree":"7e921e146ae63bf0abb184d5353e5858b05a4379"},
+   {"code":{"CSS":863,"HTML":1013,"JSON":136,"JavaScript":83,"Makefile":41,"Markdown":1778,"TypeScript":13832},"commit":"96fd163af4d5a6e58cffc3a5577492c562d418a5","date":"2026-11-12","error":null,"tree":"e70b962543d66122101c1fcbe4a48c16d9f3a979"},
+   {"code":{"CSS":863,"HTML":1013,"JSON":136,"JavaScript":83,"Makefile":41,"Markdown":1778,"TypeScript":13832},"commit":"070d2e577812fea4670604b99fb78ee1eb16fed6","date":"2026-11-13","error":null,"tree":"f0f1bc690c64285702b5fc024a52474236f1baf2"},
+   {"code":{"CSS":863,"HTML":1013,"JSON":135,"JavaScript":83,"Makefile":41,"Markdown":1778,"TypeScript":13830,"YAML":1},"commit":"56df8af1c9a81781cede8059713e2f901bb5e9d6","date":"2026-11-14","error":null,"tree":"8b81a0005ee40c624d8457dbb1d472809f0b758d"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":41,"Markdown":1821,"TypeScript":13874,"YAML":1},"commit":"5473b6e125975b578ef1f3accf687bd0a7c2d59c","date":"2026-11-16","error":null,"tree":"002e67f069dea318a9047ee3b0dd40dab0e1e1da"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":41,"Markdown":1821,"TypeScript":13874,"YAML":1},"commit":"b37d7eb4894f7fb149b9e20c460859a65623b3d3","date":"2026-11-17","error":null,"tree":"08f7a86a32054b5d21579ba778958eaffc9c68f4"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":43,"Markdown":1916,"TypeScript":13889,"YAML":1},"commit":"f2b81c649bb730e50762fa9af3050191b66a3baa","date":"2026-11-20","error":null,"tree":"d3da09cc4c1bf32a40ffdebd786026dbef9ab05a"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":43,"Markdown":1848,"TypeScript":13889,"YAML":1},"commit":"cd18e480f9d31c608ffc4e1a3c2bdfeca201cb06","date":"2026-11-21","error":null,"tree":"d6a7466836996899ea3eb246e58756197c04b1df"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1849,"TypeScript":13889,"YAML":1},"commit":"af5b0466584eb85bf79aac7fde2f5b7b1d860eeb","date":"2026-11-23","error":null,"tree":"2807525a0d1f8ca575dcad2ec31307ec98e97431"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1852,"TypeScript":13889,"YAML":1},"commit":"282902fedc10aed6a50b3d7ee9b3e6f382805757","date":"2026-11-25","error":null,"tree":"bbeed844017749e6b045a0272501a3df930e7d00"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1844,"TypeScript":13886,"YAML":1},"commit":"a51f023ab79d1621bc9f5a2f7e0f93b2b1863990","date":"2026-12-05","error":null,"tree":"c68ed34f12169cbfb0cddbc845c9e1c6b0f08549"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1844,"TypeScript":13886,"YAML":8},"commit":"f8cdf65383c578011d3f22efb0b2c02b4f6eb951","date":"2026-12-06","error":null,"tree":"0f7aa43b93f6c721365f3572f0889828ffc7019b"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1844,"TypeScript":13886,"YAML":8},"commit":"ec7a5270bc53f3337b4b10757f6be25d8796c9bf","date":"2026-12-07","error":null,"tree":"f86713f7b789150326495fef18cea170d5768793"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1844,"TypeScript":13886,"YAML":8},"commit":"1fdcf78b7e5862571e10cfd363960935e73e559e","date":"2026-12-13","error":null,"tree":"bdf180a912a5b26946db202f4bc885d5beae3f47"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1844,"TypeScript":13886,"YAML":8},"commit":"e570915cb0d0db909827b7a2f6f462f4d29236f7","date":"2026-12-14","error":null,"tree":"eaca6b9a4819d8e81af296fe5dff504e4cb3d6e7"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1844,"TypeScript":13886,"YAML":8},"commit":"3f4323d4a475136d989f6b6cd06a3e43ec8967c6","date":"2026-12-16","error":null,"tree":"cd37ecf7a6b9a5a144ad91c67f6b7b45818fe70f"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1844,"TypeScript":13886,"YAML":8},"commit":"d2e8e4d777496033373b8122747c76120e5fc417","date":"2026-12-21","error":null,"tree":"3ca3dfc02a797d25cf2fe52d40ea501394f5d69a"},
+   {"code":{"CSS":863,"HTML":1015,"JSON":135,"JavaScript":83,"Makefile":51,"Markdown":1844,"TypeScript":13886,"YAML":8},"commit":"c42ad509cce8a225d34f9a3be07b74c1b2829388","date":"2026-12-27","error":null,"tree":"f002b4d3b03b0cabfb407117793b8c9bfddcf8d8"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 906198,
@@ -18,58 +44,6 @@
    },
    {
     "bytes": 284324,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 6,
-       "code": 100,
-       "comment": 0,
-       "shebang": 0,
-       "total": 106
-      },
-      "name": "TypeScript"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 88,
-       "comment": 0,
-       "shebang": 0,
-       "total": 88
-      },
-      "name": "HTML"
-     },
-     {
-      "lines": {
-       "blank": 2,
-       "code": 21,
-       "comment": 0,
-       "shebang": 0,
-       "total": 23
-      },
-      "name": "CSS"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 5,
-       "comment": 0,
-       "shebang": 0,
-       "total": 5
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 1,
-       "comment": 0,
-       "shebang": 0,
-       "total": 1
-      },
-      "name": "INI"
-     }
-    ],
     "file_count": 12,
     "lines": {
      "blank": 435,
@@ -82,28 +56,6 @@
    },
    {
     "bytes": 65876,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 210,
-       "comment": 0,
-       "shebang": 0,
-       "total": 210
-      },
-      "name": "CSS"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 7,
-       "comment": 0,
-       "shebang": 0,
-       "total": 7
-      },
-      "name": "JavaScript"
-     }
-    ],
     "file_count": 76,
     "lines": {
      "blank": 9,
@@ -178,7 +130,6 @@
   "paths": [
    "laputa-systems/laputa-ui-dashboard"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 1337052,
    "file_count": 289,
@@ -191,7 +142,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/laputa-ui-dashboard",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

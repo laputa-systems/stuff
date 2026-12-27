@@ -1,8 +1,44 @@
 {
  "commit": "20a8052b7505ae09dd71a8551b0ff8ec5fc9b9a3",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Markdown":754,"Rust":7541,"TOML":181,"YAML":8},"commit":"096f2a9e90c8424c904a47624dada6f8b89c657b","date":"2026-09-01","error":null,"tree":"54e84464f92667231ce2f013e8590b07b8bf6503"},
+   {"code":{"Markdown":763,"Rust":7541,"TOML":181,"YAML":8},"commit":"ba14cf1af0489293b8aa25b1fdbdc7df181b3028","date":"2026-09-02","error":null,"tree":"00007ec813692bce213a1c639f48e0612b44ab08"},
+   {"code":{"Markdown":763,"Rust":7588,"TOML":181,"YAML":8},"commit":"24680716e311689f879e7e51e2611a10d181c70a","date":"2026-09-06","error":null,"tree":"6e3507a7793714df4d12201a95d8b069ffb1b4fa"},
+   {"code":{"Markdown":763,"Rust":7588,"TOML":181,"YAML":8},"commit":"22e956633f700079ada3709c1cf2968619c2579d","date":"2026-09-08","error":null,"tree":"1b22e550ec61f4bc7f541b5553fa746eaf27026b"},
+   {"code":{"Markdown":763,"Rust":7580,"TOML":182,"YAML":8},"commit":"4639bc72b7084e2715d1a8e05d0f599431d8bc93","date":"2026-09-09","error":null,"tree":"bc786d7cbe3e92d8d4da4ca6122d1e7834d49127"},
+   {"code":{"Markdown":763,"Rust":7779,"TOML":182,"YAML":8},"commit":"1b527debcd6c516ccebabad5aa6ef5134d5bdd48","date":"2026-09-12","error":null,"tree":"b7eec559cd2aa406572bc4de35900e99d86324d9"},
+   {"code":{"Markdown":763,"Rust":7779,"TOML":182,"YAML":8},"commit":"3a6d341e77bf43f35b82d13a94083c0fe54a8ff1","date":"2026-09-15","error":null,"tree":"19cda09591d64b08e4afd9cb368d33c88da103fb"},
+   {"code":{"Markdown":763,"Rust":7843,"TOML":186,"YAML":8},"commit":"7842e2647bb55f5ace03559f28399234f4dba281","date":"2026-09-22","error":null,"tree":"2d2a874021e391651eb901c8808c72a254cf32ea"},
+   {"code":{"Markdown":763,"Rust":7843,"TOML":186,"YAML":8},"commit":"843897c8b072538bac14aee46c39ffb3af0f9643","date":"2026-09-29","error":null,"tree":"c6becd556df5dc2f8d49fcd78cd366e9081713f3"},
+   {"code":{"Markdown":763,"Rust":7853,"TOML":183,"YAML":8},"commit":"ba13e95cd28be658bf68692f0fe2072d923f5aaa","date":"2026-09-30","error":null,"tree":"c68e937be9d69b8bedb7e2676e3ddeeb879bd07c"},
+   {"code":{"Markdown":763,"Rust":7858,"TOML":183,"YAML":8},"commit":"4d646890e752a216a414a6165c7885ec7bc6e71b","date":"2026-10-01","error":null,"tree":"c6638161ad2ada8a95b77f7b6f5f15808c674752"},
+   {"code":{"Markdown":763,"Rust":8126,"TOML":183,"YAML":8},"commit":"9a79184c13520465b1961a2b7c16f237b53024e9","date":"2026-10-03","error":null,"tree":"006f30b68994df18a579640a2062ee6918ba23b6"},
+   {"code":{"Markdown":763,"Rust":8373,"TOML":183,"YAML":8},"commit":"1e5f3816e7b81a8d6a6e566affeeb238271530ff","date":"2026-10-06","error":null,"tree":"0687a50a976f9bb35b97136bcf8cb302b71805f4"},
+   {"code":{"Markdown":763,"Rust":8373,"TOML":183,"YAML":8},"commit":"9bcf402b5b598ff4506405784ec3bfccb93bfd1c","date":"2026-10-14","error":null,"tree":"771b4becee08b2d1f7bd7fe3d49b13debe75550b"},
+   {"code":{"Markdown":763,"Rust":8373,"TOML":183,"YAML":8},"commit":"ed1772617743ced79aaca2013daa3f6b52a930d9","date":"2026-10-20","error":null,"tree":"28a63c31083e80c715107655dd8cc6c658f25532"},
+   {"code":{"Markdown":763,"Rust":8373,"TOML":183,"YAML":8},"commit":"d81b20b7ea494b6aa4cadea179699adbae9bb374","date":"2026-10-26","error":null,"tree":"4635dbab5e668258f01a807a18540eb79bca4a01"},
+   {"code":{"Markdown":763,"Rust":8373,"TOML":183,"YAML":8},"commit":"dd34280655b5abdf5738dd55d7bca4096608a48c","date":"2026-11-03","error":null,"tree":"5484b9e62aa0bfb9fc1f1caf8974b42784c9fdda"},
+   {"code":{"Markdown":763,"Rust":9712,"TOML":200,"YAML":8},"commit":"63f0684280914a8f3a720afbb914cd44f2da40ba","date":"2026-11-07","error":null,"tree":"324df5a813186cc7bae33e2f5c852d0ea92546be"},
+   {"code":{"Markdown":763,"Rust":9712,"TOML":203,"YAML":8},"commit":"fb45dade9bdf094c9c65607ab0f5879ae7e149c5","date":"2026-11-13","error":null,"tree":"7599e35c2dae981f31b29d6985dd2617434d7c4f"},
+   {"code":{"Markdown":804,"Rust":9712,"TOML":203,"YAML":8},"commit":"3c52aa28622eac897369f60fab07a90117146a10","date":"2026-11-16","error":null,"tree":"2947b693f6dfea88244a5b727a01bd1044d7f668"},
+   {"code":{"Makefile":5,"Markdown":800,"Rust":9712,"TOML":203,"YAML":8},"commit":"855c64b9b12a467fa26499cf1614565058239f75","date":"2026-11-21","error":null,"tree":"34084d832ca9941d676de1f9e4912d42c3ae929d"},
+   {"code":{"Makefile":11,"Markdown":801,"Rust":9712,"TOML":203,"YAML":8},"commit":"9b310105b472e8f6b52b2dc4b3c034af54814888","date":"2026-11-23","error":null,"tree":"739f42bb970694802bde368d7780e8f1e13d8a94"},
+   {"code":{"Makefile":11,"Markdown":801,"Rust":9712,"TOML":203,"YAML":8},"commit":"36197cf5db212821122adbf4ad8f4ab0a42e5635","date":"2026-12-02","error":null,"tree":"c89d0d41a1353cd3031be328c7c46d0133b5b6e3"},
+   {"code":{"Makefile":11,"Markdown":794,"Rust":9712,"TOML":203,"YAML":8},"commit":"9cbce3fd532f3b590278fd5e3dc556be4aa98613","date":"2026-12-05","error":null,"tree":"85902e9ed2751e03d504edd7500c3c126ad5eddf"},
+   {"code":{"Makefile":11,"Markdown":794,"Rust":9712,"TOML":201,"YAML":8},"commit":"c5858086dc851b86c2213473a37c783b6f227b6a","date":"2026-12-06","error":null,"tree":"b3a9b3f8339b21ff6817b1a711db319171aed4e6"},
+   {"code":{"Makefile":11,"Markdown":794,"Rust":9712,"TOML":201,"YAML":8},"commit":"c1a00f69f79de13d90d265dd543f4d4820f67b35","date":"2026-12-13","error":null,"tree":"725d95b69c3e4761fd823ef004f705e931579831"},
+   {"code":{"Makefile":11,"Markdown":794,"Rust":9712,"TOML":201,"YAML":8},"commit":"ae347f06b40ea83ca0b66789afa7ba02a474ce2e","date":"2026-12-14","error":null,"tree":"720881fb898e5903257b5942922f39496f7c2880"},
+   {"code":{"Makefile":11,"Markdown":796,"Rust":9712,"TOML":201,"YAML":8},"commit":"a772316e51825c0ae3915a4b65d6ae38aedbf71b","date":"2026-12-17","error":null,"tree":"d3f22a3d544559f5969501473ff7582b26e4ed8b"},
+   {"code":{"Makefile":11,"Markdown":796,"Rust":9712,"TOML":201,"YAML":8},"commit":"a19fd9d3cbc965448d45c7f28babe3193307e558","date":"2026-12-21","error":null,"tree":"0fddf7655e327e5db20ecf3df52fc38ac963cb8c"},
+   {"code":{"Makefile":11,"Markdown":796,"Rust":10248,"TOML":201,"YAML":8},"commit":"f22336c9713c908e9ca36fcdb954db1e2840d202","date":"2026-12-22","error":null,"tree":"f3ad1892623ec1e4f2ab77861890287b77bcaad1"},
+   {"code":{"Makefile":11,"Markdown":796,"Rust":10246,"TOML":192,"YAML":8},"commit":"20a8052b7505ae09dd71a8551b0ff8ec5fc9b9a3","date":"2026-12-27","error":null,"tree":"984f1b691a78bc1b78a892f1d156bc23a6cecff7"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 457924,
@@ -18,18 +54,6 @@
    },
    {
     "bytes": 60375,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 3,
-       "code": 18,
-       "comment": 7,
-       "shebang": 0,
-       "total": 28
-      },
-      "name": "Rust"
-     }
-    ],
     "file_count": 5,
     "lines": {
      "blank": 250,
@@ -80,7 +104,6 @@
   "paths": [
    "laputa-systems/oxish"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 524129,
    "file_count": 46,
@@ -93,7 +116,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/oxish",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

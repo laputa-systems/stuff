@@ -235,11 +235,17 @@ fn acquire_entry(
         if !blob.urls.is_empty() {
             continue;
         }
-        let present = present_blobs.contains(&blob.digest)
-            && (blob_path_has_size(state, &blob.digest, blob.size)?
-                || (state.is_remote_only(&blob.digest)
-                    && state.remote_blob_size(&blob.digest) == Some(blob.size)));
+        let present = if present_blobs.contains(&blob.digest) {
+            blob_path_has_size(state, &blob.digest, blob.size)?
+                || (state.is_remote_only(&blob.digest) && state.remote_blob_size(&blob.digest) == Some(blob.size))
+        } else {
+            // A sync that stopped halfway leaves the blobs it had fetched, before blobs.json lists them.
+            blob_path_has_size(state, &blob.digest, blob.size)?
+                && stuff_store::stream_file_hash(&state.blob_path(&blob.digest), stuff_store::HashAlg::Sha256)?
+                    == blob.digest.hex()
+        };
         if present {
+            present_blobs.insert(blob.digest.clone());
             continue;
         }
         if offline {

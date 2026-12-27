@@ -4,9 +4,10 @@ use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::publish::inventory::{prepare_first_party, FirstPartyOptions};
-use crate::publish::npm::run_publication;
+use crate::publish::npm::{library, run_publication};
 use crate::publish::r2::sigv4::civil_from_days;
 use crate::publish::{Environment, Options, Outcome, PublishError};
+use mynpm::first_party::{first_party_artifact, FirstPartyTimes};
 use mynpm::publish::{publish_first_party, PublishOptions};
 
 use crate::publish::inventory::library_error;
@@ -45,6 +46,18 @@ pub fn publish(
             .duration_since(UNIX_EPOCH)
             .map_err(|error| PublishError::Config(format!("the system clock is before 1970: {error}")))?,
     );
+    // The registry decides when a package was created. All else that can be wrong with a tarball shows now,
+    // before the publish waits for another one.
+    let times = FirstPartyTimes { created: &published_at, published: &published_at };
+    let base_url = library(environment)?.public_base_url;
+    for tarball in &tarballs {
+        first_party_artifact(tarball, &base_url, &times).map_err(library_error).map_err(|error| match error {
+            PublishError::Usage(detail) if !detail.contains(&*tarball.to_string_lossy()) => {
+                PublishError::Usage(format!("{}: {detail}", tarball.display()))
+            }
+            error => error,
+        })?;
+    }
     run_publication(options, environment, |snapshot, publication| {
         let records = prepare_first_party(
             snapshot,

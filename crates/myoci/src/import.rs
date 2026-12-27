@@ -34,6 +34,11 @@ pub fn import_layout(
     import_layout_locked(state, layout, repository, tag)
 }
 
+/// Checks that the layout can be read and that `tag` chooses one image of it. Nothing is imported.
+pub fn check_layout(layout: &std::path::Path, tag: Option<&Tag>) -> Result<()> {
+    select_root(&read_layout_index(layout)?, tag).map(|_| ())
+}
+
 pub(crate) fn import_layout_locked(
     state: &State,
     layout: &std::path::Path,
@@ -44,7 +49,8 @@ pub(crate) fn import_layout_locked(
     let roots = read_layout_index(layout)?;
     let (root, root_tag) = select_root(&roots, tag)?;
     let mut walk = Walk::default();
-    for descriptor in &roots {
+    // Roots without a name can be referrers of the chosen image; another name is another image.
+    for descriptor in roots.iter().filter(|other| other.digest == root.digest || ref_name(other).is_none()) {
         walk_descriptor(layout, descriptor, &mut walk, 0)?;
     }
     if !walk.manifests.contains_key(&root.digest) {
@@ -110,32 +116,7 @@ pub fn import_from(
     tag: Option<&Tag>,
 ) -> Result<ImportSummary> {
     state.init()?;
-    let oras = oras_binary()?;
-    let version = Command::new(&oras)
-        .arg("version")
-        .output()
-        .map_err(|e| {
-            Error::Operation(format!(
-                "oras {ORAS_VERSION} is required: {e}; install with go install oras.land/oras/cmd/oras@{ORAS_VERSION}"
-            ))
-        })?;
-    if !version.status.success() {
-        return Err(Error::Operation(format!(
-            "oras {ORAS_VERSION} is required; `oras version` failed"
-        )));
-    }
-    let stdout = String::from_utf8_lossy(&version.stdout);
-    let found = stdout
-        .lines()
-        .find_map(|line| line.strip_prefix("Version:"))
-        .map(str::trim)
-        .unwrap_or("unknown");
-    if found != ORAS_VERSION {
-        return Err(Error::Operation(format!(
-            "oras {ORAS_VERSION} is required; found {found}; install with go install oras.land/oras/cmd/oras@{ORAS_VERSION}"
-        )));
-    }
-
+    let oras = pinned_oras()?;
     let scratch = Scratch::new(state.root().join(format!(
         ".import.{}.{}",
         std::process::id(),
@@ -168,6 +149,37 @@ pub fn import_from(
     let _lock = state.lock()?;
     let _ = crate::mirror::transaction::recover_locked(state)?;
     import_layout_locked(state, scratch.path(), repository, tag)
+}
+
+/// The oras to run, which has to be the pinned version.
+pub fn pinned_oras() -> Result<String> {
+    let oras = oras_binary()?;
+    let version = Command::new(&oras)
+        .arg("version")
+        .output()
+        .map_err(|e| {
+            Error::Input(format!(
+                "oras {ORAS_VERSION} is required: {e}; install with go install oras.land/oras/cmd/oras@v{ORAS_VERSION}"
+            ))
+        })?;
+    if !version.status.success() {
+        return Err(Error::Input(format!(
+            "oras {ORAS_VERSION} is required; `oras version` failed"
+        )));
+    }
+    let stdout = String::from_utf8_lossy(&version.stdout);
+    let found = stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Version:"))
+        .map(str::trim)
+        .unwrap_or("unknown");
+    // A packager's build of the same release adds its name, as in 1.3.6+packager.
+    if found.split('+').next() != Some(ORAS_VERSION) {
+        return Err(Error::Input(format!(
+            "oras {ORAS_VERSION} is required; found {found}; install with go install oras.land/oras/cmd/oras@v{ORAS_VERSION}"
+        )));
+    }
+    Ok(oras)
 }
 
 fn oras_binary() -> Result<String> {
@@ -241,22 +253,35 @@ fn select_root(roots: &[Descriptor], tag: Option<&Tag>) -> Result<(Descriptor, T
     if roots.is_empty() {
         return Err(Error::Integrity("layout index.json has no manifests".to_string()));
     }
-    let chosen = match tag {
-        Some(tag) => roots
-            .iter()
-            .find(|descriptor| ref_name(descriptor) == Some(tag.as_str()))
-            .or_else(|| roots.first()),
-        None => roots
-            .iter()
-            .find(|descriptor| ref_name(descriptor).is_some())
-            .or_else(|| roots.first()),
+    let named: Vec<&Descriptor> = roots
+        .iter()
+        .filter(|descriptor| ref_name(descriptor).is_some())
+        .collect();
+    let matching = tag.and_then(|tag| {
+        named.iter().copied().find(|descriptor| ref_name(descriptor) == Some(tag.as_str()))
+    });
+    let chosen = match matching.or_else(|| named.first().copied()) {
+        Some(chosen) => chosen,
+        None => &roots[0],
+    };
+    if matching.is_none() && named.iter().any(|descriptor| descriptor.digest != chosen.digest) {
+        let names: Vec<&str> = named.iter().filter_map(|descriptor| ref_name(descriptor)).collect();
+        return Err(Error::Input(format!(
+            "the layout holds more than one image ({}); {}",
+            names.join(", "),
+            match tag {
+                Some(tag) => format!("none of them is named {}", tag.as_str()),
+                None => "choose one with --tag".to_string(),
+            }
+        )));
     }
-    .expect("roots is not empty");
     let tag = match tag {
         Some(tag) => tag.clone(),
         None => match ref_name(chosen) {
             Some(name) => Tag::parse(name)
-                .map_err(|error| Error::Integrity(format!("index.json ref name: {error}")))?,
+                .map_err(|error| {
+                    Error::Integrity(format!("index.json ref name {name}: {error}; name a tag with --tag"))
+                })?,
             None => Tag::parse("latest").expect("latest is a valid tag"),
         },
     };
@@ -391,6 +416,47 @@ mod tests {
             view.tags[&Tag::parse("stable").unwrap()].digest.as_str(),
             first
         );
+    }
+
+    #[test]
+    fn a_layout_with_several_images_publishes_only_the_one_that_is_named() {
+        let layout = tempfile::tempdir().unwrap();
+        let old = synthetic_layout(layout.path(), b"old");
+        let new = synthetic_layout(layout.path(), b"new");
+        let root = |digest: &str, name: &str| {
+            let hex = digest.strip_prefix("sha256:").unwrap();
+            let size = std::fs::metadata(layout.path().join("blobs/sha256").join(hex)).unwrap().len();
+            format!(
+                r#"{{"mediaType":"application/vnd.oci.image.manifest.v1+json","digest":"{digest}","size":{size},"annotations":{{"org.opencontainers.image.ref.name":"{name}"}}}}"#
+            )
+        };
+        let write_index = |roots: &[String]| {
+            let index = format!(
+                r#"{{"schemaVersion":2,"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[{}]}}"#,
+                roots.join(",")
+            );
+            std::fs::write(layout.path().join("index.json"), index).unwrap();
+        };
+        let import = |tag: Option<&str>| {
+            let state_dir = tempfile::tempdir().unwrap();
+            let state = State::new(state_dir.path().to_path_buf());
+            let tag = tag.map(|tag| Tag::parse(tag).unwrap());
+            import_layout(&state, layout.path(), &repository(), tag.as_ref())
+        };
+
+        write_index(&[root(&old, "1.0"), root(&new, "2.0")]);
+        let chosen = import(Some("2.0")).unwrap();
+        assert_eq!(chosen.root.as_str(), new);
+        assert_eq!((chosen.manifests, chosen.blobs), (1, 2));
+        for tag in [None, Some("3.0")] {
+            let error = import(tag).unwrap_err();
+            assert!(matches!(error, Error::Input(_)), "{error}");
+            assert!(error.to_string().contains("more than one image (1.0, 2.0)"), "{error}");
+        }
+
+        write_index(&[root(&new, "2.0"), root(&new, "latest")]);
+        assert_eq!(import(None).unwrap().tag.as_str(), "2.0");
+        assert_eq!(import(Some("3.0")).unwrap().root.as_str(), new);
     }
 
     #[test]

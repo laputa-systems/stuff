@@ -1,42 +1,158 @@
 {
- "commit": "9c4c98b1201bb820e8051c562c44ad06f7fe9814",
+ "commit": "a42f775714d7c430e43141e0443920c278c0a154",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":633,"C":13917,"C++":1000,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26644,"TOML":65,"XML":631,"YAML":300,"Zig":249475},"commit":"81681158b1f04b9900c3e58ba6db790384f5b6f5","date":"2026-09-01","error":null,"tree":"9a096e07c4a22f567187a473f3726121da46c8dc"},
+   {"code":{"Bash":633,"C":13917,"C++":1000,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26644,"TOML":65,"XML":631,"YAML":300,"Zig":249475},"commit":"3c1ef5b32fc5ea6b93d28493fabf193f595139cf","date":"2026-09-02","error":null,"tree":"6b17acf93b51910a2f2af8f7c61f57ed28913086"},
+   {"code":{"Bash":739,"C":13917,"C++":1000,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26648,"TOML":65,"XML":631,"YAML":300,"Zig":249708},"commit":"349f026087d948f8f898dca3231ff91438f83ab8","date":"2026-09-03","error":null,"tree":"66a206b995c972415c423ce3bc7d69aa63dbc9ca"},
+   {"code":{"Bash":739,"C":13917,"C++":1000,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26650,"TOML":65,"XML":631,"YAML":300,"Zig":250031},"commit":"c81f0b26871c7fbbe2fc35549fdad1f64ed29094","date":"2026-09-04","error":null,"tree":"45b74117fd72b42730ba0eab5cbcd0312f0eae97"},
+   {"code":{"Bash":739,"C":13917,"C++":1000,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26650,"TOML":65,"XML":631,"YAML":300,"Zig":250265},"commit":"492300cad104195411d12217dd22f1cd05f31376","date":"2026-09-05","error":null,"tree":"c4a5594405378e4e0621513e98495e8ca42bec55"},
+   {"code":{"Bash":739,"C":28852,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26650,"TOML":65,"XML":631,"YAML":300,"Zig":250283},"commit":"f426f6f181ba95f45d33f683fb754b6359d9e04f","date":"2026-09-07","error":null,"tree":"f359c08f8ad18278bf62c33998669b277b3caa61"},
+   {"code":{"Bash":739,"C":28852,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26650,"TOML":65,"XML":631,"YAML":300,"Zig":250312},"commit":"82232ecde55405559dec29c5466cb9e39938cb41","date":"2026-09-08","error":null,"tree":"e1a1fbbfe5f608d95d0d627712575a6d4abb46d3"},
+   {"code":{"Bash":739,"C":28852,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26650,"TOML":65,"XML":631,"YAML":300,"Zig":250387},"commit":"448062571c5edf010b7490d06869b88b5ebf8f80","date":"2026-09-09","error":null,"tree":"ad0de968b7377ad388466581e4d0a44773b82770"},
+   {"code":{"Bash":739,"C":28852,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26650,"TOML":65,"XML":631,"YAML":300,"Zig":251654},"commit":"8c17235f8d1447ae3b5109d1c3a7d1256a9b2de4","date":"2026-09-10","error":null,"tree":"928e61e59e5e5981781896328c3b88917916e15e"},
+   {"code":{"Bash":739,"C":28852,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26650,"TOML":65,"XML":631,"YAML":300,"Zig":251654},"commit":"44f2a44df7e8c4a0c6df3f7d872ef3d7ead88e51","date":"2026-09-11","error":null,"tree":"f5e13e087a95f2744c3207fe6be4e7cf70134ba5"},
+   {"code":{"Bash":739,"C":28852,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26650,"TOML":65,"XML":631,"YAML":300,"Zig":251671},"commit":"9bbb9b24680358c939846b79a519ce10f7638d1f","date":"2026-09-13","error":null,"tree":"b859588426f2d770fcb6283a3f96dece343d38d8"},
+   {"code":{"Bash":739,"C":28852,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1641,"Objective-C":84,"Python":986,"Swift":26669,"TOML":65,"XML":631,"YAML":300,"Zig":251671},"commit":"7aab0a0392369613472bd5dcfd66bef58e78c3ec","date":"2026-09-14","error":null,"tree":"4c53442bafc31b9bb74176d88bcc62a8b9b4776c"},
+   {"code":{"Bash":739,"C":28854,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252463},"commit":"661e1e77f445057312666a74d9f5002e82f81764","date":"2026-09-15","error":null,"tree":"0e709a7c2d0c7896a3bf1d385480620b1faf4849"},
+   {"code":{"Bash":739,"C":28854,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252463},"commit":"d4c88d8069912b653d707191388ca98e24751f12","date":"2026-09-16","error":null,"tree":"0f2a24c02a8a2be91f140afc51a9897ee9892e01"},
+   {"code":{"Bash":744,"C":28852,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252444},"commit":"f9a3f24a56bf05f70894e1a084809d4fffadf420","date":"2026-09-17","error":null,"tree":"a26a6be900087c6948057f9d7c1d2f8a1fb51b6c"},
+   {"code":{"Bash":744,"C":28852,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":583,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252444},"commit":"5de703a1b6ca0b91fcebe932b44be1df2de0a683","date":"2026-09-18","error":null,"tree":"52382aa18dfee52e562b1d88265ffb46c462e8d9"},
+   {"code":{"Bash":744,"C":28853,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252652},"commit":"b32f20f3e8d25bb925ec545c54498e93518e7ced","date":"2026-09-19","error":null,"tree":"d26b44777a8f3dd22ee215378f9990c5a53d5b54"},
+   {"code":{"Bash":744,"C":28853,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1212,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252652},"commit":"a3010543b0c39b98a81ace9f50b1910ae641c8c1","date":"2026-09-20","error":null,"tree":"37d494f07dd230840211e732dee76a94f1cf6a3d"},
+   {"code":{"Bash":744,"C":28857,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252922},"commit":"27e8b3fa85d9cf8c7cd5ae2ced348bcb0a4fba9c","date":"2026-09-21","error":null,"tree":"c90426b3cddac5ea619c5958204bb2cf2e86815d"},
+   {"code":{"Bash":744,"C":28857,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252880},"commit":"4ff699343ad039bc73f970ae104cbcec42cc070c","date":"2026-09-22","error":null,"tree":"417b7eb5593a655e2695d18f4577f10495b3da40"},
+   {"code":{"Bash":744,"C":28857,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252891},"commit":"4ae9f1a2de5484de3d6a13fe03676b8853b9c41c","date":"2026-09-23","error":null,"tree":"97435f8cf686bd12aa48c55bdc7be291fbe6fc97"},
+   {"code":{"Bash":744,"C":28857,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252891},"commit":"622b4eecd7d2ce1a10930537c17f0d61abdba817","date":"2026-09-24","error":null,"tree":"631cb656d9e2eded6ce93e3cfc6e192fbb204399"},
+   {"code":{"Bash":744,"C":28857,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26704,"TOML":65,"XML":631,"YAML":300,"Zig":252892},"commit":"d40bc77229aae080972af9915cf99dde9a4457b7","date":"2026-09-25","error":null,"tree":"5cdd910f6b9e89b440ea4795a874464feade71f2"},
+   {"code":{"Bash":744,"C":28875,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26745,"TOML":65,"XML":631,"YAML":300,"Zig":254508},"commit":"6301810a48aaa3426887a4316668f18833a40138","date":"2026-09-26","error":null,"tree":"5e88649fe0f23b97a100f4f87ffda3709438bb53"},
+   {"code":{"Bash":744,"C":28875,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1643,"Objective-C":84,"Python":986,"Swift":26745,"TOML":65,"XML":631,"YAML":300,"Zig":254508},"commit":"b40acce58dcf77df52231c3798ea58e924647c89","date":"2026-09-28","error":null,"tree":"0d6067ba0d9f4f98ba394d1724e4a92aac6a2930"},
+   {"code":{"Bash":744,"C":28914,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26801,"TOML":65,"XML":631,"YAML":300,"Zig":254855},"commit":"12752b2ac1bb05ce53402ed8c853ed1f96eef0b1","date":"2026-09-29","error":null,"tree":"05b056a72acfcc3b83c87f45cc9702767d4a6e4f"},
+   {"code":{"Bash":744,"C":28954,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2527,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26801,"TOML":65,"XML":631,"YAML":300,"Zig":255572},"commit":"4ddf1f79d3490c93506fc41601dcaff6d4d4f134","date":"2026-09-30","error":null,"tree":"f5198e1f3493dc6d7d31b8e89d344b4b89ce03ac"},
+   {"code":{"Bash":744,"C":28986,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2567,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26786,"TOML":65,"XML":631,"YAML":300,"Zig":256386},"commit":"76895d97b74ff6b24c2b1543bcd69ccc18048a4d","date":"2026-10-01","error":null,"tree":"6955057466a16daee2becf42068c52df8822ea56"},
+   {"code":{"Bash":744,"C":29038,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2570,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26786,"TOML":65,"XML":631,"YAML":300,"Zig":256967},"commit":"83edd491e3024ae5e50393d62877b8897da1cccd","date":"2026-10-02","error":null,"tree":"316078b6c760777d9054bca304b2928c521eff4b"},
+   {"code":{"Bash":744,"C":29038,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2570,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":256967},"commit":"822e84272f60e320526e6c2c223ccdf786d334c9","date":"2026-10-03","error":null,"tree":"ee32665a4701415e4e4b9ef69c33ba3d11a27957"},
+   {"code":{"Bash":744,"C":29038,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2570,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":257105},"commit":"befcdfd2c3a1cb24d9ec886e93c95b2b5daa7028","date":"2026-10-04","error":null,"tree":"32f6e83ca26fbe88b608f64a5df8d8eadb0b4c95"},
+   {"code":{"Bash":744,"C":29040,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2573,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":257931},"commit":"5dc28bb8eebaf57a6c793a406bfea8c632d4fa94","date":"2026-10-05","error":null,"tree":"ba0e3f364dbf4643910660ffb76d2cd750e20fc4"},
+   {"code":{"Bash":744,"C":29040,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2573,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":257946},"commit":"35a81a980bb9fce09a1ea762a68b55f8eb3477ed","date":"2026-10-06","error":null,"tree":"e5cd924bbc9de8b8d9cc81146c6f6998f160e3ce"},
+   {"code":{"Bash":744,"C":29072,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2573,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":258712},"commit":"a4aacd918ba9e79929ff608034c60a4341773ef0","date":"2026-10-07","error":null,"tree":"a6f7a5accccd5f3f612d1c12b30b3de355611d8c"},
+   {"code":{"Bash":744,"C":29072,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2573,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":258749},"commit":"a60e9e2a57f73e1eef2bd1cf2995a467f69e7fb0","date":"2026-10-08","error":null,"tree":"1f50e3ed0b2c7f23cb61e7717ac01fc930225e9f"},
+   {"code":{"Bash":744,"C":29072,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2573,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":258819},"commit":"c770410dbb57909ff4f6921a6497688a957f85db","date":"2026-10-09","error":null,"tree":"918eef4982181569368838ca6ed97e251f09540e"},
+   {"code":{"Bash":744,"C":29072,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2573,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":258998},"commit":"246f702876b924a1cb7cade1e99274d1470302fc","date":"2026-10-10","error":null,"tree":"f441a6fe60879e3f3b47b5cceeea40645faee370"},
+   {"code":{"Bash":744,"C":29074,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2573,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":259307},"commit":"e3ac62001ef2a6c9c4b4bb4231535c1c3c3e4ae3","date":"2026-10-11","error":null,"tree":"e504e90946b78342ce20bfc0ff80837a44df6d22"},
+   {"code":{"Bash":744,"C":29096,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2576,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":259533},"commit":"1d8215c95057bade2c77ae4e0b1c22442d5a15cb","date":"2026-10-12","error":null,"tree":"5c927559ecdcb3421c4c3a257c78cfda98ef6e02"},
+   {"code":{"Bash":744,"C":29096,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2576,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26789,"TOML":65,"XML":631,"YAML":300,"Zig":259683},"commit":"9f6a4640e6bca7a4d65f1b441f2666b151f4d402","date":"2026-10-13","error":null,"tree":"6343006cf5ef4d98231f50091e1b11126d932dcc"},
+   {"code":{"Bash":744,"C":29097,"C++":2223,"CMake":339,"CSS":2661,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2576,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26846,"TOML":65,"XML":631,"YAML":311,"Zig":260559},"commit":"81598385d608dda4946093d6d6a234d204a2f225","date":"2026-10-14","error":null,"tree":"1bebbd03513f94f251f3a7707bc3d00cceea812d"},
+   {"code":{"Bash":744,"C":29097,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2576,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26846,"TOML":65,"XML":631,"YAML":311,"Zig":260669},"commit":"ad97d331459a0762f7aea5f56fe86748e03b860f","date":"2026-10-15","error":null,"tree":"8386f38f07147d45a99ebf68e4daa6fcd784c9d1"},
+   {"code":{"Bash":744,"C":29097,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2576,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26846,"TOML":65,"XML":631,"YAML":311,"Zig":260934},"commit":"b3dc3d794513c11633e7c3347935693957744e83","date":"2026-10-16","error":null,"tree":"26f08d48bb6a0174dc5a6bc982099fee05e62749"},
+   {"code":{"Bash":744,"C":29097,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2576,"Nix":1635,"Objective-C":84,"Python":992,"Swift":26846,"TOML":65,"XML":631,"YAML":311,"Zig":260934},"commit":"e3ebb1d1bf772cf5d1bc70b5ae19e6943e33a110","date":"2026-10-17","error":null,"tree":"8e4500efd3684323a85f43328fb02083fbc0df82"},
+   {"code":{"Bash":744,"C":29097,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2576,"Nix":1636,"Objective-C":84,"Python":992,"Swift":26846,"TOML":65,"XML":631,"YAML":311,"Zig":260956},"commit":"d8619f1bce383090260221dab5f62fc953d1280b","date":"2026-10-19","error":null,"tree":"e8e9e64736e130127d1889308c85abbc72800df5"},
+   {"code":{"Bash":744,"C":29097,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1218,"JavaScript":140,"Makefile":19,"Markdown":2576,"Nix":1636,"Objective-C":84,"Python":992,"Swift":26846,"TOML":65,"XML":631,"YAML":311,"Zig":261576},"commit":"c7cbc9bfd44cb11a9c7eae00f1166624671e363b","date":"2026-10-20","error":null,"tree":"36b90c380419ac641b7c4a8bcc29dcd369ef9866"},
+   {"code":{"Bash":752,"C":29214,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2576,"Nix":1660,"Objective-C":84,"Python":992,"Swift":26846,"TOML":66,"XML":631,"YAML":311,"Zig":262668},"commit":"df246d0105e13dfd4a6a54754a9c6555325644ec","date":"2026-10-21","error":null,"tree":"c5e04dced63489673c5437543b46246c912baabf"},
+   {"code":{"Bash":752,"C":29383,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2604,"Nix":1660,"Objective-C":84,"Python":1170,"Swift":26846,"TOML":66,"XML":631,"YAML":311,"Zig":268988},"commit":"f54340ad77814fe319d136e5e915d6a48de8dd23","date":"2026-10-22","error":null,"tree":"cbd2d2441fb174112118b0c2f0cbd1d39feedc55"},
+   {"code":{"Bash":752,"C":29383,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2611,"Nix":1693,"Objective-C":84,"Python":1170,"Swift":26846,"TOML":66,"XML":631,"YAML":313,"Zig":269248},"commit":"08a9518340e19487bd5fdf96963583fb32f0c41f","date":"2026-10-23","error":null,"tree":"cd7996e45f28fee386f29dd269d6560cc6c7a4c9"},
+   {"code":{"Bash":752,"C":29383,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2611,"Nix":1693,"Objective-C":84,"Python":1170,"Swift":26846,"TOML":66,"XML":631,"YAML":313,"Zig":269248},"commit":"22f100c6367045bb5fc86172f837047dee2f7670","date":"2026-10-24","error":null,"tree":"59a5828cea0d12246d83563e9b2dc46ff5545bdf"},
+   {"code":{"Bash":752,"C":29383,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2611,"Nix":1693,"Objective-C":84,"Python":1170,"Swift":26846,"TOML":66,"XML":631,"YAML":313,"Zig":269346},"commit":"bcfe5775454aebe2103e4dde906177b54fe61a94","date":"2026-10-25","error":null,"tree":"94dc26e1f6251569f049a84fd8e65bf3ed5430fe"},
+   {"code":{"Bash":752,"C":29383,"C++":2223,"CMake":339,"CSS":2652,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2611,"Nix":1693,"Objective-C":84,"Python":1170,"Swift":26846,"TOML":66,"XML":631,"YAML":313,"Zig":269442},"commit":"f63508e5a1e0b3a5ce2f6cff591339e5b871aea0","date":"2026-10-26","error":null,"tree":"f1e9f1a4e7f8fb8ba7fb1ed7b382500363a03b79"},
+   {"code":{"Bash":752,"C":29383,"C++":2223,"CMake":339,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2611,"Nix":1693,"Objective-C":84,"Python":1252,"Swift":26944,"TOML":66,"XML":631,"YAML":313,"Zig":270207},"commit":"9ee02ae601d3eec567723287e1c20bd0e9f1489c","date":"2026-10-27","error":null,"tree":"6f8093436742077bc3219b1a5e4686e4ef768eb3"},
+   {"code":{"Bash":752,"C":29383,"C++":2223,"CMake":339,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2612,"Nix":1693,"Objective-C":84,"Python":1252,"Swift":27007,"TOML":66,"XML":631,"YAML":318,"Zig":270338},"commit":"46e9dc9a927b2e7e7cba79e6902c176127dbdf2c","date":"2026-10-28","error":null,"tree":"8b39f28a0eab932ef0ff458ce359996df07c2bbe"},
+   {"code":{"Bash":752,"C":29383,"C++":2223,"CMake":339,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2612,"Nix":1691,"Objective-C":84,"Python":1252,"Swift":27007,"TOML":66,"XML":631,"YAML":318,"Zig":270693},"commit":"7ee1074fbda91f0ed19ea34a6ba08a0c30bee2b2","date":"2026-10-29","error":null,"tree":"769e990d54ebffef00312d07ae34e538507707e5"},
+   {"code":{"Bash":752,"C":29383,"C++":2223,"CMake":339,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2612,"Nix":1690,"Objective-C":84,"Python":1252,"Swift":27007,"TOML":66,"XML":631,"YAML":318,"Zig":270742},"commit":"9781c0afc8225510e33127466f0815eb51086d7d","date":"2026-10-30","error":null,"tree":"4561a0ae10f93834ea0eded7523da47dfb047ca6"},
+   {"code":{"Bash":756,"C":29383,"C++":2223,"CMake":339,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2612,"Nix":1690,"Objective-C":84,"Python":1252,"Swift":27007,"TOML":66,"XML":631,"YAML":321,"Zig":271109},"commit":"fbed180a5f181915c92a8f2f561903a6e4645b5a","date":"2026-10-31","error":null,"tree":"44ed26ec3f2310142313cd9a9866c734197ae9f4"},
+   {"code":{"Bash":756,"C":29383,"C++":2223,"CMake":339,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2612,"Nix":1690,"Objective-C":84,"Python":1252,"Swift":27007,"TOML":66,"XML":631,"YAML":321,"Zig":271562},"commit":"83b57ac5ead868e133adb509f7ef0a4ffa3ffe01","date":"2026-11-01","error":null,"tree":"07faa2f093f93278693c11909971a4b392aa73c5"},
+   {"code":{"Bash":756,"C":29383,"C++":2223,"CMake":339,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2612,"Nix":1690,"Objective-C":84,"Python":1252,"Swift":27007,"TOML":66,"XML":631,"YAML":321,"Zig":272093},"commit":"a7e8e4d15bd0f12ad2a1123bf157b338e526c23e","date":"2026-11-02","error":null,"tree":"0879dc2c25f2f67e3335bb9c0a1149b0c3e8e745"},
+   {"code":{"Bash":756,"C":29396,"C++":2223,"CMake":339,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2612,"Nix":1690,"Objective-C":84,"Python":1252,"Swift":26961,"TOML":66,"XML":631,"YAML":321,"Zig":274336},"commit":"a455842c28d587cd2ee2b75cc21fa021b1a47d09","date":"2026-11-03","error":null,"tree":"e88ceca435bf05f4fab96a381c0654285fd4f5d2"},
+   {"code":{"Bash":756,"C":29396,"C++":2248,"CMake":339,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1355,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":2612,"Nix":1690,"Objective-C":84,"Python":1252,"Swift":26963,"TOML":66,"XML":631,"YAML":321,"Zig":274621},"commit":"c7f68a7f48c6a5b357689eb8c2328bc2dab5d8ed","date":"2026-11-04","error":null,"tree":"49daf4b06ad1f658958a57c4dacf67c9791d0572"},
+   {"code":{"Bash":1020,"C":29538,"C++":2250,"CMake":364,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1331,"INI":9,"JSON":1206,"JavaScript":140,"Makefile":19,"Markdown":3075,"Nix":1764,"Objective-C":84,"Python":1252,"Swift":26967,"TOML":68,"XML":631,"YAML":321,"Zig":276921},"commit":"e95bed63330cc921f3cf2fe3d14e024396b09d43","date":"2026-11-05","error":null,"tree":"53fea383e7de3e3a7040c510c5eed43885859355"},
+   {"code":{"Bash":1245,"C":29565,"C++":2250,"CMake":364,"CSS":2656,"Dockerfile":54,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":18747,"JavaScript":140,"Makefile":19,"Markdown":3319,"Nix":1766,"Objective-C":84,"Python":1252,"Swift":27059,"TOML":68,"XML":631,"YAML":321,"Zig":279391},"commit":"66af4c7458db7e19ae7adb44aa7054879be58b6b","date":"2026-11-06","error":null,"tree":"4ab928e815b96fd3ea8e65eb8bc0a30f8152c5f9"},
+   {"code":{"Bash":1215,"C":29645,"C++":2250,"CMake":364,"CSS":2656,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":140,"Makefile":19,"Markdown":5970,"Nix":1767,"Objective-C":84,"Python":1252,"Swift":27059,"TOML":68,"XML":631,"YAML":321,"Zig":280487},"commit":"0fa3d577a5614150ff8e2c152de5fb9d5c6d2dec","date":"2026-11-07","error":null,"tree":"f46e4660b796da41ab5bda9501fc51afc90d264d"},
+   {"code":{"Bash":1276,"C":29645,"C++":2250,"CMake":364,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":5978,"Nix":1767,"Objective-C":84,"Python":1252,"Swift":27059,"TOML":68,"XML":631,"YAML":321,"Zig":280610},"commit":"27ffca0dd67177d1f069ea7f910362e5d871613d","date":"2026-11-08","error":null,"tree":"38a0a260352abca11c91b4d3973696d8faf8d4a4"},
+   {"code":{"Bash":1276,"C":29645,"C++":2250,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6098,"Nix":1768,"Objective-C":84,"Python":1252,"Swift":27079,"TOML":68,"XML":631,"YAML":321,"Zig":280690},"commit":"c786f941f3b63f04a2c97d4c64cdd63cbdb589c4","date":"2026-11-09","error":null,"tree":"b1131ab90cf1cc0f7108c21501cbd044beb38f2b"},
+   {"code":{"Bash":1276,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6098,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27079,"TOML":68,"XML":631,"YAML":321,"Zig":281333},"commit":"c3b594ad2b8a4323d3bc555a84f5e579e43d7009","date":"2026-11-10","error":null,"tree":"452d30cb53d1973e064fffc7998d262c6705928a"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6098,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27079,"TOML":68,"XML":631,"YAML":321,"Zig":281465},"commit":"ea8b12a8a9894b5259c441eadd8f6f0c65e215af","date":"2026-11-11","error":null,"tree":"d9f39765b5c535e246448c0435344e64bf138502"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6152,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":281788},"commit":"c6174c88f42b48adb14857c9233b16f6947ab732","date":"2026-11-12","error":null,"tree":"d29ca8207234f7e5be7b6f6852d3f4a3420c5996"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6152,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":281788},"commit":"cf3a8a6594eec899fe6335465668c60f2281ce9c","date":"2026-11-13","error":null,"tree":"2365f5cbf4fb0aecf606739d82547a02a89b90e2"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6152,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":281797},"commit":"f08437b7956abdefa0d6e0431c495303a7009069","date":"2026-11-14","error":null,"tree":"99c5daa6208b20461a99f09562ebbf798b920097"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6152,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":281866},"commit":"6d9577708a211b0e6c5e6c6886f3cfb7efc47555","date":"2026-11-15","error":null,"tree":"e7ed695897b846eaaf3a7273dbd703c851504a82"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6153,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":281892},"commit":"7fa26e8b675f3248975479d88274c937d7e63905","date":"2026-11-16","error":null,"tree":"fe41c2612c27c0d7abb25b2c59795753d9170388"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6153,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":281892},"commit":"5ebe501a63425b13d9952e8c54682c046386e5af","date":"2026-11-17","error":null,"tree":"3fc2db4a22d321ba0c2f39f275bb9db83d3898cb"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6153,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":282093},"commit":"f3e1f65bb602ac3d441ffdd5f9645bef66a39648","date":"2026-11-18","error":null,"tree":"2baf4e67d2064046d861f285a41230f996a2f5c0"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6153,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":282093},"commit":"3f2fe1472882349ca140a83deca150573a7018fb","date":"2026-11-19","error":null,"tree":"806eddb4c5ed833f81e90506d99191ecce80a0ac"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6153,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":282142},"commit":"d69f9ed83ca7275fa5afbba0fa968d0d9ada9f5a","date":"2026-11-20","error":null,"tree":"92af173445b98e225d510363b4d1e2476826708c"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6153,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":282142},"commit":"9ad3c422222e45b32c5f9ab9f4cd32e0e3694ef7","date":"2026-11-21","error":null,"tree":"8c9655e48f191d0d45ce288f023777730d5f9325"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6153,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":282678},"commit":"6d244209978e599277904ff3ced7b8a2ebcc528d","date":"2026-11-22","error":null,"tree":"29e80e0e0e1b3d96d4286f7f0b540cb0c3830b87"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6153,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":68,"XML":631,"YAML":321,"Zig":282678},"commit":"4dd09c4688ada3315daf235135b6cb15cacfa9a2","date":"2026-11-23","error":null,"tree":"2e307ff0abfa056b5ca429943f5432548f4dd02e"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6153,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":283822},"commit":"0cc1fc64e1e7a4c5b841ed4f16fb106d9411c0ec","date":"2026-11-24","error":null,"tree":"712d11bc264993594c56721c84f4aaacd66ec774"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":29,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":284104},"commit":"ee1ceb20da187f9bbc3e018bd405dd948b2be7e5","date":"2026-11-25","error":null,"tree":"f776fe3e159a02d127450aace32e3df94ade0137"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":284202},"commit":"68bd03ffaf7be2c584d28780158c3a678d894e89","date":"2026-11-26","error":null,"tree":"6183b31ffd989189ead32207380b32d38b2153f2"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":284202},"commit":"19da8d4c75b0f37d3cf53c3718d4538049c3f214","date":"2026-11-27","error":null,"tree":"3e2030c02d6a73824247e8bae2fea067be686fe8"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":284205},"commit":"d5521378d8673e7cbce390d5cef5751076683676","date":"2026-11-28","error":null,"tree":"148d4503bab7c10f7896be8671ec92dc063873b7"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":284293},"commit":"c77492eff9408d68041a2c5aab4e9152fde4b151","date":"2026-11-29","error":null,"tree":"496525c79bc8b8aa08a8e576012cd75a8e931ebc"},
+   {"code":{"Bash":1320,"C":29645,"C++":2259,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19194,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":286259},"commit":"1d15433c6fc0618f4410b4df4fcf5882a0301675","date":"2026-11-30","error":null,"tree":"c6db0b5613c11f16f17041176e9958915957d307"},
+   {"code":{"Bash":1320,"C":29645,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19204,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":287944},"commit":"a3d8530d2fb3d4ccef551cd92f2267d2daa0c267","date":"2026-12-01","error":null,"tree":"4dd0e77ed20de52f871d986797ff3607a5717241"},
+   {"code":{"Bash":1320,"C":29645,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":587,"HTML":1345,"INI":9,"JSON":19204,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":287953},"commit":"69722b9e8db99056eb19cbd707b8b0ca73ce834d","date":"2026-12-02","error":null,"tree":"6bcf5244eaf106d09da9b4ebe4cbc8400522c8fb"},
+   {"code":{"Bash":1320,"C":29645,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19204,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27076,"TOML":69,"XML":631,"YAML":321,"Zig":287953},"commit":"6956bc6a0996d4bc6a42de4ccecc3ea0c7750709","date":"2026-12-03","error":null,"tree":"6a0ca86331a2bfaa82257ba2cabd705cf42b5513"},
+   {"code":{"Bash":1320,"C":29645,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19204,"JavaScript":161,"Makefile":19,"Markdown":6191,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27100,"TOML":69,"XML":631,"YAML":321,"Zig":288004},"commit":"3e189128c8b94f3a32394a4399d61923c0e57b93","date":"2026-12-04","error":null,"tree":"8b8881cb777e71e68687b4db3ef3db6692b75beb"},
+   {"code":{"Bash":1320,"C":29645,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19204,"JavaScript":161,"Makefile":19,"Markdown":6198,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27100,"TOML":69,"XML":631,"YAML":321,"Zig":288500},"commit":"9807565491241b825ac3c01b2dce4d89bea3d8d9","date":"2026-12-05","error":null,"tree":"c91c24c0114957f78fc6143450cc98158479b128"},
+   {"code":{"Bash":1320,"C":29645,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19204,"JavaScript":161,"Makefile":19,"Markdown":6198,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27100,"TOML":69,"XML":631,"YAML":321,"Zig":288500},"commit":"11fc1fbb488a6b2e463e9553ba1a6d81ba01f9e2","date":"2026-12-06","error":null,"tree":"737d6bf05d6355de866157eaece74349c495bac3"},
+   {"code":{"Bash":1320,"C":29645,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19204,"JavaScript":161,"Makefile":19,"Markdown":6198,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27100,"TOML":69,"XML":631,"YAML":321,"Zig":288581},"commit":"83fbe39d4102802cfdbb3aef79087174035a57b5","date":"2026-12-07","error":null,"tree":"1c83ce2e02c37a444352db712cb8796b9ee5bc7c"},
+   {"code":{"Bash":1320,"C":29645,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":32,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19204,"JavaScript":161,"Makefile":19,"Markdown":6198,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27100,"TOML":69,"XML":631,"YAML":321,"Zig":288717},"commit":"c459db3f53ab2d94309434c4a67bfd0287844f14","date":"2026-12-08","error":null,"tree":"78c28e9d0a55750fad286b934f8203fb63ea4147"},
+   {"code":{"Bash":1320,"C":29645,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19204,"JavaScript":161,"Makefile":19,"Markdown":6198,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27485,"TOML":69,"XML":631,"YAML":321,"Zig":288865},"commit":"67dd25c5bda51d95b5e8039d2ee332d8b580cc55","date":"2026-12-09","error":null,"tree":"6d2d77173ea31ae277c012e06972a8ac1d9bd295"},
+   {"code":{"Bash":1320,"C":29649,"C++":2265,"CMake":365,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19249,"JavaScript":161,"Makefile":19,"Markdown":6200,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27489,"TOML":69,"XML":631,"YAML":321,"Zig":290451},"commit":"45b9942a498931ac9cb2bc638f1e0608fce4d6a6","date":"2026-12-10","error":null,"tree":"2c18a804ab8be303683e1460775d52fd3bb7f10b"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27489,"TOML":69,"XML":631,"YAML":321,"Zig":291796},"commit":"90c60853de95b1131cb560f443e429b22950bf1f","date":"2026-12-11","error":null,"tree":"d33d98924a37be76f30018c5f2545556895476bc"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27489,"TOML":69,"XML":631,"YAML":321,"Zig":291796},"commit":"a5ed303d0a067e11b839b9d63dc7e4dfe5123faf","date":"2026-12-14","error":null,"tree":"c5c14f2c2c3ef498390ac994ba4344b55e88861e"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27489,"TOML":69,"XML":631,"YAML":321,"Zig":291746},"commit":"c390e717dcda5a6ea85895c5bb3de9b768de85f2","date":"2026-12-15","error":null,"tree":"ab2b18fabc0f56569cdbcf2a39e061e759605d4d"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1781,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":291749},"commit":"5a4fa5eb335133a856d44c4929dfd7c8ca81cf0e","date":"2026-12-16","error":null,"tree":"d718993c8022002dfd973bcaac9ae51b8f719d46"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":291773},"commit":"86836ac85f02af3443454f0731b176b1b73211bf","date":"2026-12-17","error":null,"tree":"eac77caec39a05c11fce71a91ab0ffa1b7f9c354"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":291816},"commit":"039bf5cdcb266881820a25e1088c5a5e91a4477d","date":"2026-12-18","error":null,"tree":"30cea036497506de5653efa1e1d801e762596ca1"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":291816},"commit":"5707cac2801a739718724905a9e3851db3083495","date":"2026-12-19","error":null,"tree":"9c118c850708958022cac190bf30a526a764d521"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":291816},"commit":"ac799855da576e1b5eb8c1853085228f5d48c72e","date":"2026-12-20","error":null,"tree":"b7c21c2cb21bfd273958ad2b4b1c7957d4cfe116"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292567},"commit":"9b7ad2fe690d00e50afa6bd74e60848f183e77b7","date":"2026-12-21","error":null,"tree":"6461594b6096e8724b71bff4a7cd20de55df8e7c"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"546aed3779c827bacceacc66dac884916ff73992","date":"2026-12-22","error":null,"tree":"873ae294a808ed9e24ad9be3db6bb9e6320ff411"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"29aa6810edae6940382e7377da66bfebcb913715","date":"2026-12-23","error":null,"tree":"50dc32ca5b67a716e25cf100fbf443c1a50d419f"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"3b9972e41e7644502d808d324c3ba61697d490cd","date":"2026-12-24","error":null,"tree":"dd3b4091c66f580f96fbb057327272c0a098e322"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"44d45fd828674ec65077366c9aa725a7e4741c71","date":"2026-12-25","error":null,"tree":"267229bf0182c061bd82881c6f32700bd2d333e8"},
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"f8d4d24f79e11739e5409c7d2633c6e6a9617c2a","date":"2026-12-27","error":null,"tree":"ebbff6eb5e4d49b7c766bd67dd6dbc49b7523c0e"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 15248756,
-    "file_count": 883,
+    "bytes": 15309243,
+    "file_count": 887,
     "lines": {
-     "blank": 53644,
-     "code": 303601,
-     "comment": 68752,
+     "blank": 53846,
+     "code": 304866,
+     "comment": 68906,
      "shebang": 0,
-     "total": 425997
+     "total": 427618
     },
     "name": "Zig"
    },
    {
-    "bytes": 1895622,
+    "bytes": 1895945,
     "file_count": 101,
     "lines": {
      "blank": 3824,
      "code": 30632,
-     "comment": 14866,
+     "comment": 14871,
      "shebang": 0,
-     "total": 49322
+     "total": 49327
     },
     "name": "C"
    },
    {
-    "bytes": 1485166,
+    "bytes": 1487137,
     "file_count": 203,
     "lines": {
-     "blank": 5710,
-     "code": 27490,
-     "comment": 5850,
+     "blank": 5717,
+     "code": 27523,
+     "comment": 5853,
      "shebang": 0,
-     "total": 39050
+     "total": 39093
     },
     "name": "Swift"
    },
@@ -53,96 +169,14 @@
     "name": "JSON"
    },
    {
-    "bytes": 395524,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 50,
-       "code": 336,
-       "comment": 61,
-       "shebang": 0,
-       "total": 447
-      },
-      "name": "C"
-     },
-     {
-      "lines": {
-       "blank": 7,
-       "code": 127,
-       "comment": 10,
-       "shebang": 0,
-       "total": 144
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 5,
-       "code": 27,
-       "comment": 20,
-       "shebang": 0,
-       "total": 52
-      },
-      "name": "Zig"
-     },
-     {
-      "lines": {
-       "blank": 8,
-       "code": 38,
-       "comment": 0,
-       "shebang": 0,
-       "total": 46
-      },
-      "name": "CMake"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 8,
-       "comment": 0,
-       "shebang": 0,
-       "total": 8
-      },
-      "name": "JSON"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 6,
-       "comment": 0,
-       "shebang": 0,
-       "total": 6
-      },
-      "name": "PowerShell"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 5,
-       "comment": 0,
-       "shebang": 0,
-       "total": 5
-      },
-      "name": "Swift"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 3,
-       "comment": 0,
-       "shebang": 0,
-       "total": 3
-      },
-      "name": "ZSH"
-     }
-    ],
+    "bytes": 422164,
     "file_count": 103,
     "lines": {
-     "blank": 2099,
-     "code": 6623,
+     "blank": 2113,
+     "code": 6661,
      "comment": 92,
      "shebang": 0,
-     "total": 8814
+     "total": 8866
     },
     "name": "Markdown"
    },
@@ -183,14 +217,14 @@
     "name": "Bash"
    },
    {
-    "bytes": 55203,
+    "bytes": 55185,
     "file_count": 30,
     "lines": {
      "blank": 216,
-     "code": 1776,
+     "code": 1775,
      "comment": 92,
      "shebang": 0,
-     "total": 2084
+     "total": 2083
     },
     "name": "Nix"
    },
@@ -208,28 +242,6 @@
    },
    {
     "bytes": 69254,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 166,
-       "code": 913,
-       "comment": 69,
-       "shebang": 0,
-       "total": 1148
-      },
-      "name": "JavaScript"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 275,
-       "comment": 0,
-       "shebang": 0,
-       "total": 275
-      },
-      "name": "CSS"
-     }
-    ],
     "file_count": 5,
     "lines": {
      "blank": 186,
@@ -376,20 +388,20 @@
   "paths": [
    "joshuarli/ghostty"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 20065339,
-   "file_count": 1444,
+   "bytes": 20154742,
+   "file_count": 1448,
    "lines": {
-    "blank": 67730,
-    "code": 401391,
-    "comment": 91975,
+    "blank": 67953,
+    "code": 402726,
+    "comment": 92137,
     "shebang": 23,
-    "total": 561119
+    "total": 562839
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/ghostty",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

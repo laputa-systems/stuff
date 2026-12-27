@@ -312,6 +312,9 @@ pure lock_refs(raw: Any, path: Str) -> RefRead {
 
 pure lock_file(path: Str, document: Object) -> LockRead {
   guard let packages = field(document, "package").require(List[Any]) else {
+    if document.get("package") is Err(_) and (field(document, "version").require(Int) ?? 0) > 0 {
+      return LockRead(Lock(path:, packages: []), [])
+    }
     return LockRead(lock: null, issues: [dependency_model.issue("parse_error", "uv.lock has no package list", path)])
   }
   var rows: List[Package] = []

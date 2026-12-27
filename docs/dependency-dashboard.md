@@ -82,7 +82,7 @@ something only when it tells you what to change or decide.
 | Replacements, approved releases, exceptions | `owned-substitutes.toml`, `tools-lock.toml` and `upgrades.toml` |
 | Languages, entry points, interpreters | `fleet/languages/v1` and `language-policy.toml` |
 | CI latency and compute | `fleet/ci/v1` |
-| Progress | Git history of the catalog and the tracked snapshots |
+| Progress | Git history of the catalog and the tracked snapshots; the daily histories in `fleet/loc/v1` for code size |
 
 The documents are read by table heading. A renamed heading or column fails the render and names the
 document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold these pages:
@@ -119,7 +119,8 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 - **CI** ranks runner use and gives each repository's slowest job, time to green and success rate, for repositories with a measured window.
 - **Progress** compares two snapshots over the same repositories measured the same way, and lists
   campaign changes by the commit that recorded them. A measure without a comparable earlier
-  snapshot is listed with the reason.
+  snapshot is listed with the reason. Code size compares the first day of each repository's line-count history with its
+  default branch now.
 
 ### Dependencies, maintenance and inventory
 
@@ -265,8 +266,10 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   ecosystem. Search (`/`) finds any package.
   `packages.html#pkg=pkg:cargo/serde` deep-links to its versions and consumers.
 - **Lines** (`lines.html`) counts lines of code by language, from
-  `fleet/loc/v1`, which `repomod loc snapshot` writes from `loc --git . --output json` in each
-  selected catalogued checkout. Docs (Markdown and other prose) and data and config (JSON,
+  `fleet/loc/v1`, which `repomod loc snapshot` writes for each selected
+  catalogued repository. It counts the commit `origin/HEAD` names with `loc revisions --no-config`, which reads Git
+  objects and judges each tree by the `.gitattributes` files in it, so a count depends only on the tree and the `loc`
+  version: not on a checkout's branch, local edits or configuration. Docs (Markdown and other prose) and data and config (JSON,
   YAML, TOML, lockfiles and similar) are counted apart from code. The page ranks the fleet's
   programming languages, then draws every repository's language mix as a full-width bar with its
   size in text, then the docs and data formats; an **Every language** table keeps the exact
@@ -274,12 +277,26 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   that ecosystem's colour from Weight (Rust vermillion, TypeScript blue, Python green, Go
   orange); the two leading languages without one take sky blue and purple, and the rest are grey.
   Forks and hidden private repositories are counted into the snapshot but left out of the page's
-  totals and rows. `make deps` refreshes this and the language snapshot alongside the dependency inventory; the committed
+  totals and rows; a fork's change shows on its own page.
+  **Code over time** charts daily code lines from the first of the month three months back. A day stands for the default
+  branch at 00:00 UTC: the newest commit on its first-parent history with an earlier commit date. The chart covers
+  tier 1 to 3 repositories and splits them by tier, language or repository. The page's tier filter, a language and a
+  repository narrow it, and the address keeps the choice. Forks are off by default; **Show forks** adds them as one hatched band that is
+  never part of the fleet's own total. A repository with a day that could not be counted is named and left out rather
+  than drawn as zero. The render puts only the visible repositories' counts into `assets/lines-data.js`.
+  **Change since** lists the largest moves from the first day and keeps
+  repositories whose default branch began later apart from growth.
+
+  A row's `history.steps` has one line for each day the tree changed, with its code lines by language. No step at or before
+  a date means the repository had no commit yet; a step whose `code` is null, with the `error`, could not be counted
+  because the checkout is shallow or a file could not be fetched. One `git log` per repository picks the commits, and a
+  partial clone fetches the files that all of them lack in one request, which only adds objects. A tree already recorded
+  under the same `loc` version and counting options is never counted again. The options are in the row's `counting`. `make deps` refreshes this and the language snapshot alongside the dependency inventory; the committed
   files record each repository's commit and `loc` version, and re-running against an unchanged
   tree writes nothing.
 
 Charts use status colors only where color means severity, and one hue or emphasis elsewhere; weight.html and
-lines.html are the exceptions, coloring bar segments by language with colorblind-safe Okabe-Ito hues. The library's categorical
+lines.html are the exceptions, coloring marks by language, tier or repository with colorblind-safe Okabe-Ito hues. The library's categorical
 series colors fail the normal-vision separation check. Hovering a mark shows
 its value, and every charted value also appears as text.
 
@@ -347,9 +364,9 @@ mistyped `--output` cannot delete unrelated files.
 ## Source and verification
 
 The browser scripts under `repomod/dependencies/assets/` are TypeScript sources
-(`app.ts`, `search.ts`, `weight.ts` and `stack.ts`, each loaded only by its own page, and `atlas.ts`,
+(`app.ts`, `search.ts`, `weight.ts`, `stack.ts` and `lines.ts`, each loaded only by its own page, and `atlas.ts`,
 the Explore view controller). The adjacent `browser.d.ts` declares the globals they share
-(`DEPS_INDEX`, `searchDeps`, `depsWeight`, `DEPS_ATLAS`, `AtlasVendor`, `fleetIndex`, `fleetStack`). The committed
+(`DEPS_INDEX`, `searchDeps`, `depsWeight`, `DEPS_ATLAS`, `AtlasVendor`, `fleetIndex`, `fleetStack`, `fleetLines`). The committed
 `.js` files beside them are the build artifacts emitted from those sources by
 `make ts-assets`; edit the `.ts` sources and commit both together. The Explore
 page loads `assets/atlas.js`, `assets/atlas.css`, a generated

@@ -1,8 +1,66 @@
 {
  "commit": "48039e33524408eecdd2828e8a00b4390ce50188",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":390,"Batch":1,"Go":234985,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":2834,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"40b742f76d68e6b1f472942a6368db4b5d765641","date":"2026-09-01","error":null,"tree":"90f13e33a05bf6323178bf6b67c2282c6fe73cdd"},
+   {"code":{"Bash":390,"Batch":1,"Go":235052,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":2834,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"d528f20f2ee02f6703773e9f56c90e3c3f5d46b0","date":"2026-09-02","error":null,"tree":"af1fc49ab3c91b5f4cbf7a73be8c0b405b44647b"},
+   {"code":{"Bash":775,"Batch":1,"Go":236737,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3143,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"adda317c11b892da5e5ed3fbbf26b69a5c163cc6","date":"2026-09-03","error":null,"tree":"c707273e8e7701ced18c737bd271a8df1bbee519"},
+   {"code":{"Bash":775,"Batch":1,"Go":236997,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3145,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"e63f6149ef34757aa1d54dfd2b9324b03a055d88","date":"2026-09-04","error":null,"tree":"82b70fc6c39baae8134f49ca8bd5890b454a6a37"},
+   {"code":{"Bash":775,"Batch":1,"Go":237197,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3146,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"cba9646b8c254a5711ef9e19e1dfc1455e88feaa","date":"2026-09-05","error":null,"tree":"3082970b9bc15960b7a9cb247eb721bfeb7e9680"},
+   {"code":{"Bash":775,"Batch":1,"Go":237303,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3146,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"0d121e8c31204cdbe02b4a4b1be5e88bdc3c4662","date":"2026-09-06","error":null,"tree":"0cb6599f10d272fce3aba9b086e127ad2068c8de"},
+   {"code":{"Bash":775,"Batch":1,"Go":237306,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3335,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"707514fdaea01d51886a99d2941bd8ad62d84234","date":"2026-09-09","error":null,"tree":"e738d7f3c0c029d14103aa0a58b8314096bccf7f"},
+   {"code":{"Bash":776,"Batch":1,"Go":239024,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3434,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"093c348510736308b88e6ca3dd0adc801e291a8b","date":"2026-09-10","error":null,"tree":"cfc01f60551c5f7d9b8326a77ec9a5d6190000f2"},
+   {"code":{"Bash":858,"Batch":1,"Go":238462,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3479,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"7b2de63c49c0d6717930415d2100a56103360509","date":"2026-09-11","error":null,"tree":"4b92f900a2c08ddbd2dea3e3154eec15fa0dd9dc"},
+   {"code":{"Bash":858,"Batch":1,"Go":238498,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3483,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"ba51bb47799e308109a980fca846a90d164f5811","date":"2026-09-12","error":null,"tree":"ee1ea58248f483d47e4e791ba01649a03700780a"},
+   {"code":{"Bash":858,"Batch":1,"Go":238350,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3487,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"38316c1c4f275030e3df6666382922e75410d68b","date":"2026-09-15","error":null,"tree":"c5b9fcafc32eba62d2fb72a05cd21ef73846af50"},
+   {"code":{"Bash":858,"Batch":1,"Go":238350,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3487,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"0cf1092493af067646fc5f3db9421c6a6ec9c938","date":"2026-09-16","error":null,"tree":"143cc6dc32725b065fdc092aec58ce735598ab1f"},
+   {"code":{"Bash":858,"Batch":1,"Go":238350,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3487,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"5e5cd85ea40988abf5c15ec83d90f545151d220e","date":"2026-09-22","error":null,"tree":"4c7aba61969122c235ae564a513ba1dd018ad14b"},
+   {"code":{"Bash":858,"Batch":1,"Go":238350,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3487,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"a3d31e2764f110dd03c46136177360bc78dc3f63","date":"2026-09-23","error":null,"tree":"09225e833932190221a72770efbf7ea8f1072f77"},
+   {"code":{"Bash":858,"Batch":1,"Go":238350,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3487,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"b6770c8bc54c72e74e785c307850446b8e10be9d","date":"2026-09-24","error":null,"tree":"e6229396987b6e6e42ab37b0c92a14a113fbf9c2"},
+   {"code":{"Bash":858,"Batch":1,"Go":238350,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3488,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"9b031151a825bda919203c5202876a725d637368","date":"2026-09-26","error":null,"tree":"43bcdc05fc6707661198f38da3ccee9e7f328db0"},
+   {"code":{"Bash":858,"Batch":1,"Go":238370,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3488,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"1863cb7c0f1d27e9479a95edb30ba97fcc6c01b1","date":"2026-09-30","error":null,"tree":"3bc83c2c570881105fe5550872ac34eb2f79de86"},
+   {"code":{"Bash":858,"Batch":1,"Go":240871,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3488,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"fc4b137cdef0a6bd28fd461b7cf9c84a5812a8cd","date":"2026-10-01","error":null,"tree":"a83338918c5283e049302d35e04ae8a01585c950"},
+   {"code":{"Bash":858,"Batch":1,"Go":240871,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3488,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"6fc1c29d5477bfe71da7af290eb481c0df7811f1","date":"2026-10-03","error":null,"tree":"e7baa4c627fdb3c4e7fb4176c299f71eff2d7d35"},
+   {"code":{"Bash":858,"Batch":1,"Go":240871,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3489,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"17142e08db2e300b37e6da1ddcfb651eb6d9c587","date":"2026-10-06","error":null,"tree":"03626743b05d209a4dcb592cb0f30e33761b3e6c"},
+   {"code":{"Bash":858,"Batch":1,"Go":240871,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3490,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"31d9601e292365301cb5d66c73b4e12334895be1","date":"2026-10-08","error":null,"tree":"1e7d73f0995f9d8bd08d7d9ba5413f164ce7dba7"},
+   {"code":{"Bash":858,"Batch":1,"Go":241600,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3490,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"8db3c3107a174c51de4758f53d5b27911650931b","date":"2026-10-09","error":null,"tree":"ba5ba6fb0d3c4eb5c3e8cac0c57711ecab059ddb"},
+   {"code":{"Bash":858,"Batch":1,"Go":241611,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3490,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"ec5b512045db67e5a2a4ff4a1b02660b2fb24390","date":"2026-10-10","error":null,"tree":"262e1275fbcd5fbcf0b66b069e1900a262704074"},
+   {"code":{"Bash":858,"Batch":1,"Go":241674,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3489,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"54a671d9a8f8c7a785c132d6f6a25375dc96acc1","date":"2026-10-13","error":null,"tree":"80647831a71ceb553fe1ea33d7d3f8ce2e6c323a"},
+   {"code":{"Bash":858,"Batch":1,"Go":241682,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3489,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"d6b82b12e67d108b7c82d76d943a3a47814acbc1","date":"2026-10-14","error":null,"tree":"24b73a3b6188858154cb7c7e1a0eae6c0403bc6c"},
+   {"code":{"Bash":858,"Batch":1,"Go":241682,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3489,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"ff67d7622da2503223b8437e8cfaa39e1f6bf0e2","date":"2026-10-15","error":null,"tree":"3f4da69dc734af70bf8ecabc2af99689fbf892f2"},
+   {"code":{"Bash":858,"Batch":1,"Go":254191,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3596,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"3d7967df5a94052b0554898ffa02526f0f90b8c9","date":"2026-10-16","error":null,"tree":"d49fa0cfae1afc3d3891a8fedf2f8398fe0fc6c4"},
+   {"code":{"Bash":858,"Batch":1,"Go":254650,"JSON":5514,"MSBuild":33,"Makefile":95,"Markdown":3601,"PowerShell":71,"Protocol Buffers":50,"XML":31,"YAML":33,"ZSH":92},"commit":"fa92838bef95fe4a29c1587693885d5e9bdb6cf1","date":"2026-10-17","error":null,"tree":"6ba96863a66d27b1fb850a6a500a36c3eada4f8a"},
+   {"code":{"Bash":701,"Batch":1,"Go":190140,"JSON":5006,"MSBuild":33,"Makefile":95,"Markdown":3045,"PowerShell":71,"XML":31,"ZSH":92},"commit":"9be88d806c91cbce8920e188f90fb6df34b45ba9","date":"2026-10-19","error":null,"tree":"98c55b1e0b430d7f3caba2f693e84c86d08a93f6"},
+   {"code":{"Bash":701,"Batch":1,"Go":191294,"JSON":5006,"MSBuild":33,"Makefile":95,"Markdown":3054,"PowerShell":71,"XML":31,"ZSH":92},"commit":"861d9894f6257b4c378bd7cd41b2dc232ce82bf1","date":"2026-10-21","error":null,"tree":"60d5bc19070ab3765782f54791e3dae4c24f5dc6"},
+   {"code":{"Bash":701,"Batch":1,"Go":191294,"JSON":5006,"MSBuild":33,"Makefile":95,"Markdown":3054,"PowerShell":71,"XML":31,"ZSH":92},"commit":"7aec467da13fbdcf2ada15a7c182b9d30bd65ad1","date":"2026-10-24","error":null,"tree":"5418728e7091579b55c084817439e815eb6aac83"},
+   {"code":{"Bash":1491,"Go":184833,"JSON":4963,"Makefile":90,"Markdown":2849,"XML":31,"ZSH":92},"commit":"edac32558b0c443f64390227d17cdea2d7aa0b58","date":"2026-10-26","error":null,"tree":"6b38b55f65b0a64d66afe658bffdf0e4f2700d18"},
+   {"code":{"Bash":1319,"Go":184946,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"7c2e07b17c39a00daa07cf32a891e644c5d8edb9","date":"2026-10-28","error":null,"tree":"5e7d01f1cb12b1503c1c1bce8c4a5a3d65f5b585"},
+   {"code":{"Bash":1319,"Go":184937,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"f7e9fc98d0c9e6bad03a74bbfbf75b00a2126be0","date":"2026-10-29","error":null,"tree":"c2915a72227000bebc1815ffcec2d87dea98fdda"},
+   {"code":{"Bash":1319,"Go":184937,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"f3cca2c8359ea4706711cc87b07f51b8f939d478","date":"2026-11-02","error":null,"tree":"fd29bb01e35517e669ee7cfd335a8af4b89c8233"},
+   {"code":{"Bash":1328,"Go":184937,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"e4b226c62f631e8cc4aa58d3aa318497f4d10b82","date":"2026-11-10","error":null,"tree":"23258bb84bd6256b8f5379a2e27859e572b8c716"},
+   {"code":{"Bash":1328,"Go":184937,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"f212836e503a36a5bf50dd1050bc94349e4023da","date":"2026-11-12","error":null,"tree":"fb1b97794befdd0c206cd877ba718f347670b93a"},
+   {"code":{"Bash":1328,"Go":184937,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"e6ff8fb8939ae00c32a07a0caae89cc0d20b3dde","date":"2026-11-13","error":null,"tree":"e7bb2b2bb9e0730c63e2b40b958f186da583e0d5"},
+   {"code":{"Bash":1328,"Go":184937,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"df8db0fb4bfe856ff37d3348aff5d115f7a98189","date":"2026-11-16","error":null,"tree":"5a7c76b6dda0e127936656804ab39bd1a35a6b6a"},
+   {"code":{"Bash":1328,"Go":185011,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"1b0f45bc119007fb4b2a1a66ded29e7a3cb30707","date":"2026-11-17","error":null,"tree":"94106ddb3129d343e37eac2e158b1c023397cfd2"},
+   {"code":{"Bash":1328,"Go":185023,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"2883e6df0fdfce35c67a5f30354972ad4daf1214","date":"2026-11-23","error":null,"tree":"152420abf573380f309a96a95e35562c17f2294d"},
+   {"code":{"Bash":1328,"Go":185023,"JSON":4963,"Makefile":90,"Markdown":1895,"XML":31,"ZSH":92},"commit":"3aaafa67e3eae52696adfd2836fa006b7cd92716","date":"2026-11-29","error":null,"tree":"c39b54a29d30dbaeae7acb707b4673311942fec0"},
+   {"code":{"Bash":1328,"Go":185023,"JSON":4963,"Makefile":90,"Markdown":1902,"XML":31,"ZSH":92},"commit":"ce4c629beacc3c009ee44d664af71ee5961f1e13","date":"2026-11-30","error":null,"tree":"d763e27cd2239503f9df99c2f1d5896958434e05"},
+   {"code":{"Bash":1328,"Go":185023,"JSON":4963,"Makefile":90,"Markdown":1882,"XML":31,"ZSH":92},"commit":"5d5f2d02130d87b564fbd25f24496c9678d5f75c","date":"2026-12-05","error":null,"tree":"99cc6d3b6b0fe90750fb603bfa370dfc86809efe"},
+   {"code":{"Bash":1328,"Go":185023,"JSON":4963,"Makefile":90,"Markdown":1882,"XML":31,"ZSH":92},"commit":"b57b553169ec4ac3953331cef6615c21e2a2ba8d","date":"2026-12-06","error":null,"tree":"84a9c59ead189e7077e76ac5dfcd5760dc0d3be2"},
+   {"code":{"Bash":1328,"Go":185023,"JSON":4963,"Makefile":90,"Markdown":1882,"XML":31,"ZSH":92},"commit":"2ebe3acff15cda27a6721effd3a529e735a1e8c8","date":"2026-12-07","error":null,"tree":"a48f8708b404981e8280df1363211d791bde0af6"},
+   {"code":{"Bash":1706,"Go":249294,"GraphQL":82,"JSON":5896,"Makefile":90,"Markdown":2843,"TypeScript":4964,"XML":31,"YAML":2521,"ZSH":92},"commit":"000c2fdf51d520b5a23769c4f5b114fc4c7b4e00","date":"2026-12-13","error":null,"tree":"8f64c98057ece5b07010ff8f31d7e6a503d64512"},
+   {"code":{"Bash":1706,"Go":249294,"GraphQL":82,"JSON":5896,"Makefile":90,"Markdown":2843,"TypeScript":4964,"XML":31,"YAML":2521,"ZSH":92},"commit":"d2a238303ef53b1db4bc210fbe66da34b4ad6e69","date":"2026-12-16","error":null,"tree":"0a56572de9dbf1bf1e6ae4fef8bf0422eb417ab2"},
+   {"code":{"Bash":1706,"Go":249294,"GraphQL":82,"JSON":5896,"Makefile":90,"Markdown":2843,"TypeScript":4964,"XML":31,"YAML":2521,"ZSH":92},"commit":"08044a0a7b38aec5ab78be8aa5cabf569e35874f","date":"2026-12-20","error":null,"tree":"9ad70aa0d0593ae6d8ca37fec3283952db3b89eb"},
+   {"code":{"Bash":1706,"Go":249294,"GraphQL":82,"JSON":5896,"Makefile":90,"Markdown":2843,"TypeScript":4964,"XML":31,"YAML":2521,"ZSH":92},"commit":"a0c784c213faa2e0efb69eefeaf62db33d8f50a2","date":"2026-12-21","error":null,"tree":"659e2f19854599179187a48be9f932a1e313870b"},
+   {"code":{"Bash":1706,"Go":249294,"GraphQL":82,"JSON":5896,"Makefile":90,"Markdown":2889,"TypeScript":4964,"XML":31,"YAML":2521,"ZSH":92},"commit":"10a134dedb780f45f9a494746439d35f909d61f5","date":"2026-12-22","error":null,"tree":"cc789d703a4c98344d10f699dddbc546d254c746"},
+   {"code":{"Bash":2012,"Go":249294,"GraphQL":82,"INI":4,"JSON":6504,"Makefile":98,"Markdown":2904,"TypeScript":4964,"XML":31,"XSH":3637,"YAML":2521,"ZSH":92},"commit":"0b50d925e8fa40f6e4cc904b9416e064b748dbd8","date":"2026-12-23","error":null,"tree":"0c317e4ce937812950ded35d518d47d72ab98069"},
+   {"code":{"Bash":2012,"Go":249294,"GraphQL":82,"INI":4,"JSON":6504,"Makefile":98,"Markdown":2904,"TypeScript":4964,"XML":31,"XSH":3637,"YAML":2521,"ZSH":92},"commit":"48039e33524408eecdd2828e8a00b4390ce50188","date":"2026-12-27","error":null,"tree":"bc6ceb99e60d7a977a6ffb22c64a72fb96f9e688"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 8827361,
@@ -42,48 +100,6 @@
    },
    {
     "bytes": 231472,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 3,
-       "code": 162,
-       "comment": 5,
-       "shebang": 0,
-       "total": 170
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 4,
-       "code": 43,
-       "comment": 2,
-       "shebang": 0,
-       "total": 49
-      },
-      "name": "TypeScript"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 28,
-       "comment": 1,
-       "shebang": 0,
-       "total": 29
-      },
-      "name": "YAML"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 7,
-       "comment": 0,
-       "shebang": 0,
-       "total": 7
-      },
-      "name": "Go"
-     }
-    ],
     "file_count": 44,
     "lines": {
      "blank": 1232,
@@ -131,18 +147,6 @@
     "name": "Bash"
    },
    {
-    "bytes": 3173,
-    "file_count": 1,
-    "lines": {
-     "blank": 22,
-     "code": 92,
-     "comment": 14,
-     "shebang": 1,
-     "total": 129
-    },
-    "name": "ZSH"
-   },
-   {
     "bytes": 4275,
     "file_count": 1,
     "lines": {
@@ -153,6 +157,18 @@
      "total": 129
     },
     "name": "Makefile"
+   },
+   {
+    "bytes": 3173,
+    "file_count": 1,
+    "lines": {
+     "blank": 22,
+     "code": 92,
+     "comment": 14,
+     "shebang": 1,
+     "total": 129
+    },
+    "name": "ZSH"
    },
    {
     "bytes": 1748,
@@ -194,7 +210,6 @@
   "paths": [
    "joshuarli/gh"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 9850133,
    "file_count": 1223,
@@ -207,7 +222,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/gh",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

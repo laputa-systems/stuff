@@ -408,7 +408,7 @@ export const loc_snapshot_page = r"""
   usage: repomod loc snapshot [--repo REPO] [--tag TAG] [--workers WORKERS]
                               [--strict]
 
-  run `loc --git . -o json` in each selected checkout and write the counts under fleet/loc/v1; requires loc on PATH (see ~/repos/loc)
+  count each selected repository's default branch now and at the start of every day since the first of the month three months back, and write the counts under fleet/loc/v1; a tree already counted is not counted again, and a partial clone fetches the files it lacks in one request; requires a loc with the revisions command on PATH (see ~/repos/loc)
 
     Shared options: --repo, --tag, --workers, --strict
 

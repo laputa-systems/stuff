@@ -719,14 +719,14 @@ fn write_durable_file(path: &Path, bytes: &[u8]) -> Result<()> {
         .write(true)
         .mode(0o644)
         .open(path)
-        .map_err(|_| Error::Operation(format!("could not create file {}", path.display())))?;
+        .map_err(|error| Error::Operation(format!("could not create file {}: {error}", path.display())))?;
     file.write_all(bytes)
-        .map_err(|_| Error::Operation(format!("could not write file {}", path.display())))?;
+        .map_err(|error| Error::Operation(format!("could not write file {}: {error}", path.display())))?;
     file.sync_all()
-        .map_err(|_| Error::Operation(format!("could not synchronize file {}", path.display())))?;
+        .map_err(|error| Error::Operation(format!("could not synchronize file {}: {error}", path.display())))?;
     drop(file);
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o644))
-        .map_err(|_| Error::Operation(format!("could not set file permissions: {}", path.display())))?;
+        .map_err(|error| Error::Operation(format!("could not set file permissions {}: {error}", path.display())))?;
     Ok(())
 }
 
@@ -785,8 +785,8 @@ fn copy_artifact(record: &ArtifactRecord, state_dir: &Path, tarballs_dir: &Path)
                 break;
             }
             hasher.update(&buf[..n]);
-            writer.write_all(&buf[..n]).map_err(|_| {
-                Error::Operation(format!("could not publish artifact {}@{}", record.name, record.version))
+            writer.write_all(&buf[..n]).map_err(|error| {
+                Error::Operation(format!("could not publish artifact {}@{}: {error}", record.name, record.version))
             })?;
         }
         writer.sync_all()
@@ -938,23 +938,9 @@ fn open_mirror(site_directory: &Path) -> Result<Mirror> {
         other => other.into(),
     })?;
     site.recover_staging()?;
-    remove_tarball_temps(&tarballs)?;
     site.check_no_symlinks_in_path()
         .map_err(|e| Error::Corrupt(e.to_string()))?;
     Ok(Mirror { site, root, generations, tarballs, _lock: lock })
-}
-
-fn remove_tarball_temps(tarballs: &Path) -> Result<()> {
-    for entry in std::fs::read_dir(tarballs)
-        .map_err(|_| Error::Operation(format!("could not read {}", tarballs.display())))?
-    {
-        let entry = entry
-            .map_err(|_| Error::Operation(format!("could not read {}", tarballs.display())))?;
-        if entry.file_name().to_string_lossy().starts_with(".tmp.") {
-            let _ = std::fs::remove_file(entry.path());
-        }
-    }
-    Ok(())
 }
 
 fn activate(
@@ -1037,6 +1023,42 @@ pub fn publish_first_party(options: &PublishOptions, incoming: &[ArtifactRecord]
         &public_base_url,
         Some(options.state_directory),
     )
+}
+
+/// What one generation served: the versions whose tarballs it held, and those it only described.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Generation {
+    pub artifacts: Vec<ArtifactRecord>,
+    pub metadata_only: Vec<MetadataOnlyRecord>,
+}
+
+/// Reads a generation from its own files, without its tarballs. Anything but the exact contents that `id`
+/// names is an error.
+pub fn read_generation(directory: &Path, id: &str) -> Result<Generation> {
+    let path = directory.join("manifest.json");
+    let text = String::from_utf8(read_regular_file(&path)?)
+        .map_err(|_| Error::Corrupt(format!("generation manifest is not valid JSON: {}", path.display())))?;
+    let manifest = parse_manifest(&text, &path)?;
+    let values = manifest.artifacts.iter().map(crate::inventory::artifact_to_value).collect::<Result<Vec<_>>>()?;
+    let renderer = manifest.renderer_version;
+    let base = &manifest.public_base_url;
+    let files = render_packument_files(&values, &manifest.metadata_only, base, Some(renderer))?;
+    let stored = stored_catalog_fingerprint(directory, id);
+    let seals = [Some(CatalogSeal::Current), Some(CatalogSeal::Unsealed), stored.as_deref().map(CatalogSeal::Stored)];
+    let mut sealed = false;
+    for seal in seals.into_iter().flatten() {
+        sealed |= generation_id_for_renderer(base, &manifest.artifacts, &files, renderer, seal)? == id;
+    }
+    if !sealed || manifest.generation_id != id {
+        return Err(Error::Corrupt(format!("generation manifest does not match its name: {}", path.display())));
+    }
+    Ok(Generation { artifacts: manifest.artifacts, metadata_only: manifest.metadata_only })
+}
+
+/// Renders a site that serves exactly this generation. Its tarballs must already be in `mirror/tarballs`.
+pub fn publish_generation(site_directory: &Path, generation: &Generation, public_base_url: &str) -> Result<PublishSummary> {
+    let mirror = open_mirror(site_directory)?;
+    activate(&mirror, &generation.artifacts, &generation.metadata_only, public_base_url, None)
 }
 
 pub fn adopt_site(site_directory: &Path) -> Result<PublishSummary> {

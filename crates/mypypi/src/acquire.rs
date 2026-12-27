@@ -6,6 +6,7 @@ use crate::models::{PackageVersion, Target, WheelIdentity, canonicalize_name};
 use crate::platforms::{native_image_from_bytes, target_python_version, wheel_rank, wheel_tag_triples};
 use sha2::{Digest, Sha256};
 use rustc_hash::{FxHashMap, FxHashSet};
+use stuff_store::retry::{announce_and_sleep, with_retries, Failure};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
@@ -224,39 +225,58 @@ struct Fetched {
 
 fn http_get(url: &str, accept: &str, max_bytes: u64, timeout: Duration) -> Result<Fetched> {
     let client = http_client();
+    with_retries(|| http_get_once(&client, url, accept, max_bytes, timeout), announce_and_sleep)
+}
+
+fn http_get_once(
+    client: &h12tiny_client_sync::Client,
+    url: &str,
+    accept: &str,
+    max_bytes: u64,
+    timeout: Duration,
+) -> std::result::Result<Fetched, Failure<Error>> {
     let mut current = url.to_string();
     for _ in 0..=MAX_REDIRECTS {
-        check_url_security(&current)?;
+        check_url_security(&current).map_err(Failure::Permanent)?;
+        let dropped = |e: &dyn std::fmt::Display| {
+            Failure::Transient(Error::network(format!("could not download {current}: {e}"), Stage::Acquisition))
+        };
         let req = h12tiny_client_sync::http::Request::builder()
             .method(h12tiny_client_sync::http::Method::GET)
             .uri(current.clone())
             .header("user-agent", "mypypi/0.1.0")
             .header("accept", accept)
             .body(Vec::new())
-            .map_err(|e| Error::network(format!("could not read PyPI metadata: {e}"), Stage::Acquisition))?;
-        let mut resp = client
-            .request_with_timeout(req, Some(timeout))
-            .map_err(|e| Error::network(format!("could not download: {e}"), Stage::Acquisition))?;
+            .map_err(|e| {
+                Failure::Permanent(Error::network(format!("could not download {current}: {e}"), Stage::Acquisition))
+            })?;
+        let mut resp = client.request_with_timeout(req, Some(timeout)).map_err(|e| dropped(&e))?;
         let status = resp.status();
         if status.is_redirection() {
             let loc = resp
                 .headers()
                 .get(h12tiny_client_sync::http::header::LOCATION)
                 .and_then(|v| v.to_str().ok())
-                .ok_or_else(|| Error::integrity("redirect without Location", Stage::Acquisition))?
+                .ok_or_else(|| {
+                    Failure::Permanent(Error::integrity("redirect without Location", Stage::Acquisition))
+                })?
                 .to_string();
-            current = resolve_url(&current, &loc)?;
+            current = resolve_url(&current, &loc).map_err(Failure::Permanent)?;
             // credential-free HTTPS enforced at top of next loop iteration
             continue;
         }
         if status.as_u16() == 404 {
-            return Err(Error::missing_artifact(format!("not found: {current}"), Stage::Acquisition));
+            return Err(Failure::Permanent(Error::missing_artifact(
+                format!("not found: {current}"),
+                Stage::Acquisition,
+            )));
         }
         if !status.is_success() {
-            return Err(Error::network(
-                format!("failed to fetch {current}: HTTP {}", status.as_u16()),
-                Stage::Acquisition,
-            ));
+            let error =
+                Error::network(format!("failed to fetch {current}: HTTP {}", status.as_u16()), Stage::Acquisition);
+            let retry_after =
+                resp.headers().get(h12tiny_client_sync::http::header::RETRY_AFTER).and_then(|v| v.to_str().ok());
+            return Err(Failure::of_status(error, status.as_u16(), retry_after));
         }
         let mut body = Vec::new();
         {
@@ -264,22 +284,20 @@ fn http_get(url: &str, accept: &str, max_bytes: u64, timeout: Duration) -> Resul
             let _ = reader.set_read_timeout(Some(timeout));
             let mut buf = [0u8; 65536];
             loop {
-                let n = reader.read(&mut buf).map_err(|e| {
-                    Error::network(format!("stream read error: {e}"), Stage::Acquisition)
-                })?;
+                let n = reader.read(&mut buf).map_err(|e| dropped(&e))?;
                 if n == 0 {
                     break;
                 }
                 body.extend_from_slice(&buf[..n]);
                 if body.len() as u64 > max_bytes {
-                    return Err(Error::limit("response exceeds size limit", Stage::Acquisition));
+                    return Err(Failure::Permanent(Error::limit("response exceeds size limit", Stage::Acquisition)));
                 }
             }
         }
-        check_url_security(&current)?;
+        check_url_security(&current).map_err(Failure::Permanent)?;
         return Ok(Fetched { final_url: current, body });
     }
-    Err(Error::network(format!("too many redirects fetching {url}"), Stage::Acquisition))
+    Err(Failure::Permanent(Error::network(format!("too many redirects fetching {url}"), Stage::Acquisition)))
 }
 
 pub fn is_not_found(e: &Error) -> bool {
@@ -318,6 +336,12 @@ pub fn fetch_release_with_timeout(
                         Stage::Acquisition,
                     )
                     .with_package(package.clone()));
+                }
+                if delay == 1.0 {
+                    eprintln!(
+                        "PyPI has no {package}; it may be too new to show yet, so this waits up to {} minutes for it",
+                        (retry_timeout_secs / 60.0).ceil()
+                    );
                 }
                 let wait = delay.min(retry_timeout_secs - elapsed);
                 std::thread::sleep(Duration::from_secs_f64(wait));
@@ -1013,6 +1037,21 @@ mod tests {
 
     fn sample_package() -> PackageVersion {
         PackageVersion::parse("sample-pkg", "1.0").unwrap()
+    }
+
+    #[test]
+    fn only_a_connection_without_an_answer_is_asked_again() {
+        let ask = |url: &str| http_get_once(&http_client(), url, "*/*", 1024, Duration::from_secs(5)).map(|_| ());
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let hang_up = std::thread::spawn(move || drop(listener.accept().unwrap()));
+        let Err(Failure::Transient(dropped)) = ask(&format!("https://{address}/sample.whl")) else {
+            panic!("a dropped connection is final")
+        };
+        hang_up.join().unwrap();
+        assert!(matches!(dropped.kind, Kind::Network));
+        assert!(dropped.detail.contains(&format!("https://{address}/sample.whl")), "{dropped}");
+        assert!(matches!(ask("http://127.0.0.1/sample.whl"), Err(Failure::Permanent(_))));
     }
 
     #[test]

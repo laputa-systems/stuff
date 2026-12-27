@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
-use crate::model::Catalog;
+use crate::model::{Catalog, Registry};
+use crate::version::{compare_semver, parse_pep440};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -39,6 +40,15 @@ fn package_ref(package: &crate::model::Package) -> PackageRef {
         name: package.name.clone(),
         source: package.source.clone(),
     }
+}
+
+/// Lowest first, as the registry orders versions. Tags and other text that is no version go by the text.
+fn compare_versions(registry: Registry, a: &str, b: &str) -> std::cmp::Ordering {
+    match registry {
+        Registry::Pypi => parse_pep440(a).cmp(&parse_pep440(b)),
+        _ => compare_semver(a, b),
+    }
+    .then_with(|| a.cmp(b))
 }
 
 pub fn diff_catalogs(before: &Catalog, after: &Catalog) -> Result<CatalogDiff, String> {
@@ -98,10 +108,9 @@ pub fn diff_catalogs(before: &Catalog, after: &Catalog) -> Result<CatalogDiff, S
                 _ => {}
             }
         }
-        pkg.added_versions.sort_unstable();
-        pkg.removed_versions.sort_unstable();
-        pkg.yanked_now.sort_unstable();
-        pkg.unyanked_now.sort_unstable();
+        for versions in [&mut pkg.added_versions, &mut pkg.removed_versions, &mut pkg.yanked_now, &mut pkg.unyanked_now] {
+            versions.sort_unstable_by(|a, b| compare_versions(after.registry, a, b));
+        }
         if pkg.latest_before == pkg.latest_after {
             pkg.latest_before = None;
             pkg.latest_after = None;

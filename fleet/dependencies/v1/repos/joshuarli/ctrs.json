@@ -2359,6 +2359,12 @@
    "purl": "pkg:local/ctrs-vmm"
   },
   {
+   "display_name": "ctrs-zstd",
+   "ecosystem": "local",
+   "name": "ctrs-zstd",
+   "purl": "pkg:local/ctrs-zstd"
+  },
+  {
    "display_name": "logmacro",
    "ecosystem": "local",
    "name": "logmacro",
@@ -3910,6 +3916,28 @@
   },
   {
    "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.flate2",
+     "path": "crates/ctrs-image/Cargo.toml"
+    },
+    {
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/ctrs-image:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.10",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/flate2@1.1.10#"
+  },
+  {
+   "condition": null,
    "constraint": "a624e7456809afeb2231e02c85ae2f3672328581",
    "evidence": [
     {
@@ -3917,7 +3945,7 @@
      "path": "crates/ctrs-image/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[0]",
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -3939,7 +3967,7 @@
      "path": "crates/ctrs-image/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[1]",
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -3961,7 +3989,7 @@
      "path": "crates/ctrs-image/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[2]",
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -3976,6 +4004,28 @@
   },
   {
    "condition": null,
+   "constraint": "0.9",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.ruzstd",
+     "path": "crates/ctrs-image/Cargo.toml"
+    },
+    {
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/ctrs-image:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.9.1",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/ruzstd@0.9.1#"
+  },
+  {
+   "condition": null,
    "constraint": "1",
    "evidence": [
     {
@@ -3983,7 +4033,7 @@
      "path": "crates/ctrs-image/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[3]",
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -4005,7 +4055,7 @@
      "path": "crates/ctrs-image/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[4]",
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -4027,7 +4077,7 @@
      "path": "crates/ctrs-image/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[5]",
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -4049,7 +4099,7 @@
      "path": "crates/ctrs-image/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[6]",
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -4063,6 +4113,28 @@
    "to": "pkg:cargo/tar@0.4.46#"
   },
   {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.ctrs-zstd",
+     "path": "crates/ctrs-image/Cargo.toml"
+    },
+    {
+     "locator": "package[name=ctrs-image,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/ctrs-image:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/ctrs-zstd@0.0.0#"
+  },
+  {
    "condition": "cfg(target_os = \"linux\")",
    "constraint": "1",
    "evidence": [
@@ -4071,7 +4143,7 @@
      "path": "crates/ctrs-init/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-init,version=0.0.0].dependencies[2]",
+     "locator": "package[name=ctrs-init,version=0.0.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -4093,7 +4165,7 @@
      "path": "crates/ctrs-init/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-init,version=0.0.0].dependencies[3]",
+     "locator": "package[name=ctrs-init,version=0.0.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -4111,11 +4183,11 @@
    "constraint": "0.9",
    "evidence": [
     {
-     "locator": "target.'cfg(target_os = \"linux\")'.dependencies.ruzstd",
+     "locator": "target.'cfg(target_os = \"linux\")'.dev-dependencies.ruzstd",
      "path": "crates/ctrs-init/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-init,version=0.0.0].dependencies[4]",
+     "locator": "package[name=ctrs-init,version=0.0.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -4124,7 +4196,7 @@
    "relation": "direct",
    "resolution": "conditional",
    "resolved_version": "0.9.1",
-   "scope": "runtime",
+   "scope": "dev",
    "source_kind": "registry",
    "to": "pkg:cargo/ruzstd@0.9.1#"
   },
@@ -4137,7 +4209,7 @@
      "path": "crates/ctrs-init/Cargo.toml"
     },
     {
-     "locator": "package[name=ctrs-init,version=0.0.0].dependencies[5]",
+     "locator": "package[name=ctrs-init,version=0.0.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -4193,6 +4265,28 @@
    "scope": "runtime",
    "source_kind": "workspace",
    "to": "pkg:local/ctrs-proto@0.0.0#"
+  },
+  {
+   "condition": "cfg(target_os = \"linux\")",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "target.'cfg(target_os = \"linux\")'.dependencies.ctrs-zstd",
+     "path": "crates/ctrs-init/Cargo.toml"
+    },
+    {
+     "locator": "package[name=ctrs-init,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/ctrs-init:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/ctrs-zstd@0.0.0#"
   },
   {
    "condition": "cfg(target_os = \"macos\")",
@@ -4347,6 +4441,28 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/objc2@0.6.5#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.9",
+   "evidence": [
+    {
+     "locator": "dependencies.ruzstd",
+     "path": "crates/ctrs-zstd/Cargo.toml"
+    },
+    {
+     "locator": "package[name=ctrs-zstd,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/ctrs-zstd:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.9.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/ruzstd@0.9.1#"
   },
   {
    "condition": null,
@@ -11185,7 +11301,7 @@
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
-   "blob": "1bfd2b5f3c0191d2ccc891507d95cfb990276950",
+   "blob": "52a3c4dd08398bec64734007f9bcfcba1ec6ddf7",
    "path": "Cargo.lock"
   },
   {
@@ -11297,11 +11413,11 @@
    "path": "crates/ctrs-dns/Cargo.toml"
   },
   {
-   "blob": "8254ee46dd79adfec567787ba004fa161633b521",
+   "blob": "f57445c08d4cad655016ee57b17d07623783933f",
    "path": "crates/ctrs-image/Cargo.toml"
   },
   {
-   "blob": "dac812dfae1b6555a2983ad6d0b34275a0c706e0",
+   "blob": "946016cfe160fcce6906a94740631f7cca5503d2",
    "path": "crates/ctrs-init/Cargo.toml"
   },
   {
@@ -11311,6 +11427,10 @@
   {
    "blob": "56ac8f33189979da2b42a619cd0e3618bae29780",
    "path": "crates/ctrs-vmm/Cargo.toml"
+  },
+  {
+   "blob": "e01f74fcbeb3b51291a7e2bc7e5f9299bbca6e86",
+   "path": "crates/ctrs-zstd/Cargo.toml"
   },
   {
    "blob": "a3fed80e1c61efdedd0ac55dd1298ceb8404c024",
@@ -11537,7 +11657,7 @@
    "path": "xtask/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "1c66be7efbb67b63a57d434b30cb9a281fdf80c60298885d516480f4f166d4ee",
+ "inputs_fingerprint": "32ce12a28f86d6052a609fa2606acdc00d0c0ae61406ef29d359b0669ce7c042",
  "instances": [
   {
    "commit": null,
@@ -17196,6 +17316,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/ctrs-zstd",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/ctrs-zstd@0.0.0#",
+   "purl": "pkg:local/ctrs-zstd@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:local/ctrs",
    "context": "",
    "first_party": true,
@@ -17501,6 +17634,11 @@
    "directory": "crates/ctrs-vmm",
    "ecosystem": "cargo",
    "id": "crates/ctrs-vmm:cargo"
+  },
+  {
+   "directory": "crates/ctrs-zstd",
+   "ecosystem": "cargo",
+   "id": "crates/ctrs-zstd:cargo"
   },
   {
    "directory": "crates/ctrs",

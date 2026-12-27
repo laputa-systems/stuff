@@ -1,8 +1,49 @@
 {
  "commit": "90fb8c7d4d8385f41fe32e4f290426ad7bc19883",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Makefile":16,"Markdown":86,"Python":495,"TOML":63},"commit":"b99536c75c4112cececcdb771976209dcde82ede","date":"2026-09-01","error":null,"tree":"a35c4815004cdbce0df2748125d48723960f381a"},
+   {"code":{"Makefile":14,"Markdown":86,"Python":495,"TOML":63},"commit":"4e63245112d05f01fbb6b74a52499a93d3af96a6","date":"2026-10-13","error":null,"tree":"f0c41d0cd5e0d28b64fc0ef1001d6be4b5c823ed"},
+   {"code":{"Dockerfile":10,"Makefile":25,"Markdown":198,"Python":4429,"TOML":64},"commit":"8ddd4ce26556f061092a147af5b250747b7499d0","date":"2026-10-18","error":null,"tree":"c972c85bf9fefb862b408237ec52f96cbe351ee3"},
+   {"code":{"Dockerfile":10,"Makefile":25,"Markdown":198,"Python":4429,"TOML":64},"commit":"d4b6e5cafac6df6945c6adf62b607700d6105126","date":"2026-10-25","error":null,"tree":"1446083617a830d0b7a5e0d6741f5d6f2336d0fd"},
+   {"code":{"Dockerfile":10,"Makefile":24,"Markdown":199,"Python":4441,"TOML":64},"commit":"016c89d335c10547de5f39ad99e9b88ee9e6cfa6","date":"2026-10-26","error":null,"tree":"4d37a69567709a8e369875c9384364e981b55e0a"},
+   {"code":{"Dockerfile":10,"Makefile":24,"Markdown":199,"Python":4441,"TOML":64},"commit":"f6188aea3f2f21e1403d9f97cdc5784352fe47a7","date":"2026-10-29","error":null,"tree":"9034d1c5097da3e9d1d6531e0dafd03414a979a7"},
+   {"code":{"Dockerfile":10,"Makefile":24,"Markdown":196,"Python":4441,"TOML":64},"commit":"23832ea76bc17e3a871e1099a6b581fc2d96345b","date":"2026-10-31","error":null,"tree":"6b379db33addf073080c8e4d720ce2e93fb9010a"},
+   {"code":{"Dockerfile":10,"Makefile":24,"Markdown":196,"Python":4441,"TOML":69},"commit":"6d5ffa6276440071f85deedec26ced46012b5542","date":"2026-11-01","error":null,"tree":"fc5135806fe6aaea9e36216999d73d985b14df3f"},
+   {"code":{"Dockerfile":10,"Makefile":34,"Markdown":196,"Python":4441,"TOML":69},"commit":"fa1df8bad5db8a7c01d18be5df1b5bc598b0fb89","date":"2026-11-02","error":null,"tree":"bc8811b7197808cbe36eaedc32c282d93de08b1d"},
+   {"code":{"Dockerfile":10,"Makefile":36,"Markdown":196,"Python":4441,"TOML":69},"commit":"54769b806c83507dc184d89c892346f9d62b1323","date":"2026-11-07","error":null,"tree":"8815c97089c1a41b27b25f3c4b253fdc52dc405a"},
+   {"code":{"Dockerfile":10,"Makefile":29,"Markdown":196,"Python":4441,"TOML":69},"commit":"66913c58dec0243254e009639f9cdffeb7f4c03e","date":"2026-11-08","error":null,"tree":"713323a3e0de1870115be692970ac31ea29ae74b"},
+   {"code":{"Dockerfile":10,"Makefile":29,"Markdown":196,"Python":4441,"TOML":69},"commit":"bcb450edf53a0dceb6a4b2ffd20a02639bd72364","date":"2026-11-09","error":null,"tree":"896422536b6cbaefb9bb71f271af9ca74734f239"},
+   {"code":{"Dockerfile":10,"Makefile":29,"Markdown":196,"Python":4441,"TOML":69},"commit":"f2558c544c9f96ca66a0098b957e6ba021162a69","date":"2026-11-12","error":null,"tree":"9b71b423754a49cd896a28249f9125b19b8a0960"},
+   {"code":{"Dockerfile":10,"Makefile":29,"Markdown":196,"Python":4441,"TOML":69},"commit":"bde8faff34539f5db8ce84433b509cae82af781b","date":"2026-11-13","error":null,"tree":"e5041f3a2230d43608b6b2f9da1cb6e7af44462a"},
+   {"code":{"Dockerfile":10,"Makefile":29,"Markdown":237,"Python":4441,"TOML":69},"commit":"cff9e0f092802929dbac74cf6fc1086b80ff7a60","date":"2026-11-16","error":null,"tree":"636c26edf7634aaa2cf0b06cec552d305c2dffe2"},
+   {"code":{"Dockerfile":10,"Makefile":41,"Markdown":690,"Python":5160,"TOML":70},"commit":"c07dceb0a5e52971ac9cb6512eaa6e475d687fee","date":"2026-11-18","error":null,"tree":"94c8c7deaf5d47fd674e32a7343d8e0f235af23b"},
+   {"code":{"Dockerfile":10,"Makefile":41,"Markdown":892,"Python":5502,"TOML":70},"commit":"eb11974795c1b2e5e26183c992ec021c80b007d6","date":"2026-11-19","error":null,"tree":"caab7834cb1bdb5ab62825dd2b4461679d674c54"},
+   {"code":{"Dockerfile":10,"Makefile":48,"Markdown":887,"Python":5598,"TOML":70},"commit":"22e9e57a61534957117d59c7b14c585fa63c04ac","date":"2026-11-21","error":null,"tree":"171b117e50c098285c06951e896ddd401de062e2"},
+   {"code":{"Dockerfile":10,"Makefile":48,"Markdown":953,"Python":5598,"TOML":70},"commit":"37bdea3694f33aa65a4893425ec69bd5b25b9725","date":"2026-11-22","error":null,"tree":"9c8b66b4298ba9f4b0272fda375c4a5d05b52a6e"},
+   {"code":{"Dockerfile":10,"Makefile":56,"Markdown":961,"Python":5598,"TOML":70},"commit":"f3794e62685330c51116d5ddeb30fe832c362f42","date":"2026-11-23","error":null,"tree":"2af97d0efff19f569e3e805b0c5133dce8bfe51c"},
+   {"code":{"Dockerfile":10,"Makefile":56,"Markdown":964,"Python":5598,"TOML":70},"commit":"7bcca551cd943115737d0895289b62760df6ee8a","date":"2026-11-25","error":null,"tree":"50d47055ad4d39ec66aff68532833d2a20c8bc18"},
+   {"code":{"Dockerfile":10,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"000af95871d156f75daabb9aa43be10ea7c79560","date":"2026-11-26","error":null,"tree":"10b7d0ee73c3f103076d518b242c64f9ad92b18d"},
+   {"code":{"Dockerfile":10,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"c45a1dc0c83567498db00242db994cc0d5e98aad","date":"2026-11-29","error":null,"tree":"7efa5c02fa9a4ccc4b3a4525db55cbe671b1d55f"},
+   {"code":{"Dockerfile":10,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"970ac84d677b5708d9de4961c3aef48840480c93","date":"2026-11-30","error":null,"tree":"cf0f74e89db864915d0c3c061b04b561f327c9a5"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"e978e89242aa3976735c2bdc261128aa1b090972","date":"2026-12-03","error":null,"tree":"50c81e8148107f1ae3706f7f513014d2a13761ed"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"73bd587ca7c8e76d3bf0063ffc15a0773a4d8817","date":"2026-12-05","error":null,"tree":"3b124438f49ce5770b4a96df119a2f64a8cdb28d"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"be6c1ebfb3ba1244512578b531bdace17dc9185f","date":"2026-12-06","error":null,"tree":"95b991bf0151a39cb98c6e3896d9bbbea88cb518"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"40a37c7ea6d66c49895f246e773166f4c9785c52","date":"2026-12-07","error":null,"tree":"fa001b23ce00eb1c35f36e353d17593e6b218681"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"3d19ec5f686361cfc49672e2e16734f1c788d9bc","date":"2026-12-13","error":null,"tree":"d8e927dc68807e69fbeb54406c137ad25152dcc2"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"5824655fc043041fa7f7f9e9d31daadb539f67c2","date":"2026-12-14","error":null,"tree":"591c36b442787e86fd680ffd725a3f912b14eaa0"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5598,"TOML":70},"commit":"4a7997188f5ccb1403725c751f6fa37165691f3a","date":"2026-12-16","error":null,"tree":"b3b5a0d5ece8b9e47831d80cb057d0fbb76171ef"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":279,"Python":5619,"TOML":70},"commit":"308c685f1be2c3a0c744c9f76783bd475ab532bc","date":"2026-12-17","error":null,"tree":"5dcdfb5e50f33f2f7214d27185ea7a976e29712d"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5619,"TOML":70},"commit":"f4d7f209263afd10a9dc6630abe91e119571aa58","date":"2026-12-19","error":null,"tree":"a26dbdbd386d17f58ef3c20867d046e01bb0a0fe"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5619,"TOML":70},"commit":"9070f39a70c8d7c6290b438936a3a0b9399e9b6e","date":"2026-12-21","error":null,"tree":"fac9b8de3d81424b42f8596ab71b6929cec50735"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5619,"TOML":70},"commit":"b33c1bcd76226fdb383569bdfa7c2c8d0b2e060e","date":"2026-12-25","error":null,"tree":"8f2be23bdb0cdf6a5bd101723109608923036bb2"},
+   {"code":{"Dockerfile":12,"Makefile":56,"Markdown":286,"Python":5619,"TOML":70},"commit":"90fb8c7d4d8385f41fe32e4f290426ad7bc19883","date":"2026-12-27","error":null,"tree":"0c4782cc1b803aa7b4e9fbe084f5589c741f4d22"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 257616,
@@ -18,48 +59,6 @@
    },
    {
     "bytes": 33259,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 16,
-       "code": 33,
-       "comment": 0,
-       "shebang": 0,
-       "total": 49
-      },
-      "name": "Python"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 13,
-       "comment": 0,
-       "shebang": 0,
-       "total": 13
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 2,
-       "comment": 0,
-       "shebang": 0,
-       "total": 2
-      },
-      "name": "INI"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 2,
-       "comment": 0,
-       "shebang": 0,
-       "total": 2
-      },
-      "name": "TOML"
-     }
-    ],
     "file_count": 6,
     "lines": {
      "blank": 107,
@@ -110,7 +109,6 @@
   "paths": [
    "joshuarli/pytest-parallel"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 296277,
    "file_count": 30,
@@ -123,7 +121,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/pytest-parallel",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

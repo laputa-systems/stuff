@@ -963,21 +963,24 @@ interval when the stored cursor's scope differs, pass `--since` no later than th
 
 Each read costs one batched GraphQL state query per 20 selected repositories (head, latest 10
 releases, and issues and pull requests labeled `claimed` with their first 100 claim comments),
-one search per owner and kind (paginated by 100 up to GitHub's 1000-result cap; `total_count > items` or
-`incomplete_results` is an owner error), one batched GraphQL ready-timeline query per 20 pull
+one search per owner and kind (paginated by 100; GitHub returns the first 1000 results of a search, so
+a larger one continues with another search from the oldest update returned; fewer results than GitHub
+counts, or `incomplete_results`, is an owner error), one batched GraphQL ready-timeline query per 20 pull
 request search matches, and one REST compare call only for repositories whose default-branch head
 differs from the cursor's stored head. A measured pass over 98 repositories took 13 API calls and about 7.5 seconds. The common path batches claim comments. An item with more than 100 comments or a malformed
 claim marker is read through paginated REST. Baselining a repository with no stored head makes
-no compare call. A compare covering 300 or more files is an error for that repository and produces
-no partial event; commit totals come from `total_commits`, so a long range whose returned commit
+no compare call. A compare names only the first 300 files, so for a longer one the coordination files
+come from the trees of both commits (at most four more REST reads); a tree that can't be read whole is
+an error for that repository and produces no partial event. Commit totals come from `total_commits`, so a long range whose returned commit
 list is capped is still reported with its full count and timestamped at the read's `as_of`
 rather than the last returned commit. A non-`ahead` compare is reported as
-`default_branch_rewritten`, not an error. The 10 newest releases by creation time are filtered
-by publication time. GitHub orders releases by creation time, which follows the tag commit
+`default_branch_rewritten`, not an error. The newest releases by creation time are filtered
+by publication time. When the 10 newest don't reach back to the start of the window, the older ones are
+read too, 100 to a query. GitHub orders releases by creation time, which follows the tag commit
 rather than publish time; the feed assumes releases are published in creation order and can
-miss a release created for an older commit that is published inside the window. If GitHub
-reports more releases and the oldest returned release's publish time is not before the window,
-releases for that repository are an error rather than a silent truncation.
+miss a release created for an older commit that is published inside the window. If the older
+releases can't be read, releases for that repository are an error rather than a silent truncation.
+A busy window can use up GitHub's 30 searches a minute; the read then waits for the next minute.
 
 Claim events come from claim comments on labeled items. `claim_acquired` and
 `claim_taken_over` use the comment's `created_at`; a takeover is inferred when the baseline or a
@@ -987,8 +990,8 @@ that is released, missing from the new read, or whose item no longer carries the
 reported as `claim_released` at the read's `as_of`, because GitHub records no deletion time. A
 claim acquired and released between two reads leaves no trace and is not observable. A label
 removed without releasing looks the same as a release; a takeover whose expired predecessor is
-neither in the baseline nor still present is reported as an acquisition. The state query reports a repository error if there are more than 100 labeled issues or more
-than 100 labeled pull requests. Comment reads apply the same trust and expiry rules as
+neither in the baseline nor still present is reported as an acquisition. A repository with more than 100
+labeled issues or pull requests, open or closed, takes one more query for each further 100. Comment reads apply the same trust and expiry rules as
 `fleet claim`.
 
 Text output is grouped by repository, newest first, with a one-line count header. Errors are
@@ -1019,6 +1022,8 @@ branch, or the release tag. `fleet changes` is XSH-only and has no Python engine
 failures, conflicting pull requests, forks behind their upstream, or 10 or more commits since the last
 successful release (latest published GitHub Release, or newest version tag when the
 repository has no releases). Passing repositories and passing workflow entries are omitted.
+Workflow results come from the newest 100 runs, and in a repository whose newest 100 don't reach back
+eight days also from its scheduled runs of those days, so a failed weekly check stays visible.
 `--json` still reports every selected repository. Checkouts are read four at a time. One that Git
 can't describe, or not within 5 seconds, reads "not observed", with its local counts null in JSON, and
 the rest are still reported. `status --offline` reads cached CI, upstream,

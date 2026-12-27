@@ -562,7 +562,7 @@
  "edges": [
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.changes.steps[0].uses",
@@ -572,15 +572,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.build-test.steps[0].uses",
@@ -590,15 +590,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.build-test-arm64.steps[0].uses",
@@ -608,15 +608,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.build-test-clang.steps[0].uses",
@@ -626,15 +626,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.all.steps[0].uses",
@@ -644,15 +644,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.changes.steps[0].uses",
@@ -662,15 +662,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.native-arm64.steps[0].uses",
@@ -680,15 +680,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64.steps[0].uses",
@@ -698,15 +698,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64-xsh.steps[0].uses",
@@ -716,15 +716,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64-compare.steps[0].uses",
@@ -734,15 +734,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.4.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.all.steps[0].uses",
@@ -752,15 +752,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11d5960a326750d5838078e36cf38b85af677262",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4.3.0",
+   "constraint": "v8.0.2",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64.steps[6].uses",
@@ -770,15 +770,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v4.3.0",
+   "constraint": "v8.0.2",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64-xsh.steps[3].uses",
@@ -788,15 +788,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v4.3.0",
+   "constraint": "v8.0.2",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64-compare.steps[2].uses",
@@ -806,15 +806,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v4.3.0",
+   "constraint": "v8.0.2",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64-compare.steps[3].uses",
@@ -824,15 +824,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v4.3.0",
+   "constraint": "v8.0.2",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64-compare.steps[4].uses",
@@ -842,15 +842,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v4.6.2",
+   "constraint": "v7.0.2",
    "evidence": [
     {
      "locator": "jobs.native-arm64.steps[4].uses",
@@ -860,15 +860,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v4.6.2",
+   "constraint": "v7.0.2",
    "evidence": [
     {
      "locator": "jobs.native-arm64.steps[10].uses",
@@ -878,15 +878,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v4.6.2",
+   "constraint": "v7.0.2",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64.steps[11].uses",
@@ -896,15 +896,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v4.6.2",
+   "constraint": "v7.0.2",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64-xsh.steps[7].uses",
@@ -914,15 +914,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v4.6.2",
+   "constraint": "v7.0.2",
    "evidence": [
     {
      "locator": "jobs.chroot-x86_64-compare.steps[8].uses",
@@ -932,18 +932,18 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L160",
+     "locator": "L159",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -961,7 +961,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L77",
+     "locator": "L76",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -979,7 +979,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L119",
+     "locator": "L118",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -997,7 +997,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L160",
+     "locator": "L159",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1015,7 +1015,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L77",
+     "locator": "L76",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1033,7 +1033,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L160",
+     "locator": "L159",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1051,7 +1051,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L77",
+     "locator": "L76",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1069,7 +1069,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L160",
+     "locator": "L159",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1087,7 +1087,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L77",
+     "locator": "L76",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1105,7 +1105,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L119",
+     "locator": "L118",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1123,7 +1123,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L160",
+     "locator": "L159",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1141,7 +1141,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L77",
+     "locator": "L76",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1159,7 +1159,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L160",
+     "locator": "L159",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1177,7 +1177,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L77",
+     "locator": "L76",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1195,7 +1195,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L160",
+     "locator": "L159",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -1223,11 +1223,11 @@
    "path": ".github/scripts/workflow_scripts_test.py"
   },
   {
-   "blob": "e154b6fca82799c3492c38720bab64d8a9ae256d",
+   "blob": "f3dbab17cbc4b5e66a8ca53c9bac3723c4c875f2",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "f75e318a8a80baeb7d44b14605bb67a5dd46924c",
+   "blob": "04b96f91b02517617613b389b4988c5c8147d07b",
    "path": ".github/workflows/corpus.yml"
   },
   {
@@ -1303,7 +1303,7 @@
    "path": "tests/setup_env.sh"
   }
  ],
- "inputs_fingerprint": "7efeab867d253b46627692b740a0fa2dbf24c52bf35653d8d8cae4108e9e0999",
+ "inputs_fingerprint": "27538f55abd3aff65ae8da5146119ebb13ac339b1ecd4801912bc84069ac7f03",
  "instances": [
   {
    "commit": null,
@@ -2528,43 +2528,43 @@
    "version": null
   },
   {
-   "commit": "11d5960a326750d5838078e36cf38b85af677262",
+   "commit": null,
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262#",
-   "purl": "pkg:github/actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "11d5960a326750d5838078e36cf38b85af677262"
+   "version": "v7.0.1"
   },
   {
-   "commit": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+   "commit": null,
    "component": "pkg:github/actions/download-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093#",
-   "purl": "pkg:github/actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+   "id": "pkg:github/actions/download-artifact@v8.0.2#",
+   "purl": "pkg:github/actions/download-artifact@v8.0.2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/download-artifact",
-   "version": "d3f86a106a0bac45b974a628896c90dbdf5c8093"
+   "version": "v8.0.2"
   },
   {
-   "commit": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "commit": null,
    "component": "pkg:github/actions/upload-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02#",
-   "purl": "pkg:github/actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "id": "pkg:github/actions/upload-artifact@v7.0.2#",
+   "purl": "pkg:github/actions/upload-artifact@v7.0.2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/upload-artifact",
-   "version": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+   "version": "v7.0.2"
   },
   {
    "commit": null,

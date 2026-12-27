@@ -1597,6 +1597,28 @@
    "to": "pkg:cargo/rustc-hash@2.1.5#"
   },
   {
+   "condition": "cfg(unix)",
+   "constraint": "1.1.6",
+   "evidence": [
+    {
+     "locator": "target.'cfg(unix)'.dependencies.rustix",
+     "path": "crates/defuddle-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=defuddle-cli,version=0.0.0].dependencies[11]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/defuddle-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "1.1.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustix@1.1.6#"
+  },
+  {
    "condition": null,
    "constraint": "0.0.0",
    "evidence": [
@@ -6073,7 +6095,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "c2aec7a7e69642668837596c621bf5050a471b21",
+   "blob": "d6b029316153764514951be54127e6f22af55b43",
    "path": "Cargo.lock"
   },
   {
@@ -6085,7 +6107,7 @@
    "path": "Makefile"
   },
   {
-   "blob": "0eae4e9647b0f820b10677537b1644b85d7fa1ff",
+   "blob": "5ad639c616bfa586d96dbb2ace4a29406e2b29b7",
    "path": "crates/defuddle-cli/Cargo.toml"
   },
   {
@@ -6109,7 +6131,7 @@
    "path": "scripts/bench.py"
   }
  ],
- "inputs_fingerprint": "32a6a37e0bdb43624e2a6bb50024dc9fc17dfd1e4290f2fe8ad7735fd1fc8dd7",
+ "inputs_fingerprint": "9b44c43b314954f0dc13fd6388533d43bca53db649157d2633517c1fe11a72c7",
  "instances": [
   {
    "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",

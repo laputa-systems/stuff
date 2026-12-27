@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use deser_value::Value;
-use mynpm::acquire::{Exchange, HttpsExchange};
+use mynpm::acquire::{fetch_with_retries, Exchange, HttpsExchange};
 use mynpm::limits;
 use rustc_hash::FxHashMap;
 use sha2::{Digest, Sha256};
@@ -109,7 +109,7 @@ fn fetch(exchange: &dyn Exchange, raw: &str, max_bytes: u64) -> Result<Vec<u8>, 
         if current.scheme() != "https" {
             return Err(PublishError::Integrity(format!("upstream URL is not HTTPS: {current}")));
         }
-        let response = exchange.fetch(&current, max_bytes).map_err(library_error)?;
+        let response = fetch_with_retries(exchange, &current, max_bytes).map_err(library_error)?;
         if response.status == 200 {
             return Ok(response.body);
         }
@@ -268,6 +268,7 @@ fn read_lockfile(raw: &str) -> Result<ParsedLock, PublishError> {
         .map_err(|error| PublishError::Usage(format!("could not read {}: {error}", path.display())))?;
     parse_lockfile(&text).map_err(|error| match error {
         PublishError::Usage(detail) => PublishError::Usage(format!("{}: {detail}", path.display())),
+        PublishError::Integrity(detail) => PublishError::Integrity(format!("{}: {detail}", path.display())),
         other => other,
     })
 }

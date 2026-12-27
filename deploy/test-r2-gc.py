@@ -11,6 +11,7 @@ import pathlib
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.parse
 import xml.sax.saxutils
 
@@ -64,6 +65,12 @@ class FakeR2(http.server.BaseHTTPRequestHandler):
     def _handle(self):
         _, key, query = self._request()
         server = self.server
+        if (self.command, key) in server.drop_once:
+            server.drop_once.remove((self.command, key))
+            self.close_connection = True
+            if server.on_drop is not None:
+                server.on_drop(key)
+            return
         if self.command == "GET" and query.get("list-type") == ["2"]:
             prefix = query.get("prefix", [""])[0]
             if prefix == gc.MANIFEST_PREFIX and server.change_current_on_manifest_list:
@@ -122,6 +129,8 @@ class GcTests(unittest.TestCase):
         self.server.deleted = []
         self.server.change_current_on_manifest_list = False
         self.server.change_current_on_delete = False
+        self.server.drop_once = set()
+        self.server.on_drop = None
         self.state = tempfile.TemporaryDirectory()
         os.environ["STUFF_STATE_HOME"] = self.state.name
         config = pathlib.Path(self.state.name, "config")
@@ -217,6 +226,29 @@ class GcTests(unittest.TestCase):
         self.assertIn("drop generations: g1, g4, g6", output)
         self.assertIn("reclaimed", output)
         self.assertIn("total:", output)
+
+    def test_a_dropped_connection_is_retried(self):
+        self.server.drop_once = {("GET", ""), ("GET", "current"), ("GET", "manifests/g3.json"), ("DELETE", "blobs/old1")}
+        with unittest.mock.patch("time.sleep"):
+            self.run_gc()
+        self.assertEqual(self.server.drop_once, set())
+        self.assertNotIn("blobs/old1", self.server.objects)
+
+    def test_a_delete_whose_answer_got_lost_is_no_change(self):
+        self.server.drop_once = {("DELETE", "manifests/g1.json"), ("DELETE", "blobs/old1")}
+        self.server.on_drop = self.server.objects.pop
+        with unittest.mock.patch("time.sleep"):
+            self.run_gc()
+        self.assertEqual(self.server.drop_once, set())
+        self.assertNotIn("generations/g1/index.html", self.server.objects)
+
+    def test_a_delete_is_not_retried_once_current_moved(self):
+        self.server.drop_once = {("DELETE", "manifests/g1.json")}
+        self.server.on_drop = lambda _: self.add("current", b"g1", stamp(9))
+        with unittest.mock.patch("time.sleep"), self.assertRaises(SystemExit):
+            self.run_gc()
+        self.assertIn("manifests/g1.json", self.server.objects)
+        self.assertIn("blobs/old1", self.server.objects)
 
     def test_dry_run_changes_nothing_and_reports_projection(self):
         output = self.run_gc("--dry-run")

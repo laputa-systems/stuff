@@ -129,7 +129,7 @@ test embeds_weight_and_loc_only_when_present [error] {
   }
 
   let empty = weight.Repository(repository: name, totals:, heaviest: [], dependencies: [])
-  let counted = loc_view.Repository(name:, commit: null, state: .Failed, languages: [], error: "bad <input>")
+  let counted = loc_view.Repository(name:, commit: null, state: .Failed, languages: [], error: "bad <input>", history: null)
   let first = detail.repository(name, data, null, false, "", detail.todo_panel([]), empty, counted)?
   assert ! ("Dependency weight" in first) and "not counted: bad &lt;input&gt;" in first
   let selected = totals.get(weight.variant_key(weight.DEFAULT_VARIANT))?

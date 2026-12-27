@@ -7,8 +7,9 @@ use std::path::{Path, PathBuf};
 
 use stuff::publish::oci::OciPaths;
 use stuff::publish::r2::{Credentials, R2Client};
+use stuff::publish::restore::{self, Restore, RestoreOutcome};
 use stuff::publish::{Environment, OciSource, Options, PublishRequest, Registry, Request, Status};
-use stuff_oci::RepositoryName;
+use stuff_oci::{Digest, RepositoryName};
 use support::{FakeS3, ACCESS_KEY, SECRET_KEY};
 
 const REPOSITORY: &str = "example/app";
@@ -100,6 +101,29 @@ fn mutation_count(fake: &FakeS3) -> usize {
 }
 
 #[test]
+fn a_publish_removes_what_a_stopped_one_left_between_the_layers() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let environment = environment(&fake, &work.path().join("home"));
+    let site = OciPaths::from_environment(&environment).site_dir;
+    stuff::publish::run(request(false), &environment).expect("publish oci");
+
+    let leftovers = [
+        site.join("blobs/sha256/.tmp.install.1.2.3"),
+        site.join("oci/manifests/sha256/.tmp.1.2.abc"),
+    ];
+    for leftover in &leftovers {
+        std::fs::write(leftover, "half a layer").expect("leftover");
+    }
+    let outcome = stuff::publish::run(request(false), &environment).expect("publish after a stopped one");
+    assert_eq!(outcome.status, Status::Unchanged);
+    for leftover in &leftovers {
+        assert!(!leftover.exists(), "{}", leftover.display());
+    }
+    assert!(!fake.state().iter().any(|object| object.key.contains(".tmp.")));
+}
+
+#[test]
 fn the_fixture_publishes_like_myoci_and_the_second_run_is_unchanged() {
     let fake = FakeS3::start_verified();
     let work = tempfile::tempdir().expect("temp dir");
@@ -121,6 +145,7 @@ fn the_fixture_publishes_like_myoci_and_the_second_run_is_unchanged() {
 
     let outcome = stuff::publish::run(request(false), &environment).expect("publish oci");
     assert_eq!(outcome.status, Status::Published);
+    assert_eq!(outcome.packages, ["example/app:stable"]);
 
     let generation = current_generation(&paths.site_dir);
     assert_eq!(generation, direct.generation);
@@ -324,6 +349,7 @@ fn the_mirror_mode_publishes_with_provenance_and_replays_unchanged() {
     std::fs::remove_dir_all(&paths.site_dir).expect("remove site");
     std::fs::remove_dir_all(&paths.cache_dir).expect("remove cache");
     let before = fake.requests().len();
+    let mirror = request.clone();
     let sparse = stuff::publish::run(request, &environment).expect("sparse replay");
     assert_eq!(sparse.status, Status::Unchanged);
     assert_eq!(blob_requests(&fake, before, "GET"), 0);
@@ -343,6 +369,49 @@ fn the_mirror_mode_publishes_with_provenance_and_replays_unchanged() {
         myoci::verify::verify_state(&myoci::state::State::new(paths.state_dir.clone())).is_err(),
         "a sparse state verified without its declaration"
     );
+
+    // The store loses everything. The mirrored image had its layers only there, so an own one comes back
+    // alone, with nothing left about the mirror. The mirror can then bring its image again.
+    publish_small_image(work.path(), &environment, "example/small");
+    let store = FakeS3::start_verified();
+    let environment = self::environment(&store, &home);
+    let plan = restore_oci(&environment, None).expect("plan");
+    assert_eq!(plan.restored.native, ["example/small:one"]);
+    assert_eq!(plan.missing.upstream, ["docker.io/example/app:pinned"]);
+    assert!(plan.restored.upstream.is_empty() && plan.missing.native.is_empty(), "{plan:?}");
+    restore_oci(&environment, Some(&plan.generation)).expect("rebuild");
+    let provenance = client(&store)
+        .get_object(METADATA_BUCKET, &format!("generations/{}/provenance.json", plan.generation))
+        .expect("provenance");
+    assert!(!String::from_utf8_lossy(&provenance).contains("pinned"));
+    assert_eq!(stuff::publish::run(mirror.clone(), &environment).expect("mirror again").status, Status::Published);
+    let whole = current_generation(&paths.site_dir);
+
+    // With the layers of both here, the lost generation comes back as it was, provenance included.
+    let store = FakeS3::start_verified();
+    let environment = self::environment(&store, &home);
+    let plan = restore_oci(&environment, None).expect("plan");
+    assert_eq!(plan.generation, whole);
+    assert_eq!(plan.restored.upstream, ["docker.io/example/app:pinned"]);
+    restore_oci(&environment, Some(&whole)).expect("rebuild");
+    myoci::verify::verify_state(&{
+        let state = myoci::state::State::new(work.path().join("adopted"));
+        myoci::publish::adopt(&state, &paths.site_dir).expect("adopt the rebuilt site");
+        state
+    })
+    .expect("the rebuilt registry verifies");
+
+    // One image of the mirrored index is lost. The mirror fills the rest up to what it was.
+    forget_layer_of(&paths, AMD64);
+    let store = FakeS3::start_verified();
+    let environment = self::environment(&store, &home);
+    let plan = restore_oci(&environment, None).expect("plan");
+    assert_eq!(plan.restored.native, ["example/small:one"]);
+    assert_eq!(plan.missing.upstream, ["docker.io/example/app:pinned"]);
+    assert_eq!(plan.restored.upstream, [format!("docker.io/example/app@{ARM64}")]);
+    restore_oci(&environment, Some(&plan.generation)).expect("rebuild");
+    stuff::publish::run(mirror, &environment).expect("mirror over what is left");
+    assert_eq!(current_generation(&paths.site_dir), whole);
 }
 
 #[test]
@@ -568,4 +637,290 @@ fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
     let text = error.to_string();
     assert!(text.contains(&first.generation) && text.contains("stuff rollback oci"), "{text}");
     assert_eq!(remote_snapshot(&store), before);
+}
+
+fn restore_oci(environment: &Environment, confirm: Option<&str>) -> Result<RestoreOutcome, stuff::publish::PublishError> {
+    let request = Restore { confirm: confirm.map(str::to_string), ..Restore::default() };
+    restore::run(Registry::Oci, &request, environment)
+}
+
+/// Writes an image of one layer as the layout's only one, and returns the digests of its layer and manifest.
+fn write_image(layout: &Path, name: &str, layer: &[u8]) -> (Digest, Digest) {
+    let blobs = layout.join("blobs/sha256");
+    std::fs::create_dir_all(&blobs).expect("layout directory");
+    let put = |bytes: &[u8]| {
+        let digest = Digest::from_bytes(bytes);
+        std::fs::write(blobs.join(digest.hex()), bytes).expect("write a blob");
+        (digest, bytes.len())
+    };
+    let (layer, layer_size) = put(layer);
+    let (config, config_size) = put(format!("{{\"architecture\":\"amd64\",\"os\":\"linux\",\"author\":\"{name}\",\"rootfs\":{{\"type\":\"layers\",\"diff_ids\":[\"{layer}\"]}}}}").as_bytes());
+    let (manifest, size) = put(format!(
+        "{{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"{config}\",\"size\":{config_size}}},\"layers\":[{{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"{layer}\",\"size\":{layer_size}}}]}}"
+    ).as_bytes());
+    std::fs::write(layout.join("oci-layout"), "{\"imageLayoutVersion\":\"1.0.0\"}").expect("oci-layout");
+    std::fs::write(
+        layout.join("index.json"),
+        format!("{{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"{manifest}\",\"size\":{size}}}]}}"),
+    )
+    .expect("index.json");
+    (layer, manifest)
+}
+
+/// Publishes `repository:one`, an image of one layer, and returns the digests of its layer and its manifest.
+fn publish_small_image(work: &Path, environment: &Environment, repository: &str) -> (Digest, Digest) {
+    let layout = work.join(repository.replace('/', "-"));
+    let (layer, manifest) = write_image(&layout, repository, format!("the layer of {repository}").as_bytes());
+    let request = Request::Publish {
+        request: PublishRequest::Oci(OciSource::Layout {
+            dir: layout.to_string_lossy().into_owned(),
+            repository: repository.to_string(),
+            tag: Some("one".to_string()),
+        }),
+        options: Options::default(),
+    };
+    stuff::publish::run(request, environment).expect("publish a small image");
+    (layer, manifest)
+}
+
+/// Every object but the pointer and what only says when it was written.
+fn contents(fake: &FakeS3) -> Vec<(String, String, Vec<u8>)> {
+    let mut objects: Vec<_> = fake
+        .state()
+        .into_iter()
+        .filter(|object| object.key != "current")
+        .map(|object| (object.bucket, object.key, object.body))
+        .collect();
+    objects.sort();
+    objects
+}
+
+fn forget_blob(paths: &OciPaths, digest: &Digest) {
+    for directory in [&paths.site_dir, &paths.state_dir, &paths.cache_dir] {
+        let _ = std::fs::remove_file(directory.join("blobs/sha256").join(digest.hex()));
+    }
+}
+
+const REFERRER: &str = "sha256:3a91f0fb91009745e3a72651ec98d02a4c758c4f580bd9ab8683467f1f264f25";
+
+#[test]
+fn a_registry_that_lost_everything_comes_back_from_this_machine() {
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let lost = FakeS3::start_verified();
+    let before = environment(&lost, &home);
+    let paths = OciPaths::from_environment(&before);
+    stuff::publish::run(request(false), &before).expect("publish the fixture");
+    let error = restore_oci(&before, None).expect_err("the registry is live");
+    assert_eq!(error.exit_code(), 3, "{error}");
+    publish_small_image(work.path(), &before, "example/small");
+    let promoted = current_generation(&paths.site_dir);
+
+    let store = FakeS3::start_verified();
+    let environment = environment(&store, &home);
+    let error = stuff::publish::run(tagged("next"), &environment).expect_err("publish into a lost registry");
+    assert!(error.to_string().contains("stuff republish oci --from-local-state"), "{error}");
+
+    let local = tree(&home);
+    let plan = restore_oci(&environment, None).expect("plan");
+    assert!(!plan.published);
+    assert_eq!((plan.promoted.as_str(), plan.generation.as_str()), (promoted.as_str(), promoted.as_str()));
+    let whole = [format!("{REPOSITORY}:stable"), format!("{REPOSITORY}@{REFERRER}"), "example/small:one".to_string()];
+    assert_eq!(plan.restored.native, whole);
+    assert!(plan.missing.is_empty() && plan.left_out.is_empty() && plan.restored.upstream.is_empty(), "{plan:?}");
+    assert!(store.state().is_empty(), "the plan wrote to the store");
+    assert!(tree(&home) == local, "the plan changed local files");
+
+    let error = restore_oci(&environment, Some("0000")).expect_err("another plan");
+    assert_eq!(error.exit_code(), 3, "{error}");
+    assert!(store.state().is_empty(), "a refused rebuild wrote to the store");
+
+    let done = restore_oci(&environment, Some(&plan.generation)).expect("rebuild");
+    assert!(done.published);
+    let generation = |objects: Vec<(String, String, Vec<u8>)>| -> Vec<_> {
+        objects
+            .into_iter()
+            .filter(|(bucket, key, _)| {
+                bucket == BLOB_BUCKET || key.starts_with("oci/") || key.contains(&promoted)
+            })
+            .collect()
+    };
+    assert!(generation(contents(&store)) == generation(contents(&lost)), "the rebuilt registry differs");
+    assert_eq!(restore_oci(&environment, None).expect_err("the registry is live again").exit_code(), 3);
+    assert_eq!(stuff::publish::run(tagged("next"), &environment).expect("the next publish").status, Status::Published);
+}
+
+const INDEX: &str = "sha256:04237663eeeaf2ee4f6dec1a5d23c8a7c1bc70275cbfa205e6f35377603c6388";
+const ARM64: &str = "sha256:576055fc159808ebb0b91a55303a512f5730a93e036977f652e59adc769debf4";
+const AMD64: &str = "sha256:d4ae9ea60e8f1f455de9959f23d711014d5f97e9d85ce82a6ecc769a61d1c65c";
+
+fn forget_layer_of(paths: &OciPaths, manifest: &str) {
+    let bytes = std::fs::read(layout().join("blobs").join(manifest.replace(':', "/"))).expect("read a manifest");
+    let stuff_oci::Image::Manifest(image) = stuff_oci::parse_image(&bytes).expect("parse it") else { panic!("an index") };
+    forget_blob(paths, &image.layers[0].digest);
+}
+
+/// Rebuilds a registry of the fixture and two small images twice, after `lose` damaged the fixture.
+/// `restored` and `missing` say what becomes of the manifests of the fixture, and `blobs` how many are left.
+fn rebuild_without(lose: impl Fn(&OciPaths), restored: &[&str], missing: &[&str], blobs: usize) {
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let lost = FakeS3::start_verified();
+    let before = environment(&lost, &home);
+    let paths = OciPaths::from_environment(&before);
+    stuff::publish::run(request(false), &before).expect("publish the fixture");
+    let (layer, manifest) = publish_small_image(work.path(), &before, "example/small");
+    publish_small_image(work.path(), &before, "example/other");
+    // A publish that stopped before its promotion leaves a tag that no one was served.
+    myoci::state::State::new(paths.state_dir.clone())
+        .set_tag(&RepositoryName::parse("example/small").expect("name"), stuff_oci::Tag::parse("unserved").expect("tag"), &manifest)
+        .expect("tag the state");
+    let promoted = current_generation(&paths.site_dir);
+    lose(&paths);
+    // A damaged copy is no copy, and the next place still has a good one.
+    std::fs::remove_file(paths.site_dir.join("blobs/sha256").join(layer.hex())).expect("remove a linked blob");
+    std::fs::write(paths.site_dir.join("blobs/sha256").join(layer.hex()), "the layer of example/smalL").expect("damage a blob");
+
+    let named = |names: &[&str]| names.iter().map(|name| format!("{REPOSITORY}{name}")).collect::<Vec<_>>();
+    let mut back = named(restored);
+    back.extend(["example/other:one".to_string(), "example/small:one".to_string()]);
+    let mut generation = promoted.clone();
+    for round in 0..2 {
+        let store = FakeS3::start_verified();
+        let environment = environment(&store, &home);
+        let plan = restore_oci(&environment, None).expect("plan");
+        assert_eq!(plan.promoted, generation);
+        assert_eq!(plan.restored.native, back);
+        assert_eq!(plan.missing.native, if round == 0 { named(missing) } else { Vec::new() });
+        assert!(plan.left_out.native.contains(&"example/small:unserved".to_string()), "{plan:?}");
+        generation = plan.generation;
+        assert_ne!(generation, promoted);
+        restore_oci(&environment, Some(&generation)).expect("rebuild");
+        assert_eq!(current_generation(&paths.site_dir), generation);
+        assert_eq!(blob_keys(&store).len(), blobs);
+        // The next publish takes the image in again.
+        if round == 1 {
+            let outcome = stuff::publish::run(request(false), &environment).expect("publish the lost image again");
+            assert_eq!(outcome.status, Status::Published);
+            assert_eq!(current_generation(&paths.site_dir), promoted);
+        }
+    }
+}
+
+#[test]
+fn a_rebuild_without_a_layer_loses_the_image_its_index_and_its_sbom() {
+    let (amd64, sbom) = (format!("@{AMD64}"), format!("@{REFERRER}"));
+    rebuild_without(|paths| forget_layer_of(paths, ARM64), &[&amd64], &[":stable", &sbom], 6);
+}
+
+#[test]
+fn a_rebuild_keeps_an_sbom_whose_image_outlives_its_index() {
+    let (arm64, sbom) = (format!("@{ARM64}"), format!("@{REFERRER}"));
+    rebuild_without(|paths| forget_layer_of(paths, AMD64), &[&sbom, &arm64], &[":stable"], 8);
+}
+
+#[test]
+fn a_rebuild_without_the_index_itself_keeps_its_images_by_digest() {
+    let forget_index = |paths: &OciPaths| {
+        let hex = INDEX.strip_prefix("sha256:").expect("a digest");
+        std::fs::remove_file(paths.site_dir.join("oci/manifests/sha256").join(hex)).expect("remove the served index");
+        let _ = std::fs::remove_file(paths.state_dir.join("manifests/sha256").join(hex));
+    };
+    let [arm64, amd64, sbom] = [ARM64, AMD64, REFERRER].map(|digest| format!("@{digest}"));
+    rebuild_without(forget_index, &[&sbom, &arm64, &amd64], &[":stable"], 10);
+}
+
+#[test]
+fn a_lost_index_comes_back_over_the_layers_that_the_blob_bucket_still_has() {
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let lost = FakeS3::start_verified();
+    let before = environment(&lost, &home);
+    let paths = OciPaths::from_environment(&before);
+    stuff::publish::run(request(false), &before).expect("publish the fixture");
+    // This machine then forgets every layer, as one does that only added a tag.
+    forget_local_copy(&paths);
+    stuff::publish::run(tagged("next"), &before).expect("publish a tag");
+    let promoted = current_generation(&paths.site_dir);
+    let digests: Vec<Digest> =
+        blob_keys(&lost).iter().map(|key| Digest::parse(&key.replace('/', ":")).expect("digest")).collect();
+    digests.iter().for_each(|digest| forget_blob(&paths, digest));
+
+    let store = FakeS3::start_verified();
+    for object in lost.state().iter().filter(|object| object.bucket == BLOB_BUCKET) {
+        store.seed(&object.bucket, &object.key, &object.body, &object.content_type);
+    }
+    let sparse = environment(&store, &home);
+    let from = store.requests().len();
+    let plan = restore_oci(&sparse, None).expect("plan");
+    assert_eq!(plan.generation, promoted);
+    assert!(plan.missing.is_empty(), "{plan:?}");
+    restore_oci(&sparse, Some(&promoted)).expect("rebuild");
+    assert_eq!(blob_requests(&store, from, "GET") + blob_requests(&store, from, "PUT"), 0, "layers were moved");
+
+    // A layer of the wrong size is a lost one.
+    let store = FakeS3::start_verified();
+    for object in lost.state().iter().filter(|object| object.bucket == BLOB_BUCKET) {
+        store.seed(&object.bucket, &object.key, b"cut short", &object.content_type);
+    }
+    let error = restore_oci(&environment(&store, &home), None).expect_err("no layer is left");
+    assert_eq!(error.exit_code(), 4, "{error}");
+    assert!(error.to_string().contains("no image of generation"), "{error}");
+}
+
+#[test]
+fn a_rebuild_that_stops_before_its_promotion_keeps_what_the_next_one_needs() {
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let lost = FakeS3::start_verified();
+    let before = environment(&lost, &home);
+    let paths = OciPaths::from_environment(&before);
+    let (layer, _) = publish_small_image(work.path(), &before, "example/small");
+    publish_small_image(work.path(), &before, "example/other");
+    let promoted = current_generation(&paths.site_dir);
+    forget_blob(&paths, &layer);
+
+    let store = FakeS3::start_retry();
+    let environment = environment(&store, &home);
+    let plan = restore_oci(&environment, None).expect("plan");
+    assert_ne!(plan.generation, promoted);
+    store.reject_current(1, None);
+    restore_oci(&environment, Some(&plan.generation)).expect_err("the promotion is refused");
+    assert_eq!(current_generation(&paths.site_dir), promoted);
+
+    let done = restore_oci(&environment, Some(&plan.generation)).expect("the second rebuild");
+    assert_eq!((done.promoted, done.restored, done.missing), (promoted, plan.restored, plan.missing));
+    assert_eq!(current_generation(&paths.site_dir), plan.generation);
+}
+
+/// `ulimit` stands in for a full disk: both stop a write halfway.
+#[test]
+fn a_layer_that_does_not_fit_on_the_disk_is_named_and_leaves_no_half_copy() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let environment = environment(&fake, &home);
+    let source = work.path().join("layout");
+    let (layer, manifest) = write_image(&source, "large", &vec![b'x'; 2 << 20]);
+    let publish = |prefix: &str| {
+        std::process::Command::new("/bin/sh")
+            .env_clear()
+            .envs(environment.variables())
+            .args(["-c", &format!("{prefix} exec \"$0\" \"$@\""), env!("CARGO_BIN_EXE_stuff")])
+            .args(["publish", "oci", "--repository", REPOSITORY, "--tag", "large", "--layout"])
+            .arg(&source)
+            .output()
+            .expect("run a publish")
+    };
+    let output = publish("trap '' XFSZ; ulimit -f 1000;");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success());
+    assert!(stderr.contains("could not write ") && stderr.contains(&format!("{}: File too large", layer.hex())), "{stderr}");
+    let left: Vec<String> = tree(&home).into_keys().filter(|path| path.contains(".tmp.")).collect();
+    assert!(left.is_empty(), "{left:?}");
+    assert!(fake.state().is_empty());
+
+    let output = publish("");
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(contents(&fake).iter().any(|(_, key, _)| key.ends_with(manifest.hex())));
 }

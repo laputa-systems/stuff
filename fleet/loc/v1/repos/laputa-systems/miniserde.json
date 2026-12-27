@@ -1,8 +1,23 @@
 {
  "commit": "b51a1e2128940b41105547d83b010c095d091278",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"JSON":15487,"Markdown":113,"Rust":3781,"TOML":86},"commit":"fa520f42e873149ef276c80c06dad75b26dbdfdc","date":"2026-09-01","error":null,"tree":"5d05d469d2343434aef792db45562c55f30b2423"},
+   {"code":{"JSON":15487,"Markdown":113,"Rust":3781,"TOML":86},"commit":"3ddba4f0172b9fc5503fcf69170733ed9da5a35f","date":"2026-10-06","error":null,"tree":"13718ecc3a7f69c6760b0beda78aa1b7e7e56d26"},
+   {"code":{"JSON":15487,"Makefile":7,"Markdown":113,"Rust":3782,"TOML":86},"commit":"04a05b9c6f0d46dcd1d26346b1f8b7656ffaa567","date":"2026-11-24","error":null,"tree":"5b871a55d63e139e74aef38394b6a83623cba914"},
+   {"code":{"JSON":15487,"Makefile":7,"Markdown":113,"Rust":3782,"TOML":86},"commit":"ce856cc4f2c1496491c3da5314505bdc9497e86d","date":"2026-12-02","error":null,"tree":"9beba9b569f96e34a7fed20b78ffb2596a2dd83d"},
+   {"code":{"JSON":15487,"Makefile":7,"Markdown":113,"Rust":3782,"TOML":86},"commit":"7c9a8aceec3431b5489feeb36d3aaea973993a38","date":"2026-12-05","error":null,"tree":"a5786c0b739724e6a6947a03ba94efaa01297a95"},
+   {"code":{"JSON":15487,"Makefile":7,"Markdown":113,"Rust":3782,"TOML":86},"commit":"ef1e00d778cfb9ef37d781120a63e173fc341f66","date":"2026-12-06","error":null,"tree":"6928244a537e42ba27832d89d0acc3d5f4fcac3f"},
+   {"code":{"JSON":15487,"Makefile":7,"Markdown":113,"Rust":3782,"TOML":86},"commit":"c5c2278179be0525f3d5c70d01dbf68715c85370","date":"2026-12-13","error":null,"tree":"dfa4df567234e311ec9accc7cdf6016540d5f7a1"},
+   {"code":{"JSON":15487,"Makefile":7,"Markdown":113,"Rust":3782,"TOML":86},"commit":"99018dfdc9907b4e7ee6b08e884248796f1e2e0e","date":"2026-12-14","error":null,"tree":"501f720936dbfc57cda8aeeb8e3772483c3f1e0f"},
+   {"code":{"JSON":15487,"Makefile":7,"Markdown":113,"Rust":3782,"TOML":86},"commit":"2e50ea76914f63e86557cf3fdbb41572b0b83b10","date":"2026-12-21","error":null,"tree":"3f5979da9b9874b23bcf5b6ce747975f9af32edc"},
+   {"code":{"JSON":15487,"Makefile":7,"Markdown":113,"Rust":3782,"TOML":86},"commit":"b51a1e2128940b41105547d83b010c095d091278","date":"2026-12-27","error":null,"tree":"0bede97e458568719ff6c18e9fb20d0532447a80"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 636694,
@@ -30,28 +45,6 @@
    },
    {
     "bytes": 6205,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 5,
-       "code": 17,
-       "comment": 0,
-       "shebang": 0,
-       "total": 22
-      },
-      "name": "Rust"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 2,
-       "comment": 0,
-       "shebang": 0,
-       "total": 2
-      },
-      "name": "TOML"
-     }
-    ],
     "file_count": 1,
     "lines": {
      "blank": 41,
@@ -90,7 +83,6 @@
   "paths": [
    "laputa-systems/miniserde"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 789750,
    "file_count": 61,
@@ -103,7 +95,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/miniserde",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

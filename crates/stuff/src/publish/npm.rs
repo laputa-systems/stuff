@@ -4,12 +4,12 @@ use std::path::{Path, PathBuf};
 
 use mynpm::acquire::{Exchange, HttpsExchange};
 use mynpm::config::{Config as LibraryConfig, Policy, Target};
-use mynpm::inventory::SourceKind;
+use mynpm::inventory::{Inventory, SourceKind};
 use mynpm::inventory_store::{load_inventory, save_inventory};
 use mynpm::publish::{publish_site, PublishOptions};
 
 use crate::publish::config::Config;
-use crate::publish::inventory::{library_error, prepare, PrepareOptions};
+use crate::publish::inventory::{import_lockfile, library_error, prepare, PrepareOptions};
 use crate::publish::paths::Paths;
 use crate::publish::r2::credentials;
 use crate::publish::snapshot::{SharedStore, Snapshot};
@@ -19,7 +19,7 @@ use crate::publish::{Environment, NpmPublish, Options, Outcome, PublishError, Re
 use stuff_catalog::platform::Host;
 
 const NODE_VERSION: &str = "26.12.0";
-const SITE_DIRECTORY: &str = "site";
+pub(crate) const SITE_DIRECTORY: &str = "site";
 
 pub const RETIRED_TARGETS: [&str; 3] = ["mac-x64", "linux-x64-gnu", "linux-arm64-gnu"];
 
@@ -34,6 +34,11 @@ pub fn library_config(config: &Config) -> LibraryConfig {
         targets: Host::FLOOR.into_iter().map(|host| Target::for_host(host, NODE_VERSION)).collect(),
         policy: Policy { allow_legacy_sha1_only: false },
     }
+}
+
+/// The library settings of this environment.
+pub(crate) fn library(environment: &Environment) -> Result<LibraryConfig, PublishError> {
+    Ok(library_config(&Config::load(&Paths::from_environment(environment).config_file())?))
 }
 
 fn resolve_lockfile(lockfile: &str) -> Result<PathBuf, PublishError> {
@@ -61,6 +66,9 @@ pub fn publish_with_exchange(
     exchange: &dyn Exchange,
 ) -> Result<Outcome, PublishError> {
     let lockfile = resolve_lockfile(&request.lockfile)?;
+    // A lockfile that can't be read must not wait for another publish, or for the registry, to say so.
+    let empty = Inventory { projects: Vec::new(), artifacts: Vec::new(), metadata_only: Vec::new() };
+    import_lockfile(empty, &lockfile, &request.project, &library(environment)?)?;
     run_publication(options, environment, |snapshot, publication| {
         let before = load_inventory(&publication.state_dir).map_err(library_error)?;
         let staged = stage_lockfile(snapshot, publication, &lockfile, &request.project, exchange);

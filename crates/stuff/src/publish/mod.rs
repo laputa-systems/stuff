@@ -5,20 +5,25 @@ pub mod config;
 pub mod coordinator;
 pub mod service;
 pub mod environment;
+mod interrupt;
 pub mod inventory;
 pub mod mirror;
 pub mod npm;
 pub mod npm_first_party;
+mod npm_restore;
 pub(crate) mod objects;
 pub mod oci;
+mod oci_restore;
 pub mod output;
 pub mod paths;
 pub mod preflight;
 pub mod pypi;
 pub mod pypi_first_party;
+mod pypi_restore;
 pub mod r2;
 pub mod repair;
 pub mod republish;
+pub mod restore;
 pub mod rollback;
 pub mod snapshot;
 pub mod state;
@@ -268,14 +273,20 @@ pub enum PublishError {
     Conflict(String),
     Integrity(String),
     Transport(String),
+    /// A program that a publication runs refused the source. Its output keeps its lines.
+    Tool { summary: String, output: String },
+    /// A signal stopped the publication, which undid what it had started.
+    Interrupted(i32),
 }
 
 impl PublishError {
     pub fn classification(&self) -> ExitCode {
         match self {
-            PublishError::Unavailable { .. } | PublishError::Usage(_) | PublishError::Config(_) => {
-                ExitCode::Usage
-            }
+            PublishError::Unavailable { .. }
+            | PublishError::Usage(_)
+            | PublishError::Config(_)
+            | PublishError::Tool { .. }
+            | PublishError::Interrupted(_) => ExitCode::Usage,
             PublishError::Conflict(_) => ExitCode::Conflict,
             PublishError::Integrity(_) => ExitCode::Integrity,
             PublishError::Transport(_) => ExitCode::Transport,
@@ -298,6 +309,8 @@ impl std::fmt::Display for PublishError {
             PublishError::Conflict(detail) => write!(f, "conflict: {detail}"),
             PublishError::Integrity(detail) => write!(f, "integrity: {detail}"),
             PublishError::Transport(detail) => write!(f, "transport: {detail}"),
+            PublishError::Tool { summary, output } => write!(f, "{summary}:\n{output}"),
+            PublishError::Interrupted(_) => write!(f, "interrupted; nothing was published"),
         }
     }
 }
@@ -408,7 +421,10 @@ pub fn help_text(command: &str) -> Option<String> {
             "stuff republish\n\n",
             "Usage:\n",
             "  stuff republish cargo|npm|pypi|oci|mirror [--allow-drops]\n",
-            "    [--dry-run] [--json] [--verbose]\n\n",
+            "    [--dry-run] [--json] [--verbose]\n",
+            "  stuff republish cargo|npm|pypi|oci --from-local-state [--confirm GENERATION] [--json] [--verbose]\n",
+            "    shows what this machine can bring back of a registry that lost its live generation\n",
+            "    --confirm publishes the plan that named GENERATION\n\n",
         ),
         "rollback" => concat!(
             "stuff rollback\n\n",

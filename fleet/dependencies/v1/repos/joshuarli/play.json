@@ -2995,11 +2995,33 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "dependencies.player-media",
+     "locator": "dependencies.player-core",
      "path": "crates/player-audio/Cargo.toml"
     },
     {
      "locator": "package[name=player-audio,version=0.1.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/player-audio:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/player-core@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.player-media",
+     "path": "crates/player-audio/Cargo.toml"
+    },
+    {
+     "locator": "package[name=player-audio,version=0.1.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -3021,7 +3043,7 @@
      "path": "crates/player-audio/Cargo.toml"
     },
     {
-     "locator": "package[name=player-audio,version=0.1.0].dependencies[2]",
+     "locator": "package[name=player-audio,version=0.1.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -3043,7 +3065,7 @@
      "path": "crates/player-audio/Cargo.toml"
     },
     {
-     "locator": "package[name=player-audio,version=0.1.0].dependencies[3]",
+     "locator": "package[name=player-audio,version=0.1.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -3197,7 +3219,7 @@
      "path": "crates/player-display/Cargo.toml"
     },
     {
-     "locator": "package[name=player-display,version=0.1.0].dependencies[3]",
+     "locator": "package[name=player-display,version=0.1.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -3219,7 +3241,7 @@
      "path": "crates/player-display/Cargo.toml"
     },
     {
-     "locator": "package[name=player-display,version=0.1.0].dependencies[4]",
+     "locator": "package[name=player-display,version=0.1.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -3259,11 +3281,33 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "target.'cfg(target_os = \"linux\")'.dependencies.player-output",
+     "locator": "target.'cfg(target_os = \"linux\")'.dependencies.player-core",
      "path": "crates/player-display/Cargo.toml"
     },
     {
      "locator": "package[name=player-display,version=0.1.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/player-display:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/player-core@0.1.0#"
+  },
+  {
+   "condition": "cfg(target_os = \"linux\")",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "target.'cfg(target_os = \"linux\")'.dependencies.player-output",
+     "path": "crates/player-display/Cargo.toml"
+    },
+    {
+     "locator": "package[name=player-display,version=0.1.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -3285,7 +3329,7 @@
      "path": "crates/player-display/Cargo.toml"
     },
     {
-     "locator": "package[name=player-display,version=0.1.0].dependencies[2]",
+     "locator": "package[name=player-display,version=0.1.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -3451,6 +3495,28 @@
    "scope": "build",
    "source_kind": "workspace",
    "to": "pkg:local/player-build@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.player-core",
+     "path": "crates/player-gui/Cargo.toml"
+    },
+    {
+     "locator": "package[name=player-gui,version=0.1.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/player-gui:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/player-core@0.1.0#"
   },
   {
    "condition": null,
@@ -3759,6 +3825,28 @@
    "scope": "build",
    "source_kind": "workspace",
    "to": "pkg:local/player-build@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.player-core",
+     "path": "crates/player-output/Cargo.toml"
+    },
+    {
+     "locator": "package[name=player-output,version=0.1.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/player-output:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/player-core@0.1.0#"
   },
   {
    "condition": null,
@@ -13539,7 +13627,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "5612d2ba7b171038f40184de968fff6efeeb6295",
+   "blob": "48cdfd83580ce76ff25ae52ca6644f75a77de55e",
    "path": ".github/workflows/macos.yml"
   },
   {
@@ -13547,7 +13635,7 @@
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "45b33da42b490ee90456f2b9819a89e3748d9ade",
+   "blob": "eb0d5f044485a0982691cc5de807dd51ea06fb3c",
    "path": "Cargo.lock"
   },
   {
@@ -13563,7 +13651,7 @@
    "path": "crates/player-app/Cargo.toml"
   },
   {
-   "blob": "cc723dec9c1eb1701264545457c126411a2239a2",
+   "blob": "a9035170b6fd0fc76209adf49175d706a5d564d2",
    "path": "crates/player-audio/Cargo.toml"
   },
   {
@@ -13579,7 +13667,7 @@
    "path": "crates/player-core/Cargo.toml"
   },
   {
-   "blob": "d6662f3ce5e9d7f99656c19689b5e318a56364b7",
+   "blob": "a59d9a966d2e8e83871926a15a3bceb001c38563",
    "path": "crates/player-display/Cargo.toml"
   },
   {
@@ -13587,7 +13675,7 @@
    "path": "crates/player-engine/Cargo.toml"
   },
   {
-   "blob": "a9e31ad5ed698a499235107710198bbd45ac6805",
+   "blob": "201435e4aaab66ead6cad4608c1846c9a53ea00c",
    "path": "crates/player-gui/Cargo.toml"
   },
   {
@@ -13595,7 +13683,7 @@
    "path": "crates/player-media/Cargo.toml"
   },
   {
-   "blob": "26446f19a042fb6f17ed87d0009f66d37b01dc00",
+   "blob": "9c73ecc8d232bb001aba291bee419fc47abb820b",
    "path": "crates/player-output/Cargo.toml"
   },
   {
@@ -14059,7 +14147,7 @@
    "path": "vendor/symphonia/symphonia/fuzz/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "8991dc7ce0689220856e888193c7f016a1216f10a9800bfc1578aa52070286b0",
+ "inputs_fingerprint": "e98c556ef62920edba451341bfa496269007f959169414c8557e58c18c9c33e5",
  "instances": [
   {
    "commit": null,
@@ -17980,6 +18068,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/run.sh#makefile",
+   "purl": "pkg:command/run.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/run.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/run.sh#workflow",
    "purl": "pkg:command/run.sh",
    "registry_url": null,
    "repository_url": null,

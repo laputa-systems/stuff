@@ -4,7 +4,7 @@ use fleet.intent
 const tiers = ["edit", "change", "scenario", "full"]
 
 ## The frozen golden content and its independently verified native page bytes.
-export const golden_sha256 = "a6147ab67201073821aca693baf63eab6dd579c4251c9fb3dc1ce2cace272a5b"
+export const golden_sha256 = "1907d23c7e1281c51b11846aa8307e6520ce05d1433182a63a617db7419b5e60"
 
 ## SHA-256 of each page from a native preview verified against golden.json.
 export const page_sha256: Map[Str, Str] = {
@@ -16,30 +16,30 @@ export const page_sha256: Map[Str, Str] = {
   "coverage.html": "2f3169d7fee847b54b949d749191d1cee3ee967c8ba996e0de29eb3cd006bbc3",
   "eras.html": "91bdc68533f4a5d8c3fdd20777cbeba2eaf576971e80e329513372d03c71d30b",
   "explore.html": "41e905c2c72fe16afca5aef95336c44d66a37b839e851767726fce61788a4e11",
-  "index.html": "aeca542140bffe6b02df7f9c11bebf03c3a0e50a6ebf3af03f5fd7c0b01b2a82",
-  "lines.html": "6809bb6faf27e150fdb4a967c6bd9e0d79344e826c3bc67833faee0e8b90922d",
+  "index.html": "23a44736d6f7810445830aa3a3dcc286d582ab29b7517355b03a01dc93ea931d",
+  "lines.html": "5d54390e53b357c751ff6cdea812ab20dd1ea0d45b54de38ab60feeeacb1a329",
   "migration.html": "fdcf8a7ceb1badc168b57c10ac06bad517aeb70f3a788bc03986a393ed82a86d",
   "outdated.html": "eca3ac36b42199efbf7aa7ad91d3f355a005a212aefb993ec66dba32e45bdba9",
   "packages.html": "19b746ce081163ae284f197e650d1fd2a8a322b20e51acbeb3c273045093d560",
-  "progress.html": "aafd630824e29492ab262462af0217b400ec7d0c7a91a3dfd76ebe41c7dfd59f",
-  "repos/joshuarli/ctrs/index.html": "4d551766929d842ecdc06711e6852f153870d007db28dfa5049c25fe00673607",
-  "repos/joshuarli/extensions/index.html": "d6abd3e2a329a3599a39d5c2fc08cfe2addc321838d4308df88c2f22e314db06",
-  "repos/joshuarli/gh/index.html": "44bc6a6b6669ff6b258d9a3d036335a4022209acdb0c6317936580e3e4e908e3",
-  "repos/joshuarli/img/index.html": "09da7c2e09dfbbf0568a51b949ba6a771ae18dc116488b83e8ea0b79aa36a37d",
-  "repos/joshuarli/kache/index.html": "ce8a3a20701998f13f49a895e66f9b4a0dd269328fac4f0abf2e6e7e839cd944",
-  "repos/joshuarli/lz/index.html": "d432f34c3e549a81655aaa04917a5b5561b1299395c45ca3bec76eb02c2c9873",
-  "repos/joshuarli/mactop/index.html": "b590b89e7cf4eac9d79b1a4295ce1163d552a049a16268c905b722ac1c8fe2aa",
-  "repos/joshuarli/pytest-parallel/index.html": "e86d8fa8ba52bd78e5a86e836b23c2c2f5f6de1a40713e75bf708672e00a0d4e",
-  "repos/joshuarli/syncthing/index.html": "c72f922f09e9f1e68ddd6d53dd9309f25d08e5c15c63561121ec3b82a8ba5391",
-  "repos/laputa-systems/doas-rs/index.html": "578e8f864808c66a907d6e7f2caf83a54b9802f006d0f879e80f465aa7526a6b",
-  "repos/laputa-systems/laputa-ui-dashboard/index.html": "1d3dfee6e5f53f6151cd3697dce10a24f6e1672cd1a250729305220bc45daa2c",
-  "repos/laputa-systems/mdevd-rs/index.html": "58e57ec6479dc423571089d7c71a3e026f6a4905812967cd5ae23f25a1b37a25",
-  "repos/laputa-systems/python-build/index.html": "b7daa983c9bf6cd1e6e88bce1154bbc25e10065dad0a5e546256ac28fefca5c0",
-  "repos/laputa-systems/rage/index.html": "ad7490601a18cc3f5aad488718b8a2e1e62d177f60fe668a93b21350092ff559",
-  "repos/laputa-systems/srv/index.html": "239f4be108f20f286fb147901ae5d07d9d735d27021ed0cbd23cac626c3e42e1",
-  "repos/laputa-systems/ssh-build/index.html": "5aac25af488dd713ce7862dc49cfbce61baf0078c0c9a01f24f8f87633a2437f",
-  "repos/laputa-systems/xsh/index.html": "eafeef5d964dfa4f0d2f16cb6f22b759bc3c8a38fe42195828fb66870baef8b9",
-  "repos/laputa-systems/zzz/index.html": "3f25b0f96c86724ff2ada32fef1d87b76d3ea315d93539ec777052b4c086dadf",
+  "progress.html": "cac2e94f11b029919e069063ae2e74ee4c4b1e5d366156af8b309e5282205d22",
+  "repos/joshuarli/ctrs/index.html": "a6b70cb4037cfae19981f53aef0115924a724d8cff11223e990c53aa06bffdd9",
+  "repos/joshuarli/extensions/index.html": "2954d0829834c9e353e78e3ea4fbfa3bf66eab9d709842a3a2defdec38cd1b81",
+  "repos/joshuarli/gh/index.html": "7457e87a38c29501c6663481b8d326266167ba6997cb3a082a32e982a7417be6",
+  "repos/joshuarli/img/index.html": "e281d38201f130afac677cbb309ad018a15805919d46e9ac41358f6db0fc9265",
+  "repos/joshuarli/kache/index.html": "2470d33c9e152f7177b2aacca01e36fe6defa389e419f1c73acb741d0220df20",
+  "repos/joshuarli/lz/index.html": "696ef7cf5983ede47ea5a99c8462187f4e31e3540939d0e98d7cafc1360a04de",
+  "repos/joshuarli/mactop/index.html": "3772e9bba9ed463a8b5e10331c3f4c92d39186a279080b84dc155f7e89ae8cb6",
+  "repos/joshuarli/pytest-parallel/index.html": "26a2ac40ed9799fb3f648b656ebc381586f23821ce9d97a762bef0d86245e990",
+  "repos/joshuarli/syncthing/index.html": "869ab068cdb8eed74f007b87d6148c565f4566b806eea26de315602382290a1e",
+  "repos/laputa-systems/doas-rs/index.html": "a774e124033d6c120081199f9fa1755a6ef5202375a3934f18975728f0f97245",
+  "repos/laputa-systems/laputa-ui-dashboard/index.html": "ad01e324b9b4dc3cc74c1697c9ee65e25fa810c1ce989f8a7507cbf5db7269e4",
+  "repos/laputa-systems/mdevd-rs/index.html": "45f70d32d3aa17a2f368ab3c551bfd9f4d43f0dfc39e0e7e80424143d6654671",
+  "repos/laputa-systems/python-build/index.html": "b27ac949c15059f50208ca53aa435cb5877aeb39b67b03c228c7cf82bf0204e1",
+  "repos/laputa-systems/rage/index.html": "ce6fc6060ecc66670d8e837c71c5f52853a321364596b636994551c080651ec0",
+  "repos/laputa-systems/srv/index.html": "0867f9e3f21c7d0cca7e7ac100925a85890b952ae8ad21282c72afcf436852ad",
+  "repos/laputa-systems/ssh-build/index.html": "f89d270890aaf685548b4b9850fb02c12cb4ee77a3f075742157074fd3b14d47",
+  "repos/laputa-systems/xsh/index.html": "5b931b222f10f5122ce212329ef3536aad478be8eeb080eaa4064752881395c6",
+  "repos/laputa-systems/zzz/index.html": "5709268205303ef0343305bc213007f972785e276ccac992bb355d35582d2cf9",
   "repositories.html": "bb573a14ec342265a7811be307b705ae11ca3b12e9941bc5e5fa6d884e82bff3",
   "security.html": "ddf2fdde69e3d2caea51fc7b1faee413e383444aa4ace3efced7b750bb35d503",
   "stack.html": "c959c33d714c5cda05b6f7447ae1a2f0a6c1776f7b02393eacec5e158ec0cf02",
@@ -75,7 +75,7 @@ export proc preflight(root: Path, selected: List[Str]) [fs, process, env, error]
         yield f"crates/stuff-catalog/assets/ui-dashboard/{name}"
       }
 
-      for name in ["app.css", "app.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] {
+      for name in ["app.css", "app.js", "lines.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] {
         yield f"repomod/dependencies/assets/{name}"
       }
 

@@ -1088,11 +1088,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1106,11 +1106,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1124,11 +1124,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1142,11 +1142,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
   },
   {
    "condition": null,
@@ -1160,15 +1160,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
-   "constraint": "release-ae5fd61a0425ddd345f3145f86882a5a5496db67",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.package.steps[1].uses",
@@ -1178,11 +1178,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "ae5fd61a0425ddd345f3145f86882a5a5496db67",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@ae5fd61a0425ddd345f3145f86882a5a5496db67#release-gate#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#release-gate#"
   },
   {
    "condition": null,
@@ -1196,11 +1196,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "resolution": "declared_only",
+   "resolved_version": "v3.2.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1#"
+   "to": "pkg:github/pnpm/setup@v3.2.0#"
   },
   {
    "condition": null,
@@ -5507,11 +5507,11 @@
  ],
  "inputs": [
   {
-   "blob": "94ebc942b265c61c917a1ccab51f8734c8eb8ceb",
+   "blob": "8617f8f13c9e11be8ae0c9941c66b8217d8b42d4",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "ab1e5bea0f6588509305e2565d350e1c5f8b4f71",
+   "blob": "c492de80037ce2e425cb7c427afb9aeb9e2296ea",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -5531,7 +5531,7 @@
    "path": "sources.lock.json"
   }
  ],
- "inputs_fingerprint": "8ef3e46c490560f9bc08a58c4d3638bfc2460cc5fa31b006c46372863770ce7c",
+ "inputs_fingerprint": "4cae59bee93590a933d79f47e42f429100afd0a287a7620421af00b9467eef32",
  "instances": [
   {
    "commit": "93f6b993363e156332401516cb284a055220232c",
@@ -5859,69 +5859,69 @@
    "version": null
   },
   {
-   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "commit": null,
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
-   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+   "version": "v7.0.1"
   },
   {
-   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "commit": null,
    "component": "pkg:github/actions/download-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#",
-   "purl": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "id": "pkg:github/actions/download-artifact@v8.0.2#",
+   "purl": "pkg:github/actions/download-artifact@v8.0.2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/download-artifact",
-   "version": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
+   "version": "v8.0.2"
   },
   {
-   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "commit": null,
    "component": "pkg:github/actions/upload-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#",
-   "purl": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "id": "pkg:github/actions/upload-artifact@v7.0.2#",
+   "purl": "pkg:github/actions/upload-artifact@v7.0.2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/upload-artifact",
-   "version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   "version": "v7.0.2"
   },
   {
-   "commit": "ae5fd61a0425ddd345f3145f86882a5a5496db67",
+   "commit": null,
    "component": "pkg:github/laputa-systems/buildlib#release-gate",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@ae5fd61a0425ddd345f3145f86882a5a5496db67#release-gate#",
-   "purl": "pkg:github/laputa-systems/buildlib@ae5fd61a0425ddd345f3145f86882a5a5496db67#release-gate",
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#release-gate#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#release-gate",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "ae5fd61a0425ddd345f3145f86882a5a5496db67"
+   "version": "v0.17.0"
   },
   {
-   "commit": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "commit": null,
    "component": "pkg:github/pnpm/setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1#",
-   "purl": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "id": "pkg:github/pnpm/setup@v3.2.0#",
+   "purl": "pkg:github/pnpm/setup@v3.2.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/pnpm/setup",
-   "version": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1"
+   "version": "v3.2.0"
   },
   {
    "commit": null,

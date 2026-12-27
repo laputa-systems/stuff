@@ -16,8 +16,8 @@ bucket.
 
 Each bucket is processed under the publish lock of the registry that owns it
 in the stuff configuration (`stuff lock-path BUCKET`), the lock `stuff
-publish` holds. Before every delete batch the helper re-reads
-`current` and the manifest list and aborts if either changed.
+publish` holds. Before every delete batch, and before every retry of one, the
+helper re-reads `current` and the manifest list and aborts if either changed.
 
 Without R2_S3_* it mints bucket-scoped temporary credentials from the
 authenticated cf CLI for each bucket.
@@ -30,8 +30,9 @@ import datetime
 import json
 import os
 import re
+import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 
 from r2_common import (
     S3_CREDENTIALS,
@@ -50,9 +51,9 @@ MANIFEST_PREFIX = "manifests/"
 GENERATION_PREFIX = "generations/"
 GENERATION_ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 S3_VARS = (*S3_CREDENTIALS, "R2_S3_SESSION_TOKEN")
-DELETE_RETRIES = 5
 DELETE_BATCH = 256
-RETRYABLE = {429, 500, 502, 503, 504}
+DELETE_ATTEMPTS = 5
+DELETE_TIMEOUT = 30
 
 
 def human_bytes(value):
@@ -90,7 +91,7 @@ def load_api():
 
 
 def get_object(api, endpoint, bucket, key):
-    status, body, _ = api.request("GET", object_url(endpoint, bucket, key))
+    status, body, _ = api.request_with_retries(None, "GET", object_url(endpoint, bucket, key))
     if status == 404:
         return None
     if status != 200:
@@ -290,11 +291,11 @@ def manifest_signature(bucket):
     }
 
 
-def assert_unchanged(plan, deleted):
+def assert_unchanged(plan, deleted, unsure=frozenset()):
     api = plan["api"]
     before = manifest_signature(plan["bucket"])
     expected = {manifest["key"] for manifest in plan["manifests"].values()} - deleted
-    if set(before) != expected:
+    if not expected - unsure <= set(before) <= expected:
         fail(f"{plan['bucket']} manifest set changed; rerun gc")
     for key, (_, etag) in before.items():
         generation = key[len(MANIFEST_PREFIX) : -len(".json")]
@@ -311,16 +312,40 @@ def assert_unchanged(plan, deleted):
 
 
 def delete_one(api, endpoint, bucket, key):
-    url = object_url(endpoint, bucket, key)
-    for attempt in range(DELETE_RETRIES):
-        status, _, _ = api.request("DELETE", url)
-        if status in (200, 204, 404):
-            return None
-        if status in RETRYABLE and attempt + 1 < DELETE_RETRIES:
-            time.sleep(min(2**attempt, 30))
-            continue
-        return f"{key}: HTTP {status}"
-    return f"{key}: retries exhausted"
+    """One DELETE: None when the key is gone, or (problem, whether to try again)."""
+    try:
+        status, _, _ = api.request("DELETE", object_url(endpoint, bucket, key), timeout=DELETE_TIMEOUT)
+    except ConnectionError as error:
+        return f"{key}: {error}", True
+    if status in (200, 204, 404):
+        return None
+    return f"{key}: HTTP {status}", status == 429 or status >= 500
+
+
+def delete_batch(api, endpoint, bucket, keys, jobs, check):
+    """Delete keys, calling check(unsure) before every round, so that no retry acts on an old check.
+
+    `unsure` are the keys of an earlier round whose answer never came: each is there or gone.
+    """
+    unsure = frozenset()
+    pending = keys
+    for attempt in range(1, DELETE_ATTEMPTS + 1):
+        check(unsure)
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            results = list(pool.map(lambda key: delete_one(api, endpoint, bucket, key), pending))
+        problems = [(key, *result) for key, result in zip(pending, results, strict=True) if result is not None]
+        if not problems:
+            return
+        if attempt == DELETE_ATTEMPTS or not all(again for _, _, again in problems):
+            fail(
+                f"{bucket} could not delete {len(problems)} objects: "
+                + "; ".join(problem for _, problem, _ in problems[:5])
+            )
+        pending = [key for key, _, _ in problems]
+        unsure = frozenset(pending)
+        delay = min(2**attempt, 30)
+        print(f"{problems[0][1]}; {len(pending)} left, trying again in {delay}s", file=sys.stderr)
+        time.sleep(delay)
 
 
 def delete_batches(plan):
@@ -349,29 +374,17 @@ def delete_keys(plan, jobs, lease=None):
         for key in sorted(plan["drop_shared"]):
             lease.delete("gc-object", key=key)
         return
-    failures = []
     deleted = set()
-    with ThreadPoolExecutor(max_workers=jobs) as pool:
-        for batch in delete_batches(plan):
-            assert_unchanged(plan, deleted)
-            futures = {
-                pool.submit(
-                    delete_one, plan["api"], plan["endpoint"], plan["bucket"], key
-                ): key
-                for key in batch
-            }
-            for future in as_completed(futures):
-                error = future.result()
-                if error is not None:
-                    failures.append(error)
-            deleted.update(batch)
-            if failures:
-                break
-    if failures:
-        fail(
-            f"{plan['bucket']} could not delete {len(failures)} objects: "
-            + "; ".join(failures[:5])
+    for batch in delete_batches(plan):
+        delete_batch(
+            plan["api"],
+            plan["endpoint"],
+            plan["bucket"],
+            batch,
+            jobs,
+            lambda unsure: assert_unchanged(plan, deleted, unsure),
         )
+        deleted.update(batch)
 
 
 def summarize(objects, keys):
@@ -488,5 +501,5 @@ def main(argv=None):
 if __name__ == "__main__":
     try:
         main()
-    except PublicationError as error:
+    except (ConnectionError, PublicationError) as error:
         fail(str(error))

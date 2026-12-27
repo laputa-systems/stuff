@@ -927,6 +927,7 @@ export proc render_dashboard(
       if row.name in names or row.name in hidden
     ],
     counts.version,
+    counts.span,
     counts.missing,
   )
   let now = f"{time.now()}" as Float / 1000.0
