@@ -1,5 +1,6 @@
 ##! Offline status observations, selection, cache and error behavior.
 use fleet.cache
+use fleet.claims
 use fleet.facts
 use fleet.github
 use fleet.intent
@@ -644,6 +645,52 @@ test live_ci_uses_latest_attempt_and_persists_workflows [fs, net, env, time, err
   assert saved.age == 2
   assert saved.sha == sha_b
   assert [item.name for item in saved.workflows ?? []] == ["Lint", "test"]
+}
+
+pure workflow_run(id: Int, workflow: Int, name: Str, event: Str, conclusion: Str, created: Str) -> intent.Object {
+  {
+    id,
+    workflow_id: workflow,
+    name,
+    path: f".github/workflows/{name}.yml",
+    event,
+    head_branch: "main",
+    run_number: id,
+    run_attempt: 1,
+    created_at: created,
+    status: "completed",
+    conclusion,
+  }
+}
+
+test live_ci_keeps_a_failed_weekly_workflow_that_newer_runs_push_off_the_page [fs, net, env, time, error] { |ctx|
+  let w = world(ctx.temp_root)?
+  let now = claims.epoch("2026-12-27T06:00:00Z")? * 1000000000
+  let rollup = r"""{"data":{"r0":{"object":{"statusCheckRollup":null}}}}"""
+  let pushed = workflow_run(90, 1, "test", "push", "success", "2026-12-26T20:00:00Z")
+  let weekly = workflow_run(3, 2, "weekly", "schedule", "failure", "2026-12-21T12:00:00Z")
+  let remotes: intent.Object = {"acme/lib": {default_branch: "main", sha: sha_b, error: null}}
+  mock_batch(ctx, 200, rollup)
+  mock_batch(ctx, 200, codec.encode("json", {total_count: 1975, workflow_runs: [pushed]})?)
+  mock_batch(ctx, 200, codec.encode("json", {total_count: 1, workflow_runs: [weekly]})?)
+  let result = env ({XDG_CACHE_HOME: f"{w.cache}"}) {
+    remote_status.live_ci(github_client(), ["acme/lib"], set.empty(), remotes, true, now)?
+  }?
+  let ci = result.get("acme/lib")?
+  assert ci.error == null, ci.error ?? ""
+  assert [f"{item.name} {item.state}" for item in ci.workflows ?? []] == ["test passed", "weekly failed"]
+
+  # The rest is still reported when the older runs can't be read.
+  mock_batch(ctx, 200, rollup)
+  mock_batch(ctx, 200, codec.encode("json", {total_count: 1975, workflow_runs: [pushed]})?)
+  mock_batch(ctx, 403, "{\"message\":\"boom\"}")
+  let refused = env ({XDG_CACHE_HOME: f"{w.cache}"}) {
+    remote_status.live_ci(github_client(), ["acme/lib"], set.empty(), remotes, true, now)?
+  }?
+  let partial = refused.get("acme/lib")?
+  let route = "repos/acme/lib/actions/runs?event=schedule&created=%3E%3D2026-12-19T06:00:00Z&per_page=100"
+  assert partial.error == f"GitHub GET {route}: HTTP 403: boom", partial.error ?? ""
+  assert [f"{item.name} {item.state}" for item in partial.workflows ?? []] == ["test passed"]
 }
 
 test live_status_combines_metadata_pulls_and_fresh_cached_results [fs, net, process, env, time, error] { |ctx|
