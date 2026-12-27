@@ -798,7 +798,7 @@ fn parse_republish(args: &[String]) -> Result<Parsed> {
             OPT_ALLOW_DROPS => allow_drops = true,
             OPT_FROM_LOCAL_STATE => {
                 if !restore::covers(registry) {
-                    return Err(usage_error("--from-local-state only covers the cargo, npm and pypi registries"));
+                    return Err(usage_error("--from-local-state does not cover the mirror registry; publish it from its pinned artifacts again"));
                 }
                 from_local_state = true;
             }
@@ -967,7 +967,7 @@ fn option_help(flag: &str) -> &'static str {
         OPT_BUILT_WHEEL => "PATH  Supply a mirrored wheel built from an upstream sdist for a requested SPEC; repeatable.",
         OPT_IMAGE => "REPO=REF  Publish an image; repeatable.", OPT_LAYOUT => "DIR  Publish an OCI layout.", OPT_REPOSITORY => "NAME  Destination for the layout.", OPT_TAG => "TAG  Tag the layout.", OPT_INVENTORY => "FILE  Mirror an inventory.", OPT_LOCK => "FILE  Lock file for the inventory.",
         OPT_MANIFEST => "PATH  Select the mirror manifest (default mirror/manifest.toml); republish accepts this only for mirror.", OPT_ALLOW_DROPS => "Permit removals.",
-        OPT_FROM_LOCAL_STATE => "Show what this machine can bring back of a cargo, npm or pypi registry that lost its live generation. Publishes nothing without --confirm.",
+        OPT_FROM_LOCAL_STATE => "Show what this machine can bring back of a registry that lost its live generation. Publishes nothing without --confirm. Not for mirror.",
         OPT_CONFIRM => "GENERATION  Publish the --from-local-state plan that named this generation.",
         OPT_ORIGINAL => "PATH  Required undamaged copy; its SHA-512 must be the one in the object name.",
         _ => unreachable!(),
@@ -1622,7 +1622,7 @@ mod tests {
             vec!["republish", "cargo", "--from-local-state", "--confirm"],
             vec!["republish", "cargo", "--from-local-state", "--confirm", "gen", "--dry-run"],
             vec!["republish", "cargo", "--from-local-state", "--allow-drops"],
-            vec!["republish", "oci", "--from-local-state"],
+            vec!["republish", "mirror", "--from-local-state"],
             vec!["rollback"],
             vec!["rollback", "bogus", "gen"],
             vec!["rollback", "cargo"],

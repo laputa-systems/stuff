@@ -335,16 +335,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
-### STUF-279 · P3 · No command rebuilds a lost OCI registry from this machine's state
-
-- **Area:** Publishing / recovery
-- **Where:** crates/stuff/src/publish/restore.rs (what the registries share), cargo/restore.rs, npm_restore.rs and pypi_restore.rs beside it; crates/stuff/src/publish/transaction.rs (`refuse_a_lost_registry`, `require_a_lost_registry`); docs/PUBLISHING.md#rebuild-a-lost-cargo-npm-or-pypi-registry
-- **Problem:** A publish refuses when the registry has no live generation although this machine promoted one, and it names the `stuff rollback` that brings the generation back. That helps only while the store still has the generation. `stuff republish cargo|npm|pypi --from-local-state` rebuilds a registry whose store lost everything. OCI has no such command, and its local state holds less.
-- **Recommendation:** Extend `--from-local-state` to OCI, with the same plan, the same `--confirm GENERATION` and the same refusal while the registry has a live generation. Find out first what each machine keeps: the index of the last promoted generation decides which versions were served, and the local site or download cache has to hold it.
-- **Acceptance:** For each registry, against a fake store that lost every object, the command brings back each version this machine promoted with its original checksum, names the ones it can't restore, and leaves out a version that a stopped run packed.
-- **Fix with:** durable-state
-- **Effort:** M
-
 ### STUF-282 · P3 · XSH's git.fetch_blobs can fail in a long-lived partial clone, and loc.xsh works around it
 
 - **Area:** Fleet / XSH standard library
@@ -368,7 +358,7 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 ### STUF-283 · P4 · A PyPI publisher keeps every manifest and wheel it ever served
 
 - **Area:** Publishing / recovery
-- **Where:** crates/stuff/src/publish/pypi_restore.rs (`keep`, `keep_wheel`); docs/PUBLISHING.md#rebuild-a-lost-cargo-npm-or-pypi-registry
+- **Where:** crates/stuff/src/publish/pypi_restore.rs (`keep`, `keep_wheel`); docs/PUBLISHING.md#rebuild-a-lost-registry
 - **Problem:** Each `stuff publish pypi` and `stuff republish pypi` adds the new generation's manifest and its wheels to `$STUFF_STATE_HOME/pypi/served`, so that `stuff republish pypi --from-local-state` can rebuild a lost registry. Nothing removes a file there. Every publish leaves a manifest that lists all wheels, and a wheel that no later generation serves stays for good. A disk that fills up stops the publish before it promotes. The amount on a real publisher is not measured; normal publishes carry every wheel forward, so the wheels should grow with the registry and the manifests with the number of publishes.
 - **Recommendation:** After a promotion, under the publish lock, keep the manifests of the promoted generation and of those that `stuff rollback` can still name, and remove the other manifests and the wheels that none of the kept ones lists. Never remove anything before the promotion is recorded, or when a kept manifest can't be read. Decide with the owner how many generations to keep, as the kept wheels are the only copy left when a store loses everything.
 - **Acceptance:** Against a fake store, publishes that drop a wheel leave neither its file nor the manifests past the limit, a rebuild after that brings back everything the last generation served, a rollback to a kept generation can still be rebuilt, and a publish stopped at any point removes nothing that the live generation needs.

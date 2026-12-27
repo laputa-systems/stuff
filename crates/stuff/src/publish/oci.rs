@@ -123,7 +123,7 @@ pub fn publish_with(
     Ok(outcome)
 }
 
-fn sibling_dir(dir: &std::path::Path, sibling: &str) -> std::path::PathBuf {
+pub(crate) fn sibling_dir(dir: &std::path::Path, sibling: &str) -> std::path::PathBuf {
     dir.with_file_name(format!(
         "{}.{sibling}",
         dir.file_name().and_then(|name| name.to_str()).unwrap_or("state")
@@ -416,7 +416,7 @@ fn link_or_copy(source: &Path, destination: &Path) -> Result<(), PublishError> {
     Ok(())
 }
 
-fn cache_site_blobs(site_dir: &Path, cache_dir: &Path) -> Result<(), PublishError> {
+pub(crate) fn cache_site_blobs(site_dir: &Path, cache_dir: &Path) -> Result<(), PublishError> {
     let source_dir = site_dir.join("blobs/sha256");
     if !source_dir.is_dir() {
         return Ok(());
@@ -442,7 +442,7 @@ fn cache_site_blobs(site_dir: &Path, cache_dir: &Path) -> Result<(), PublishErro
     Ok(())
 }
 
-fn remove_dir_if_present(path: &Path) -> Result<(), PublishError> {
+pub(crate) fn remove_dir_if_present(path: &Path) -> Result<(), PublishError> {
     match std::fs::remove_dir_all(path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -530,7 +530,7 @@ fn repository_name(text: &str) -> Result<RepositoryName, PublishError> {
         .map_err(|error| PublishError::Usage(format!("--repository: {error}")))
 }
 
-fn map_myoci_error(error: myoci::Error) -> PublishError {
+pub(crate) fn map_myoci_error(error: myoci::Error) -> PublishError {
     match error {
         myoci::Error::Usage(detail) | myoci::Error::Input(detail) => PublishError::Usage(detail),
         myoci::Error::Integrity(detail) => PublishError::Integrity(detail),

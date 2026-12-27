@@ -696,7 +696,7 @@ impl CargoPublishCommand<'_> {
 
 /// `cargo publish` refuses uncommitted files, but the loopback index makes it rewrite a committed
 /// `Cargo.lock` before it looks, so the check happens here and Cargo runs with `--allow-dirty`.
-/// Refuses changes that aren't committed, as soon as one of them counts.
+/// A changed file for which `counts` says no is not held against the workspace.
 fn require_committed(root: &Path, environment: &Environment, counts: impl Fn(&str) -> bool) -> Result<(), PublishError> {
     let output = Command::new("git")
         .env_clear()

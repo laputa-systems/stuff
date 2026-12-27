@@ -89,16 +89,9 @@ pub fn adopt(state: &State, site_dir: &Path) -> Result<AdoptSummary> {
         .current_generation()?
         .ok_or_else(|| Error::Input(format!("{} has no current generation", site_dir.display())))?;
     let generation_dir = site.generations_dir().join(&generation);
-    let mut views = Vec::new();
-    let mut manifest_digests = FxHashSet::default();
-    for (name, path) in repository_files_under(&generation_dir.join("repositories"))? {
-        let text = std::fs::read_to_string(&path)
-            .map_err(|e| Error::Operation(format!("could not read {}: {e}", path.display())))?;
-        let view = parse_repository_json(&name, &text)
-            .map_err(|error| Error::Integrity(error.to_string()))?;
-        manifest_digests.extend(view.manifests.keys().cloned());
-        views.push((name, view));
-    }
+    let views = read_views(&generation_dir.join("repositories"))?;
+    let manifest_digests: FxHashSet<Digest> =
+        views.iter().flat_map(|(_, view)| view.manifests.keys().cloned()).collect();
     let mut ordered_manifests: Vec<&Digest> = manifest_digests.iter().collect();
     ordered_manifests.sort_unstable();
     for digest in ordered_manifests {
@@ -162,11 +155,7 @@ pub fn generation_blob_sizes(site_dir: &Path) -> Result<FxHashMap<Digest, u64>> 
     let repositories = site.generations_dir().join(&generation).join("repositories");
     let mut sizes: FxHashMap<Digest, u64> = FxHashMap::default();
     let mut seen = FxHashSet::default();
-    for (name, path) in repository_files_under(&repositories)? {
-        let text = std::fs::read_to_string(&path)
-            .map_err(|e| Error::Operation(format!("could not read {}: {e}", path.display())))?;
-        let view = parse_repository_json(&name, &text)
-            .map_err(|error| Error::Integrity(error.to_string()))?;
+    for (_, view) in read_views(&repositories)? {
         for digest in view.manifests.keys() {
             if !seen.insert(digest.clone()) {
                 continue;
@@ -195,8 +184,17 @@ pub fn generation_blob_sizes(site_dir: &Path) -> Result<FxHashMap<Digest, u64>> 
 }
 
 fn load_views(state: &State) -> Result<Vec<(RepositoryName, RepositoryView)>> {
+    parse_views(state.repository_files()?)
+}
+
+/// The repositories under the `repositories` directory of a generation or a state.
+pub(crate) fn read_views(repositories: &Path) -> Result<Vec<(RepositoryName, RepositoryView)>> {
+    parse_views(repository_files_under(repositories)?)
+}
+
+fn parse_views(files: Vec<(RepositoryName, PathBuf)>) -> Result<Vec<(RepositoryName, RepositoryView)>> {
     let mut views = Vec::new();
-    for (name, path) in state.repository_files()? {
+    for (name, path) in files {
         let text = std::fs::read_to_string(&path)
             .map_err(|e| Error::Operation(format!("could not read {}: {e}", path.display())))?;
         let view = parse_repository_json(&name, &text)
