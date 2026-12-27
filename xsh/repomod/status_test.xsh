@@ -1,8 +1,10 @@
 ##! Offline status observations, selection, cache and error behavior.
 use fleet.cache
+use fleet.facts
 use fleet.github
 use fleet.intent
 use fleet.remote_status
+use fleet.views
 use selection
 use status
 
@@ -315,6 +317,25 @@ proc dirty_checkout(w: World) {
 pure json_rows(output: Run) -> Result[List[intent.Object], Error] {
   fail f"status command failed ({output.code}): {output.stderr}" when output.code != 0
   codec.decode("json", output.stdout)?.require()
+}
+
+test a_slow_checkout_is_not_observed_and_spares_the_rest [fs, process, env, time, error] { |ctx|
+  let w = world(ctx.temp_root)?
+  dirty_checkout(w)
+  let known = views.inventory(w.data)?
+  let targets = ["acme/app", "acme/lib"]
+  let report = env ({XDG_CACHE_HOME: f"{w.cache}", REPOMOD_ROOT: f"{w.workspace}", GITHUB_API_URL: forge}) {
+    facts.status_report(w.data, known, targets, {}, time.now() * 1000000, true, null, limit: 1ms)
+  }?
+  assert names(report.rows)? == targets
+  assert intent.field(row(report.rows, "acme/app")?, "local") is "missing"
+  let slow = row(report.rows, "acme/lib")?
+  assert intent.field(slow, "local") is "not observed"
+  assert intent.field(slow, "dirty") == null
+  assert intent.field(slow, "ci_state") is "failed"
+  let shown = [item for item in status.dashboard_items(slow) if item.area == "local"]
+  assert shown.len() == 1 and shown[0].label == "not observed" and shown[0].level == "33"
+  assert "Git took too long" in codec.encode("json", intent.object_at(report.coverage, "checkout")?)?
 }
 
 test cli_offline_dirty_failed_and_selection_filters [fs, net, process, env, time, error] { |ctx|

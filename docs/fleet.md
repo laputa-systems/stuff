@@ -1013,7 +1013,8 @@ branch, or the release tag. `fleet changes` is XSH-only and has no Python engine
 failures, conflicting pull requests, forks behind their upstream, or 10 or more commits since the last
 successful release (latest published GitHub Release, or newest version tag when the
 repository has no releases). Passing repositories and passing workflow entries are omitted.
-`--json` still reports every selected repository. `status --offline` reads cached CI, upstream,
+`--json` still reports every selected repository. A checkout that Git can't describe within 5 seconds
+reads "not observed", with its local counts null in JSON. `status --offline` reads cached CI, upstream,
 and release data without network calls. `--failed` narrows the report to CI failures, conflicting
 pull requests, and forks behind their upstream. Repositories tagged `exempt-ci` keep their true
 `ci_state` in JSON but do not surface CI failures in the text report or `--failed`; see

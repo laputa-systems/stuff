@@ -16,8 +16,10 @@ record says, so these gaps show as "not recorded" until a record exists:
   not Cargo or PyPI dependencies, so criterion, divan and pytest-xdist read as "not detectable".
 - **Replacement gates are not recorded.** `fleet/upgrades.toml` names canary workloads, not whether parity or
   performance passed, so the Migration page can't show those stages.
-- **Campaign prerequisites are mostly missing.** No campaign in the catalog records `requires`, so
-  the only blockers shown come from environments. Adding them is the owner's decision.
+- **Dependencies between campaigns are not shown.** `requires` blocks a campaign until the other one is
+  completed and accepted. The documented links, such as OpenSSL removal needing the Node crypto campaign, are
+  needed to finish a campaign, not to start it, so recording them would hold back work that is ready. The only
+  blockers shown come from environments.
 - **The Sequence table doesn't record completion.** Its chains are shown as order, never as blockers.
 - **Dependency weight has no history.** It needs registry metadata of the day, which isn't tracked.
 
