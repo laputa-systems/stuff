@@ -4,6 +4,26 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+### Handoff, 2026-12-27: the fleet repair work stopped (owner direction)
+
+The owner stopped the agent-run repair work, and nothing is running. Everything it made for Stuff is on `main`; no branch waits. Open PRs 619, 702 and 703 belong to other work.
+
+On `main` since 26 December, each read once by another agent and tested only against the tests' fake store, never a live store, gateway or registry:
+
+- Publishing Cargo, npm, PyPI and OCI packages holds up when a run is stopped halfway, a disk is full or an object is damaged.
+- `stuff republish` can rebuild a lost registry from the publisher's own copy, for all four kinds (STUF-279). It has never run against a real one.
+- `stuff repair npm` puts back a damaged shared tarball (PR 652).
+
+Next steps:
+
+- PR 652 changed the gateway too. The repair works on the live store only after the gateway is deployed, which is the owner's step.
+- STUF-271: pi-build's locks on native Linux still need a release run there.
+- For whoever owns repomod: its Python lock reader (`lock_file` in `xsh/repomod/dependency_python.xsh`) calls a valid `uv.lock` without packages broken. A missing `package` list should count as empty.
+
+Open choice for the owner: [STUF-283](../TODO.md), how many old PyPI generations a publisher keeps. Its copies grow with every publish until something removes them.
+
+The other repos have their own handoffs: usr, Forge, Gluon, ish and python-build in `docs/roadmap.md`.
+
 ### XSH feature policy, 2026-12-27
 
 The owner lifted the general XSH feature freeze. [XSH owns the promotion criteria](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#continuous-qualified-evolution).
