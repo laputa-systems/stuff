@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 use crate::error::{Error, Result};
-use crate::mirror::http::{is_transient_status, RegistryHttp, MANIFEST_ACCEPT};
+use crate::mirror::http::{RegistryHttp, MANIFEST_ACCEPT};
 use crate::mirror::inventory::{InventoryEntry, PlatformRequirement, ReferrersMode};
 use crate::mirror::lock::LockedReferrer;
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -113,9 +113,6 @@ impl<'a> Walker<'a> {
             ))),
             404 => Err(Error::Input(format!(
                 "{url} was not found; the reference may be wrong or the manifest was deleted"
-            ))),
-            status if is_transient_status(status) => Err(Error::Network(format!(
-                "{url} returned transient HTTP {status}"
             ))),
             status => Err(Error::Network(format!("{url} returned HTTP {status}"))),
         }

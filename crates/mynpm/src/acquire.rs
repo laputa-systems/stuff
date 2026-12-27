@@ -11,6 +11,7 @@ use crate::inventory::{
 use crate::inventory_store::{load_inventory, update_inventory};
 use crate::limits;
 use h12tiny_client_sync::{http, Client};
+use stuff_store::retry::{announce_and_sleep, is_transient_status, with_retries, Failure};
 use sha2::{Digest, Sha256, Sha384, Sha512};
 use sha1::Sha1;
 use rustc_hash::FxHashMap;
@@ -125,6 +126,28 @@ pub struct FetchedResponse {
 
 pub trait Exchange: Send + Sync {
     fn fetch(&self, url: &stuff_url::Url, max_bytes: u64) -> Result<FetchedResponse>;
+
+    /// Waits before the next attempt at a request that failed for a moment.
+    fn pause(&self, error: &Error, delay: Duration) {
+        announce_and_sleep(error, delay);
+    }
+}
+
+/// `Exchange::fetch`, repeated when the connection drops or the server is busy.
+pub fn fetch_with_retries(exchange: &dyn Exchange, url: &stuff_url::Url, max_bytes: u64) -> Result<FetchedResponse> {
+    with_retries(
+        || match exchange.fetch(url, max_bytes) {
+            Ok(response) if is_transient_status(response.status) => Err(Failure::Transient(http_error(response.status, url))),
+            Ok(response) => Ok(response),
+            Err(error @ Error::Network(_)) => Err(Failure::Transient(error)),
+            Err(error) => Err(Failure::Permanent(error)),
+        },
+        |error, delay| exchange.pause(error, delay),
+    )
+}
+
+fn http_error(status: u16, url: &stuff_url::Url) -> Error {
+    Error::Operation(format!("upstream returned HTTP {status} for {url}"))
 }
 
 pub struct HttpsExchange {
@@ -172,7 +195,7 @@ impl Exchange for HttpsExchange {
             return Ok(FetchedResponse { status, location, body: Vec::new() });
         }
         if status != 200 {
-            return Err(Error::Operation(format!("upstream returned HTTP {status} for {url}")));
+            return Ok(FetchedResponse { status, location: None, body: Vec::new() });
         }
         if let Some(raw) = resp.headers().get(http::header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()) {
             if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
@@ -233,7 +256,7 @@ pub fn transfer(
         current = validate_source_url(&current, expected_host)?.to_string();
         let url = stuff_url::Url::parse(&current)
             .map_err(|_| Error::Operation("upstream returned an invalid URL".to_string()))?;
-        let response = exchange.fetch(&url, max_bytes)?;
+        let response = fetch_with_retries(exchange, &url, max_bytes)?;
         if REDIRECT_STATUSES.contains(&response.status) {
             if redirects >= limits::REDIRECTS as usize {
                 return Err(Error::Operation(format!(
@@ -251,10 +274,7 @@ pub fn transfer(
             continue;
         }
         if response.status != 200 {
-            return Err(Error::Operation(format!(
-                "upstream returned HTTP {} for {current}",
-                response.status
-            )));
+            return Err(http_error(response.status, &url));
         }
         if response.body.len() as u64 > max_bytes {
             return Err(Error::Limit(format!(
@@ -1621,6 +1641,8 @@ mod tests {
             fn fetch(&self, _url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
                 Err(Error::Network("connection refused".to_string()))
             }
+
+            fn pause(&self, _error: &Error, _delay: Duration) {}
         }
         let budget = Mutex::new(FetchByteBudget::new());
         let err = transfer(
@@ -1633,6 +1655,44 @@ mod tests {
         .unwrap_err();
         assert!(matches!(err, Error::Network(_)), "{err}");
         assert_eq!(err.exit_code(), 6);
+    }
+
+    #[test]
+    fn a_dropped_connection_or_a_busy_registry_is_asked_again() {
+        struct Flaky {
+            answers: Mutex<VecDeque<Result<FetchedResponse>>>,
+            pauses: Mutex<Vec<(String, u64)>>,
+        }
+        impl Exchange for Flaky {
+            fn fetch(&self, _url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
+                self.answers.lock().unwrap().pop_front().unwrap()
+            }
+
+            fn pause(&self, error: &Error, delay: Duration) {
+                self.pauses.lock().unwrap().push((error.to_string(), delay.as_secs()));
+            }
+        }
+        let reply = |status: u16, body: &[u8]| Ok(FetchedResponse { status, location: None, body: body.to_vec() });
+        let run = |answers: Vec<Result<FetchedResponse>>| {
+            let exchange = Flaky { answers: Mutex::new(answers.into()), pauses: Mutex::default() };
+            let budget = Mutex::new(FetchByteBudget::new());
+            let result =
+                transfer("https://registry.npmjs.org/flatdemo", 32, "registry.npmjs.org", &exchange, &budget);
+            assert!(exchange.answers.lock().unwrap().is_empty());
+            (result.map(|(body, _)| body), exchange.pauses.into_inner().unwrap())
+        };
+        let (body, pauses) = run(vec![
+            Err(Error::Network("connection reset".to_string())),
+            reply(503, b""),
+            reply(200, b"packument"),
+        ]);
+        assert_eq!(body.unwrap(), b"packument");
+        let busy = "operation: upstream returned HTTP 503 for https://registry.npmjs.org/flatdemo";
+        assert_eq!(pauses, [("network: connection reset".to_string(), 2), (busy.to_string(), 4)]);
+
+        let (missing, pauses) = run(vec![reply(404, b"")]);
+        assert!(missing.unwrap_err().to_string().contains("HTTP 404"));
+        assert!(pauses.is_empty());
     }
 
     #[test]
@@ -1979,6 +2039,8 @@ mod tests {
             );
             Ok(FetchedResponse { status: 200, location: None, body: body.into_bytes() })
         }
+
+        fn pause(&self, _error: &Error, _delay: Duration) {}
     }
 
     #[test]
