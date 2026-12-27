@@ -1,6 +1,6 @@
 use crate::error::{Error, Result};
 use std::fs::{self, File, OpenOptions};
-use std::io::Write;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 pub fn sync_dir(dir: &Path) -> Result<()> {
@@ -13,19 +13,29 @@ pub fn write_file_durable(path: &Path, bytes: &[u8]) -> Result<()> {
     let parent = path.parent().ok_or_else(|| {
         Error::Operation(format!("path has no parent: {}", path.display()))
     })?;
-    fs::create_dir_all(parent)?;
     let tmp = tmp_sibling(path)?;
-    {
-        let mut f = OpenOptions::new()
-            .create_new(true)
-            .write(true)
-            .open(&tmp)?;
-        f.write_all(bytes)?;
-        f.sync_all()?;
-    }
-    fs::rename(&tmp, path)?;
+    (|| {
+        fs::create_dir_all(parent)?;
+        create_durable(&tmp, |file| file.write_all(bytes))?;
+        fs::rename(&tmp, path).inspect_err(|_| {
+            let _ = fs::remove_file(&tmp);
+        })
+    })()
+    .map_err(|error| could_not_write(path, &error))?;
     sync_dir(parent)?;
     Ok(())
+}
+
+/// Creates a file that is durable once this returns. One that can't be completed, as on a full disk, goes.
+pub fn create_durable(path: &Path, fill: impl FnOnce(&mut File) -> io::Result<()>) -> io::Result<()> {
+    let mut file = OpenOptions::new().create_new(true).write(true).open(path)?;
+    fill(&mut file).and_then(|()| file.sync_all()).inspect_err(|_| {
+        let _ = fs::remove_file(path);
+    })
+}
+
+pub(crate) fn could_not_write(path: &Path, error: &io::Error) -> Error {
+    Error::Operation(format!("could not write {}: {error}", path.display()))
 }
 
 pub fn tmp_sibling(path: &Path) -> Result<PathBuf> {
@@ -78,6 +88,19 @@ mod tests {
         write_file_durable(&p, b"hello").unwrap();
         assert_eq!(fs::read(&p).unwrap(), b"hello");
         sync_tree(dir.path()).unwrap();
+    }
+
+    #[test]
+    fn a_write_that_fails_names_the_file_and_leaves_nothing() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("taken");
+        fs::create_dir_all(path.join("by a directory")).unwrap();
+        let error = write_file_durable(&path, b"hello").unwrap_err().to_string();
+        assert!(error.contains(&format!("could not write {}: ", path.display())), "{error}");
+        let full = |file: &mut File| file.write_all(b"half").and_then(|()| Err(io::ErrorKind::StorageFull.into()));
+        assert!(create_durable(&dir.path().join("half"), full).is_err());
+        let left: Vec<_> = fs::read_dir(dir.path()).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+        assert_eq!(left, ["taken"]);
     }
 
     #[test]
