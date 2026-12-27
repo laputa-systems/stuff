@@ -144,6 +144,9 @@ export pure matches(path: Str) -> Bool { basename(path) in ["Cargo.toml", "Cargo
 
 pure parse_lock(path: Str, object: Object) -> ParsedLock {
   guard let data = field(object, "package").require(List[Any]) else {
+    if object.get("package") is Err(_) and (field(object, "version").require(Int) ?? 0) > 0 {
+      return {lock: {path, packages: []}, issues: []}
+    }
     return {lock: null, issues: [model.issue("parse_error", "Cargo.lock has no package list", path:)]}
   }
   var issues: List[model.Issue] = []

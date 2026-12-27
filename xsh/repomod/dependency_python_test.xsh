@@ -180,3 +180,12 @@ test direct_url_and_vendored_edges {
   assert result.edges[0].source_kind == "vendored"
   assert result.instances[0].purl == "pkg:pypi/demo?download_url=https%3A%2F%2Fexample.invalid%2Ffile.whl"
 }
+
+test versioned_empty_lock_and_malformed_lock {
+  let empty = dependency_python.extract([dependency_model.input_content("uv.lock", "version = 1\nrevision = 5\nrequires-python = \">=3.15\"\nresolution-markers = [\n    \"sys_platform == 'darwin'\",\n    \"sys_platform == 'linux'\",\n]\nsupported-markers = [\n    \"sys_platform == 'darwin'\",\n    \"sys_platform == 'linux'\",\n]\n")], null)?
+  assert empty.issues.is_empty() and empty.instances.is_empty() and empty.edges.is_empty()
+  for invalid in ["", "version = '1'\n", "version = 0\n", "version = 1\npackage = false\n", "version = 1\n[[package]]\nname = 'broken'\n"] {
+    let found = dependency_python.extract([dependency_model.input_content("uv.lock", invalid)], null)?
+    assert [item.kind for item in found.issues] == ["parse_error"], invalid
+  }
+}

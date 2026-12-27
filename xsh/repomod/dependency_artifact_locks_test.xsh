@@ -124,3 +124,15 @@ test strict_json_reports_parse_issues {
   assert result.issues[0].kind == "parse_error" and result.issues[0].path == "tools.lock.json"
   assert result.issues[1].kind == "parse_error" and result.issues[1].path == "nested/sources.lock.json"
 }
+
+test a_foreign_source_lock_is_reported_without_failing {
+  let foreign = locks.extract([model.input_content("sources.lock.json", "{\"schema_version\":1,\"upstream\":{\"repository\":\"https://example.invalid/repo\"}}")])?
+  assert [item.kind for item in foreign.issues] == ["unsupported_format"] and model.state(foreign.issues) == "partial"
+  assert foreign.instances.is_empty() and foreign.edges.is_empty()
+  let own = locks.extract([model.input_content("sources.lock.json", "{\"inputs\":[]}")])?
+  assert own.issues.is_empty() and model.state(own.issues) == "complete"
+  for invalid in ["{}", "{\"inputs\":false}", "{\"inputs\":null}", "{\"schema_version\":1,\"upstream\":{},\"inputs\":false}", "{\"schema_version\":1}"] {
+    let found = locks.extract([model.input_content("sources.lock.json", invalid)])?
+    assert [item.kind for item in found.issues] == ["parse_error"] and model.state(found.issues) == "failed", invalid
+  }
+}
