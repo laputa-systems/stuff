@@ -59,6 +59,14 @@ test unresolved_arguments_keep_literal_packages_without_copying_shell_fragments 
   assert "/dev/null" not in result.issues[0].message
 }
 
+test unknown_and_recursive_variables_leave_visible_coverage_gaps {
+  let source = "MORE=git \$UNKNOWN\nLOOP=\$LOOP\napt install \$PACKAGES\napk add \$MORE\nbrew install \$LOOP"
+  let result = installs.extract([model.input_content("scripts/setup.sh", source)])?
+  assert [item.name for item in result.components] == ["git"]
+  assert [item.locator ?? "" for item in result.issues] == ["L3", "L4", "L5"]
+  for item in result.issues { assert item.kind == "dynamic_value" }
+}
+
 test assignments_and_continuations {
   let text = """
     PKGS=git curl

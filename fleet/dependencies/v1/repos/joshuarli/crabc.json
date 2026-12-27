@@ -21716,6 +21716,12 @@
    "locator": "L77",
    "message": "unresolved apk package name",
    "path": "docker/Dockerfile.aarch64"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L41",
+   "message": "unresolved package install arguments",
+   "path": "scripts/setup-dev"
   }
  ],
  "projects": [

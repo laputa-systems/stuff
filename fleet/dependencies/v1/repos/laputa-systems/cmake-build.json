@@ -2668,6 +2668,12 @@
  "issues": [
   {
    "kind": "dynamic_value",
+   "locator": "L50",
+   "message": "unresolved package install arguments",
+   "path": "scripts/setup-dev"
+  },
+  {
+   "kind": "dynamic_value",
    "locator": "L4",
    "message": "locked_source URL is not literal",
    "path": "tests/acceptance/network/internet/CMakeLists.txt"

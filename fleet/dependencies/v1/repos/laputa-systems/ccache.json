@@ -9843,6 +9843,30 @@
    "path": "benchmark/CMakeLists.txt"
   },
   {
+   "kind": "dynamic_value",
+   "locator": "L5",
+   "message": "unresolved package install arguments",
+   "path": "dockerfiles/debian-11/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L6",
+   "message": "unresolved package install arguments",
+   "path": "dockerfiles/ubuntu-22.04/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L6",
+   "message": "unresolved package install arguments",
+   "path": "dockerfiles/ubuntu-24.04/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L6",
+   "message": "unresolved package install arguments",
+   "path": "dockerfiles/ubuntu-26.04/Dockerfile"
+  },
+  {
    "kind": "vendored_unknown",
    "locator": null,
    "message": "vendored tree has no recognized manifest",

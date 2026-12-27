@@ -35608,6 +35608,12 @@
  "issues": [
   {
    "kind": "dynamic_value",
+   "locator": "L84",
+   "message": "unresolved package install arguments",
+   "path": ".github/workflows/reference-qualification.yml"
+  },
+  {
+   "kind": "dynamic_value",
    "locator": "jobs.smoke-linux.steps[2].run",
    "message": "artifact URL 'https://releases.astral.sh/github/uv/releases/download/$UV_VERSION/$archive' is not literal",
    "path": ".github/workflows/release.yml"

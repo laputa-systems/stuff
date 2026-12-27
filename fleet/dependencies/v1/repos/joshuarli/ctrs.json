@@ -17607,6 +17607,12 @@
    "path": "examples/cross/rust-musl/Cargo.lock"
   },
   {
+   "kind": "dynamic_value",
+   "locator": "L38",
+   "message": "unresolved package install arguments",
+   "path": "scripts/setup-dev"
+  },
+  {
    "kind": "missing_lock",
    "locator": null,
    "message": "no lockfile at tests/ecosystem/testcontainers/uv.lock",

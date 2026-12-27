@@ -12761,6 +12761,12 @@
    "locator": "L83",
    "message": "unresolved package install arguments",
    "path": ".github/workflows/scripts/build_native.xsh"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L50",
+   "message": "unresolved package install arguments",
+   "path": "scripts/setup-dev"
   }
  ],
  "projects": [

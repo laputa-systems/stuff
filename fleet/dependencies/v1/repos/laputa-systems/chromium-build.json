@@ -32035,6 +32035,12 @@
    "locator": "L35",
    "message": "unresolved apk package name",
    "path": "Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L39",
+   "message": "unresolved package install arguments",
+   "path": "scripts/relock_apks.py"
   }
  ],
  "projects": [
