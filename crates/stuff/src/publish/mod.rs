@@ -408,7 +408,10 @@ pub fn help_text(command: &str) -> Option<String> {
             "stuff republish\n\n",
             "Usage:\n",
             "  stuff republish cargo|npm|pypi|oci|mirror [--allow-drops]\n",
-            "    [--dry-run] [--json] [--verbose]\n\n",
+            "    [--dry-run] [--json] [--verbose]\n",
+            "  stuff republish cargo --from-local-state [--confirm GENERATION] [--json] [--verbose]\n",
+            "    shows what this machine can bring back of a registry that lost its live generation\n",
+            "    --confirm publishes the plan that named GENERATION\n\n",
         ),
         "rollback" => concat!(
             "stuff rollback\n\n",

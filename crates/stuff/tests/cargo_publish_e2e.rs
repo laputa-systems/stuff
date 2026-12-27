@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
 use deser_value::Value;
+use stuff::publish::cargo::restore::{self, CargoRestore};
 use stuff::publish::cargo::wirejson::json_string;
 use stuff::publish::{
     CargoPublish, Environment, Options, PublishRequest, Registry, Request, Status,
@@ -1036,6 +1037,137 @@ fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
     let outcome = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &store))
         .expect("publish after the repair");
     assert_eq!((outcome.status, outcome.generation), (Status::Unchanged, first.generation));
+}
+
+fn restore_plan() -> CargoRestore {
+    CargoRestore::default()
+}
+
+fn restore_confirmed(generation: &str) -> CargoRestore {
+    CargoRestore { confirm: Some(generation.to_string()), ..CargoRestore::default() }
+}
+
+#[test]
+fn a_registry_that_lost_every_object_comes_back_from_the_local_state() {
+    let work = scratch_root();
+    let lost = FakeS3::start_retry();
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let manifest = write_interdependent_workspace(&work.path().join("workspace"));
+    let first = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &lost))
+        .expect("publish both crates");
+    let before: Vec<_> = ["stuff-interdependent-base", "stuff-interdependent-top"]
+        .iter()
+        .map(|name| served_archive(&lost, name, "0.1.0"))
+        .collect();
+    // A run that packs a third crate and stops before it promotes. It also takes the place of the first
+    // generation in the local site.
+    lost.reject_current(4, None);
+    stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-leaf"), &environment(work.path(), &lost))
+        .expect_err("the promotion is refused");
+    drop(lost);
+
+    let store = FakeS3::start_verified();
+    let environment = environment(work.path(), &store);
+    let state = work.path().join("state/cargo");
+    let state_before = tree(&state);
+    let plan = restore::run(&restore_plan(), &environment).expect("show the plan");
+    assert!(!plan.published && plan.index_complete, "{plan:?}");
+    assert_eq!((&plan.promoted, &plan.generation), (&first.generation, &first.generation));
+    assert_eq!(plan.restored.native, ["stuff-interdependent-base@0.1.0", "stuff-interdependent-top@0.1.0"]);
+    assert_eq!(plan.left_out.native, ["stuff-interdependent-leaf@0.1.0"]);
+    assert!(plan.missing.is_empty(), "{plan:?}");
+
+    let error = restore::run(&restore_confirmed("0123456789abcdef01234567"), &environment)
+        .expect_err("a generation that no plan named");
+    assert_eq!(error.exit_code(), 3, "{error}");
+    assert!(remote_snapshot(&store).is_empty(), "nothing may go out before the plan is confirmed");
+    assert!(tree(&state) == state_before, "a plan or a refusal changed the local state");
+
+    let outcome = restore::run(&restore_confirmed(&plan.generation), &environment).expect("publish the plan");
+    assert!(outcome.published, "{outcome:?}");
+    for (name, archive) in ["stuff-interdependent-base", "stuff-interdependent-top"].iter().zip(&before) {
+        assert!(&served_archive(&store, name, "0.1.0") == archive, "{name} came back with other bytes");
+    }
+    let leaf = native_checksum(&state, "stuff-interdependent-leaf", "0.1.0");
+    let brought: Vec<_> = store
+        .state()
+        .into_iter()
+        .map(|object| object.key)
+        .filter(|key| key.contains("stuff-interdependent-leaf") || key.contains(&leaf))
+        .collect();
+    assert!(brought.is_empty(), "a version that was never served came back: {brought:?}");
+
+    let live = remote_snapshot(&store);
+    for request in [restore_plan(), restore_confirmed(&plan.generation)] {
+        let error = restore::run(&request, &environment).expect_err("the registry is live again");
+        assert_eq!(error.exit_code(), 3, "{error}");
+        assert!(error.to_string().contains(&first.generation), "{error}");
+    }
+    assert!(remote_snapshot(&store) == live, "a refused rebuild changed the store");
+    let outcome = stuff::publish::run(interdependent_request(&manifest), &environment).expect("publish after the rebuild");
+    assert_eq!((outcome.status, outcome.generation), (Status::Unchanged, first.generation));
+}
+
+/// A second loss right after a rebuild must not be worse than the first one.
+#[test]
+fn a_rebuilt_registry_names_what_is_missing_and_can_be_rebuilt_again() {
+    let work = scratch_root();
+    let lost = FakeS3::start_verified();
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let manifest = write_interdependent_workspace(&work.path().join("workspace"));
+    let first = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &lost))
+        .expect("publish both crates");
+    drop(lost);
+    let archive = format!("{}.crate", native_checksum(&work.path().join("state/cargo"), "stuff-interdependent-top", "0.1.0"));
+    fs::remove_file(work.path().join("state/cargo/blobs").join(&archive)).expect("lose one copy of the archive");
+    let copy = work.path().join("cache/cargo/site/blobs").join(&archive);
+    let mut damaged = fs::read(&copy).expect("read the other copy");
+    damaged[0] ^= 1;
+    fs::remove_file(&copy).expect("replace the other copy");
+    fs::write(&copy, damaged).expect("damage the other copy");
+
+    let store = FakeS3::start_verified();
+    // What the coordinator does to an emptied store: it writes the marker back, and nothing else.
+    store.seed("stuff-mycrates", "current", first.generation.as_bytes(), "text/plain");
+    let error = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &store))
+        .expect_err("the marker alone is no live generation");
+    assert!(error.to_string().contains("stuff republish cargo --from-local-state"), "{error}");
+    let run = |store: &FakeS3, extra: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_stuff"))
+            .env_clear()
+            .envs(environment(work.path(), store).variables())
+            .args(["republish", "cargo", "--from-local-state"])
+            .args(extra)
+            .output()
+            .expect("run stuff republish")
+    };
+    let output = run(&store, &[]);
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success(), "{text}{}", String::from_utf8_lossy(&output.stderr));
+    let confirm = text.lines().last().expect("the command that publishes the plan").trim();
+    let generation = confirm
+        .strip_prefix("stuff republish cargo --from-local-state --confirm ")
+        .unwrap_or_else(|| panic!("the plan doesn't end with the command that publishes it:\n{text}"));
+    assert_ne!(generation, first.generation);
+    let missing = text.split("Can't bring back 1 version").nth(1).expect("the plan names the missing version");
+    assert!(missing.contains("\n  stuff-interdependent-top@0.1.0\n"), "{text}");
+    assert_eq!(mutation_count(&store, 0), 0, "a plan wrote to the store");
+
+    let output = run(&store, &["--confirm", generation, "--json"]);
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success(), "{text}{}", String::from_utf8_lossy(&output.stderr));
+    let outcome: Value = deser_json::from_str(&text).expect("one JSON object");
+    let field = |name: &str| outcome.as_map().unwrap().get(name).unwrap().clone();
+    assert_eq!(field("status").as_str(), Some("published"));
+    assert_eq!(field("generation").as_str(), Some(generation));
+    assert!(!served_archive(&store, "stuff-interdependent-base", "0.1.0").is_empty());
+
+    let again = restore::run(&restore_plan(), &environment(work.path(), &FakeS3::start_verified()))
+        .expect("plan another rebuild");
+    assert_eq!((again.promoted.as_str(), again.generation.as_str()), (generation, generation));
+    assert_eq!(again.restored.native, ["stuff-interdependent-base@0.1.0"]);
 }
 
 fn native_checksum(state_dir: &Path, name: &str, vers: &str) -> String {

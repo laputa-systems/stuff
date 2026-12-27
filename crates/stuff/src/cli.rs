@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use crate::error::{Error, Result};
+use crate::publish::cargo::restore::CargoRestore;
 use crate::publish::repair::NpmRepair;
 use crate::publish::{
     CargoPublish, MirrorPublish, NpmPublish, OciImage, OciSource, Options, PublishRequest,
@@ -44,6 +45,8 @@ const OPT_INVENTORY: &str = "--inventory";
 const OPT_LOCK: &str = "--lock";
 const OPT_MANIFEST: &str = "--manifest";
 const OPT_ALLOW_DROPS: &str = "--allow-drops";
+const OPT_FROM_LOCAL_STATE: &str = "--from-local-state";
+const OPT_CONFIRM: &str = "--confirm";
 const OPT_ORIGINAL: &str = "--original";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -196,6 +199,7 @@ pub struct Parsed {
     pub positionals: Vec<String>,
     pub request: Option<Request>,
     pub repair: Option<NpmRepair>,
+    pub restore: Option<CargoRestore>,
 }
 
 impl Parsed {
@@ -254,6 +258,7 @@ fn parse_read_only(argv: &[String]) -> Result<Parsed> {
         positionals: Vec::new(),
         request: None,
         repair: None,
+        restore: None,
     };
     let mut seen_registry = false;
     while let Some(arg) = args.next() {
@@ -402,6 +407,7 @@ fn request_parsed(command: Command, request: impl Into<Option<Request>>) -> Pars
         positionals: Vec::new(),
         request: request.into(),
         repair: None,
+        restore: None,
     }
 }
 
@@ -778,6 +784,8 @@ fn parse_republish(args: &[String]) -> Result<Parsed> {
     let (registry, mut index) = publish_registry(args, "republish")?;
     let mut allow_drops = false;
     let mut manifest = None;
+    let mut from_local_state = false;
+    let mut confirm = None;
     let mut options = Options::default();
     while index < args.len() {
         let arg = args[index].as_str();
@@ -788,6 +796,16 @@ fn parse_republish(args: &[String]) -> Result<Parsed> {
         }
         match arg {
             OPT_ALLOW_DROPS => allow_drops = true,
+            OPT_FROM_LOCAL_STATE => {
+                if registry != Registry::Cargo {
+                    return Err(usage_error("--from-local-state only covers the cargo registry"));
+                }
+                from_local_state = true;
+            }
+            OPT_CONFIRM => {
+                let value = next_value(args, &mut index, OPT_CONFIRM)?;
+                assign_once(&mut confirm, OPT_CONFIRM, value)?;
+            }
             OPT_MANIFEST => {
                 if registry != Registry::Mirror {
                     return Err(usage_error("--manifest only applies to the mirror registry"));
@@ -808,6 +826,21 @@ fn parse_republish(args: &[String]) -> Result<Parsed> {
             }
         }
         index += 1;
+    }
+    if from_local_state {
+        if allow_drops {
+            return Err(usage_error("--from-local-state does not take --allow-drops"));
+        }
+        if confirm.is_some() && options.dry_run {
+            return Err(usage_error("--confirm publishes, so it does not go with --dry-run"));
+        }
+        return Ok(Parsed {
+            restore: Some(CargoRestore { confirm, options }),
+            ..request_parsed(Command::Republish, None)
+        });
+    }
+    if confirm.is_some() {
+        return Err(usage_error("--confirm requires --from-local-state"));
     }
     Ok(request_parsed(
         Command::Republish,
@@ -934,6 +967,8 @@ fn option_help(flag: &str) -> &'static str {
         OPT_BUILT_WHEEL => "PATH  Supply a mirrored wheel built from an upstream sdist for a requested SPEC; repeatable.",
         OPT_IMAGE => "REPO=REF  Publish an image; repeatable.", OPT_LAYOUT => "DIR  Publish an OCI layout.", OPT_REPOSITORY => "NAME  Destination for the layout.", OPT_TAG => "TAG  Tag the layout.", OPT_INVENTORY => "FILE  Mirror an inventory.", OPT_LOCK => "FILE  Lock file for the inventory.",
         OPT_MANIFEST => "PATH  Select the mirror manifest (default mirror/manifest.toml); republish accepts this only for mirror.", OPT_ALLOW_DROPS => "Permit removals.",
+        OPT_FROM_LOCAL_STATE => "Show what this machine can bring back of a cargo registry that lost its live generation. Publishes nothing without --confirm.",
+        OPT_CONFIRM => "GENERATION  Publish the --from-local-state plan that named this generation.",
         OPT_ORIGINAL => "PATH  Required undamaged copy; its SHA-512 must be the one in the object name.",
         _ => unreachable!(),
     }
@@ -956,7 +991,7 @@ fn command_options(command: &HelpCommand) -> Vec<&'static str> {
         (Command::Publish, Some(Registry::Pypi)) => flags.extend([OPT_ALLOW_SDIST, OPT_WHEEL, OPT_BUILT_WHEEL]),
         (Command::Publish, Some(Registry::Oci)) => flags.extend([OPT_IMAGE, OPT_LAYOUT, OPT_REPOSITORY, OPT_TAG, OPT_INVENTORY, OPT_LOCK]),
         (Command::Publish, Some(Registry::Mirror)) => flags.extend([OPT_MANIFEST, OPT_ALLOW_DROPS]),
-        (Command::Republish, _) => flags.extend([OPT_ALLOW_DROPS, OPT_MANIFEST]),
+        (Command::Republish, _) => flags.extend([OPT_ALLOW_DROPS, OPT_MANIFEST, OPT_FROM_LOCAL_STATE, OPT_CONFIRM]),
         (Command::Repair, _) => flags.extend([OPT_ORIGINAL, OPT_DRY_RUN, OPT_JSON]),
         _ => {},
     }
@@ -1559,6 +1594,19 @@ mod tests {
     }
 
     #[test]
+    fn republish_from_local_state_is_a_plan_until_it_is_confirmed() {
+        let restore = |argv: &[&str]| {
+            let parsed = parse_args(&args(argv)).unwrap();
+            assert!(parsed.request.is_none(), "{argv:?} also asks for an ordinary republish");
+            parsed.restore.unwrap()
+        };
+        let plan = restore(&["republish", "cargo", "--from-local-state", "--json"]);
+        assert!(plan.confirm.is_none() && plan.options.json);
+        let publish = restore(&["republish", "cargo", "--from-local-state", "--confirm", "gen-1"]);
+        assert_eq!(publish.confirm.as_deref(), Some("gen-1"));
+    }
+
+    #[test]
     fn republish_and_rollback_reject_bad_grammar_with_exit_two() {
         for argv in [
             vec!["republish"],
@@ -1566,6 +1614,11 @@ mod tests {
             vec!["republish", "cargo", "extra"],
             vec!["republish", "cargo", "--image", "repo=ref"],
             vec!["republish", "mirror", "--image", "repo=ref"],
+            vec!["republish", "cargo", "--confirm", "gen"],
+            vec!["republish", "cargo", "--from-local-state", "--confirm"],
+            vec!["republish", "cargo", "--from-local-state", "--confirm", "gen", "--dry-run"],
+            vec!["republish", "cargo", "--from-local-state", "--allow-drops"],
+            vec!["republish", "npm", "--from-local-state"],
             vec!["rollback"],
             vec!["rollback", "bogus", "gen"],
             vec!["rollback", "cargo"],

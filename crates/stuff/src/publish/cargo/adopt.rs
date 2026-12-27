@@ -150,7 +150,7 @@ fn current_generation_dir(site_dir: &Path) -> Result<PathBuf, Rejection> {
     Ok(generation)
 }
 
-fn index_files(root: &Path) -> Result<Vec<PathBuf>, Rejection> {
+pub(super) fn index_files(root: &Path) -> Result<Vec<PathBuf>, Rejection> {
     let mut files = Vec::new();
     let mut pending = vec![root.to_path_buf()];
     while let Some(directory) = pending.pop() {

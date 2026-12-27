@@ -10,6 +10,7 @@ pub mod names;
 pub mod publish;
 pub mod render;
 pub mod requirements;
+pub mod restore;
 pub mod run;
 pub mod semver;
 pub mod server;

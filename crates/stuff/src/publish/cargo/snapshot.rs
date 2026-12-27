@@ -217,7 +217,7 @@ pub(super) fn was_offered(
     Ok(false)
 }
 
-fn view_dir(view: View) -> &'static str {
+pub(super) fn view_dir(view: View) -> &'static str {
     match view {
         View::Native => "registry",
         View::Upstream => "crates-io",

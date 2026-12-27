@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+use crate::publish::cargo::restore::{RestoreOutcome, Versions};
 use crate::publish::repair::RepairOutcome;
 use crate::publish::{Outcome, PublishError, Registry};
 
@@ -135,6 +136,96 @@ pub fn repair_json(outcome: &RepairOutcome) -> String {
     )
 }
 
+const LISTED_GENERATIONS: usize = 5;
+
+fn count(number: usize, thing: &str) -> String {
+    format!("{number} {thing}{}", if number == 1 { "" } else { "s" })
+}
+
+/// The published crates by name. The crates.io copies are many, and a lockfile brings them back, so
+/// they are only counted unless `all` is set.
+fn listed(versions: &Versions, all: bool) -> String {
+    let mut out: String = versions.native.iter().map(|version| format!("\n  {version}")).collect();
+    if all {
+        out.extend(versions.upstream.iter().map(|version| format!("\n  {version} (from crates.io)")));
+    } else if !versions.upstream.is_empty() {
+        out.push_str(&format!("\n  and {} from crates.io", count(versions.upstream.len(), "mirrored version")));
+    }
+    out
+}
+
+pub fn restore_human(outcome: &RestoreOutcome, verbose: bool) -> String {
+    let RestoreOutcome { promoted, generation, restored, missing, left_out, remaining, .. } = outcome;
+    let uploaded = format!("{} ({} bytes)", count(outcome.uploaded_objects, "object"), outcome.uploaded_bytes);
+    let versions = count(restored.len(), "version");
+    let mut out = if outcome.published {
+        format!("cargo published generation {generation} from the local state, uploaded {uploaded}\nBrought back {versions} of generation {promoted}:")
+    } else {
+        format!("cargo has no live generation. This machine promoted {promoted} last and can bring back {versions} of it:")
+    };
+    out.push_str(&listed(restored, verbose));
+    if !missing.is_empty() {
+        out.push_str(&format!(
+            "\nCan't bring back {}, because no whole archive is left on this machine or in the store:{}",
+            count(missing.len(), "version"),
+            listed(missing, true)
+        ));
+    }
+    if !left_out.is_empty() {
+        out.push_str(&format!(
+            "\nLeaves out {} that the local state holds but that generation {promoted} did not serve:{}",
+            count(left_out.len(), "version"),
+            listed(left_out, verbose)
+        ));
+    }
+    if !outcome.index_complete {
+        out.push_str(&format!(
+            "\nThe index of {promoted} here comes from the download cache and may be cut short, so there may have been more versions."
+        ));
+    }
+    if outcome.published {
+        return out;
+    }
+    if remaining.contains(promoted) {
+        out.push_str(&format!(
+            "\nThe store still has the manifest of {promoted}. Try `stuff rollback cargo {promoted}` first: it brings the whole generation back."
+        ));
+    } else if !remaining.is_empty() {
+        let shown = &remaining[..remaining.len().min(LISTED_GENERATIONS)];
+        let more = match remaining.len() - shown.len() {
+            0 => String::new(),
+            more => format!(" and {more} more"),
+        };
+        out.push_str(&format!(
+            "\nThe store still has the manifests of other generations: {}{more}. `stuff rollback cargo GENERATION` brings one back whole, and one may be newer than {promoted}.",
+            shown.join(", ")
+        ));
+    }
+    out.push_str(&format!(
+        "\nNothing was published. Another machine may have promoted a later generation, which this one can't see.\nTo upload {uploaded} and make generation {generation} live, run:\n  stuff republish cargo --from-local-state --confirm {generation}"
+    ));
+    out
+}
+
+pub fn restore_json(outcome: &RestoreOutcome) -> String {
+    let versions = |versions: &Versions| {
+        format!("{{\"published\":{},\"mirrored\":{}}}", packages(&versions.native), packages(&versions.upstream))
+    };
+    format!(
+        "{{\"registry\":\"cargo\",\"status\":\"{}\",\"generation\":\"{}\",\"promoted_generation\":\"{}\",\"restored\":{},\"missing\":{},\"left_out\":{},\"index_complete\":{},\"remaining_generations\":{},\"uploaded_objects\":{},\"uploaded_bytes\":{}}}",
+        if outcome.published { "published" } else { "planned" },
+        escape(&outcome.generation),
+        escape(&outcome.promoted),
+        versions(&outcome.restored),
+        versions(&outcome.missing),
+        versions(&outcome.left_out),
+        outcome.index_complete,
+        packages(&outcome.remaining),
+        outcome.uploaded_objects,
+        outcome.uploaded_bytes,
+    )
+}
+
 pub fn error(error: &PublishError) -> String {
     format!("stuff: {}", one_line(&error.to_string()))
 }
@@ -155,6 +246,54 @@ mod tests {
             uploaded_bytes: 1234,
             skipped_objects: 2,
         }
+    }
+
+    #[test]
+    fn a_rebuild_plan_names_what_comes_back_what_does_not_and_how_to_publish_it() {
+        let names = |names: &[&str]| names.iter().map(|name| name.to_string()).collect::<Vec<_>>();
+        let mut outcome = RestoreOutcome {
+            published: false,
+            promoted: "gen-1".to_string(),
+            generation: "gen-2".to_string(),
+            restored: Versions { native: names(&["demo@1.0.0"]), upstream: names(&["serde@1.0.0"]) },
+            missing: Versions { native: names(&["gone@1.0.0"]), upstream: Vec::new() },
+            left_out: Versions { native: names(&["unserved@1.0.0"]), upstream: Vec::new() },
+            index_complete: false,
+            remaining: names(&["gen-0"]),
+            uploaded_objects: 9,
+            uploaded_bytes: 1234,
+        };
+        assert_eq!(
+            restore_human(&outcome, false),
+            "cargo has no live generation. This machine promoted gen-1 last and can bring back 2 versions of it:\n  \
+             demo@1.0.0\n  \
+             and 1 mirrored version from crates.io\n\
+             Can't bring back 1 version, because no whole archive is left on this machine or in the store:\n  \
+             gone@1.0.0\n\
+             Leaves out 1 version that the local state holds but that generation gen-1 did not serve:\n  \
+             unserved@1.0.0\n\
+             The index of gen-1 here comes from the download cache and may be cut short, so there may have been more versions.\n\
+             The store still has the manifests of other generations: gen-0. `stuff rollback cargo GENERATION` brings one back whole, and one may be newer than gen-1.\n\
+             Nothing was published. Another machine may have promoted a later generation, which this one can't see.\n\
+             To upload 9 objects (1234 bytes) and make generation gen-2 live, run:\n  \
+             stuff republish cargo --from-local-state --confirm gen-2"
+        );
+        assert!(restore_human(&outcome, true).contains("\n  serde@1.0.0 (from crates.io)\n"));
+        outcome.remaining = names(&["gen-0", "gen-1"]);
+        assert!(restore_human(&outcome, false).contains("Try `stuff rollback cargo gen-1` first"));
+
+        outcome.published = true;
+        let text = restore_human(&outcome, false);
+        assert!(text.starts_with("cargo published generation gen-2 from the local state"), "{text}");
+        assert!(!text.contains("--confirm") && text.contains("gone@1.0.0"), "{text}");
+        assert_eq!(
+            restore_json(&outcome),
+            "{\"registry\":\"cargo\",\"status\":\"published\",\"generation\":\"gen-2\",\"promoted_generation\":\"gen-1\",\
+             \"restored\":{\"published\":[\"demo@1.0.0\"],\"mirrored\":[\"serde@1.0.0\"]},\
+             \"missing\":{\"published\":[\"gone@1.0.0\"],\"mirrored\":[]},\
+             \"left_out\":{\"published\":[\"unserved@1.0.0\"],\"mirrored\":[]},\
+             \"index_complete\":false,\"remaining_generations\":[\"gen-0\",\"gen-1\"],\"uploaded_objects\":9,\"uploaded_bytes\":1234}"
+        );
     }
 
     #[test]
