@@ -37,7 +37,8 @@ export proc load(
   let authority = portfolio.build(response, shown, observed)?
   let listed = set.from([row.id for row in authority.campaigns])
   let ported = set.from([row.name for row in measured.languages if ! portfolio.upstream(authority, row.name)])
-  let record = past ?? history.load(root, shown, ported, rule, measured, repositories)?
+  let owned = set.from([name for name in shown.to_list() if ! portfolio.upstream(authority, name)])
+  let record = past ?? history.load(root, shown, ported, owned, rule, measured, repositories)?
   Ok(
     Fleet(
       portfolio: authority,

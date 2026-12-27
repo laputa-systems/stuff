@@ -101,7 +101,7 @@ export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
     [
       ui.page_header(
         "Progress",
-        "Each comparison covers only repositories measured the same way in both snapshots, under today's policy. Snapshots come from Stuff's Git history.",
+        "Each comparison covers only repositories measured the same way at both dates, under today's policy. Earlier values come from Stuff's Git history, or for code size from each repository's own.",
       ),
       ui.panel("Then and now", comparisons(past.comparisons)?, panel_id: "comparisons", flush: true),
       gaps,

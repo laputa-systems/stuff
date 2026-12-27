@@ -1027,7 +1027,7 @@ cli main loc snapshot(
   tags: List[Str] = [],
   workers = 4,
   strict = false,
-) [fs, process, env, error, io] with {
+) [fs, process, env, time, error, io] with {
   name: "repomod loc snapshot",
   help: reference.loc_snapshot_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
@@ -1042,7 +1042,9 @@ cli main loc snapshot(
     let data = api.load_catalog(catalog)?
     let names = selected(data, repos, tags)?
     let filtered = ! repos.is_empty() or ! tags.is_empty()
-    loc.snapshot(data, names, catalog.parent() / "loc" / "v1", filtered, workers)?
+    let today = time.to_calendar_ms(time.now(), utc: true)?
+    let date = loc.baseline_date(today.year, today.month)
+    loc.snapshot(data, names, catalog.parent() / "loc" / "v1", filtered, workers, date)?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
