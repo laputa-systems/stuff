@@ -8,7 +8,7 @@ use sha2::{Digest, Sha512};
 use std::io::Read;
 use std::path::Path;
 
-const COPIED_MANIFEST_FIELDS: [&str; 18] = [
+const COPIED_MANIFEST_FIELDS: [&str; 17] = [
     "description",
     "license",
     "type",
@@ -26,8 +26,10 @@ const COPIED_MANIFEST_FIELDS: [&str; 18] = [
     "optionalDependencies",
     "peerDependencies",
     "peerDependenciesMeta",
-    "bundleDependencies",
 ];
+
+/// npm runs these when it installs a package from a registry.
+const INSTALL_SCRIPTS: [&str; 3] = ["preinstall", "install", "postinstall"];
 
 pub struct FirstPartyTimes<'a> {
     pub created: &'a str,
@@ -36,6 +38,28 @@ pub struct FirstPartyTimes<'a> {
 
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// The bundled dependencies in the one form that a registry serves: `bundleDependencies` with names.
+/// package.json may also spell it `bundledDependencies`, and `true` stands for every dependency.
+fn bundled_dependencies(manifest: &deser_value::Map) -> Option<deser_value::Value> {
+    let declared = manifest.get("bundleDependencies").or_else(|| manifest.get("bundledDependencies"))?;
+    match declared.as_bool() {
+        Some(true) => {
+            let dependencies = manifest.get("dependencies").and_then(|value| value.as_map())?;
+            let names = dependencies.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>();
+            Some(deser_value::Value::from(names))
+        }
+        Some(false) => None,
+        None => Some(declared.clone()),
+    }
+}
+
+/// npm decides from the registry's metadata alone whether an install has a script to run.
+fn has_install_script(manifest: &deser_value::Map) -> bool {
+    manifest.get("scripts").and_then(|scripts| scripts.as_map()).is_some_and(|scripts| {
+        INSTALL_SCRIPTS.iter().any(|name| scripts.get(name).and_then(|script| script.as_str()).is_some_and(|script| !script.is_empty()))
+    })
 }
 
 fn text(value: &str) -> deser_value::Value {
@@ -83,6 +107,12 @@ pub fn first_party_artifact(
         if let Some(value) = manifest.get(field) {
             metadata.insert(field.to_string(), value.clone());
         }
+    }
+    if let Some(bundled) = bundled_dependencies(manifest) {
+        metadata.insert("bundleDependencies".to_string(), bundled);
+    }
+    if has_install_script(manifest) {
+        metadata.insert("hasInstallScript".to_string(), deser_value::Value::from(true));
     }
     metadata.insert("name".to_string(), text(&name));
     metadata.insert("version".to_string(), text(&version));
@@ -166,5 +196,41 @@ mod tests {
             .unwrap()
             .remove("firstParty");
         assert!(validate_artifact_record(&upstream).is_err());
+    }
+
+    fn metadata(manifest: &str) -> deser_value::Map {
+        let dir = tempfile::tempdir().unwrap();
+        let path = pack(dir.path(), manifest);
+        let times = FirstPartyTimes { created: "2026-01-01T00:00:00.000Z", published: "2026-01-01T00:00:00.000Z" };
+        first_party_artifact(&path, "https://npm.example.test/", &times).unwrap().metadata.as_map().unwrap().clone()
+    }
+
+    #[test]
+    fn an_install_script_is_announced_without_its_text() {
+        for script in ["preinstall", "install", "postinstall"] {
+            let served = metadata(&format!(r#"{{"name":"ui","version":"0.1.0","scripts":{{"{script}":"node setup.js"}}}}"#));
+            assert_eq!(served.get("hasInstallScript").and_then(|value| value.as_bool()), Some(true), "{script}");
+            assert!(served.get("scripts").is_none());
+        }
+        for scripts in [r#"{"build":"x","prepare":"x"}"#, r#"{"postinstall":""}"#] {
+            let served = metadata(&format!(r#"{{"name":"ui","version":"0.1.0","scripts":{scripts}}}"#));
+            assert!(served.get("hasInstallScript").is_none(), "{scripts}");
+        }
+    }
+
+    #[test]
+    fn bundled_dependencies_are_served_under_one_name_as_a_list() {
+        for declared in [
+            r#""bundleDependencies":["inner"]"#,
+            r#""bundledDependencies":["inner"]"#,
+            r#""bundledDependencies":true"#,
+        ] {
+            let served = metadata(&format!(r#"{{"name":"ui","version":"0.1.0","dependencies":{{"inner":"1.0.0"}},{declared}}}"#));
+            let names = served.get("bundleDependencies").and_then(|value| value.as_seq()).unwrap_or_else(|| panic!("{declared}"));
+            assert_eq!(names.iter().filter_map(|name| name.as_str()).collect::<Vec<_>>(), ["inner"], "{declared}");
+            assert!(served.get("bundledDependencies").is_none());
+        }
+        let served = metadata(r#"{"name":"ui","version":"0.1.0","dependencies":{"inner":"1.0.0"},"bundleDependencies":false}"#);
+        assert!(served.get("bundleDependencies").is_none());
     }
 }
