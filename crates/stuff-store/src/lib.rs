@@ -19,7 +19,7 @@ pub use blob::sync_immutable_file;
 pub use error::{if_exists, Error, Result};
 pub use generation::parse_generation_id;
 #[cfg(unix)]
-pub use fsync::{sync_dir, sync_tree, tmp_sibling, write_file_durable};
+pub use fsync::{create_durable, sync_dir, sync_tree, tmp_sibling, write_file_durable};
 #[cfg(unix)]
 pub use hash::{stream_file_hash, HashAlg};
 #[cfg(unix)]

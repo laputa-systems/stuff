@@ -130,6 +130,9 @@ def verify_existing_object(url, expected_sha, size):
             if length > size:
                 raise PutError("immutable object differs", retryable=False)
             found.update(chunk)
+        # A connection that drops ends the body early, without an error.
+        if response.length:
+            raise PutError("cannot verify existing immutable object")
     except (OSError, http.client.HTTPException):
         raise PutError("cannot verify existing immutable object") from None
     finally:

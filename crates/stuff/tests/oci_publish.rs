@@ -644,9 +644,8 @@ fn restore_oci(environment: &Environment, confirm: Option<&str>) -> Result<Resto
     restore::run(Registry::Oci, &request, environment)
 }
 
-/// Publishes `repository:one`, an image of one layer, and returns the digests of its layer and its manifest.
-fn publish_small_image(work: &Path, environment: &Environment, repository: &str) -> (Digest, Digest) {
-    let layout = work.join(repository.replace('/', "-"));
+/// Writes an image of one layer as the layout's only one, and returns the digests of its layer and manifest.
+fn write_image(layout: &Path, name: &str, layer: &[u8]) -> (Digest, Digest) {
     let blobs = layout.join("blobs/sha256");
     std::fs::create_dir_all(&blobs).expect("layout directory");
     let put = |bytes: &[u8]| {
@@ -654,17 +653,24 @@ fn publish_small_image(work: &Path, environment: &Environment, repository: &str)
         std::fs::write(blobs.join(digest.hex()), bytes).expect("write a blob");
         (digest, bytes.len())
     };
-    let (layer, layer_size) = put(format!("the layer of {repository}").as_bytes());
-    let (config, config_size) = put(format!("{{\"architecture\":\"amd64\",\"os\":\"linux\",\"author\":\"{repository}\",\"rootfs\":{{\"type\":\"layers\",\"diff_ids\":[\"{layer}\"]}}}}").as_bytes());
+    let (layer, layer_size) = put(layer);
+    let (config, config_size) = put(format!("{{\"architecture\":\"amd64\",\"os\":\"linux\",\"author\":\"{name}\",\"rootfs\":{{\"type\":\"layers\",\"diff_ids\":[\"{layer}\"]}}}}").as_bytes());
     let (manifest, size) = put(format!(
         "{{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"{config}\",\"size\":{config_size}}},\"layers\":[{{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"{layer}\",\"size\":{layer_size}}}]}}"
     ).as_bytes());
     std::fs::write(layout.join("oci-layout"), "{\"imageLayoutVersion\":\"1.0.0\"}").expect("oci-layout");
     std::fs::write(
         layout.join("index.json"),
-        format!("{{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"{manifest}\",\"size\":{size},\"annotations\":{{\"org.opencontainers.image.ref.name\":\"one\"}}}}]}}"),
+        format!("{{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"{manifest}\",\"size\":{size}}}]}}"),
     )
     .expect("index.json");
+    (layer, manifest)
+}
+
+/// Publishes `repository:one`, an image of one layer, and returns the digests of its layer and its manifest.
+fn publish_small_image(work: &Path, environment: &Environment, repository: &str) -> (Digest, Digest) {
+    let layout = work.join(repository.replace('/', "-"));
+    let (layer, manifest) = write_image(&layout, repository, format!("the layer of {repository}").as_bytes());
     let request = Request::Publish {
         request: PublishRequest::Oci(OciSource::Layout {
             dir: layout.to_string_lossy().into_owned(),
@@ -885,4 +891,36 @@ fn a_rebuild_that_stops_before_its_promotion_keeps_what_the_next_one_needs() {
     let done = restore_oci(&environment, Some(&plan.generation)).expect("the second rebuild");
     assert_eq!((done.promoted, done.restored, done.missing), (promoted, plan.restored, plan.missing));
     assert_eq!(current_generation(&paths.site_dir), plan.generation);
+}
+
+/// `ulimit` stands in for a full disk: both stop a write halfway.
+#[test]
+fn a_layer_that_does_not_fit_on_the_disk_is_named_and_leaves_no_half_copy() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let environment = environment(&fake, &home);
+    let source = work.path().join("layout");
+    let (layer, manifest) = write_image(&source, "large", &vec![b'x'; 2 << 20]);
+    let publish = |prefix: &str| {
+        std::process::Command::new("/bin/sh")
+            .env_clear()
+            .envs(environment.variables())
+            .args(["-c", &format!("{prefix} exec \"$0\" \"$@\""), env!("CARGO_BIN_EXE_stuff")])
+            .args(["publish", "oci", "--repository", REPOSITORY, "--tag", "large", "--layout"])
+            .arg(&source)
+            .output()
+            .expect("run a publish")
+    };
+    let output = publish("trap '' XFSZ; ulimit -f 1000;");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success());
+    assert!(stderr.contains("could not write ") && stderr.contains(&format!("{}: File too large", layer.hex())), "{stderr}");
+    let left: Vec<String> = tree(&home).into_keys().filter(|path| path.contains(".tmp.")).collect();
+    assert!(left.is_empty(), "{left:?}");
+    assert!(fake.state().is_empty());
+
+    let output = publish("");
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(contents(&fake).iter().any(|(_, key, _)| key.ends_with(manifest.hex())));
 }

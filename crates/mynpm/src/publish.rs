@@ -719,14 +719,14 @@ fn write_durable_file(path: &Path, bytes: &[u8]) -> Result<()> {
         .write(true)
         .mode(0o644)
         .open(path)
-        .map_err(|_| Error::Operation(format!("could not create file {}", path.display())))?;
+        .map_err(|error| Error::Operation(format!("could not create file {}: {error}", path.display())))?;
     file.write_all(bytes)
-        .map_err(|_| Error::Operation(format!("could not write file {}", path.display())))?;
+        .map_err(|error| Error::Operation(format!("could not write file {}: {error}", path.display())))?;
     file.sync_all()
-        .map_err(|_| Error::Operation(format!("could not synchronize file {}", path.display())))?;
+        .map_err(|error| Error::Operation(format!("could not synchronize file {}: {error}", path.display())))?;
     drop(file);
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o644))
-        .map_err(|_| Error::Operation(format!("could not set file permissions: {}", path.display())))?;
+        .map_err(|error| Error::Operation(format!("could not set file permissions {}: {error}", path.display())))?;
     Ok(())
 }
 
@@ -785,8 +785,8 @@ fn copy_artifact(record: &ArtifactRecord, state_dir: &Path, tarballs_dir: &Path)
                 break;
             }
             hasher.update(&buf[..n]);
-            writer.write_all(&buf[..n]).map_err(|_| {
-                Error::Operation(format!("could not publish artifact {}@{}", record.name, record.version))
+            writer.write_all(&buf[..n]).map_err(|error| {
+                Error::Operation(format!("could not publish artifact {}@{}: {error}", record.name, record.version))
             })?;
         }
         writer.sync_all()

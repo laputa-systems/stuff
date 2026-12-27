@@ -1,8 +1,8 @@
 use crate::error::{Error, Result};
-use crate::fsync::sync_dir;
+use crate::fsync::{could_not_write, create_durable, sync_dir};
 use crate::hash::{stream_file_hash, HashAlg};
-use std::fs::{self, File, OpenOptions};
-use std::io::{Read, Write};
+use std::fs::{self, File};
+use std::io;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -61,7 +61,7 @@ pub fn sync_immutable_file(src: &Path, dst: &Path, expected_hex: &str, alg: Hash
     let parent = dst.parent().ok_or_else(|| {
         Error::Input(format!("destination has no parent: {}", dst.display()))
     })?;
-    fs::create_dir_all(parent)?;
+    fs::create_dir_all(parent).map_err(|error| could_not_write(dst, &error))?;
     let tmp = parent.join(format!(
         ".tmp.install.{}.{}.{}",
         std::process::id(),
@@ -73,16 +73,7 @@ pub fn sync_immutable_file(src: &Path, dst: &Path, expected_hex: &str, alg: Hash
     ));
     if fs::hard_link(src, &tmp).is_err() {
         let mut from = File::open(src)?;
-        let mut to = OpenOptions::new().create_new(true).write(true).open(&tmp)?;
-        let mut buf = [0u8; 65536];
-        loop {
-            let n = from.read(&mut buf)?;
-            if n == 0 {
-                break;
-            }
-            to.write_all(&buf[..n])?;
-        }
-        to.sync_all()?;
+        create_durable(&tmp, |to| io::copy(&mut from, to).map(|_| ())).map_err(|error| could_not_write(dst, &error))?;
     }
     let installed = stream_file_hash(&tmp, alg).inspect_err(|_| {
         let _ = fs::remove_file(&tmp);

@@ -203,10 +203,9 @@ impl State {
         }
         std::fs::create_dir_all(self.blobs_dir())?;
         let temporary = stuff_store::tmp_sibling(&destination)?;
-        std::fs::copy(source, &temporary)?;
-        let file = std::fs::File::open(&temporary)?;
-        file.sync_all()?;
-        drop(file);
+        let mut from = std::fs::File::open(source)?;
+        stuff_store::create_durable(&temporary, |to| std::io::copy(&mut from, to).map(|_| ()))
+            .map_err(|error| Error::Operation(format!("could not write {}: {error}", destination.display())))?;
         let copied = stuff_store::stream_file_hash(&temporary, stuff_store::HashAlg::Sha256)?;
         if copied != digest.hex() {
             let _ = std::fs::remove_file(&temporary);

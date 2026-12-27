@@ -70,6 +70,21 @@ class R2PutTests(unittest.TestCase):
         os.environ["R2_S3_SECRET_ACCESS_KEY"] = "secret"
         os.environ.pop("CF_LOCAL_STATE", None)
 
+    def test_a_dropped_connection_is_no_difference_in_an_existing_object(self):
+        self.use_s3()
+        body = b"immutable bytes"
+        self.server.objects[("bucket", "blobs/a")] = (body, "")
+        url = f"{self.server.endpoint}/bucket/blobs/a"
+        digest = hashlib.sha256(body).hexdigest()
+        self.server.cut_remaining = 1
+        with self.assertRaises(r2.PutError) as caught:
+            r2.verify_existing_object(url, digest, len(body))
+        self.assertTrue(caught.exception.retryable)
+        r2.verify_existing_object(url, digest, len(body))
+        with self.assertRaises(r2.PutError) as caught:
+            r2.verify_existing_object(url, digest, len(body) + 1)
+        self.assertFalse(caught.exception.retryable)
+
     def test_content_types_match_the_site_layout(self):
         cases = {
             "catalog.json": "application/json",

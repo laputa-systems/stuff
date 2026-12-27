@@ -108,13 +108,16 @@ def download(creds, bucket, key, path):
         headers = S3.signature_headers("GET", url, S3.EMPTY_SHA256)
         request = urllib.request.Request(url, headers=headers, method="GET")
         sha, md5, size = hashlib.sha256(), hashlib.md5(), 0
-        with urllib.request.urlopen(request) as response, open(path, "wb") as out:
+        with urllib.request.urlopen(request, timeout=S3.REQUEST_TIMEOUT) as response, open(path, "wb") as out:
             kept = {name: response.headers[name] for name in KEPT_HEADERS if response.headers.get(name)}
             for chunk in iter(lambda: response.read(CHUNK), b""):
                 out.write(chunk)
                 sha.update(chunk)
                 md5.update(chunk)
                 size += len(chunk)
+            # A connection that drops ends the body early, without an error.
+            if response.length:
+                raise Failure(f"the connection closed {response.length} bytes early")
             out.flush()
             os.fsync(out.fileno())
     return {"size": size, "sha256": sha.hexdigest(), "md5": md5.hexdigest(), "headers": kept}
@@ -140,7 +143,7 @@ def put_streaming(base, path, sha256, headers):
     with open(path, "rb") as body:
         request = urllib.request.Request(base, data=body, headers=signed, method="PUT")
         try:
-            with urllib.request.urlopen(request) as response:
+            with urllib.request.urlopen(request, timeout=S3.REQUEST_TIMEOUT) as response:
                 status = response.status
         except urllib.error.HTTPError as error:
             status = error.code

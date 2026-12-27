@@ -50,9 +50,7 @@ MANIFEST_PREFIX = "manifests/"
 GENERATION_PREFIX = "generations/"
 GENERATION_ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 S3_VARS = (*S3_CREDENTIALS, "R2_S3_SESSION_TOKEN")
-DELETE_RETRIES = 5
 DELETE_BATCH = 256
-RETRYABLE = {429, 500, 502, 503, 504}
 
 
 def human_bytes(value):
@@ -90,7 +88,7 @@ def load_api():
 
 
 def get_object(api, endpoint, bucket, key):
-    status, body, _ = api.request("GET", object_url(endpoint, bucket, key))
+    status, body, _ = api.request_with_retries(None, "GET", object_url(endpoint, bucket, key))
     if status == 404:
         return None
     if status != 200:
@@ -311,16 +309,11 @@ def assert_unchanged(plan, deleted):
 
 
 def delete_one(api, endpoint, bucket, key):
-    url = object_url(endpoint, bucket, key)
-    for attempt in range(DELETE_RETRIES):
-        status, _, _ = api.request("DELETE", url)
-        if status in (200, 204, 404):
-            return None
-        if status in RETRYABLE and attempt + 1 < DELETE_RETRIES:
-            time.sleep(min(2**attempt, 30))
-            continue
-        return f"{key}: HTTP {status}"
-    return f"{key}: retries exhausted"
+    try:
+        status, _, _ = api.request_with_retries(None, "DELETE", object_url(endpoint, bucket, key))
+    except ConnectionError as error:
+        return f"{key}: {error}"
+    return None if status in (200, 204, 404) else f"{key}: HTTP {status}"
 
 
 def delete_batches(plan):
@@ -488,5 +481,5 @@ def main(argv=None):
 if __name__ == "__main__":
     try:
         main()
-    except PublicationError as error:
+    except (ConnectionError, PublicationError) as error:
         fail(str(error))
