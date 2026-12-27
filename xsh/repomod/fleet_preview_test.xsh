@@ -39,6 +39,14 @@ test preview_is_reproducible_private_and_self_contained [fs, process, env, time,
   let site = render(root, ctx.temp_root / "first", ctx.xsh_bin)?
   assert site.digests == render(root, ctx.temp_root / "second", ctx.xsh_bin)?.digests
 
+  let audit = site.files.get("licenses.html")?
+  let blockers = audit.split("id=\"projects\"")[0]
+  assert "pkg:cargo/option-ext@0.2.0" in blockers and "MPL-2.0" in blockers
+  assert "packages.html#pkg=pkg%3Acargo%2Foption-ext\"" in blockers
+  assert "SHA-256 ecd67cb17a0586f1406b7d494ef93191ed8ebf149db46667a7778052d94e1e6c" in blockers
+  assert "vendor/ffmpeg" not in audit and "libkrunfw" not in audit
+  assert "Candidate · Apache-2.0" in audit and "Unresolved" in audit
+
   for {key: name, value: content} in site.files {
     let lowered = content.lower()
     for word in absent { assert ! (word in lowered), f"{name} contains {word}" }

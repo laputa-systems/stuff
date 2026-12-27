@@ -61,7 +61,7 @@ test frozen_preview_has_golden_verified_page_manifest [fs, env, error] {
   let root = fp"{e"SUITE_REPO_ROOT" ?? "."}"
   let golden = root / "tests/fixtures/dashboard/golden.json"
   assert hash.sha256(golden)?.hex() == suite.golden_sha256
-  assert suite.page_sha256.len() == 39
+  assert suite.page_sha256.len() == 40
 }
 
 test refuses_an_empty_test_run [fs, process, env, error, io] {

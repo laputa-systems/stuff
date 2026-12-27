@@ -21,6 +21,7 @@ const places = [
   Entry(label: "World", kind: "page", href: "world.html"),
   Entry(label: "Explore", kind: "page", href: "explore.html"),
   Entry(label: "Packages", kind: "page", href: "packages.html"),
+  Entry(label: "Licenses", kind: "page", href: "licenses.html"),
   Entry(label: "Weight", kind: "page", href: "weight.html"),
   Entry(label: "To do", kind: "page", href: "todo.html"),
   Entry(label: "Security", kind: "page", href: "security.html"),

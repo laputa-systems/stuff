@@ -54,6 +54,45 @@ obstacles to that goal.
 
 Acceptance: every scoped repo has a disposition; every release has a component-level compliance record; no unknowns silently pass; existing license notices preserved. Record tests and remaining legal questions.
 
+## Dashboard evidence
+
+Open **Licenses** in `make deps` to see the largest recorded blockers and
+the complete inventory for the selected repositories. The report joins
+`fleet/policy/licensing.toml` to visible repositories and subtrees. A non-fork
+root with other terms needs a grant check. Fork status alone cannot establish
+ownership. Missing grants, unresolved dependencies and incomplete inventory
+are separate gaps. Reach measures recorded consumers. It cannot establish
+linkage, redistribution, severity or the effort to replace a component.
+
+Each dependency instance retains its source identity. Only exact external
+crates.io package versions can match `fleet/policy/cargo-licenses.json`.
+Expand **Cargo.toml** to see the SHA-256 of the normalized manifest used for
+the declaration. This digest covers the manifest alone. Other registries,
+ecosystems, license-file-only manifests and absent declarations remain
+unresolved until they have evidence. Consult the release check separately
+for shipped content and actual selections.
+
+For recognized SPDX expressions, `AND` keeps both obligations. `OR` and
+Cargo's legacy slash prefer a permissive candidate, then a branch needing
+review, then copyleft. Ties use lexical order. A candidate records no
+selection. A GPL declaration with an exception retains both the flag and
+the exception. Unsupported expressions remain unresolved.
+
+Rendering reads only committed licensing inputs. To propose additional evidence
+offline, supply an unpacked public crates.io source directory explicitly.
+
+```sh
+mkdir -p .work/tmp
+fleet/xsh xsh/repomod/license_snapshot.xsh -- \
+  "$HOME/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f" > .work/tmp/cargo-licenses.json
+diff -u fleet/policy/cargo-licenses.json .work/tmp/cargo-licenses.json
+```
+
+Review the source and diff before replacing the tracked file. The importer
+keeps existing evidence when a cache is partial, verifies package identity,
+rejects conflicting manifests and sorts keys. Never redirect into its input.
+Review any affected [preview digests](dependency-dashboard.md) with the change.
+
 ## The licensing rule
 
 `fleet/repomod lint --rule licensing` compares each checkout with [the inventory](../fleet/policy/licensing.toml). It is report-only: every finding about a repository is `info` and does not fail lint. An unreadable file, a manifest that does not parse or a bad policy file is an operational error. It has no fixer and never writes or proposes a grant. It reads git-tracked files only.

@@ -265,6 +265,12 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   downloads, system packages, service bindings, and git dependencies each have their own
   ecosystem. Search (`/`) finds any package.
   `packages.html#pkg=pkg:cargo/serde` deep-links to its versions and consumers.
+- **Licenses** (`licenses.html`) ranks copyleft declarations by the number of
+  distinct visible repositories that use them. Repository roots and subtrees
+  count once each. Search the complete tables by name, license, scope or consumer.
+  Package links open the versions and dependency paths. The page uses the same
+  repository selection as Packages. The tier filter narrows rows, while totals
+  describe the rendered selection. See [evidence and limits](licensing.md#dashboard-evidence).
 - **Lines** (`lines.html`) counts lines of code by language, from
   `fleet/loc/v1`, which `repomod loc snapshot` writes for each selected
   catalogued repository. It counts the commit `origin/HEAD` names with `loc revisions --no-config`, which reads Git
@@ -427,7 +433,7 @@ The isolated workloads use the pinned XSH launcher and the tracked preview fixtu
 Put the matching `xsht` on PATH for the selection tests. `TIER` sets the maximum level
 (`edit`, `change`, `scenario`, `full`), and `WORKLOAD` restricts that set to one name.
 Full runs require `ALLOW_FULL=1`. The selection workload refuses a zero-test run.
-Preview rendering checks the exact set and bytes of 39 pages plus the golden fixture
+Preview rendering checks the exact set and bytes of 40 pages plus the golden fixture
 digest. After an intentional rendering change, verify the content against the fixture
 before updating the digests in `xsh/ci/suite.xsh`. Resource measurements include child
 interpreter startup. A single sample establishes that the workload ran.

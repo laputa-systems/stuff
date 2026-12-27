@@ -18,7 +18,17 @@ export type Policy = {projects: Map[Str, Project]}
 ## A parsed SPDX expression with sorted operands, and the licence IDs it names.
 export type Expr = {canonical: Str, ids: List[Str]}
 
-type Node = {op: Str, parts: List[Str]}
+## Advisory labels for declared terms and repository roots.
+export enum Assessment { Permissive, Copyleft, Review, Unresolved, Upstream, Apache, CheckGrant }
+
+## Advisory branch of a declaration. Choosing a candidate here makes no grant.
+export type Choice = {terms: Str, classification: Assessment}
+
+enum Operator { Atom, All, AnyOf }
+
+enum Mode { Strict, Audit }
+
+type Node = {op: Operator, parts: List[Str], choice: Choice}
 
 type Parsed = {node: Node, next: Int}
 
@@ -31,33 +41,56 @@ export const policy_name = "fleet/policy/licensing.toml"
 
 const repository_name = rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
 
-const licenses = [
-  "0BSD",
-  "Apache-2.0",
-  "BSD-2-Clause",
-  "BSD-3-Clause",
-  "BSL-1.0",
-  "CC0-1.0",
-  "GPL-2.0-only",
-  "GPL-2.0-or-later",
-  "GPL-3.0-only",
-  "GPL-3.0-or-later",
-  "IJG",
-  "ISC",
-  "LGPL-2.1-only",
-  "LGPL-2.1-or-later",
-  "MIT",
-  "MIT-0",
-  "MPL-2.0",
-  "OFL-1.1",
-  "PSF-2.0",
-  "Unicode-3.0",
-  "Unlicense",
-  "Zlib",
-  "blessing",
-]
+const licenses: Map[Str, Assessment] = {
+  "0BSD": Permissive,
+  "Apache-2.0": Apache,
+  "BSD-2-Clause": Permissive,
+  "BSD-3-Clause": Permissive,
+  "BSL-1.0": Permissive,
+  "CC0-1.0": Permissive,
+  "GPL-2.0-only": Copyleft,
+  "GPL-2.0-or-later": Copyleft,
+  "GPL-3.0-only": Copyleft,
+  "GPL-3.0-or-later": Copyleft,
+  IJG: Permissive,
+  ISC: Permissive,
+  "LGPL-2.1-only": Copyleft,
+  "LGPL-2.1-or-later": Copyleft,
+  MIT: Permissive,
+  "MIT-0": Permissive,
+  "MPL-2.0": Copyleft,
+  "OFL-1.1": Review,
+  "PSF-2.0": Permissive,
+  "Unicode-3.0": Permissive,
+  Unlicense: Permissive,
+  Zlib: Permissive,
+  blessing: Permissive,
+}
 
 const exceptions = ["LLVM-exception"]
+
+const audit_licenses: Map[Str, Assessment] = {
+  "AGPL-3.0-only": Copyleft,
+  "AGPL-3.0-or-later": Copyleft,
+  "BSD-1-Clause": Permissive,
+  "CDDL-1.0": Copyleft,
+  "CDDL-1.1": Copyleft,
+  "CDLA-Permissive-2.0": Permissive,
+  "EPL-1.0": Copyleft,
+  "EPL-2.0": Copyleft,
+  "EUPL-1.2": Copyleft,
+  "GPL-1.0-only": Copyleft,
+  "GPL-1.0-or-later": Copyleft,
+  "LGPL-2.0-only": Copyleft,
+  "LGPL-2.0-or-later": Copyleft,
+  "LGPL-3.0-only": Copyleft,
+  "LGPL-3.0-or-later": Copyleft,
+  "MPL-1.1": Copyleft,
+  NCSA: Permissive,
+  OpenSSL: Permissive,
+  "bzip2-1.0.6": Permissive,
+  "zlib-acknowledgement": Permissive,
+}
 
 const bsd_grant = "redistribution and use in source and binary forms, with or without modification, are permitted"
 const mit_grant = "permission is hereby granted, free of charge, to any person obtaining a copy"
@@ -254,86 +287,129 @@ const markers: List[Marker] = [
 
 pure render(node: Node) -> Str {
   let ordered = node.parts |> sort |> collect()
-  ordered.join(f" {node.op} ")
+  ordered.join(match node.op {
+    Atom => ""
+    All => " AND "
+    AnyOf => " OR "
+  })
 }
 
-pure join(op: Str, left: Node, right: Node) -> Node {
+pure single(atom: Str, kind: Assessment) -> Node {
+  Node(.Atom, [atom], Choice(atom, kind))
+}
+
+pure combine(op: Operator, a: Choice, b: Choice) -> Choice {
+  let kind: Assessment = if a.classification == b.classification { a.classification } else if op == .AnyOf {
+      if Permissive in [a.classification, b.classification] { Permissive } else { Review }
+    } else {
+      if Copyleft in [a.classification, b.classification] { Copyleft } else { Review }
+    }
+  return Choice(f"{a.terms} AND {b.terms}", kind) when op == .All
+  return b when a.classification != kind
+  return a when b.classification != kind
+  if a.terms < b.terms { a } else { b }
+}
+
+pure join(op: Operator, left: Node, right: Node) -> Node {
   var parts = []
   for node in [left, right] {
     if node.op == op {
       parts += node.parts
-    } else if op == "AND" and node.op == "OR" {
+    } else if op == .All and node.op == .AnyOf {
       parts += [f"({render(node)})"]
     } else {
       parts += [render(node)]
     }
   }
 
-  Node(op:, parts:)
+  Node(op:, parts:, choice: combine(op, left.choice, right.choice))
 }
 
-pure license_id(word: Str) -> Result[Str, Error] {
+pure license_id(word: Str, mode: Mode) -> Result[Str, Error] {
   let base = if word.ends_with("+") { word[..word.byte_len() - 1] } else { word }
-  return Ok(base) when rx"^LicenseRef-[A-Za-z0-9.-]+$".matches(base) or base in licenses
+  return Ok(base) when rx"^LicenseRef-[A-Za-z0-9.-]+$".matches(base) or base in licenses or (mode == .Audit and base in audit_licenses)
   fail f"unsupported SPDX licence id {ownedpolicy.repr(word)}; extend the licence list in licensing.xsh"
 }
 
-pure term(tokens: List[Str], position: Int) -> Result[Parsed, Error] {
+pure term(tokens: List[Str], position: Int, mode: Mode) -> Result[Parsed, Error] {
   guard position < tokens.len() else { fail "unexpected end of SPDX expression" }
-  var node = Node("", [])
+  var node = Node(.Atom, [], Choice("", Unresolved))
   var next = position + 1
   if tokens[position] == "(" {
-    let inner = any_of(tokens, next)?
+    let inner = any_of(tokens, next, mode)?
     fail "expected ')' in SPDX expression" unless inner.next < tokens.len() and tokens[inner.next] == ")"
     node = inner.node
     next = inner.next + 1
   } else {
-    let _ = license_id(tokens[position])?
-    node = Node("", [tokens[position]])
+    let base = license_id(tokens[position], mode)?
+    let kind = licenses.get(base) ?? audit_licenses.get(base) ?? Review
+    node = single(tokens[position], if kind == .Apache { .Permissive } else { kind })
   }
 
   if next < tokens.len() and tokens[next] == "WITH" {
-    fail "WITH must follow a licence id in SPDX expression" unless node.op == ""
-    guard next + 1 < tokens.len() and tokens[next + 1] in exceptions else {
+    fail "WITH must follow a licence id in SPDX expression" unless node.op == .Atom and (mode == .Strict or tokens[position] != "(")
+    guard next + 1 < tokens.len() and (tokens[next + 1] in exceptions or (mode == .Audit and tokens[next + 1] == "Classpath-exception-2.0")) else {
       fail "unsupported SPDX exception after WITH; extend the exception list in licensing.xsh"
     }
-    node = Node("", [f"{node.parts[0]} WITH {tokens[next + 1]}"])
+    node = single(f"{node.parts[0]} WITH {tokens[next + 1]}", if node.choice.classification == .Copyleft { .Copyleft } else { .Review })
     next += 2
   }
 
   Ok({node, next})
 }
 
-pure all_of(tokens: List[Str], position: Int) -> Result[Parsed, Error] {
-  var current = term(tokens, position)?
+pure all_of(tokens: List[Str], position: Int, mode: Mode) -> Result[Parsed, Error] {
+  var current = term(tokens, position, mode)?
   while current.next < tokens.len() and tokens[current.next] == "AND" {
-    let right = term(tokens, current.next + 1)?
-    current = {node: join("AND", current.node, right.node), next: right.next}
+    let right = term(tokens, current.next + 1, mode)?
+    current = {node: join(.All, current.node, right.node), next: right.next}
   }
 
   Ok(current)
 }
 
-pure any_of(tokens: List[Str], position: Int) -> Result[Parsed, Error] {
-  var current = all_of(tokens, position)?
+pure any_of(tokens: List[Str], position: Int, mode: Mode) -> Result[Parsed, Error] {
+  var current = all_of(tokens, position, mode)?
   while current.next < tokens.len() and tokens[current.next] == "OR" {
-    let right = all_of(tokens, current.next + 1)?
-    current = {node: join("OR", current.node, right.node), next: right.next}
+    let right = all_of(tokens, current.next + 1, mode)?
+    current = {node: join(.AnyOf, current.node, right.node), next: right.next}
   }
 
   Ok(current)
+}
+
+type ExpressionTree = {node: Node, tokens: List[Str]}
+
+pure parsed_expression(source: Str, mode: Mode) -> Result[ExpressionTree, Error] {
+  let spaced = source.replace("(", with: " ( ").replace(")", with: " ) ").replace("/", with: " OR ")
+  let tokens = [word for word in rx"\s+".replace(spaced, with: " ").split(" ") if word != ""]
+  let parsed = any_of(tokens, 0, mode)?
+  fail "unexpected tokens after SPDX expression" unless parsed.next == tokens.len()
+  Ok({node: parsed.node, tokens})
+}
+
+## Evaluate a whole root grant separately from a possible alternative in it.
+export pure root_assessment(root: Expr?, choice: Choice, fork: Bool) -> Assessment {
+  guard let grant = root else { return Unresolved }
+  return Copyleft when choice.classification == .Copyleft
+  return Upstream when fork
+  if (licenses.get(grant.canonical) ?? Unresolved) == .Apache { Apache } else { CheckGrant }
+}
+
+## Evaluate SPDX operators for the report without accepting unknown terms.
+export pure audit_choice(source: Str) -> Choice {
+  guard let parsed = parsed_expression(source, .Audit) else { return Choice("", Unresolved) }
+  parsed.node.choice
 }
 
 ## Parse one SPDX expression. A slash is Cargo's legacy OR.
 export pure parse_spdx(source: Str) -> Result[Expr, Error] {
-  let spaced = source.replace("(", with: " ( ").replace(")", with: " ) ").replace("/", with: " OR ")
-  let tokens = [word for word in rx"\s+".replace(spaced, with: " ").split(" ") if word != ""]
-  let parsed = any_of(tokens, 0)?
-  fail "unexpected tokens after SPDX expression" unless parsed.next == tokens.len()
+  let parsed = parsed_expression(source, .Strict)?
+  let tokens = parsed.tokens
   var ids: Set[Str] = set.from([])
   for index, word in tokens {
     continue when word in ["(", ")", "AND", "OR", "WITH"] or (index > 0 and tokens[index - 1] == "WITH")
-    ids = ids.add(license_id(word)?)
+    ids = ids.add(license_id(word, .Strict)?)
   }
 
   Ok(Expr(render(parsed.node), ids.to_list() |> sort |> collect()))
