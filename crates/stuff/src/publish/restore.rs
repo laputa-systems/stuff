@@ -16,7 +16,7 @@ pub struct Restore {
     pub options: Options,
 }
 
-/// Versions as `name@version`, those published here apart from the copies of an upstream registry.
+/// Versions as `name@version` (images as `repository:tag`), those published here apart from the copies of an upstream registry.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Versions {
     pub native: Vec<String>,
@@ -63,7 +63,7 @@ pub struct RestoreOutcome {
 
 /// Whether `stuff republish REGISTRY --from-local-state` exists.
 pub fn covers(registry: Registry) -> bool {
-    matches!(registry, Registry::Cargo | Registry::Npm | Registry::Pypi)
+    registry != Registry::Mirror
 }
 
 pub fn run(registry: Registry, request: &Restore, environment: &Environment) -> Result<RestoreOutcome, PublishError> {
@@ -71,10 +71,10 @@ pub fn run(registry: Registry, request: &Restore, environment: &Environment) -> 
         Registry::Cargo => crate::publish::cargo::restore::run(request, environment),
         Registry::Npm => crate::publish::npm_restore::run(request, environment),
         Registry::Pypi => crate::publish::pypi_restore::run(request, environment),
-        Registry::Oci | Registry::Mirror => Err(PublishError::Usage(format!(
-            "the {} registry can't be rebuilt from the local state yet",
-            registry.as_str()
-        ))),
+        Registry::Oci => crate::publish::oci_restore::run(request, environment),
+        Registry::Mirror => Err(PublishError::Usage(
+            "publish the mirror from its pinned artifacts again; it isn't rebuilt from the local state".to_string(),
+        )),
     }
 }
 

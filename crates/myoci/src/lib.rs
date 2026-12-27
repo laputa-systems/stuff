@@ -9,6 +9,7 @@ pub mod inspect;
 pub mod mirror;
 pub mod publish;
 pub mod push;
+pub mod rebuild;
 pub mod serve;
 pub mod state;
 pub mod verify;

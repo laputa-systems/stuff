@@ -143,6 +143,10 @@ pub fn repair_json(outcome: &RepairOutcome) -> String {
 
 const LISTED_GENERATIONS: usize = 5;
 
+fn unit(registry: Registry) -> &'static str {
+    if registry == Registry::Oci { "image" } else { "version" }
+}
+
 fn count(number: usize, thing: &str) -> String {
     format!("{number} {thing}{}", if number == 1 { "" } else { "s" })
 }
@@ -153,13 +157,14 @@ fn listed(registry: Registry, versions: &Versions, all: bool) -> String {
     let upstream = match registry {
         Registry::Npm => "registry.npmjs.org",
         Registry::Pypi => "pypi.org",
+        Registry::Oci => "other registries",
         _ => "crates.io",
     };
     let mut out: String = versions.native.iter().map(|version| format!("\n  {version}")).collect();
     if all {
         out.extend(versions.upstream.iter().map(|version| format!("\n  {version} (from {upstream})")));
     } else if !versions.upstream.is_empty() {
-        out.push_str(&format!("\n  and {} from {upstream}", count(versions.upstream.len(), "mirrored version")));
+        out.push_str(&format!("\n  and {} from {upstream}", count(versions.upstream.len(), &format!("mirrored {}", unit(registry)))));
     }
     out
 }
@@ -168,7 +173,7 @@ pub fn restore_human(outcome: &RestoreOutcome, verbose: bool) -> String {
     let RestoreOutcome { registry, promoted, generation, restored, missing, left_out, remaining, .. } = outcome;
     let name = registry.as_str();
     let uploaded = format!("{} ({} bytes)", count(outcome.uploaded_objects, "object"), outcome.uploaded_bytes);
-    let versions = count(restored.len(), "version");
+    let versions = count(restored.len(), unit(*registry));
     let mut out = if outcome.published {
         format!("{name} published generation {generation} from the local state, uploaded {uploaded}\nBrought back {versions} of generation {promoted}:")
     } else {
@@ -178,14 +183,14 @@ pub fn restore_human(outcome: &RestoreOutcome, verbose: bool) -> String {
     if !missing.is_empty() {
         out.push_str(&format!(
             "\nCan't bring back {}, because no whole copy is left on this machine or in the store:{}",
-            count(missing.len(), "version"),
+            count(missing.len(), unit(*registry)),
             listed(*registry, missing, true)
         ));
     }
     if !left_out.is_empty() {
         out.push_str(&format!(
             "\nLeaves out {} that the local state holds but that generation {promoted} did not serve:{}",
-            count(left_out.len(), "version"),
+            count(left_out.len(), unit(*registry)),
             listed(*registry, left_out, verbose)
         ));
     }
@@ -310,6 +315,10 @@ mod tests {
              \"left_out\":{\"published\":[\"unserved@1.0.0\"],\"mirrored\":[]},\
              \"index_complete\":false,\"remaining_generations\":[\"gen-0\",\"gen-1\"],\"uploaded_objects\":9,\"uploaded_bytes\":1234}"
         );
+
+        outcome.registry = Registry::Oci;
+        let text = restore_human(&outcome, false);
+        assert!(text.contains("2 images of generation gen-1") && text.contains("1 mirrored image from other registries"), "{text}");
     }
 
     #[test]
