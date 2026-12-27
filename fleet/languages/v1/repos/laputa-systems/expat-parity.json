@@ -1,8 +1,53 @@
 {
- "commit": "8bf1699c6c3ad97c1f263412c64f58f9bee8687a",
+ "commit": "3c5a46f4b5e2e421960047349cbf591d24907170",
+ "compiled": [],
  "eligible": {
-  "entries": [],
-  "files": []
+  "entries": [
+   {
+    "command": "python3 .github/scripts/path_filter.py",
+    "kind": "ci-run",
+    "line": 44,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/workflow_scripts_test.py",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/check_needs.py",
+    "kind": "ci-run",
+    "line": 132,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 24,
+    "path": ".github/scripts/check_needs.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 50,
+    "path": ".github/scripts/path_filter.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 91,
+    "path": ".github/scripts/workflow_scripts_test.py"
+   }
+  ]
  },
  "error": null,
  "files": {
@@ -10,18 +55,49 @@
    "vendored": 1
   },
   "python": {
+   "orchestration": 3,
    "vendored": 6
   },
   "shell": {
    "vendored": 18
   }
  },
- "interpreters": [],
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/check_needs.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/path_filter.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/workflow_scripts_test.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/test.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  }
+ ],
  "problems": [],
  "repository": "laputa-systems/expat-parity",
  "schema": 1,
  "shapes": {
   "ci_runs": {
+   "legacy": 3,
    "make": 3,
    "tool": 4
   },
@@ -35,11 +111,18 @@
   "rust"
  ],
  "totals": {
-  "by_language": {},
-  "ci_runs": 0,
-  "eligible_files": 0,
-  "executables": 0,
-  "interpreters": [],
+  "by_language": {
+   "python": 3
+  },
+  "ci_runs": 3,
+  "eligible_files": 3,
+  "executables": 3,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
   "make_recipes": 0
  }
 }

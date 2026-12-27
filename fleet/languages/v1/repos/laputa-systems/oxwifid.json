@@ -1,11 +1,12 @@
 {
- "commit": "18790519b82caf445a4d0537a2e9cfa0e27de815",
+ "commit": "16f3c0ee9b386aae1022a8c06cd463ccb5a8bd73",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "rustc --version --verbose",
     "kind": "ci-run",
-    "line": 28,
+    "line": 33,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -13,7 +14,7 @@
    {
     "command": "remote_sha=\"$(git ls-remote origin refs/heads/main | cut -f1)\"",
     "kind": "ci-run",
-    "line": 40,
+    "line": 44,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -21,7 +22,7 @@
    {
     "command": "tag=\"$(",
     "kind": "ci-run",
-    "line": 70,
+    "line": 74,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -29,7 +30,7 @@
    {
     "command": "./scripts/build-release.sh --single \"${{ needs.tag.outputs.version }}\" dist",
     "kind": "ci-run",
-    "line": 120,
+    "line": 124,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "legacy"
@@ -37,7 +38,7 @@
    {
     "command": "if gh release view \"$RELEASE_TAG\" >/dev/null 2>&1; then",
     "kind": "ci-run",
-    "line": 134,
+    "line": 138,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -82,6 +83,7 @@
   "eligible_files": 0,
   "executables": 0,
   "interpreters": [],
+  "legacy_runtimes": [],
   "make_recipes": 0
  }
 }

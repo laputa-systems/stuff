@@ -26,13 +26,14 @@ test campaigns_with_a_hidden_repository_disappear_everywhere [fs, error] {
   assert data.withheld
   assert "acme/secret" not in data.repositories
   for item in data.campaigns {
-    let printed = [item.objective, item.scope, item.plan, item.next, item.decision, item.unresolved, @item.repositories, @item.requires, @[text for row in item.evidence for text in [row.source, row.detail, row.revision]], @[text for row in item.reasons for text in [row.reference]]]
+    let printed = [item.objective, item.scope, item.plan, item.next, item.decision, item.unresolved, @item.repositories, @[need.campaign for need in item.requires], @[text for row in item.evidence for text in [row.source, row.detail, row.revision]], @[text for row in item.reasons for text in [row.reference]]]
     for value in printed {
       assert ! ("secret" in value.lower()) and ! ("private-work" in value), value
     }
   }
   let waits = data.campaigns[2]
-  assert waits.requires == ["a prerequisite not shown", "ready"]
+  assert [need.campaign for need in waits.requires] == ["a prerequisite not shown", "ready"]
+  assert [need.met for need in waits.requires] == [false, false]
   assert portfolio.blocked(waits)
 }
 

@@ -1,0 +1,66 @@
+{
+ "commit": "c64e88e213ade8bb67d68f53c369de588f598167",
+ "compiled": [],
+ "eligible": {
+  "entries": [],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 51,
+    "path": "dev/acquire"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "shell": {
+   "oracle": 1,
+   "orchestration": 1
+  },
+  "typescript": {
+   "oracle": 2
+  },
+  "xsh": {
+   "application": 37
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "dev/oracle/record",
+   "role": "oracle",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/xd",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "tool": 4,
+   "xsh": 7
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 0,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [
+   "node"
+  ],
+  "legacy_runtimes": [],
+  "make_recipes": 0
+ }
+}

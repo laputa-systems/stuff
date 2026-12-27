@@ -1,5 +1,6 @@
 ##! Campaigns: what is blocked, what unblocks it, and each campaign's recorded evidence.
 use dependency_ui as ui
+use fleet.intent
 use fleet_data
 use fleet_docs as docs
 use fleet_markup as markup
@@ -65,7 +66,7 @@ pure evidence(campaign: portfolio.Campaign) -> Result[Str, Error] {
     [
       markup.Row(
         cells: [
-          portfolio.stage_name(row.stage),
+          portfolio.stage_name(row.stage) + (if let gate = row.gate { f": {portfolio.gate_name(gate)}" } else { "" }),
           ui.escape(row.detail),
           sources(row.source),
           f"<span class=\"mono\" title=\"{ui.escape(row.revision)}\">{ui.escape(if row.revision.count_chars() > 12 { row.revision[..12] } else { row.revision })}</span>",
@@ -83,6 +84,12 @@ pure evidence(campaign: portfolio.Campaign) -> Result[Str, Error] {
 pure hold(pause: portfolio.Pause?) -> Str {
   guard pause != null else { return "" }
   f"{ui.escape(pause.reason)}. Covers {ui.escape(pause.scope)}. Resumes on {ui.escape(pause.resume)}. {sources(pause.source)}"
+}
+
+pure need_text(item: portfolio.Need) -> Str {
+  let name = if item.campaign == portfolio.not_shown { ui.escape(item.campaign) } else { markup.campaign(item.campaign) }
+  let point = if item.before == .Start { "to start" } else { f"before it is {intent.point_name(item.before)}" }
+  f"{name} {point}{if item.met { ", accepted" } else { "" }}"
 }
 
 pure record(data: fleet_data.Fleet, campaign: portfolio.Campaign) -> Result[Str, Error] {
@@ -111,7 +118,7 @@ pure record(data: fleet_data.Fleet, campaign: portfolio.Campaign) -> Result[Str,
     markup.Fact(label: "Decision", value: if campaign.decision == "" { "" } else { f"{ui.escape(campaign.decision)}. {sources(campaign.decision_source)}" }),
     markup.Fact(label: "Repositories", value: markup.repositories(data, campaign.repositories, limit: 12)),
     markup.Fact(label: "Eras", value: if campaign.eras.is_empty() { "none recorded; the roadmap framing doesn't name this work" } else { markup.eras(campaign.eras) }),
-    markup.Fact(label: "Needs campaigns", value: if campaign.requires.is_empty() { "none recorded" } else { [if " " in id { ui.escape(id) } else { markup.campaign(id) } for id in campaign.requires].join(", ") }),
+    markup.Fact(label: "Needs campaigns", value: if campaign.requires.is_empty() { "none recorded" } else { [need_text(item) for item in campaign.requires].join("; ") }),
     markup.Fact(label: "Environment", value: ui.escape(campaign.environment)),
     markup.Fact(label: "Assigned to", value: if campaign.assignment != "" { ui.escape(campaign.assignment) } else if open { "nobody recorded" } else { "" }),
     markup.Fact(label: "Observed work", value: if open { live } else { "" }),
@@ -186,7 +193,7 @@ export pure prerequisite_edges(data: fleet_data.Fleet) -> List[graph.Edge] {
     }
 
     for campaign in data.portfolio.campaigns {
-      for need in campaign.requires { yield edge(need, campaign.id) unless " " in need }
+      for need in campaign.requires { yield edge(need.campaign, campaign.id) unless need.campaign == portfolio.not_shown }
     }
   }
 }

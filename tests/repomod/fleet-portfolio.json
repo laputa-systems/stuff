@@ -76,10 +76,12 @@
       "plan": "https://github.com/acme/open/blob/main/docs/roadmap.md",
       "next": "go",
       "environment": "lab",
-      "requires": [
-        "private-work",
-        "ready"
-      ]
+      "requires": {
+        "start": [
+          "private-work",
+          "ready"
+        ]
+      }
     },
     "private-work": {
       "repositories": [

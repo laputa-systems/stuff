@@ -1,5 +1,6 @@
 {
- "commit": "629c6df77b08b63527fa17e5946ade81f0b3efd5",
+ "commit": "9f292f838c1b9080e64b596f9663e8c5573ea91e",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -57,6 +58,14 @@
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 135,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
    }
   ],
   "files": [
@@ -108,7 +117,7 @@
   "ci_runs": {
    "legacy": 1,
    "make": 3,
-   "script": 6,
+   "script": 7,
    "tool": 1
   },
   "make_recipes": {}
@@ -125,10 +134,11 @@
    "shell": 1,
    "typescript": 2
   },
-  "ci_runs": 7,
+  "ci_runs": 8,
   "eligible_files": 3,
   "executables": 0,
   "interpreters": [],
+  "legacy_runtimes": [],
   "make_recipes": 0
  }
 }

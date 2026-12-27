@@ -1,5 +1,6 @@
 {
- "commit": "7f4a5e4c4c2c9821cdf50dc1db6d075e2418f03c",
+ "commit": "cdbdac1aa1e6ac4e3e867bf37b37cfc13134dabb",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -371,7 +372,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 1898,
+    "lines": 1936,
     "path": "kernel/dev/test.sh"
    },
    {
@@ -1168,348 +1169,406 @@
    "count": 1,
    "interpreter": "bash",
    "path": "kernel/nanos/Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "kernel/nanos/networking_setup",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "kernel/nanos/release.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "kernel/nanos/scripts/apply-format",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "kernel/nanos/scripts/git-pre-commit-format",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "kernel/nanos/test/functional.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "runtime/guest/check-purity.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "runtime/guest/rootfs.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/update-smolvm.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-bounded-begin-frames-macos/run.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-current-news/build-control.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-current-news/install-test-fonts.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-current-news/prepare-image-tools.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-current-news/run-comparison.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-current-news/stage-control.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-gate-audit/run-aa.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-idle-deadline-qualification/run-comparison.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-idle-deadline/build.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-idle-deadline/run-comparison.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-idle-deadline/stage.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-idle-deadline/trace.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bench/results/2026-11-16-screenshot-attribution/run-fast.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 2,
    "interpreter": "bash",
    "path": "runtime/guest/rootfs.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/asterinas/guest/boot-one.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "perl",
    "path": "kernel/dev/run.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "perl",
    "path": "kernel/dev/test-run-lifecycle.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "perl",
    "path": "tests/broker/observers.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "perl",
    "path": "tests/broker/two-tab.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/update-smolvm.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/interop/webmcp/prepare-certificates.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/control_shots.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/feature_probe.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/fixtures.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/launch.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/layout_probe_font.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/probe_page.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/shaping_compare.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/summarise.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/timing.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-hydrogen-r2/scripts/r2_compare.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": "guest/harness/smolvm-proof.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "images/hydrogen/stage-browser.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "images/nanos-hydrogen/build.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "images/ref-scratch-chromium/stage-browser.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 9,
    "interpreter": "python",
    "path": "kernel/dev/test.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "kernel/nanos/scripts/git-pre-commit-format",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": "kernel/nanos/tools/test-tfs-owner-hardlink.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "kernel/nanos/tools/test-tfs-owner-migrate.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": "runtime/build.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "runtime/guest.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": "tests/asterinas/guest/boot-one.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/asterinas/run.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-15-interest-area/build.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-20-bctl-80/probe.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-bctl-68-seed/scripts/seed-adblock.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-linux-identical-libkrun/probe-cpus.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/build/nanos-image-publish.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/build/smolvm-source-identity.sh",
+   "role": "orchestration",
    "surface": "shell"
   }
  ],
@@ -1542,6 +1601,11 @@
   "eligible_files": 154,
   "executables": 55,
   "interpreters": [
+   "bash",
+   "perl",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "perl",
    "python"

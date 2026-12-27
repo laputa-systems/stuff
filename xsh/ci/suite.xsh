@@ -9,7 +9,7 @@ export const golden_sha256 = "a6147ab67201073821aca693baf63eab6dd579c4251c9fb3dc
 ## SHA-256 of each page from a native preview verified against golden.json.
 export const page_sha256: Map[Str, Str] = {
   "alignment.html": "c18a183854ad8034d8711029dea492f786556ea8aa3f5fc875b85cee730158da",
-  "campaigns.html": "8a4955516671dcac17014f60c6e1362532d2a820d806152db416451da7347e73",
+  "campaigns.html": "a68cbc1359721a0b37407709ae7b2eaf706b4276cafc6ac910f52e7f6b618f35",
   "changes.html": "3b07db0ec82e01da2ab94cab6a4cabaac986dda48e8c13606d1e2d2db1944aaa",
   "choices.html": "b19526d5a80cb9deacd4b36096ae0e1098ea1f36b659b4100ce87204840accbf",
   "ci.html": "88ae9e28a5a8957228098ca4114530f84a9e6b5763c873d4f5e36dd00343b968",
@@ -18,7 +18,7 @@ export const page_sha256: Map[Str, Str] = {
   "explore.html": "41e905c2c72fe16afca5aef95336c44d66a37b839e851767726fce61788a4e11",
   "index.html": "aeca542140bffe6b02df7f9c11bebf03c3a0e50a6ebf3af03f5fd7c0b01b2a82",
   "lines.html": "6809bb6faf27e150fdb4a967c6bd9e0d79344e826c3bc67833faee0e8b90922d",
-  "migration.html": "6b732f431a5b068e93a16e861acbf20a81a1a35f2f942be73f62b07ac75ceedd",
+  "migration.html": "fdcf8a7ceb1badc168b57c10ac06bad517aeb70f3a788bc03986a393ed82a86d",
   "outdated.html": "eca3ac36b42199efbf7aa7ad91d3f355a005a212aefb993ec66dba32e45bdba9",
   "packages.html": "19b746ce081163ae284f197e650d1fd2a8a322b20e51acbeb3c273045093d560",
   "progress.html": "aafd630824e29492ab262462af0217b400ec7d0c7a91a3dfd76ebe41c7dfd59f",

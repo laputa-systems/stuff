@@ -28,10 +28,11 @@ const roles = [
   Slice(key: "application", label: "application code", mark: .MarkGhost),
   Slice(key: "vendored", label: "vendored", mark: .MarkGhost),
   Slice(key: "oracle", label: "oracles and test fixtures", mark: .MarkGhost),
-  Slice(key: "bootstrap", label: "bootstrap", mark: .MarkGhost),
   Slice(key: "config", label: "tool configuration", mark: .MarkGhost),
   Slice(key: "build", label: "native build files", mark: .MarkGhost),
 ]
+const unmeasured = "<span class=\"unknown\">not measured</span>"
+const compiler = "laputa-systems/xsh"
 
 pure segments(slices: List[Slice], found: Map[Str, Int]) -> List[ui.Segment] {
   [ui.Segment(slice.label, found.get(slice.key) ?? 0, slice.mark) for slice in slices]
@@ -43,6 +44,32 @@ pure bar(label: Str, note: Str, slices: List[Slice], found: Map[Str, Int]) -> ui
 
 pure key(slices: List[Slice]) -> Str {
   ui.legend([ui.LegendItem(slice.label, slice.mark) for slice in slices])
+}
+
+# The compiler's own repository builds programs to qualify it, which isn't use.
+pure compiled(data: fleet_data.Fleet, rows: List[evidence.Language]) -> Str {
+  let known = [row for row in rows if row.native_builds != null]
+  return unmeasured when known.is_empty()
+  let found = [row for row in known if (row.native_builds ?? 0) > 0]
+  let users = [markup.repository(data, row.name) for row in found if row.name != compiler]
+  let used = if users.is_empty() { "no repository builds a program natively to use it" } else { "built natively in " + users.join(", ") }
+  let qualified = if [row for row in found if row.name == compiler].is_empty() { "" } else { f"; {markup.repository(data, compiler)} builds some to qualify the compiler" }
+  f"{used}{qualified}."
+}
+
+# The language snapshot leaves out archived, ignored and pending repositories.
+pure managed(data: fleet_data.Fleet, name: Str) -> Bool {
+  guard let repo = data.portfolio.repositories.get(name) else { return false }
+  repo.management == "managed" and ! repo.archived
+}
+
+pure runtimes(rows: List[evidence.Language]) -> Str {
+  let known = [row.legacy_runtimes ?? [] for row in rows if row.legacy_runtimes != null]
+  return unmeasured when known.is_empty()
+  let counts = evidence.tally([{[name]: 1 for name in names} for names in known])
+  return "no orchestration needs one." when counts.is_empty()
+  let ranked = counts.keys() |> sort-by { |name| {a_count: -(counts.get(name) ?? 0), b_name: name} } |> collect()
+  "orchestration needs " + [f"{name} in {markup.plural(counts.get(name) ?? 0, "repository", "repositories")}" for name in ranked].join(", ") + "."
 }
 
 pure surfaces(data: fleet_data.Fleet, rows: List[evidence.Language]) -> Str {
@@ -72,10 +99,11 @@ pure surfaces(data: fleet_data.Fleet, rows: List[evidence.Language]) -> Str {
       + markup.facts([
         markup.Fact(label: "Not counted", value: if excluded == "" { "" } else { excluded + " files. None of these are migration work." }),
         markup.Fact(label: "XSH-first", value: if first == "" { "none recorded" } else { first + ": new scripting in another language fails their checks." }),
-        markup.Fact(
-          label: "Compiled XSH",
-          value: "<span class=\"unknown\">not measured</span>: no inventory records which programs run natively compiled.",
-        ),
+        markup.Fact(label: "Interpreted XSH", value: f"{markup.plural(files.get("xsh") ?? 0, "file", "files")}, started by {markup.plural((runs.get("xsh") ?? 0) + (recipes.get("xsh") ?? 0), "CI step or Make recipe", "CI steps and Make recipes")}."),
+        markup.Fact(label: "Compiled XSH", value: compiled(data, rows)),
+        markup.Fact(label: "Transitional launchers", value: f"{markup.plural(kept.get("bootstrap") ?? 0, "file", "files")} that only fetch or start XSH."),
+        markup.Fact(label: "Legacy runtimes", value: runtimes(rows)),
+        markup.Fact(label: "Not measured", value: [markup.repository(data, name) for name in data.evidence.unmeasured if managed(data, name)].join(", ")),
       ]),
     meta: markup.plural(rows.len(), "repository", "repositories"),
     panel_id: "surfaces",
@@ -156,6 +184,22 @@ pure adoption(row: evidence.Replacement) -> Str {
   if both == 0 { f"{row.adopters.len()}" } else { f"{row.adopters.len()} <span class=\"cell-note\">{both} beside it</span>" }
 }
 
+# Gates come from the evidence of campaigns that name the producer.
+pure gates_passed(data: fleet_data.Fleet, row: evidence.Replacement) -> Str {
+  let gates: List[portfolio.Gate] = [.Parity, .Performance]
+  let found: List[Str] = collect {
+    for gate in gates {
+      let campaigns = [
+        campaign
+        for campaign in data.portfolio.campaigns
+        if row.producer in campaign.repositories and gate in [item.gate for item in campaign.evidence]
+      ]
+      yield f"{portfolio.gate_name(gate)} <span class=\"cell-note\">{[markup.campaign(campaign.id) for campaign in campaigns].join(", ")}</span>" unless campaigns.is_empty()
+    }
+  }
+  if found.is_empty() { markup.unrecorded } else { found.join("<br>") }
+}
+
 ## The retirement ladder for every owned replacement.
 export pure replacements(data: fleet_data.Fleet, rows: List[evidence.Replacement]) -> Result[Str, Error] {
   markup.table(
@@ -163,6 +207,7 @@ export pure replacements(data: fleet_data.Fleet, rows: List[evidence.Replacement
       markup.column("Owned replacement"),
       markup.column("Stage"),
       markup.column("Approved release"),
+      markup.column("Qualified"),
       markup.numeric("Declared canaries"),
       markup.numeric("Adopted by"),
       markup.column("Still on the incumbent"),
@@ -179,6 +224,7 @@ export pure replacements(data: fleet_data.Fleet, rows: List[evidence.Replacement
           } else {
             [f"{ui.escape(release.tool)} <span class=\"cell-note\">{ui.escape(release.version)}</span>" for release in row.releases].join("<br>")
           },
+          gates_passed(data, row),
           f"{row.canaries.len()}",
           adoption(row),
           incumbents(data, row),
@@ -200,10 +246,10 @@ pure remaining(data: fleet_data.Fleet, rows: List[evidence.Language]) -> Result[
   let languages_left = ["python", "shell", "typescript", "javascript"]
   let table = markup.table(
     [markup.column("Repository"), markup.column("Tier")] + [markup.numeric(name) for name in ["Python", "Shell", "TS", "JS"]]
-      + [markup.numeric("Entry points"), markup.numeric("XSH files"), markup.column("Interpreters needed"), markup.column("Build tasks")],
+      + [markup.numeric("Entry points"), markup.numeric("XSH files"), markup.column("Legacy runtimes"), markup.column("Build tasks")],
     [
       markup.Row(
-        cells: [f"{markup.repository(data, row.name)}{if portfolio.upstream(data.portfolio, row.name) { " <span class=\"cell-note\">upstream fork</span>" } else { "" }}", markup.tier_badge(fleet_data.tier(data, row.name)), @[f"{row.orchestration.get(language) ?? 0}" for language in languages_left], f"{row.entries_left}", f"{row.orchestration.get("xsh") ?? 0}", ui.escape(row.interpreters.join(", ")), build(data, row.name)],
+        cells: [f"{markup.repository(data, row.name)}{if portfolio.upstream(data.portfolio, row.name) { " <span class=\"cell-note\">upstream fork</span>" } else { "" }}", markup.tier_badge(fleet_data.tier(data, row.name)), @[f"{row.orchestration.get(language) ?? 0}" for language in languages_left], f"{row.entries_left}", f"{row.orchestration.get("xsh") ?? 0}", if let names = row.legacy_runtimes { ui.escape(names.join(", ")) } else { unmeasured }, build(data, row.name)],
         tiers: [fleet_data.tier(data, row.name)],
         id: "",
         href: if row.name in data.pages { f"repos/{row.name}/index.html" } else { "" },
@@ -267,7 +313,7 @@ export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
       ]),
       ui.panel(
         "Incumbents awaiting retirement",
-        "<p class=\"note panel-note\">A replacement is finished when its incumbent is gone, not when it ships. A declared canary names a qualification workload; it isn't proof that parity or performance gates passed, which the inventories don't record. Only the repositories shown here are counted, and an incumbent installed as a Cargo or PyPI development dependency isn't detected.</p>"
+        "<p class=\"note panel-note\">A replacement is finished when its incumbent is gone, not when it ships. Qualified lists the parity and performance gates that campaign evidence records as passed. A declared canary names a qualification workload; it isn't proof that a gate passed. Only the repositories shown here are counted.</p>"
           + ui.scope(replacements(data, replaced)?),
         meta: f"{closed(replaced)} of {replaced.len()} with no incumbent seen",
         panel_id: "retirement",

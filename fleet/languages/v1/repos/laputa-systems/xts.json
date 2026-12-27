@@ -1,0 +1,92 @@
+{
+ "commit": "296bb3346211fa91a6b28aeca644ea636430ac5c",
+ "compiled": [],
+ "eligible": {
+  "entries": [],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 59,
+    "path": "dev/acquire"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 115,
+    "path": "dev/corpus/climb"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "dev/differential/run"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 9,
+   "vendored": 48
+  },
+  "shell": {
+   "orchestration": 3
+  },
+  "typescript": {
+   "application": 131,
+   "vendored": 50
+  },
+  "xsh": {
+   "application": 103,
+   "vendored": 17
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "dev/differential/run",
+   "role": "orchestration",
+   "surface": "exec"
+  },
+  {
+   "count": 4,
+   "interpreter": "node",
+   "path": "dev/corpus/climb",
+   "role": "orchestration",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/xts",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "tool": 2,
+   "xsh": 3
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 3
+  },
+  "ci_runs": 0,
+  "eligible_files": 3,
+  "executables": 3,
+  "interpreters": [
+   "node"
+  ],
+  "legacy_runtimes": [
+   "node"
+  ],
+  "make_recipes": 0
+ }
+}

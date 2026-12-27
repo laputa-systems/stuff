@@ -1,5 +1,6 @@
 {
- "commit": "076103b01506a34949f0da4da7be9f1d0b47fd26",
+ "commit": "eaa34dec42ff3ca4004c23d233f971fcc1530b31",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -95,12 +96,14 @@
    "count": 3,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/bench.py",
+   "role": "orchestration",
    "surface": "shebang"
   }
  ],
@@ -133,6 +136,9 @@
   "eligible_files": 4,
   "executables": 3,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 6

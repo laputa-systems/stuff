@@ -1,0 +1,141 @@
+{
+ "commit": "54b22fedd4365d1252583a31ffe08c9754834be1",
+ "compiled": [],
+ "eligible": {
+  "entries": [],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 74,
+    "path": "dev/android/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 58,
+    "path": "dev/android/emulator.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 54,
+    "path": "dev/android/play.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 35,
+    "path": "dev/android/setup.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 31,
+    "path": "dev/assets/sound-elevenlabs.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 298,
+    "path": "dev/buildlib-tasks"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 9,
+    "path": "dev/check-rust.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 38,
+    "path": "dev/client/assets.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 20,
+    "path": "dev/client/fetch.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 22,
+    "path": "dev/client/rehearse.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 39,
+    "path": "dev/native/build-capture.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 53,
+    "path": "dev/native/film.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 155,
+    "path": "dev/native/run-headless.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "dev/native/shoot.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 30,
+    "path": "dev/prepare-rust.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 114,
+    "path": "dev/probes/run-miniaudio-musl.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "python": {
+   "application": 5
+  },
+  "shell": {
+   "orchestration": 16
+  },
+  "xsh": {
+   "application": 6
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "joshuarli/gamefab",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 16
+  },
+  "ci_runs": 0,
+  "eligible_files": 16,
+  "executables": 4,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 0
+ }
+}

@@ -9,17 +9,10 @@ This is the single plan for this repository: all current and future work, and th
 `make deps` is now the [fleet dashboard](dependency-dashboard.md). It shows only what a tracked
 record says, so these gaps show as "not recorded" until a record exists:
 
-- **XSH migration has no trend.** `fleet/languages/v1` has one snapshot, and `make deps` doesn't refresh
-  it. Run `fleet/repomod languages snapshot` and commit the result to get a second point.
-- **Compiled XSH is not measured.** No inventory says which programs run natively compiled.
-- **Some incumbents can't be detected.** The upgrade graph matches replacements to packages, tools and actions,
-  not Cargo or PyPI dependencies, so criterion, divan and pytest-xdist read as "not detectable".
-- **Replacement gates are not recorded.** `fleet/upgrades.toml` names canary workloads, not whether parity or
-  performance passed, so the Migration page can't show those stages.
-- **Dependencies between campaigns are not shown.** `requires` blocks a campaign until the other one is
-  completed and accepted. The documented links, such as OpenSSL removal needing the Node crypto campaign, are
-  needed to finish a campaign, not to start it, so recording them would hold back work that is ready. The only
-  blockers shown come from environments.
+- **Few replacement gates are recorded.** Evidence can carry `gate = "parity"` or `"performance"`, but
+  most qualified campaigns don't say which comparison passed. Add it when a qualification states it.
+- **No dependency between campaigns is recorded.** `requires` can say what a prerequisite holds back, but no
+  approved plan or owner decision currently makes one catalogued campaign wait for another.
 - **The Sequence table doesn't record completion.** Its chains are shown as order, never as blockers.
 - **Dependency weight has no history.** It needs registry metadata of the day, which isn't tracked.
 

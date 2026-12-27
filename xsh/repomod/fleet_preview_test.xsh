@@ -137,7 +137,9 @@ test preview_covers_every_campaign_state [fs, process, env, time, error] { |ctx|
   assert rows.get("forge-xsh")?.eras == [2, 5]
   assert rows.get("archive-speed")?.ready and portfolio.tiers(rows.get("archive-speed")?, data.portfolio) == [3]
   assert portfolio.blocked(rows.get("self-hosting")?)
-  assert rows.get("image-formats")?.requires == [portfolio.not_shown]
+  assert [need.campaign for need in rows.get("image-formats")?.requires] == [portfolio.not_shown]
+  assert [reason.reference for reason in rows.get("self-hosting")?.reasons if reason.code == "dependency_blocked"] == ["forge-xsh"]
+  assert [need.campaign for need in rows.get("self-hosting")?.requires] == ["forge-xsh", "usr-runtime"]
   assert portfolio.unobserved_only(rows.get("registry-mirror")?)
   assert portfolio.awaiting_adoption(rows.get("usr-runtime")?)
   assert rows.get("kernel-study")?.disposition == .Proposed

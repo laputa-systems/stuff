@@ -105,7 +105,7 @@ plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequen
 next = "Move the last two hosts"
 eras = [3]
 assignment = "coordinator lane 2"
-evidence = [{ stage = "implemented", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "3333333333333333333333333333333333333333" }, { stage = "qualified", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "4444444444444444444444444444444444444444", detail = "Alpine and macOS." }, { stage = "published", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "5555555555555555555555555555555555555555" }]
+evidence = [{ stage = "implemented", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "3333333333333333333333333333333333333333" }, { stage = "qualified", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "4444444444444444444444444444444444444444", detail = "Alpine and macOS.", gate = "parity" }, { stage = "published", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "5555555555555555555555555555555555555555" }]
 
 [campaigns.self-hosting]
 repositories = ["laputa-systems/laputa"]
@@ -115,7 +115,7 @@ disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
 next = "Wait for the Forge toolchain"
 eras = [4]
-requires = ["forge-xsh"]
+requires = { start = ["forge-xsh"], accepted = ["usr-runtime"] }
 environment = "laputa-vm"
 
 [campaigns.image-formats]
@@ -125,7 +125,7 @@ objective = "Encode AVIF without a C library"
 disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
 next = "Wait for its prerequisite"
-requires = ["moonbase-probe"]
+requires = { start = ["moonbase-probe"] }
 
 [campaigns.archive-speed]
 repositories = ["joshuarli/lz"]

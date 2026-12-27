@@ -23,7 +23,9 @@ export type Language = {
   recipes: Map[Str, Int],
   files_left: Int,
   entries_left: Int,
-  interpreters: List[Str],
+  bootstrap: Int,
+  legacy_runtimes: List[Str]?,
+  native_builds: Int?,
 }
 
 ## A repository's CI aggregates over its own observation window.
@@ -69,6 +71,7 @@ export type Build = {consumer: Str, entrypoints: List[Str], tasks: Bool, python:
 export type Evidence = {
   links: List[Link],
   languages: List[Language],
+  unmeasured: List[Str],
   surfaces: List[Str],
   pipelines: List[Pipeline],
   ci_since: Str,
@@ -216,7 +219,9 @@ pure language(name: Str, row: intent.Object) -> Result[Language, Error] {
       recipes: counts(shapes, "make_recipes")?,
       files_left: intent.field(totals, "eligible_files").require()?,
       entries_left: intent.field(totals, "ci_runs").require(Int)? + intent.field(totals, "make_recipes").require()?,
-      interpreters: intent.field(totals, "interpreters").require()?,
+      bootstrap: roles.get("bootstrap") ?? 0,
+      legacy_runtimes: intent.field(totals, "legacy_runtimes").require()?,
+      native_builds: if let Ok(found) = intent.field(row, "compiled").require(List[Any]) { found.len() } else { null },
     ),
   )
 }
@@ -241,6 +246,17 @@ pure number(row: intent.Object, key: Str) -> Float? {
   if let Ok(found) = value.require(Float) { return found }
   if let Ok(found) = value.require(Int) { return found.float() }
   null
+}
+
+proc unmeasured(root: Path, shown: Set[Str]) -> Result[List[Str], Error] {
+  let index = codec.read("json", root / "fleet/languages/v1/index.json")?.require(intent.Object)?
+  let recorded = intent.object_at(index, "repositories")?
+  let missing: List[Str] = collect {
+    for name in intent.sorted(shown.to_list()) {
+      yield name unless intent.field(intent.object_at(recorded, name)?, "state") is "complete"
+    }
+  }
+  Ok(missing)
 }
 
 ## Read public CI aggregates without the fleet block, which covers every measured repository.
@@ -328,7 +344,7 @@ pure replacements(
         canaries: distinct([row.consumer for row in provided if row.tie == .Qualification]),
         incumbents: [Incumbent(row.consumer, row.products) for row in provided if row.tie == .Unadopted],
         exempt: policy.exempt.get(entry.key) ?? [],
-        detectable: "packages" in recorded or "urls" in recorded or "actions" in recorded,
+        detectable: "packages" in recorded or "urls" in recorded or "actions" in recorded or "manifests" in recorded,
       )
     }
   }
@@ -393,6 +409,7 @@ export proc load(
     Evidence(
       links: related,
       languages: languages(root, shown)?,
+      unmeasured: unmeasured(root, shown)?,
       surfaces: distinct([row.repository for row in surfaces if row.repository in shown]),
       pipelines: pipelines(ci, shown)?,
       ci_since: intent.field(window, "since").require()?,

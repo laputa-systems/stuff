@@ -363,6 +363,7 @@ detail = "F0: tla@0.0.22 controls pass; queue spec and MutationGuard model match
 revision = "558bb669"
 source = "https://github.com/laputa-systems/stuff/blob/main/docs/evidence/tla-ts-qualification.md"
 stage = "qualified"
+gate = "parity"
 
 [policy."laputa-systems/lexopt"]
 standing = "demand-driven"
@@ -1316,7 +1317,7 @@ disposition = "completed"
 outcome = "accepted"
 plan = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md"
 decision = { reason = "All eight lanes reached their core scope and are maintained on demand (owner, 2026-12-25). Two targets were not met and wait for a consumer: xnats carries 6,000 to 10,000 messages a second against 100,000, and xarrow is tested to 1 million records against 10 million. Compressed gRPC messages and saved Automerge documents wait for XSH-697", source = "https://github.com/laputa-systems/big-pile-of-xsh/pull/23" }
-evidence = [{ stage = "accepted", source = "https://github.com/laputa-systems/big-pile-of-xsh/pull/23", revision = "9d69974a68973f92bbd8a744d3b11384a4d37736", detail = "724 native tests on Linux x86_64, Linux arm64 and macOS arm64, and all eight comparisons with the pinned references, on XSH release-93f6b993. Its suite and comparisons run again when its XSH pin moves" }]
+evidence = [{ stage = "accepted", source = "https://github.com/laputa-systems/big-pile-of-xsh/pull/23", revision = "9d69974a68973f92bbd8a744d3b11384a4d37736", detail = "724 native tests on Linux x86_64, Linux arm64 and macOS arm64, and all eight comparisons with the pinned references, on XSH release-93f6b993. Its suite and comparisons run again when its XSH pin moves", gate = "parity" }]
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "9d69974a68973f92bbd8a744d3b11384a4d37736" }] }
 
 [policy."laputa-systems/xts"]

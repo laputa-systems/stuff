@@ -1,5 +1,6 @@
 {
- "commit": "21b2be6de7563911f310ac0cc6a031268a88b08e",
+ "commit": "5c9ad885dfe2893a32328de70322cc46c48ab299",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -123,7 +124,7 @@
     "shape": "script"
    },
    {
-    "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" clippy=\"$CLIPPY\"",
+    "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" rust=\"$RUST\"",
     "kind": "ci-run",
     "line": 137,
     "name": "run",
@@ -189,7 +190,7 @@
    {
     "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" build=\"$BUILD\"",
     "kind": "ci-run",
-    "line": 167,
+    "line": 168,
     "name": "run",
     "path": ".github/workflows/macos.yml",
     "shape": "legacy"
@@ -243,7 +244,7 @@
     "shape": "script"
    },
    {
-    "command": "cargo clippy --workspace --all-targets -- -D warnings",
+    "command": "cargo check --workspace --all-targets",
     "kind": "make-recipe",
     "line": 43,
     "name": "lint",
@@ -383,7 +384,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 273,
+    "lines": 274,
     "path": "scripts/ci/test-changes.sh"
    },
    {
@@ -401,7 +402,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 44,
+    "lines": 45,
     "path": "scripts/fetch-gluon.sh"
    },
    {
@@ -425,7 +426,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 49,
+    "lines": 55,
     "path": "scripts/install-layout.sh"
    },
    {
@@ -503,7 +504,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 183,
+    "lines": 206,
     "path": "scripts/test_perfstat.py"
    },
    {
@@ -524,7 +525,7 @@
    "vendored": 20
   },
   "python": {
-   "application": 17,
+   "application": 22,
    "orchestration": 8,
    "vendored": 1
   },
@@ -539,210 +540,245 @@
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/audit-linux.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/audit.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/build-deps-linux.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/build-deps.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/build-linux.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/build-rust-fontconfig-linux.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/build.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/dev-deps.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/fetch-gluon.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/ffmpeg-manifest.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/install-layout.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/manual-checklist.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/measure-linux.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/measure.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/package-linux.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/package-macos.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/release.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/run.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": "tests/run.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/bench.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/bundle.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/ctrs_engine.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/profile-decode.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/audit-linux.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "scripts/build-ffmpeg-vendored.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/ffmpeg-manifest.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
-   "count": 1,
+   "count": 2,
    "interpreter": "python",
    "path": "scripts/install-layout.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/linux-container.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/manual-checklist.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/measure-linux.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/measure.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "scripts/release-linux.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/release.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": ".github/workflows/macos.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -775,6 +811,10 @@
   "eligible_files": 38,
   "executables": 32,
   "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "python"
   ],

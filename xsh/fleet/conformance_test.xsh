@@ -61,6 +61,43 @@ test campaign_eras_are_bounded_and_distinct [error] {
   }
 }
 
+pure sequenced(requires: Any, evidence: Any) -> intent.Object {
+  let first: intent.Object = {
+    repositories: ["org/repo"],
+    objective: "port",
+    plan: "docs/plan.md",
+    scope: "port",
+    disposition: "proposed",
+  }
+  {campaigns: {first: first, second: first.set("requires", requires).set("evidence", evidence)}}
+}
+
+pure refusal(data: intent.Object) -> Str {
+  if let Err(problem) = intent.validate_intent(data, ["org/repo"]) { problem.message } else { "" }
+}
+
+test prerequisites_name_what_they_hold_back [error] {
+  assert refusal(sequenced({start: ["first"]}, [])) == ""
+  assert refusal(sequenced({accepted: ["first"]}, [])) == ""
+  assert refusal(sequenced({start: ["missing"]}, [])) == "campaigns.second has invalid prerequisite missing"
+  assert refusal(sequenced({qualified: ["second"]}, [])) == "campaigns.second has invalid prerequisite second"
+  assert refusal(sequenced({adopted: []}, [])) == "campaigns.second.requires.adopted must not be empty"
+  assert refusal(sequenced({start: ["first"], accepted: ["first"]}, [])) == "campaigns.second.requires names a campaign twice"
+  let shapes: List[Any] = [["first"], {published: ["first"]}]
+  for requires in shapes { assert refusal(sequenced(requires, [])).starts_with("campaigns.second.requires") }
+  let looped = sequenced({accepted: ["first"]}, [])
+  let campaigns = intent.object_at(looped, "campaigns")?
+  let first = intent.object_at(campaigns, "first")?.set("requires", {start: ["second"]})
+  assert "cycle" in refusal({campaigns: campaigns.set("first", first)})
+}
+
+test evidence_gates_need_a_qualification [error] {
+  let row: intent.Object = {stage: "qualified", source: "docs/plan.md", revision: "abc", gate: "parity"}
+  assert refusal(sequenced({start: ["first"]}, [row])) == ""
+  assert refusal(sequenced({start: ["first"]}, [row.set("stage", "integrated")])) == "campaigns.second.evidence.gate needs qualified or accepted evidence"
+  assert refusal(sequenced({start: ["first"]}, [row.set("gate", "speed")])).starts_with("campaigns.second.evidence.gate")
+}
+
 test plans_changed_tags [error] {
   let data: intent.Object = {version: 4, repos: {org: {repo: ["tool"]}}}
   let revision = intent.intent_revision(data)?

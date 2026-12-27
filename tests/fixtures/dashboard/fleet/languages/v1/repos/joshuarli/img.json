@@ -19,12 +19,16 @@
   },
   "make_recipes": {}
  },
+ "compiled": [],
  "totals": {
   "eligible_files": 13,
   "ci_runs": 4,
   "make_recipes": 0,
   "interpreters": [
    "bash",
+   "node"
+  ],
+  "legacy_runtimes": [
    "node"
   ],
   "executables": 0,

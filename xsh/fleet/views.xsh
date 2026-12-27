@@ -167,6 +167,11 @@ pure campaign(
   let state = intent.field(row, "disposition").require(Str)?
   let environment = intent.field(row, "environment").require(Str?)?
   let environment_blocked = environment != null and ! (intent.field(environments, environment) is true)
+  let waits: List[intent.Prerequisite] = [
+    item
+    for item in intent.prerequisites(row)?
+    if state in ["active", "paused", "proposed"] and ! intent.is_accepted(intent.object_at(all_campaigns, item.campaign)?)
+  ]
   var reasons: List[Reason] = []
   if state == "active" {
     for repo in intent.field(row, "repositories").require(List[Str])? {
@@ -186,13 +191,7 @@ pure campaign(
       }
     }
 
-    let requires = row.get("requires") ?? empty
-    for dependency in intent.sorted(requires.require()?) {
-      let prerequisite = intent.object_at(all_campaigns, dependency)?
-      if ! (intent.field(prerequisite, "disposition") is "completed") or ! (intent.field(prerequisite, "outcome") is "accepted") {
-        reasons = reasons + [reason("dependency_blocked", dependency)]
-      }
-    }
+    reasons = reasons + [reason("dependency_blocked", item.campaign) for item in waits if item.before == .Start]
 
     if environment != null and environment_blocked {
       reasons = reasons + [reason("environment_required", environment)]
@@ -229,6 +228,7 @@ pure campaign(
     row.set("id", name)
       .set("readiness", readiness)
       .set("reasons", reasons)
+      .set("waits", [{campaign: item.campaign, before: intent.point_name(item.before)} for item in waits])
       .set("liveness", if active { "active" } else { "unknown" })
       .set("source_drift", drift)
       .set("overlapping_pull_requests", prs),

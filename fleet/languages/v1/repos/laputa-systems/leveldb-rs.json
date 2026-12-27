@@ -1,5 +1,6 @@
 {
- "commit": "737d4015ddd770f3cef7965afa621f11c48a3ad5",
+ "commit": "059a733d5206ada8ac1fe865221cd2a0ddcb7c40",
+ "compiled": [],
  "eligible": {
   "entries": [],
   "files": []
@@ -19,7 +20,8 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 1
+   "make": 1,
+   "tool": 1
   },
   "make_recipes": {}
  },
@@ -35,6 +37,7 @@
   "eligible_files": 0,
   "executables": 0,
   "interpreters": [],
+  "legacy_runtimes": [],
   "make_recipes": 0
  }
 }

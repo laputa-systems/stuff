@@ -1,5 +1,6 @@
 {
- "commit": "fb4653f7d7bd14cc60cc092cbc60adb0c09dd0e4",
+ "commit": "8eacfbec62e4d9b8cef88d0b4e43ae293e5b7e60",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -352,60 +353,70 @@
    "count": 1,
    "interpreter": "bash",
    "path": "repros/gen-dse-domtree.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/apply-patches.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/build.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/check-purity.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/install-musl-stubs.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/run-optimizer-regressions.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/validate.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/clang-footer-patch.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/clang-help.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/run-optimizer-regressions.sh",
+   "role": "orchestration",
    "surface": "shell"
   }
  ],
@@ -438,6 +449,9 @@
   "eligible_files": 22,
   "executables": 12,
   "interpreters": [
+   "bash"
+  ],
+  "legacy_runtimes": [
    "bash"
   ],
   "make_recipes": 11

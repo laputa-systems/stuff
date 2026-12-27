@@ -23,7 +23,7 @@ type Instance = {
   source_kind: Str,
 }
 
-type Dependency = {target: Str, scope: Str, condition: Str?, path: Str, locator: Str}
+type Dependency = {target: Str, scope: Str, direct: Bool, condition: Str?, path: Str, locator: Str}
 
 type Captured = {
   repo: Str,
@@ -65,6 +65,23 @@ pure words(name: Str) -> List[Str] {
   ])]
 }
 
+pure manifest_key(ecosystem: Str, name: Str) -> Str {
+  if ecosystem == "npm" {
+    name
+  } else if ecosystem == "cargo" {
+    name.trim().lower().replace("_", with: "-")
+  } else {
+    package_key(name.trim())
+  }
+}
+
+# A registry package is matched only by its own ecosystem's rules: the cmake crate isn't CMake.
+pure manifest_rule(row: values.Object, ecosystem: Str, name: Str) -> Result[Bool] {
+  let empty: List[Str] = []
+  let rules = (values.table(row, "manifests")?.get(ecosystem) ?? empty).require(List[Str])?
+  Ok(manifest_key(ecosystem, name) in [manifest_key(ecosystem, rule) for rule in rules])
+}
+
 pure substitute_rules(row: values.Object, name: Str) -> Result[Bool] {
   let wanted = name.trim().lower()
   let empty: List[Str] = []
@@ -87,25 +104,7 @@ pure substitute_rules(row: values.Object, name: Str) -> Result[Bool] {
     return Ok(true) when url == prefix or url.starts_with(prefix + "/")
   }
 
-  for entry in values.table(row, "manifests")? {
-    for rule in entry.value.require(List[Str])? {
-      let key = if entry.key == "npm" {
-        rule
-      } else if entry.key == "cargo" {
-        rule.lower().replace("_", with: "-")
-      } else {
-        package_key(rule)
-      }
-      let match_key = if entry.key == "npm" {
-        name
-      } else if entry.key == "cargo" {
-        wanted.replace("_", with: "-")
-      } else {
-        package_key(wanted)
-      }
-      return Ok(true) when key == match_key
-    }
-  }
+  for entry in values.table(row, "manifests")? { return Ok(true) when manifest_rule(row, entry.key, name) }
 
   let wanted_words = words(wanted)
   let label = words(values.text(row, "label") ?? "")
@@ -356,7 +355,7 @@ pure consumer_node(repo: Str, source: Str, components: List[manifest.Component])
 }
 
 # `known` maps each package name already matched against the substitute rules, in any
-# repository, to its single producer or "".
+# repository, to its single producer or "". Registry packages are keyed by ecosystem too.
 pure observed(
   repo: Captured,
   providers: Providers,
@@ -418,14 +417,20 @@ pure observed(
           path: source,
         }
         upstream = [@upstream, upstream_row]
-      } else if component.ecosystem in ["apk", "system", "github"] {
+      } else if component.ecosystem in ["apk", "system", "github"] or (row.direct and component.ecosystem in ["cargo", "npm", "pypi"]) {
         let name = component.name
-        if ! (name in lookup) {
-          let matches = [entry.key for entry in providers.substitutes if substitute_rules(entry.value, name)?]
-          lookup = lookup.set(name, if matches.len() == 1 { matches[0] } else { "" })
+        let packaged = component.ecosystem in ["cargo", "npm", "pypi"]
+        let key = if packaged { component.ecosystem + "\0" + name } else { name }
+        if ! (key in lookup) {
+          let matches = [
+            entry.key
+            for entry in providers.substitutes
+            if if packaged { manifest_rule(entry.value, component.ecosystem, name)? } else { substitute_rules(entry.value, name)? }
+          ]
+          lookup = lookup.set(key, if matches.len() == 1 { matches[0] } else { "" })
         }
 
-        let producer = lookup.get(name)?
+        let producer = lookup.get(key)?
         if producer != "" and producer != repo.repo {
           let match_row: values.Object = {consumer: repo.repo, name, producer}
           substitutes = substitutes.set(repo.repo + "\0" + name, match_row)
@@ -539,7 +544,7 @@ type InputRow = {path: Str, blob: Str}
 
 type Evidence = {path: Str, locator: Str}
 
-type EdgeRow = {to: Str, scope: Str, condition: Str?, evidence: List[Evidence]}
+type EdgeRow = {to: Str, scope: Str, relation: Str, condition: Str?, evidence: List[Evidence]}
 
 pure instance(row: values.Object) -> Result[Instance] {
   Ok({
@@ -560,6 +565,7 @@ pure dependency(row: values.Object) -> Result[Dependency] {
   Ok({
     target: values.field(row, "to").require()?,
     scope: values.field(row, "scope").require()?,
+    direct: values.field(row, "relation") is "direct",
     condition: values.field(row, "condition").require()?,
     path: if evidence.is_empty() { "" } else { values.field(evidence[0], "path").require()? },
     locator: if evidence.is_empty() { "" } else { values.field(evidence[0], "locator").require()? },
@@ -600,6 +606,7 @@ proc dependencies_of(rows: Any) -> Result[List[Dependency]] {
         {
           target: row.to,
           scope: row.scope,
+          direct: row.relation == "direct",
           condition: row.condition,
           path: if row.evidence.is_empty() { "" } else { row.evidence[0].path },
           locator: if row.evidence.is_empty() { "" } else { row.evidence[0].locator },

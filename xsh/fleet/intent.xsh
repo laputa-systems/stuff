@@ -191,6 +191,61 @@ pure reconciliation(value: Any, where: Str) -> Result[Unit] {
   Ok()
 }
 
+## What a prerequisite holds back: starting a campaign, or its reaching an evidence stage.
+export enum Point { Start, Qualified, Adopted, Accepted }
+
+## A campaign another one waits for, and what it holds back.
+export type Prerequisite = {campaign: Str, before: Point}
+
+const points = [Start, Qualified, Adopted, Accepted]
+
+## The catalog's word for what a prerequisite holds back.
+export pure point_name(point: Point) -> Str {
+  match point {
+    Start => "start"
+    Qualified => "qualified"
+    Adopted => "adopted"
+    Accepted => "accepted"
+  }
+}
+
+## The prerequisites a validated campaign records, earliest point first.
+export pure prerequisites(campaign: Object) -> Result[List[Prerequisite], Error] {
+  let recorded = object_at(campaign, "requires")?
+  let found: List[Prerequisite] = collect {
+    for before in points {
+      continue unless point_name(before) in recorded
+      for name in sorted(field(recorded, point_name(before)).require()?) { yield Prerequisite(campaign: name, before:) }
+    }
+  }
+  Ok(found)
+}
+
+## Whether a campaign no longer holds back the ones that wait for it.
+export pure is_accepted(campaign: Object) -> Bool {
+  field(campaign, "disposition") is "completed" and field(campaign, "outcome") is "accepted"
+}
+
+pure validate_requires(name: Str, data: Object, campaigns: Object, finished: Bool) -> Result[List[Str], Error] {
+  let where = f"campaigns.{name}"
+  let empty: Object = {}
+  let table = record(data.get("requires") ?? empty, f"{where}.requires", [point_name(point) for point in points])?
+  for entry in table {
+    fail f"{where}.requires.{entry.key} must not be empty" when strings(entry.value, f"{where}.requires.{entry.key}")?.is_empty()
+  }
+
+  let needed = [item.campaign for item in prerequisites(data)?]
+  for dependency in needed {
+    fail f"{where} has invalid prerequisite {dependency}" when dependency == name or ! (dependency in campaigns)
+    fail f"{where} is accepted before its prerequisite {dependency}" when finished and ! is_accepted(
+      record(field(campaigns, dependency), f"campaigns.{dependency}")?,
+    )
+  }
+
+  fail f"{where}.requires names a campaign twice" when set.from(needed).to_list().len() != needed.len()
+  Ok(needed)
+}
+
 pure validate_campaign(name: Str, value: Any, repositories: List[Str], campaigns: Object) -> Result[List[Str]] {
   let where = f"campaigns.{name}"
   fail f"invalid campaign ID {name}" unless rx"^[a-z0-9][a-z0-9._-]*$".matches(name)
@@ -270,23 +325,24 @@ pure validate_campaign(name: Str, value: Any, repositories: List[Str], campaigns
     fail f"{where}.eras must be distinct integers from 1 to 6" when eras.is_empty() or ! outside.is_empty() or set.from(eras).to_list().len() != eras.len()
   }
 
+  let requires = validate_requires(name, data, campaigns, outcome == "accepted")?
   let empty: List[Any] = []
-  let requires = strings(data.get("requires") ?? empty, f"{where}.requires")?
-  for dependency in requires {
-    fail f"{where} has invalid prerequisite {dependency}" when dependency == name or ! (dependency in campaigns)
-  }
-
   let raw = data.get("evidence") ?? empty
   guard let evidence = raw.require(List[Any]) else { fail f"{where}.evidence must be an array" }
   var accepted = false
   for item in evidence {
-    let entry = record(item, f"{where}.evidence", ["stage", "source", "revision", "at", "detail"])?
+    let entry = record(item, f"{where}.evidence", ["stage", "source", "revision", "at", "detail", "gate"])?
     let stage = choice(
       field(entry, "stage"),
       ["accepted", "adopted", "implemented", "integrated", "published", "qualified"],
       f"{where}.evidence.stage",
     )?
     accepted = accepted or stage == "accepted"
+    if "gate" in entry {
+      let _ = choice(field(entry, "gate"), ["parity", "performance"], f"{where}.evidence.gate")?
+      fail f"{where}.evidence.gate needs qualified or accepted evidence" unless stage in ["qualified", "accepted"]
+    }
+
     for key in ["source", "revision"] {
       let _ = string(field(entry, key), f"{where}.evidence.{key}")?
     }

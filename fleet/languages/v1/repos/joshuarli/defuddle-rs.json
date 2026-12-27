@@ -1,5 +1,6 @@
 {
- "commit": "6231c08d1b0139893e8f4b9de53fd90a22f066bd",
+ "commit": "9f8b2e4159008dd56c7e809e679d2f8109d331d3",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -59,9 +60,17 @@
     "shape": "legacy"
    },
    {
+    "command": "CARGO_BUILD_WARNINGS=deny cargo check --workspace --exclude defuddle-wasm --all-targets",
+    "kind": "make-recipe",
+    "line": 39,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
     "command": "$MAKEVAR publish cargo $(foreach c,$MAKEVAR,-p $MAKEVAR)",
     "kind": "make-recipe",
-    "line": 42,
+    "line": 43,
     "name": "publish",
     "path": "Makefile",
     "shape": "script"
@@ -69,7 +78,7 @@
    {
     "command": "$MAKEVAR publish cargo $(foreach c,$MAKEVAR,-p $MAKEVAR) --dry-run",
     "kind": "make-recipe",
-    "line": 45,
+    "line": 46,
     "name": "publish-dry-run",
     "path": "Makefile",
     "shape": "script"
@@ -77,7 +86,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 49,
+    "line": 50,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -103,6 +112,9 @@
   "python": {
    "application": 2,
    "orchestration": 1
+  },
+  "typescript": {
+   "application": 1
   }
  },
  "interpreters": [
@@ -110,18 +122,21 @@
    "count": 1,
    "interpreter": "node",
    "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 5,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/bench.py",
+   "role": "orchestration",
    "surface": "shebang"
   }
  ],
@@ -136,8 +151,8 @@
   },
   "make_recipes": {
    "legacy": 3,
-   "script": 6,
-   "tool": 2
+   "script": 7,
+   "tool": 1
   }
  },
  "state": "complete",
@@ -157,6 +172,10 @@
    "node",
    "python"
   ],
-  "make_recipes": 9
+  "legacy_runtimes": [
+   "node",
+   "python"
+  ],
+  "make_recipes": 10
  }
 }

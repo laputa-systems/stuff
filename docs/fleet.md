@@ -172,8 +172,14 @@ An active campaign also needs `next`; a pause needs scope, reason, source
 and resume condition. An active campaign cannot carry an unresolved pause.
 To resume, remove the pause and record a new `decision` with the reason and
 source of the authorization in the same change. Optional campaign fields include priority (1–100),
-public assignment, environment, prerequisite campaign IDs, `eras`, and evidence
-references. `eras` lists the [north star eras](north-star.md#six-eras-of-the-fleet) (1–6) that the
+public assignment, environment, prerequisites (`requires`), `eras`, and evidence
+references. `requires` is a table that says what each prerequisite campaign holds back:
+`{ start = [...], qualified = [...], adopted = [...], accepted = [...] }`. A prerequisite is met when its
+campaign is completed and accepted. Only an unmet `start` prerequisite makes the campaign not ready; the
+others are reported in `waits` while its work goes on. A campaign can't be accepted before any of its
+prerequisites. Record only a relationship that an approved roadmap or an owner decision states.
+Evidence at stage `qualified` or `accepted` may carry `gate = "parity"` or `gate = "performance"` to
+name the comparison with the replaced reference that passed. `eras` lists the [north star eras](north-star.md#six-eras-of-the-fleet) (1–6) that the
 [roadmap framing](roadmap.md#strategic-era-framing) names the work under. It authorizes nothing and
 doesn't affect readiness; leave it out when the roadmap makes no such claim. Closed records require decision provenance; accepted outcomes
 require accepted evidence. Omitted optional fields (not JSON null) are absent.
@@ -1013,8 +1019,9 @@ branch, or the release tag. `fleet changes` is XSH-only and has no Python engine
 failures, conflicting pull requests, forks behind their upstream, or 10 or more commits since the last
 successful release (latest published GitHub Release, or newest version tag when the
 repository has no releases). Passing repositories and passing workflow entries are omitted.
-`--json` still reports every selected repository. A checkout that Git can't describe within 5 seconds
-reads "not observed", with its local counts null in JSON. `status --offline` reads cached CI, upstream,
+`--json` still reports every selected repository. Checkouts are read four at a time. One that Git
+can't describe, or not within 5 seconds, reads "not observed", with its local counts null in JSON, and
+the rest are still reported. `status --offline` reads cached CI, upstream,
 and release data without network calls. `--failed` narrows the report to CI failures, conflicting
 pull requests, and forks behind their upstream. Repositories tagged `exempt-ci` keep their true
 `ci_state` in JSON but do not surface CI failures in the text report or `--failed`; see
@@ -1679,7 +1686,9 @@ or a first-party script, or inline more than one command; recipes that delegate 
 launchers, or that build files without running a script, are not. Interpreter dependencies come from
 command surfaces, shebangs and shell `exec` of an interpreter. `fleet/policy/language-policy.toml`
 holds the override table (`[[exception]]` with repository, path glob, role and reason) and the
-migrated surfaces. A snapshot is not refreshed by `sync`: run it after a sync and commit the result.
+migrated surfaces. A row also lists where a tracked command builds an XSH
+program natively (`cargo dev native PROGRAM.xsh`) as `compiled`, and its totals name the `legacy_runtimes`
+that orchestration and bootstrap files need. `make deps` refreshes and commits the snapshot; `sync` alone does not.
 It does not inventory Dockerfile `RUN` lines, `package.json` scripts or git hooks as entry points.
 
 The `legacy-scripting` rule warns, and fails closed, when a migrated surface (`[[migrated]]`:

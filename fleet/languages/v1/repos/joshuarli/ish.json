@@ -1,43 +1,44 @@
 {
- "commit": "101f366d58d36aa669bb71392a9001b905863f87",
+ "commit": "d67804b894d4ed612354194a84aa7f79cdbec6a8",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
-    "command": "rustup component add clippy",
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 51,
+    "line": 40,
     "name": "run",
-    "path": ".github/workflows/ci.yml",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"Release rejected; tag $RELEASE_TAG already exists; inspect it before proceeding\" >&2 && exit 1",
+    "kind": "ci-run",
+    "line": 63,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .work/release-notices/scripts/release-bundle --fetch",
+    "kind": "ci-run",
+    "line": 130,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .work/release-notices/scripts/release-bundle --fetch",
+    "kind": "ci-run",
+    "line": 139,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
     "shape": "script"
    },
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 38,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
-    "command": "sh .github/workflows/scripts/require-green-ci.sh",
-    "kind": "ci-run",
-    "line": 53,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -e CI  -v \"$GITHUB_WORKSPACE:/is...",
-    "kind": "ci-run",
-    "line": 115,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
-    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
-    "kind": "ci-run",
-    "line": 150,
+    "line": 186,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -45,7 +46,7 @@
    {
     "command": "shopt -s globstar nullglob",
     "kind": "ci-run",
-    "line": 171,
+    "line": 207,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -53,7 +54,7 @@
    {
     "command": "expected_artifacts=$'ish-aarch64-apple-darwin\\nish-aarch64-unknown-linux-musl\\nish-x86_64-unknown-li...",
     "kind": "ci-run",
-    "line": 205,
+    "line": 241,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -61,7 +62,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 247,
+    "line": 288,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -69,7 +70,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 270,
+    "line": 311,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -155,7 +156,7 @@
     "shape": "script"
    },
    {
-    "command": "cargo clippy --workspace --all-targets -- -D warnings",
+    "command": "CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets",
     "kind": "make-recipe",
     "line": 88,
     "name": "lint",
@@ -196,12 +197,6 @@
    }
   ],
   "files": [
-   {
-    "executable": false,
-    "language": "shell",
-    "lines": 11,
-    "path": ".github/workflows/scripts/require-green-ci.sh"
-   },
    {
     "executable": true,
     "language": "shell",
@@ -346,7 +341,7 @@
    "orchestration": 4
   },
   "shell": {
-   "orchestration": 19
+   "orchestration": 18
   }
  },
  "interpreters": [
@@ -354,48 +349,56 @@
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/import-fish-history",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/check-refinement.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/check-semantic-mutations.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/generate_layout_fixture.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "benches/fs/bench-sync.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "benches/fs/bench.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 4,
    "interpreter": "python",
    "path": "crates/epsh/tests/stress/run.sh",
+   "role": "orchestration",
    "surface": "shell"
   }
  ],
@@ -404,9 +407,8 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 1,
    "make": 6,
-   "script": 8,
+   "script": 9,
    "tool": 7
   },
   "make_recipes": {
@@ -423,12 +425,16 @@
  "totals": {
   "by_language": {
    "python": 4,
-   "shell": 19
+   "shell": 18
   },
   "ci_runs": 9,
-  "eligible_files": 23,
+  "eligible_files": 22,
   "executables": 11,
   "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "python"
   ],

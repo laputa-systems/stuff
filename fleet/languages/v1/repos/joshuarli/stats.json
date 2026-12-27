@@ -1,5 +1,6 @@
 {
- "commit": "177c11ffc3856c5c24e74e909493ba7f361ea9f1",
+ "commit": "1f93b38b692352d649d43174a6333fa8e7081fdf",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -43,9 +44,17 @@
     "shape": "script"
    },
    {
-    "command": "node cloudflare/scripts/run-tests.mjs --list --json",
+    "command": "node --test .github/workflows/scripts/outside-watch.test.ts",
     "kind": "ci-run",
     "line": 35,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "node cloudflare/scripts/run-tests.mjs --list --json",
+    "kind": "ci-run",
+    "line": 37,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "legacy"
@@ -235,7 +244,7 @@
     "shape": "script"
    },
    {
-    "command": "TMPDIR='$MAKEVAR/.work/tmp' agent/scripts/build-static.sh",
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' agent/scripts/build-static.sh $MAKEVAR",
     "kind": "make-recipe",
     "line": 65,
     "name": "agent-build",
@@ -251,7 +260,7 @@
     "shape": "script"
    },
    {
-    "command": "test -n '$MAKEVAR' || { echo 'usage: make add-host NAME=<label> [SSH=<user@host>|local]' >&2; exit 2...",
+    "command": "test -n '$MAKEVAR' || { echo 'usage: make add-host NAME=<label> [SSH=<user@host>|local] [PROFILE=<pe...",
     "kind": "make-recipe",
     "line": 71,
     "name": "add-host-check",
@@ -259,7 +268,7 @@
     "shape": "script"
    },
    {
-    "command": "set -eu;  if [ '$MAKEVAR' = local ]; then os=$$MAKEVAR; else  os=$$(ssh $$MAKEVAR -- '$MAKEVAR' unam...",
+    "command": "set -eu;  if [ '$MAKEVAR' = local ]; then system=$$MAKEVAR; else  system=$$(ssh $$MAKEVAR -- '$MAKEV...",
     "kind": "make-recipe",
     "line": 74,
     "name": "add-host",
@@ -325,7 +334,7 @@
    {
     "command": "test -n '$MAKEVAR' || { echo 'VERSION is the stats Worker version ID' >&2; exit 1; }",
     "kind": "make-recipe",
-    "line": 128,
+    "line": 131,
     "name": "observe-sourcemap",
     "path": "Makefile",
     "shape": "script"
@@ -333,7 +342,7 @@
    {
     "command": "test -z \"$$MAKEVAR\" || { echo 'PNG files must not be tracked; use webp' >&2; git ls-files '*.png' >&...",
     "kind": "make-recipe",
-    "line": 132,
+    "line": 135,
     "name": "worker-test",
     "path": "Makefile",
     "shape": "script"
@@ -341,7 +350,7 @@
    {
     "command": "make --no-print-directory stats-deploy-check",
     "kind": "make-recipe",
-    "line": 136,
+    "line": 139,
     "name": "deploy",
     "path": "Makefile",
     "shape": "script"
@@ -349,7 +358,7 @@
    {
     "command": "set -eu;  hosts=\"$$MAKEVAR\";  test -n \"$$hosts\" || { echo 'no hosts in deploy/hosts.json' >&2; exit ...",
     "kind": "make-recipe",
-    "line": 148,
+    "line": 151,
     "name": "push-hosts",
     "path": "Makefile",
     "shape": "script"
@@ -357,7 +366,7 @@
    {
     "command": "deploy/deploy-host.sh '$*'",
     "kind": "make-recipe",
-    "line": 154,
+    "line": 157,
     "name": "deploy-host-%",
     "path": "Makefile",
     "shape": "legacy"
@@ -365,7 +374,7 @@
    {
     "command": "deploy/deploy-host.sh '$*' --rollback",
     "kind": "make-recipe",
-    "line": 157,
+    "line": 160,
     "name": "rollback-host-%",
     "path": "Makefile",
     "shape": "legacy"
@@ -373,7 +382,7 @@
    {
     "command": "deploy/observer/deploy.sh",
     "kind": "make-recipe",
-    "line": 161,
+    "line": 164,
     "name": "observer-deploy",
     "path": "Makefile",
     "shape": "legacy"
@@ -381,7 +390,7 @@
    {
     "command": "deploy/native/recovery-deploy.sh",
     "kind": "make-recipe",
-    "line": 164,
+    "line": 167,
     "name": "recovery-deploy",
     "path": "Makefile",
     "shape": "legacy"
@@ -389,7 +398,7 @@
    {
     "command": "TMPDIR='$MAKEVAR/.work/tmp' bench/ingest.sh",
     "kind": "make-recipe",
-    "line": 167,
+    "line": 170,
     "name": "ingest-bench",
     "path": "Makefile",
     "shape": "legacy"
@@ -397,7 +406,7 @@
    {
     "command": "cd cloudflare && pnpm -s build >&2 && pnpm -s run build:observe >&2 && TMPDIR='$MAKEVAR/.work/tmp' n...",
     "kind": "make-recipe",
-    "line": 170,
+    "line": 173,
     "name": "bench-local",
     "path": "Makefile",
     "shape": "script"
@@ -405,7 +414,7 @@
    {
     "command": "STATS_URL='$MAKEVAR' deploy/deployed-smoke.sh",
     "kind": "make-recipe",
-    "line": 173,
+    "line": 176,
     "name": "smoke-deployed",
     "path": "Makefile",
     "shape": "legacy"
@@ -413,7 +422,7 @@
    {
     "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' node scripts/local-stack.mjs run -- ../deploy/deployed-...",
     "kind": "make-recipe",
-    "line": 176,
+    "line": 179,
     "name": "smoke-local",
     "path": "Makefile",
     "shape": "script"
@@ -421,7 +430,7 @@
    {
     "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' node scripts/dev.ts --reset",
     "kind": "make-recipe",
-    "line": 179,
+    "line": 182,
     "name": "reset-local",
     "path": "Makefile",
     "shape": "script"
@@ -429,7 +438,7 @@
    {
     "command": "test -n '$MAKEVAR' || { echo 'usage: make profile-local PRODUCER=<built output dir> [SERVICE=<name>]...",
     "kind": "make-recipe",
-    "line": 182,
+    "line": 185,
     "name": "profile-local",
     "path": "Makefile",
     "shape": "script"
@@ -437,7 +446,7 @@
    {
     "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' node scripts/run-tests.mjs --suite profile",
     "kind": "make-recipe",
-    "line": 186,
+    "line": 189,
     "name": "profile-test",
     "path": "Makefile",
     "shape": "script"
@@ -445,7 +454,7 @@
    {
     "command": "set -eu;  shim='$MAKEVAR/.work/tmp/cf-shim';  rm -rf \"$$shim\"; mkdir -p \"$$shim\";  printf '#!/bin/sh...",
     "kind": "make-recipe",
-    "line": 189,
+    "line": 192,
     "name": "integration-local",
     "path": "Makefile",
     "shape": "script"
@@ -453,7 +462,7 @@
    {
     "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' ../scripts/offline-run.sh node --experimental-strip-typ...",
     "kind": "make-recipe",
-    "line": 203,
+    "line": 206,
     "name": "integration-producer",
     "path": "Makefile",
     "shape": "script"
@@ -461,7 +470,7 @@
    {
     "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' pnpm run test:agent-e2e",
     "kind": "make-recipe",
-    "line": 206,
+    "line": 209,
     "name": "agent-e2e",
     "path": "Makefile",
     "shape": "script"
@@ -469,7 +478,7 @@
    {
     "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' pnpm run test:node-e2e",
     "kind": "make-recipe",
-    "line": 209,
+    "line": 212,
     "name": "node-e2e",
     "path": "Makefile",
     "shape": "script"
@@ -477,7 +486,7 @@
    {
     "command": "scripts/build-statsctl.sh",
     "kind": "make-recipe",
-    "line": 214,
+    "line": 217,
     "name": "build-statsctl",
     "path": "Makefile",
     "shape": "script"
@@ -485,7 +494,7 @@
    {
     "command": "mkdir -p '$MAKEVAR/.work/tmp/producer-pack'",
     "kind": "make-recipe",
-    "line": 218,
+    "line": 221,
     "name": "publish-producer",
     "path": "Makefile",
     "shape": "script"
@@ -493,7 +502,7 @@
    {
     "command": "set -eu;  mkdir -p dist;  case \"$$MAKEVAR\" in  Darwin) agent/scripts/build-release.sh ;;  Linux) age...",
     "kind": "make-recipe",
-    "line": 226,
+    "line": 229,
     "name": "release-artifacts",
     "path": "Makefile",
     "shape": "script"
@@ -501,7 +510,7 @@
    {
     "command": "TMPDIR='$MAKEVAR/.work/tmp' node bench/run.mjs $MAKEVAR",
     "kind": "make-recipe",
-    "line": 253,
+    "line": 256,
     "name": "bench",
     "path": "Makefile",
     "shape": "legacy"
@@ -509,7 +518,7 @@
    {
     "command": "TMPDIR='$MAKEVAR/.work/tmp' node bench/run.mjs --check $MAKEVAR",
     "kind": "make-recipe",
-    "line": 255,
+    "line": 258,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -517,7 +526,7 @@
    {
     "command": "node bench/run.mjs --list",
     "kind": "make-recipe",
-    "line": 257,
+    "line": 260,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "legacy"
@@ -525,13 +534,25 @@
    {
     "command": "if test -L ./agent; then printf '%s\\n' 'make clean: ./agent must be a local directory' >&2; exit 1; ...",
     "kind": "make-recipe",
-    "line": 261,
+    "line": 264,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
    }
   ],
   "files": [
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 82,
+    "path": ".github/workflows/scripts/outside-watch.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 81,
+    "path": ".github/workflows/scripts/outside-watch.ts"
+   },
    {
     "executable": true,
     "language": "shell",
@@ -559,7 +580,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 82,
+    "lines": 88,
     "path": "agent/scripts/build-static.sh"
    },
    {
@@ -745,6 +766,12 @@
    {
     "executable": false,
     "language": "typescript",
+    "lines": 5,
+    "path": "cloudflare/scripts/dashboard-build.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
     "lines": 54,
     "path": "cloudflare/scripts/dev-doctor.ts"
    },
@@ -757,7 +784,7 @@
    {
     "executable": false,
     "language": "typescript",
-    "lines": 159,
+    "lines": 160,
     "path": "cloudflare/scripts/ensure-build.ts"
    },
    {
@@ -775,7 +802,7 @@
    {
     "executable": false,
     "language": "javascript",
-    "lines": 373,
+    "lines": 379,
     "path": "cloudflare/scripts/preview.mjs"
    },
    {
@@ -835,7 +862,7 @@
    {
     "executable": false,
     "language": "typescript",
-    "lines": 53,
+    "lines": 55,
     "path": "cloudflare/scripts/test-suites.ts"
    },
    {
@@ -913,13 +940,13 @@
    {
     "executable": false,
     "language": "typescript",
-    "lines": 114,
+    "lines": 115,
     "path": "cloudflare/test/scripts/harness.ts"
    },
    {
     "executable": false,
     "language": "typescript",
-    "lines": 185,
+    "lines": 201,
     "path": "cloudflare/test/scripts/iac-deploy.test.ts"
    },
    {
@@ -927,6 +954,12 @@
     "language": "typescript",
     "lines": 40,
     "path": "cloudflare/test/scripts/installer.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 39,
+    "path": "cloudflare/test/scripts/native-assets.test.ts"
    },
    {
     "executable": false,
@@ -955,7 +988,7 @@
    {
     "executable": false,
     "language": "typescript",
-    "lines": 40,
+    "lines": 110,
     "path": "cloudflare/test/scripts/provision.test.ts"
    },
    {
@@ -979,19 +1012,19 @@
    {
     "executable": false,
     "language": "typescript",
-    "lines": 46,
+    "lines": 48,
     "path": "cloudflare/test/scripts/signals.test.ts"
    },
    {
     "executable": false,
     "language": "typescript",
-    "lines": 50,
+    "lines": 62,
     "path": "cloudflare/test/scripts/test-selection.test.ts"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 443,
+    "lines": 468,
     "path": "deploy/add-host.sh"
    },
    {
@@ -1027,14 +1060,20 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 43,
+    "lines": 137,
     "path": "deploy/native/deploy.sh"
    },
    {
     "executable": false,
     "language": "typescript",
-    "lines": 71,
+    "lines": 190,
     "path": "deploy/native/deploy.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 53,
+    "path": "deploy/native/drop-frame-digests.mjs"
    },
    {
     "executable": false,
@@ -1047,6 +1086,12 @@
     "language": "shell",
     "lines": 35,
     "path": "deploy/native/recovery-deploy.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 280,
+    "path": "deploy/native/rollback.test.mts"
    },
    {
     "executable": true,
@@ -1075,19 +1120,19 @@
    {
     "executable": false,
     "language": "javascript",
-    "lines": 335,
+    "lines": 433,
     "path": "deploy/observer/observer.mjs"
    },
    {
     "executable": false,
     "language": "typescript",
-    "lines": 449,
+    "lines": 604,
     "path": "deploy/observer/observer.test.mts"
    },
    {
     "executable": false,
     "language": "javascript",
-    "lines": 141,
+    "lines": 155,
     "path": "deploy/observer/runners.mjs"
    },
    {
@@ -1135,8 +1180,14 @@
    {
     "executable": false,
     "language": "typescript",
-    "lines": 49,
+    "lines": 78,
     "path": "deploy/orange/canary/fault-proxy.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 232,
+    "path": "deploy/orange/canary/fault-proxy.test.mts"
    },
    {
     "executable": false,
@@ -1153,7 +1204,7 @@
    {
     "executable": false,
     "language": "typescript",
-    "lines": 27,
+    "lines": 40,
     "path": "deploy/orange/canary/stack.mts"
    },
    {
@@ -1427,7 +1478,7 @@
   "javascript": {
    "application": 46,
    "config": 2,
-   "orchestration": 36
+   "orchestration": 37
   },
   "make": {
    "orchestration": 1
@@ -1439,10 +1490,13 @@
    "orchestration": 38
   },
   "typescript": {
-   "application": 504,
-   "config": 7,
-   "orchestration": 74,
+   "application": 563,
+   "config": 8,
+   "orchestration": 80,
    "vendored": 1
+  },
+  "xsh": {
+   "application": 5
   }
  },
  "interpreters": [
@@ -1450,186 +1504,210 @@
    "count": 1,
    "interpreter": "node",
    "path": "deploy/observer/deploy.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "deploy/orange/deploy.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 23,
    "interpreter": "node",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/api.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/bench-application-summary.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/bench-bundle.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/bench-history.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/bench-native-replay.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/bench-native-server.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/bench-platform-runtime.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/bench-ui.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/build-infra-collector.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/build-platform-bridge.mjs",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 3,
    "interpreter": "node",
    "path": "bench/ingest.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "cloudflare/scripts/capture-host.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 8,
    "interpreter": "node",
    "path": "cloudflare/scripts/capture-project.sh",
-   "surface": "shell"
-  },
-  {
-   "count": 1,
-   "interpreter": "node",
-   "path": "deploy/native/deploy.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "deploy/orange/build-context.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "deploy/orange/recovery/apply-engine-config.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "deploy/orange/recovery/capture-standby.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "node",
    "path": "deploy/orange/recovery/engine-pressure-drill.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": "deploy/orange/recovery/guest/recreate.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": ".github/workflows/cloudflare-compat.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
-   "count": 1,
+   "count": 2,
    "interpreter": "node",
    "path": ".github/workflows/lint.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "bench/standby-soak-start.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "deploy/orange/recovery/apply-engine-config.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "deploy/orange/recovery/capture-engine.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "deploy/orange/recovery/engine-config.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 4,
    "interpreter": "python",
    "path": "deploy/orange/recovery/engine-pressure-drill.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 11,
    "interpreter": "python",
    "path": "deploy/orange/recovery/guest/provision.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 6,
    "interpreter": "python",
    "path": "deploy/orange/recovery/guest/recreate.sh",
+   "role": "orchestration",
    "surface": "shell"
   }
  ],
@@ -1638,7 +1716,7 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 2,
+   "legacy": 3,
    "make": 3,
    "script": 14,
    "tool": 11
@@ -1647,7 +1725,7 @@
    "legacy": 17,
    "make": 1,
    "script": 33,
-   "tool": 4
+   "tool": 5
   }
  },
  "state": "complete",
@@ -1660,14 +1738,18 @@
  ],
  "totals": {
   "by_language": {
-   "javascript": 36,
+   "javascript": 37,
    "shell": 38,
-   "typescript": 74
+   "typescript": 80
   },
-  "ci_runs": 16,
-  "eligible_files": 148,
+  "ci_runs": 17,
+  "eligible_files": 155,
   "executables": 34,
   "interpreters": [
+   "node",
+   "python"
+  ],
+  "legacy_runtimes": [
    "node",
    "python"
   ],

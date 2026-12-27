@@ -1,0 +1,855 @@
+{
+ "commit": "7f960c408fc245e821ce6d6ee704e611dfdfaf19",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "python3 lab/neutrino.py $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "neutrino-setup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B xinfer/gate.py $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 17,
+    "name": "xinfer-status",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B xinfer/test_gate.py",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "xinfer-preflight",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh xinfer/native/build.sh $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "xinfer-native-setup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh xinfer/native/check.sh",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "xinfer-native-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh xinfer/native/stage1.sh cpu",
+    "kind": "make-recipe",
+    "line": 46,
+    "name": "xinfer-native-stage1-cpu",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh xinfer/native/stage1.sh gpu",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "xinfer-native-stage1-metal",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh xinfer/native/stage2.sh cpu",
+    "kind": "make-recipe",
+    "line": 52,
+    "name": "xinfer-native-stage2-cpu",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh xinfer/native/stage2.sh gpu",
+    "kind": "make-recipe",
+    "line": 56,
+    "name": "xinfer-native-stage2-metal",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh xinfer/native/stage3.sh cpu",
+    "kind": "make-recipe",
+    "line": 60,
+    "name": "xinfer-native-stage3-cpu",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh xinfer/native/stage3.sh gpu",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "xinfer-native-stage3-metal",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh xinfer/native/stage4.sh cpu",
+    "kind": "make-recipe",
+    "line": 66,
+    "name": "xinfer-native-stage4-cpu",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh xinfer/native/stage4.sh gpu",
+    "kind": "make-recipe",
+    "line": 69,
+    "name": "xinfer-native-stage4-metal",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh xinfer/native/stage5.sh cpu",
+    "kind": "make-recipe",
+    "line": 72,
+    "name": "xinfer-native-stage5-cpu",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh xinfer/native/stage5.sh gpu",
+    "kind": "make-recipe",
+    "line": 75,
+    "name": "xinfer-native-stage5-metal",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run ruff check",
+    "kind": "make-recipe",
+    "line": 6,
+    "name": "check",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run ruff check",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "lint",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "command -v vault >/dev/null || { echo \"preflight: vault is not installed\" >&2; exit 1; }",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "preflight",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "vault UV_PUBLISH_USERNAME=__token__ UV_PUBLISH_PASSWORD -- uv publish",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "publish",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/coverage;  dir=$$MAKEVAR || exit 1;  printf '[run]\\nbranch = True\\nparallel = True\\nc...",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "coverage",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run python scripts/mutants_scheduling.py",
+    "kind": "make-recipe",
+    "line": 56,
+    "name": "mutants-scheduling",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run python benchmarks/bench.py run $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 60,
+    "name": "bench",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run python benchmarks/bench.py check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "bench-check",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run python benchmarks/bench.py list $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 66,
+    "name": "bench-list",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "for artifact in ./dist ./.pytest_cache ./.ruff_cache; do  if test -L \"$$artifact\" || { test -e \"$$ar...",
+    "kind": "make-recipe",
+    "line": 70,
+    "name": "clean",
+    "path": "lab/tasks/base/pytest-parallel/Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 145,
+    "path": "bin/build-omlx"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "bin/fx"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": "bin/fx-neutrino"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 121,
+    "path": "bin/serve"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 13,
+    "path": "bin/status"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "bin/stop"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "lab/bin/fx-mechanic"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "lab/bin/fx-scout"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "lab/bin/lab"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "lab/guest/agent"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 22,
+    "path": "lab/guest/forward"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "lab/guest/hands"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 44,
+    "path": "lab/guest/init"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": "lab/tasks/base/pytest-parallel/.github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 78,
+    "path": "lab/tasks/base/pytest-parallel/benchmarks/bench.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 104,
+    "path": "lab/tasks/base/pytest-parallel/benchmarks/run_benchmarks.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 39,
+    "path": "lab/tasks/base/pytest-parallel/benchmarks/test_bench.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 102,
+    "path": "lab/tasks/base/pytest-parallel/scripts/mutants_scheduling.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 92,
+    "path": "lab/tasks/base/pytest-parallel/scripts/preflight_pypi.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1,
+    "path": "lab/tasks/base/pytest-parallel/src/pytest_parallel/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 16,
+    "path": "lab/tasks/base/pytest-parallel/src/pytest_parallel/api.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1546,
+    "path": "lab/tasks/base/pytest-parallel/src/pytest_parallel/coordinator.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 238,
+    "path": "lab/tasks/base/pytest-parallel/src/pytest_parallel/network.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 310,
+    "path": "lab/tasks/base/pytest-parallel/src/pytest_parallel/plugin.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 223,
+    "path": "lab/tasks/base/pytest-parallel/src/pytest_parallel/scheduling.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 302,
+    "path": "lab/tasks/base/pytest-parallel/src/pytest_parallel/worker.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 315,
+    "path": "lab/tasks/base/pytest-parallel/tests/test_backlog.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 544,
+    "path": "lab/tasks/base/pytest-parallel/tests/test_campaign.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 102,
+    "path": "lab/tasks/base/pytest-parallel/tests/test_coverage.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 311,
+    "path": "lab/tasks/base/pytest-parallel/tests/test_differential_stress.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 395,
+    "path": "lab/tasks/base/pytest-parallel/tests/test_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 166,
+    "path": "lab/tasks/base/pytest-parallel/tests/test_options.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1111,
+    "path": "lab/tasks/base/pytest-parallel/tests/test_p0_correctness.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 486,
+    "path": "lab/tasks/base/pytest-parallel/tests/test_partition.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 15,
+    "path": "lab/tasks/base/pytest-parallel/tests/test_worker.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 134,
+    "path": "setup.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 102,
+    "path": "xinfer/native/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "xinfer/native/ceiling_test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 66,
+    "path": "xinfer/native/check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "xinfer/native/glimmer_bf16_test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 39,
+    "path": "xinfer/native/glimmer_protocol_test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "xinfer/native/glimmer_template_test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 47,
+    "path": "xinfer/native/glimmer_tokenizer_test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 47,
+    "path": "xinfer/native/http_transport_test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "xinfer/native/memory_guard_test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 90,
+    "path": "xinfer/native/real_fx.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 44,
+    "path": "xinfer/native/real_manual.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 36,
+    "path": "xinfer/native/real_short.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 41,
+    "path": "xinfer/native/real_short_extra.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 52,
+    "path": "xinfer/native/real_speed.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "xinfer/native/rss_guard.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "xinfer/native/stage1.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "xinfer/native/stage2.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 47,
+    "path": "xinfer/native/stage2_sealed.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 48,
+    "path": "xinfer/native/stage3.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 54,
+    "path": "xinfer/native/stage4.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 56,
+    "path": "xinfer/native/stage5.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "xinfer/native/tensor_sdpa_test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "xld-perf/link_args.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 80,
+    "path": "xld-perf/p0/measure-final.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 83,
+    "path": "xld-perf/p0/measure.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "xld-perf/p0/probe.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 13,
+    "path": "xld-perf/p0/tests.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 80,
+    "path": "xld-perf/p0b/measure.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 78,
+    "path": "xld-perf/p1/dense-prototype/results/raw-aarch64-fixture/measure.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "xld-perf/probes/batch-b.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 38,
+    "path": "xld-perf/probes/batch-d.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 10,
+    "path": "xld-perf/probes/batch-e.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 10,
+    "path": "xld-perf/probes/batch-f.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 30,
+    "path": "xld-perf/probes/batch-g.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 13,
+    "path": "xld-perf/probes/batch-h.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 28,
+    "path": "xld-perf/probes/batch-x86-fixture.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "xld-perf/probes/batch-x86-inst.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 2
+  },
+  "python": {
+   "application": 95,
+   "orchestration": 21
+  },
+  "shell": {
+   "application": 6,
+   "bootstrap": 1,
+   "orchestration": 52
+  },
+  "xsh": {
+   "application": 102,
+   "orchestration": 5
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "lab/bin/fx-mechanic",
+   "role": "orchestration",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "lab/bin/fx-scout",
+   "role": "orchestration",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "lab/bin/lab",
+   "role": "orchestration",
+   "surface": "exec"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "Makefile",
+   "role": "orchestration",
+   "surface": "makefile"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "bin/build-omlx",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bin/fx-neutrino",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bin/serve",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "bin/status",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "lab/guest/agent",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "xinfer/native/glimmer_protocol_test.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "xinfer/native/glimmer_tokenizer_test.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "xinfer/native/http_transport_test.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "xinfer/native/real_fx.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "xinfer/native/real_manual.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "xinfer/native/real_short.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "xinfer/native/real_short_extra.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "xinfer/native/stage1.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "xinfer/native/stage2.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "xinfer/native/stage2_sealed.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "xinfer/native/stage3.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "xinfer/native/stage4.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "xinfer/native/stage5.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/lab",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "legacy": 16,
+   "script": 9,
+   "tool": 7
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "config",
+  "shell"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 21,
+   "shell": 52
+  },
+  "ci_runs": 0,
+  "eligible_files": 73,
+  "executables": 32,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
+  "make_recipes": 25
+ }
+}
