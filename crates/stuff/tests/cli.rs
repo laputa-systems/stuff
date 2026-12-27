@@ -260,3 +260,48 @@ fn built_help_is_complete_offline_and_examples_parse() {
     assert_eq!(count, commands.len());
     assert!(examples.lines().any(|line| line.trim() == "stuff preflight publish-cargo --json"));
 }
+
+/// More output than a pipe holds, so the command always meets the closed end.
+fn write_long_catalog(dir: &Path) {
+    let packages: Vec<String> =
+        (0..3000).map(|index| package(&format!("package-{index:04}"), "1.0.0", &[("1.0.0", false)])).collect();
+    write_catalog(dir, "g1", &packages.join(","));
+}
+
+#[test]
+fn a_reader_that_stops_early_is_no_failure() {
+    let work = tempfile::tempdir().unwrap();
+    write_long_catalog(work.path());
+    let dir = work.path().to_str().unwrap();
+    for args in [&["ls", "--npm-dir", dir][..], &["ls", "--npm-dir", dir, "--json"], &["search", "package", "--npm-dir", dir]] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_stuff"))
+            .args(args)
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut first = [0; 8];
+        child.stdout.take().unwrap().read_exact(&mut first).unwrap();
+        let output = child.wait_with_output().unwrap();
+        assert_eq!(String::from_utf8(output.stderr).unwrap(), "", "stuff {args:?}");
+        assert_eq!(output.status.code(), Some(0), "stuff {args:?}");
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn output_that_cannot_be_written_is_an_error() {
+    let work = tempfile::tempdir().unwrap();
+    write_long_catalog(work.path());
+    let full = std::fs::OpenOptions::new().write(true).open("/dev/full").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_stuff"))
+        .args(["ls", "--npm-dir", work.path().to_str().unwrap()])
+        .stdout(full)
+        .output()
+        .unwrap();
+    assert_eq!(
+        String::from_utf8(output.stderr).unwrap(),
+        "stuff: could not write the output: No space left on device (os error 28)\n"
+    );
+    assert_eq!(output.status.code(), Some(1));
+}
