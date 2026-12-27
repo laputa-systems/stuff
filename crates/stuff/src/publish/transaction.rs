@@ -620,6 +620,15 @@ pub fn write_record(state_dir: &Path, generation: &str) -> Result<(), PublishErr
 
 pub(crate) fn acquire_lock(state_dir: &Path, wait: Duration) -> Result<FileLock, PublishError> {
     let lock_path = state_dir.join(LOCK_FILE);
+    match FileLock::try_acquire(&lock_path) {
+        Ok(Some(lock)) => return Ok(lock),
+        Ok(None) if !wait.is_zero() => eprintln!(
+            "stuff: another publish on this machine holds {}; waiting up to {} minutes",
+            lock_path.display(),
+            wait.as_secs().div_ceil(60)
+        ),
+        Ok(None) | Err(_) => {}
+    }
     FileLock::acquire(&lock_path, wait).map_err(|error| match error {
         LockError::TimedOut => PublishError::Conflict(format!(
             "another publish holds {}",
