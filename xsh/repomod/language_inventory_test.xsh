@@ -60,8 +60,21 @@ test committed_tree_row_reports_remaining_work [fs, process, env, error] { |ctx|
   assert intent.field(totals, "ci_runs") == 1
   assert intent.field(totals, "make_recipes") == 1
   assert intent.field(totals, "interpreters") == ["python"]
+  assert intent.field(totals, "legacy_runtimes") == ["python"]
   let files = intent.field(intent.object_at(row, "eligible")?, "files").require(List[Listed])?
   assert [item.path for item in files] == ["scripts/build.py", "scripts/helper.sh"]
+}
+
+test native_builds_are_found_where_a_command_runs_them [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "demo"
+  root.mkdir()
+  commit_fixture(root)
+  assert language_inventory.native_builds(root, git_commit(root)?)?.is_empty()
+  (root / "scripts/native.sh").write("#!/bin/sh\n# cargo dev native old.xsh\ncargo dev native tool.xsh\n")
+  (root / "README.md").write("Run cargo dev native tool.xsh to try it.\n")
+  run git -C $root add .
+  run git -C $root -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm native
+  assert language_inventory.native_builds(root, git_commit(root)?)? == [language_inventory.NativeBuild("scripts/native.sh", 3)]
 }
 
 test unjudged_files_are_listed_in_the_row [error] {
@@ -100,6 +113,7 @@ test snapshot_writes_a_fixed_point_and_keeps_filtered_rows [fs, process, env, er
       make_recipes: 0,
       by_language: {},
       interpreters: [],
+      legacy_runtimes: [],
     )).eligible_files == 2
     let second = language_inventory.snapshot(data, repositories, no_policy(), output, false, 1)?
     assert second.written.is_empty()
@@ -121,6 +135,7 @@ test summary_orders_by_remaining_work_and_totals_the_fleet [error] {
     make_recipes: 1,
     by_language: {python: 2, shell: 3},
     interpreters: ["bash", "python"],
+    legacy_runtimes: ["python"],
   )
   let quiet = language_inventory.Totals(
     eligible_files: 0,
@@ -129,6 +144,7 @@ test summary_orders_by_remaining_work_and_totals_the_fleet [error] {
     make_recipes: 0,
     by_language: {},
     interpreters: [],
+    legacy_runtimes: [],
   )
   let rows: List[language_inventory.Row] = [
     {repository: "acme/quiet", state: .Complete, totals: quiet},

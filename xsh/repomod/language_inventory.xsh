@@ -27,6 +27,7 @@ export type Totals = {
   make_recipes: Int,
   by_language: Map[Str, Int],
   interpreters: List[Str],
+  legacy_runtimes: List[Str],
 }
 
 # The part of a stored dataset row the summary reads.
@@ -35,14 +36,19 @@ type Stored = {repository: Str, state: Str, totals: Totals?}
 ## A stored dataset row: a repository, how its inspection ended, and its remaining work if it completed.
 export type Row = {repository: Str, state: loc.State, totals: Totals?}
 
-# An interpreter a file or command surface depends on. The surface is a command surface kind, "shebang"
-# or "exec".
-type Dependency = {interpreter: Str, surface: Str, path: Str, count: Int}
+# An interpreter a file or command surface depends on, and the role of that file. The surface is a
+# command surface kind, "shebang" or "exec".
+type Dependency = {interpreter: Str, surface: Str, path: Str, count: Int, role: Str}
+
+## Where a committed file builds an XSH program into a native executable.
+export type NativeBuild = {path: Str, line: Int}
 
 # One repository's described row and whether every file the inventory needed could be judged.
 type Checked = {row: intent.Object, complete: Bool}
 
 const max_text_bytes = 1048576
+const native_build = "cargo dev native +[^ ]+\\.xsh|\"dev\", +\"native\""
+const native_build_files = ["*.xsh", "*.sh", "*.yml", "*.yaml", "Makefile", "*.mk", ":!*_test.xsh"]
 const all_states: List[loc.State] = [.Complete, .Incomplete, .Failed, .Unavailable]
 
 pure outcome(name: Str, state: loc.State, commit: Str?, row: intent.Object?, error: Str?) -> Inspected {
@@ -75,6 +81,7 @@ pure shape_counts(entries: List[class.Entry], kind: class.Kind) -> Map[Str, Int]
 }
 
 pure interpreter_rows(found: class.Inspection, sites: List[command_scan.CallSite]) -> List[Dependency] {
+  let roles = {[row.path]: class.role_name(row.role) for row in found.files}
   var counts: Map[Str, Int] = {}
   for site in sites {
     if let interpreter = class.interpreter_of(site.name) {
@@ -90,7 +97,7 @@ pure interpreter_rows(found: class.Inspection, sites: List[command_scan.CallSite
   let rows: List[Dependency] = collect {
     for key in keys {
       let fields = key.split("\0")
-      yield Dependency(interpreter: fields[0], surface: fields[1], path: fields[2], count: counts.get(key) ?? 0)
+      yield Dependency(interpreter: fields[0], surface: fields[1], path: fields[2], count: counts.get(key) ?? 0, role: roles.get(fields[2]) ?? class.role_name(.Orchestration))
     }
   }
   rows
@@ -101,6 +108,7 @@ export pure describe(
   repository: Repository,
   found: class.Inspection,
   sites: List[command_scan.CallSite],
+  compiled: List[NativeBuild] = [],
 ) -> intent.Object {
   let eligible = [row for row in found.files if row.role == .Orchestration and class.legacy_language(row.language)]
   let files = [
@@ -124,6 +132,8 @@ export pure describe(
   for row in eligible { languages = bump(languages, class.language_name(row.language)) }
   let interpreters = interpreter_rows(found, sites)
   let names = set.from([item.interpreter for item in interpreters]) |> sort |> collect()
+  let runs = [class.role_name(.Orchestration), class.role_name(.Bootstrap)]
+  let legacy = set.from([item.interpreter for item in interpreters if item.role in runs]) |> sort |> collect()
   let ci_runs = [row for row in entries if row.kind == class.kind_name(.CiRun)].len()
   {
     tags: repository.tags,
@@ -137,6 +147,7 @@ export pure describe(
       make_recipes: shape_counts(found.entries, .MakeRecipe),
     },
     interpreters,
+    compiled,
     problems: [{path: item.path, fault: class.fault_name(item.fault)} for item in found.problems],
     totals: {
       eligible_files: files.len(),
@@ -145,6 +156,7 @@ export pure describe(
       make_recipes: entries.len() - ci_runs,
       by_language: languages,
       interpreters: names,
+      legacy_runtimes: legacy,
     },
   }
 }
@@ -177,6 +189,23 @@ export proc committed(
   Ok({...found, problems: found.problems + unnamed})
 }
 
+## Find the committed files that build an XSH program natively. A comment that mentions the command isn't a build.
+export proc native_builds(directory: Path, commit: Str) [process, error] -> Result[List[NativeBuild], Error] {
+  let args = ["grep", "--null", "-n", "-I", "-E", native_build, commit, "--", @native_build_files]
+  let result = run.capture --text --timeout=120s GIT_TERMINAL_PROMPT=0 git -C $directory @args
+  let code = result.status.exit_code()?
+  fail f"git grep exited {code}: {result.stderr.trim()}" when code > 1
+  let found: List[NativeBuild] = collect {
+    for line in result.stdout.split("\n") {
+      let fields = line.split("\0")
+      continue when line == ""
+      fail "git grep printed an unexpected record" when fields.len() < 3
+      yield NativeBuild(fields[0][commit.count_chars() + 1..], fields[1] as Int) unless fields[2].trim().starts_with("#")
+    }
+  }
+  Ok(found)
+}
+
 proc inspect_tree(
   directory: Path,
   repository: Repository,
@@ -186,7 +215,7 @@ proc inspect_tree(
   let ctx = language_policy.context(policy, repository.name, repository.tags)
   let found = committed(directory, ctx, commit)?
   Ok(
-    Checked(row: describe(repository, found, command_scan.call_sites(found.surfaces)?), complete: found.problems.is_empty()),
+    Checked(describe(repository, found, command_scan.call_sites(found.surfaces)?, native_builds(directory, commit)?), found.problems.is_empty()),
   )
 }
 

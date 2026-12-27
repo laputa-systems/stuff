@@ -20,7 +20,7 @@ open .work/dependencies/dashboard/index.html
 The `open` command is for macOS; on Linux, open that file in your browser.
 
 For a local server, `make deps` syncs the checkouts, re-snapshots the tracked inventory
-(committing any changes under `fleet/dependencies/v1/` and `fleet/loc/v1/`), renders the dashboard with live status,
+(committing any changes under `fleet/dependencies/v1/`, `fleet/loc/v1/` and `fleet/languages/v1/`), renders the dashboard with live status,
 and serves it at `http://127.0.0.1:8765` with `srv`; use `make deps PORT=9000` for another
 port.
 
@@ -101,7 +101,8 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 - **Campaigns** answers what is blocked, what would unblock the most, what is ready with nobody on
   it, what is delivered but not adopted, what is held only by a missing observation, and what is
   paused. Each campaign opens to its gates, next action, assignment, observed activity and evidence with exact
-  revisions. The prerequisite graph draws the roadmap's Sequence and any campaign that records `requires`.
+  revisions. The prerequisite graph draws the roadmap's Sequence and any campaign that records `requires`, and each campaign says what its prerequisites
+  hold back: starting, or reaching a later stage. Readiness is the one `fleet ready` computes.
   The Sequence doesn't record which rows are finished, so chains are shown as order, not as blockers.
 - **Stack** places repositories in the stack map's layers and lists what each takes from another, by
   kind: pinned tool, shared library, action, image, bootstrap, test, qualification, or a
@@ -111,7 +112,9 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 
 - **Migration** lists owned replacements by stage, with approved release, adopters, the repositories still on the
   incumbent and accepted exceptions. An incumbent counts as "not seen" only when no
-  repository shown still declares it, and as "not detectable" when it is a Cargo or PyPI development dependency. The page also shows what still orchestrates the fleet in other languages.
+  repository shown still declares it, and as "not detectable" when no rule names a package, manifest entry or action to look for. A Cargo, npm or PyPI incumbent counts only as a direct
+  dependency. **Qualified** shows the parity and performance gates recorded in the evidence of campaigns that name the producer.
+  The page also shows what still orchestrates the fleet in other languages: interpreted XSH, programs compiled natively, launchers that only fetch or start XSH, and the legacy runtimes orchestration still needs.
   Application code, vendored code, oracles and upstream forks are counted apart and are not migration work.
 - **CI** ranks runner use and gives each repository's slowest job, time to green and success rate, for repositories with a measured window.
 - **Progress** compares two snapshots over the same repositories measured the same way, and lists
@@ -271,7 +274,7 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   that ecosystem's colour from Weight (Rust vermillion, TypeScript blue, Python green, Go
   orange); the two leading languages without one take sky blue and purple, and the rest are grey.
   Forks and hidden private repositories are counted into the snapshot but left out of the page's
-  totals and rows. `make deps` refreshes the snapshot alongside the dependency inventory; the committed
+  totals and rows. `make deps` refreshes this and the language snapshot alongside the dependency inventory; the committed
   files record each repository's commit and `loc` version, and re-running against an unchanged
   tree writes nothing.
 
@@ -358,8 +361,9 @@ no Node install; rebuilding the bundle or running `make ts-assets` does.
 The renderer copies the pinned library's base `styles.css` and `tokens.css` and the `layout.css`
 and `data.css` family sheets from `crates/stuff-catalog/assets/ui-dashboard/`, refreshed from the
 pinned `@laputa-systems/ui-dashboard` in `crates/stuff-worker/package.json` by `make catalog-css`.
-`make deps` syncs the checkouts and re-snapshots the inventory
-and line counts (committing any changes) before it renders; it does not run Node.
+`make deps` syncs the checkouts and re-snapshots the inventory, line counts and languages
+(committing any changes) before it renders; it does not run Node. The language snapshot needs the pinned
+ast-grep on `PATH`. A checkout that fails to sync is reported and the rest carry on.
 
 ## Budgets and verification
 

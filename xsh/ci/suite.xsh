@@ -18,7 +18,7 @@ export const page_sha256: Map[Str, Str] = {
   "explore.html": "41e905c2c72fe16afca5aef95336c44d66a37b839e851767726fce61788a4e11",
   "index.html": "aeca542140bffe6b02df7f9c11bebf03c3a0e50a6ebf3af03f5fd7c0b01b2a82",
   "lines.html": "6809bb6faf27e150fdb4a967c6bd9e0d79344e826c3bc67833faee0e8b90922d",
-  "migration.html": "6b732f431a5b068e93a16e861acbf20a81a1a35f2f942be73f62b07ac75ceedd",
+  "migration.html": "fdcf8a7ceb1badc168b57c10ac06bad517aeb70f3a788bc03986a393ed82a86d",
   "outdated.html": "eca3ac36b42199efbf7aa7ad91d3f355a005a212aefb993ec66dba32e45bdba9",
   "packages.html": "19b746ce081163ae284f197e650d1fd2a8a322b20e51acbeb3c273045093d560",
   "progress.html": "aafd630824e29492ab262462af0217b400ec7d0c7a91a3dfd76ebe41c7dfd59f",

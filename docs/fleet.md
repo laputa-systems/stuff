@@ -1686,7 +1686,9 @@ or a first-party script, or inline more than one command; recipes that delegate 
 launchers, or that build files without running a script, are not. Interpreter dependencies come from
 command surfaces, shebangs and shell `exec` of an interpreter. `fleet/policy/language-policy.toml`
 holds the override table (`[[exception]]` with repository, path glob, role and reason) and the
-migrated surfaces. A snapshot is not refreshed by `sync`: run it after a sync and commit the result.
+migrated surfaces. A row also lists where a tracked command builds an XSH
+program natively (`cargo dev native PROGRAM.xsh`) as `compiled`, and its totals name the `legacy_runtimes`
+that orchestration and bootstrap files need. `make deps` refreshes and commits the snapshot; `sync` alone does not.
 It does not inventory Dockerfile `RUN` lines, `package.json` scripts or git hooks as entry points.
 
 The `legacy-scripting` rule warns, and fails closed, when a migrated surface (`[[migrated]]`:
