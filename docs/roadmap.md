@@ -31,8 +31,13 @@ in sc4. Keep licensing report-only.
   covers December 19–25 UTC, 119 repositories in aggregate and 110 public
   rows. The [regression check](https://github.com/laputa-systems/stuff/actions/runs/52180384038)
   rejected it with 26 regressions, nine explained by queue time. Keep the
-  accepted dashboard baseline. Check cancellations and reruns separately,
-  especially expat-parity's five-commit window. Verify Forge compilation,
+  accepted dashboard baseline. After macOS cancellations,
+  [expat-parity](https://github.com/laputa-systems/expat-parity/actions/runs/51147138217)
+  waited 28 h 50 min for a rerun and [fz](https://github.com/laputa-systems/fz/actions/runs/51584508756)
+  waited 72 min. The 30-day rust-brotli fallback includes
+  [a 30-second lint job](https://github.com/laputa-systems/rust-brotli/actions/runs/47244223475)
+  that waited 109 min. Count these waits separately from runner use.
+  Verify Forge compilation,
   big-pile-of-zig arm64 checkout and the FX timeout against repeat visits
   before ranking savings. Resume the newer collection after the API reserve
   clears. The snapshot alone establishes no speedup.
@@ -95,10 +100,11 @@ the scripting rule. No blanket language ban or release waiver follows.
   failures, throughput and intervention. Keep Tier 2 and current routing.
 - **Graviola and Crabc.** Consolidate qualified provider releases and retire
   redundant consumers, preserving test oracles and legacy CPU exceptions.
-  Start from [the sealed x86-64 XSH candidate](https://github.com/joshuarli/crabc/actions/runs/49429136725).
-  Resolve the corpus timeout and qualify native arm64 through the
-  [runtime gates](#runtime-and-provider-gates). Record linked providers,
-  downstream adoption and what disappeared.
+  [XSH release 5f0d918f](https://github.com/laputa-systems/xsh/actions/runs/52161166766)
+  verified Crabc `d783a643` linkage for both xsh and xsht on Linux arm64 and
+  x86-64. Exercise the released products in downstream builds. Resolve the
+  separate full-corpus timeout and apply the [runtime gates](#runtime-and-provider-gates)
+  to each new consumer. Record linked providers and what disappeared.
 - **Laputa.** Qualify S3 resume, the shared logger under bounded loss and
   independent typed lifecycle events. Keep the native Wayland chooser, keyboard
   fixes, authenticated time and SSH key generation visible in the installed
