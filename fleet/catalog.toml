@@ -705,7 +705,7 @@ objective = "Run the same verified Linux userspace inputs on Alpine and glibc ho
 disposition = "active"
 eras = [1, 2, 3]
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-distribution-independence"
-next = "Qualify the exported musl startup objects with the static PIE constructor test and exercise an offline consumer on both Linux architectures"
+next = "Repeat the offline su-exec trial from a clean seed with Buildlib resolving the compiler and Laputa SDK separately on both native Linux architectures"
 
 [campaigns.stuff-convergence]
 repositories = ["laputa-systems/stuff"]
