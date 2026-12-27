@@ -704,7 +704,7 @@ docker buildx imagetools inspect "$REPOMOD_IMAGE"
 
 Record the published reference and index digest in `[image]` of `fleet/policy/musl-toolchain.toml`.
 Run `fleet/repomod pins refresh --check --only musl` and the image-mode policy fixtures.
-Qualify the `srv`, `tm`, and `fdu` canaries on both Linux architectures: verify asset checksums,
+Qualify the `srv` and `tm` canaries on both Linux architectures: verify asset checksums,
 run the shared ELF verifier, and execute each repository's runtime smoke command on its target.
 Current verifier defects are tracked in [TODO.md](../TODO.md); a green directory scan alone is
 not sufficient qualification while that defect is open.

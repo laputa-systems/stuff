@@ -68,7 +68,7 @@ RUN set -eu; \
 
 FROM ${TOOLS_TREE} AS tree
 
-FROM ghcr.io/joshuarli/musl-toolchain@sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a AS stack-smoke
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326 AS stack-smoke
 RUN rm -rf /opt/llvm-musl /opt/mold \
     && apk del --no-network git
 COPY stack-smoke/ /stack-smoke/
