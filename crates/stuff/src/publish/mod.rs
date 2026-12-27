@@ -9,6 +9,7 @@ pub mod inventory;
 pub mod mirror;
 pub mod npm;
 pub mod npm_first_party;
+mod npm_restore;
 pub(crate) mod objects;
 pub mod oci;
 pub mod output;
@@ -19,6 +20,7 @@ pub mod pypi_first_party;
 pub mod r2;
 pub mod repair;
 pub mod republish;
+pub mod restore;
 pub mod rollback;
 pub mod snapshot;
 pub mod state;
@@ -417,7 +419,7 @@ pub fn help_text(command: &str) -> Option<String> {
             "Usage:\n",
             "  stuff republish cargo|npm|pypi|oci|mirror [--allow-drops]\n",
             "    [--dry-run] [--json] [--verbose]\n",
-            "  stuff republish cargo --from-local-state [--confirm GENERATION] [--json] [--verbose]\n",
+            "  stuff republish cargo|npm --from-local-state [--confirm GENERATION] [--json] [--verbose]\n",
             "    shows what this machine can bring back of a registry that lost its live generation\n",
             "    --confirm publishes the plan that named GENERATION\n\n",
         ),

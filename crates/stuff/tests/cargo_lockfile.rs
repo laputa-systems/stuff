@@ -10,7 +10,8 @@ use mynpm::acquire::{Exchange, FetchedResponse};
 use rustc_hash::FxHashMap;
 use sha2::{Digest, Sha256};
 use stuff::publish::cargo::mirror::publish_with_exchange;
-use stuff::publish::cargo::restore::{self, CargoRestore};
+use stuff::publish::restore::{self, Restore};
+use stuff::publish::Registry;
 use stuff::publish::{Environment, ExitCode, Options, Status};
 use support::{lower_hex, FakeS3, ACCESS_KEY, SECRET_KEY};
 
@@ -224,7 +225,7 @@ fn a_rebuild_brings_mirrored_crates_back_and_needs_the_index_that_was_live() {
     let fake = FakeS3::start_retry();
     let work = tempfile::tempdir().unwrap();
     let upstream = Upstream::new(&[("serde", "1.0.0"), ("rustybench", "0.5.0")]);
-    let plan = |store: &FakeS3| restore::run(&CargoRestore::default(), &environment(work.path(), store));
+    let plan = |store: &FakeS3| restore::run(Registry::Cargo, &Restore::default(), &environment(work.path(), store));
     let error = plan(&fake).unwrap_err();
     assert_eq!(error.classification(), ExitCode::Usage, "{error}");
     assert!(error.to_string().contains("never promoted"), "{error}");
@@ -254,7 +255,8 @@ fn a_rebuild_brings_mirrored_crates_back_and_needs_the_index_that_was_live() {
     assert!(plan(&markerless).unwrap().remaining.contains(&first.generation));
 
     let restored = restore::run(
-        &CargoRestore { confirm: Some(shown.generation), ..CargoRestore::default() },
+        Registry::Cargo,
+        &Restore { confirm: Some(shown.generation), ..Restore::default() },
         &environment(work.path(), &empty),
     )
     .unwrap();
@@ -284,9 +286,9 @@ fn a_rebuild_never_replaces_a_generation_that_becomes_live_meanwhile() {
         (outcome.generation, store.state())
     };
     let confirmed = |work: &Path, store: &FakeS3| {
-        let plan = restore::run(&CargoRestore::default(), &environment(work, &FakeS3::start_verified())).unwrap();
-        let request = CargoRestore { confirm: Some(plan.generation), ..CargoRestore::default() };
-        restore::run(&request, &environment(work, store))
+        let plan = restore::run(Registry::Cargo, &Restore::default(), &environment(work, &FakeS3::start_verified())).unwrap();
+        let request = Restore { confirm: Some(plan.generation), ..Restore::default() };
+        restore::run(Registry::Cargo, &request, &environment(work, store))
     };
     let (work, elsewhere) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     let (lost, lost_objects) = publish_from(work.path(), &[("serde", "1.0.0"), ("rustybench", "0.5.0")]);

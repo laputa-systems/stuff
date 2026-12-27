@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use crate::publish::cargo::restore::{RestoreOutcome, Versions};
+use crate::publish::restore::{RestoreOutcome, Versions};
 use crate::publish::repair::RepairOutcome;
 use crate::publish::{Outcome, PublishError, Registry};
 
@@ -147,40 +147,42 @@ fn count(number: usize, thing: &str) -> String {
     format!("{number} {thing}{}", if number == 1 { "" } else { "s" })
 }
 
-/// The published crates by name. The crates.io copies are many, and a lockfile brings them back, so
-/// they are only counted unless `all` is set.
-fn listed(versions: &Versions, all: bool) -> String {
+/// The versions published here by name. The copies of an upstream registry are many, and a lockfile brings
+/// them back, so they are only counted unless `all` is set.
+fn listed(registry: Registry, versions: &Versions, all: bool) -> String {
+    let upstream = if registry == Registry::Npm { "registry.npmjs.org" } else { "crates.io" };
     let mut out: String = versions.native.iter().map(|version| format!("\n  {version}")).collect();
     if all {
-        out.extend(versions.upstream.iter().map(|version| format!("\n  {version} (from crates.io)")));
+        out.extend(versions.upstream.iter().map(|version| format!("\n  {version} (from {upstream})")));
     } else if !versions.upstream.is_empty() {
-        out.push_str(&format!("\n  and {} from crates.io", count(versions.upstream.len(), "mirrored version")));
+        out.push_str(&format!("\n  and {} from {upstream}", count(versions.upstream.len(), "mirrored version")));
     }
     out
 }
 
 pub fn restore_human(outcome: &RestoreOutcome, verbose: bool) -> String {
-    let RestoreOutcome { promoted, generation, restored, missing, left_out, remaining, .. } = outcome;
+    let RestoreOutcome { registry, promoted, generation, restored, missing, left_out, remaining, .. } = outcome;
+    let name = registry.as_str();
     let uploaded = format!("{} ({} bytes)", count(outcome.uploaded_objects, "object"), outcome.uploaded_bytes);
     let versions = count(restored.len(), "version");
     let mut out = if outcome.published {
-        format!("cargo published generation {generation} from the local state, uploaded {uploaded}\nBrought back {versions} of generation {promoted}:")
+        format!("{name} published generation {generation} from the local state, uploaded {uploaded}\nBrought back {versions} of generation {promoted}:")
     } else {
-        format!("cargo has no live generation. This machine promoted {promoted} last and can bring back {versions} of it:")
+        format!("{name} has no live generation. This machine promoted {promoted} last and can bring back {versions} of it:")
     };
-    out.push_str(&listed(restored, verbose));
+    out.push_str(&listed(*registry, restored, verbose));
     if !missing.is_empty() {
         out.push_str(&format!(
-            "\nCan't bring back {}, because no whole archive is left on this machine or in the store:{}",
+            "\nCan't bring back {}, because no whole copy is left on this machine or in the store:{}",
             count(missing.len(), "version"),
-            listed(missing, true)
+            listed(*registry, missing, true)
         ));
     }
     if !left_out.is_empty() {
         out.push_str(&format!(
             "\nLeaves out {} that the local state holds but that generation {promoted} did not serve:{}",
             count(left_out.len(), "version"),
-            listed(left_out, verbose)
+            listed(*registry, left_out, verbose)
         ));
     }
     if !outcome.index_complete {
@@ -193,7 +195,7 @@ pub fn restore_human(outcome: &RestoreOutcome, verbose: bool) -> String {
     }
     if remaining.contains(promoted) {
         out.push_str(&format!(
-            "\nThe store still has the manifest of {promoted}. Try `stuff rollback cargo {promoted}` first: it brings the whole generation back."
+            "\nThe store still has the manifest of {promoted}. Try `stuff rollback {name} {promoted}` first: it brings the whole generation back."
         ));
     } else if !remaining.is_empty() {
         let shown = &remaining[..remaining.len().min(LISTED_GENERATIONS)];
@@ -202,12 +204,12 @@ pub fn restore_human(outcome: &RestoreOutcome, verbose: bool) -> String {
             more => format!(" and {more} more"),
         };
         out.push_str(&format!(
-            "\nThe store still has the manifests of other generations: {}{more}. `stuff rollback cargo GENERATION` brings one back whole, and one may be newer than {promoted}.",
+            "\nThe store still has the manifests of other generations: {}{more}. `stuff rollback {name} GENERATION` brings one back whole, and one may be newer than {promoted}.",
             shown.join(", ")
         ));
     }
     out.push_str(&format!(
-        "\nNothing was published. Another machine may have promoted a later generation, which this one can't see.\nTo upload {uploaded} and make generation {generation} live, run:\n  stuff republish cargo --from-local-state --confirm {generation}"
+        "\nNothing was published. Another machine may have promoted a later generation, which this one can't see.\nTo upload {uploaded} and make generation {generation} live, run:\n  stuff republish {name} --from-local-state --confirm {generation}"
     ));
     out
 }
@@ -217,7 +219,8 @@ pub fn restore_json(outcome: &RestoreOutcome) -> String {
         format!("{{\"published\":{},\"mirrored\":{}}}", packages(&versions.native), packages(&versions.upstream))
     };
     format!(
-        "{{\"registry\":\"cargo\",\"status\":\"{}\",\"generation\":\"{}\",\"promoted_generation\":\"{}\",\"restored\":{},\"missing\":{},\"left_out\":{},\"index_complete\":{},\"remaining_generations\":{},\"uploaded_objects\":{},\"uploaded_bytes\":{}}}",
+        "{{\"registry\":\"{}\",\"status\":\"{}\",\"generation\":\"{}\",\"promoted_generation\":\"{}\",\"restored\":{},\"missing\":{},\"left_out\":{},\"index_complete\":{},\"remaining_generations\":{},\"uploaded_objects\":{},\"uploaded_bytes\":{}}}",
+        outcome.registry.as_str(),
         if outcome.published { "published" } else { "planned" },
         escape(&outcome.generation),
         escape(&outcome.promoted),
@@ -260,6 +263,7 @@ mod tests {
     fn a_rebuild_plan_names_what_comes_back_what_does_not_and_how_to_publish_it() {
         let names = |names: &[&str]| names.iter().map(|name| name.to_string()).collect::<Vec<_>>();
         let mut outcome = RestoreOutcome {
+            registry: Registry::Cargo,
             published: false,
             promoted: "gen-1".to_string(),
             generation: "gen-2".to_string(),
@@ -276,7 +280,7 @@ mod tests {
             "cargo has no live generation. This machine promoted gen-1 last and can bring back 2 versions of it:\n  \
              demo@1.0.0\n  \
              and 1 mirrored version from crates.io\n\
-             Can't bring back 1 version, because no whole archive is left on this machine or in the store:\n  \
+             Can't bring back 1 version, because no whole copy is left on this machine or in the store:\n  \
              gone@1.0.0\n\
              Leaves out 1 version that the local state holds but that generation gen-1 did not serve:\n  \
              unserved@1.0.0\n\
