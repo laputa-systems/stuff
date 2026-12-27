@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 280
+Next: 281
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -140,25 +140,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** stuff-registries
 - **Effort:** S
 
-### STUF-277 · P2 · The tools-lock policy approves git and Gluon releases older than usr's
+### STUF-280 · P2 · Move the musl toolchain image and consumers to owned-tools v12
 
-- **Area:** Fleet policy / tool pins
-- **Where:** fleet/policy/tools-lock.toml ([tools.git] and [tools.gluon]); docker/owned-tools/tools.lock.json
-- **Problem:** The policy approves Gluon release-c9b2a7e8 (2026-12-12) and git release-3211f58f (2026-12-04). joshuarli/usr pins Gluon release-8378d2eb (2026-12-26, which rebuilds after header changes) and git release-ce37e787 (2026-12-17). The rule reports the newer pins as errors. Its fixer refuses to downgrade them.
-- **Recommendation:** Qualify the newer git and Gluon releases, approve them, then regenerate and publish the owned-tools image as usual.
-- **Acceptance:** The usr lock passes the tools-lock rule unchanged.
+- **Area:** Fleet policy / images
+- **Where:** docker/musl/Dockerfile; fleet/policy/owned-tools-image.toml; fleet/policy/tools-lock.toml
+- **Problem:** Policy approves owned-tools v12, git release-ce37e787 and Gluon release-55d4e866 (2026-12-27). The musl toolchain Dockerfile and many consumer repositories still pin v11 or the older releases, so the owned-tool-substitution and tools-lock rules report errors.
+- **Recommendation:** Get owner approval to publish a rebuilt musl toolchain image, repin its Dockerfile to v12 and publish it. Move the consumers with the two rules' fixers.
+- **Acceptance:** Both rules pass on Stuff and on every active consumer.
 - **Fix with:** fleet-release
 - **Effort:** M
-
-### STUF-278 · P2 · porygon, node-build and xgit wait for Cargo mirror versions
-
-- **Area:** Cargo registry
-- **Where:** Cargo.lock in joshuarli/porygon, laputa-systems/node-build and laputa-systems/xgit
-- **Problem:** The registry-sources fixer refuses these repositories because the mirror lacks versions they lock (2026-12-26). porygon needs clap 4.6.10 and its companion crates. node-build needs the wasmi 1.1.0 and wasmparser families, among others. xgit needs h12tiny 0.11.0, thiserror 2.0.24, proc-macro2 1.0.109 and sha1-checked 0.10.0.
-- **Recommendation:** Dry-run `stuff publish cargo --lockfile` for each lock, publish, then retry the source switch. Check with xgit's campaign first.
-- **Acceptance:** The registry-sources fixer plans the switch for each repository, and a fresh locked fetch takes every registry crate from the mirror.
-- **Fix with:** stuff-registries
-- **Effort:** S
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
