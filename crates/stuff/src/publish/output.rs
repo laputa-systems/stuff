@@ -232,7 +232,10 @@ pub fn restore_json(outcome: &RestoreOutcome) -> String {
 }
 
 pub fn error(error: &PublishError) -> String {
-    format!("stuff: {}", one_line(&error.to_string()))
+    match error {
+        PublishError::Tool { summary, output } => format!("stuff: {}:\n{output}", one_line(summary)),
+        error => format!("stuff: {}", one_line(&error.to_string())),
+    }
 }
 
 #[cfg(test)]
@@ -343,6 +346,18 @@ mod tests {
         assert_eq!(
             error(&PublishError::Transport("boom".to_string())),
             "stuff: transport: boom"
+        );
+    }
+
+    #[test]
+    fn the_output_of_a_failed_program_keeps_its_lines() {
+        let failed = PublishError::Tool {
+            summary: "cargo publish demo failed".to_string(),
+            output: "error[E0425]: cannot find function\n --> src/lib.rs:1:20".to_string(),
+        };
+        assert_eq!(
+            error(&failed),
+            "stuff: cargo publish demo failed:\nerror[E0425]: cannot find function\n --> src/lib.rs:1:20"
         );
     }
 }

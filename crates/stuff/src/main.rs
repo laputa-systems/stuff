@@ -181,6 +181,9 @@ fn publish_failure(error: &PublishError, registry: stuff::publish::Registry, opt
     } else {
         eprintln!("{}", output::error(error));
     }
+    if let PublishError::Interrupted(signal) = error {
+        let _ = signal_hook::low_level::emulate_default_handler(*signal);
+    }
     error.exit_code()
 }
 

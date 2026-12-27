@@ -31,6 +31,7 @@ mynpm = { version = "0.1.0", path = "../mynpm" }
 mypypi = { version = "0.1.0", path = "../mypypi" }
 quick-xml = { version = "0.43", default-features = false }
 rustc-hash = "2.1.5"
+rustix = { version = "1", features = ["process"] }
 sha2 = "0.11"
 signal-hook = "0.4.6"
 stuff-cargo-shard = { version = "0.1.0", path = "../stuff-cargo-shard" }
