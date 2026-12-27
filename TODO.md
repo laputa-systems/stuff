@@ -155,7 +155,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet policy / images
 - **Where:** fleet/policy/owned-tools-image.toml; fleet/policy/tools-lock.toml; fleet/policy/musl-toolchain.toml
 - **Problem:** Policy approves owned-tools v12, Git release-ce37e787, Gluon release-55d4e866 and the musl toolchain image built on v12 (`sha256:80d45e1d…`, 2026-12-27). Old pins and manual findings remain under owned-tool-substitution, tools-lock and linux-musl-toolchain. See [the rollout and remaining work](docs/roadmap.md#owned-tools-v12).
-- **Recommendation:** Check the published default trees with all three rules, including the manual findings. For a dirty or divergent checkout use a disposable worktree at the verified remote commit. Do not downgrade a newer tool or mark a held repository complete.
+- **Recommendation:** Work down the December 27 checkpoint of 252 findings in 37 repositories. Verify all three rules on each changed published default, including the manual findings. For a dirty or divergent checkout use a disposable worktree at the verified remote commit. Do not downgrade a newer tool or mark a held repository complete.
 - **Acceptance:** The three rules pass on every active consumer.
 - **Fix with:** fleet-release
 - **Effort:** M

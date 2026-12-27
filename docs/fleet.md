@@ -1712,7 +1712,8 @@ Makefile the baseline could not read is reported as an operational warning and n
 baseline is the commit at which the surface's remaining scripting was accepted; set it to `""` once a
 surface is fully ported, and move it forward only after the new scripting is ported or declared.
 Stuff, xsh, usr, laputa and buildlib are migrated, and so are Niceforge's scripts, workflows and
-Makefile; its application stays in TypeScript.
+Makefile. Its application remains in TypeScript pending separate
+[XWeb qualification](roadmap.md#fleet-restart-2026-12-27).
 
 ## CI timings
 

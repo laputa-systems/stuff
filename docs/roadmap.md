@@ -4,9 +4,117 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-### Handoff, 2026-12-27: the fleet repair work stopped (owner direction)
+### Fleet restart, 2026-12-27
 
-The owner stopped the agent-run repair work, and nothing is running. Everything it made for Stuff is on `main`; no branch waits. Open PRs 619, 702 and 703 belong to other work.
+The owner resumed fleet work after the December 27 stop. Use this queue and the
+[Fleet Creed](charter.md) when older handoffs say nothing is running. Preserve
+project holds, owner-only submissions and deployment decisions. Live registry
+repair still requires separate authorization. The owner handles GPL removal
+in sc4. Keep licensing report-only.
+
+**Current assignments**
+
+| Owner | Next result | Promotion gate |
+| --- | --- | --- |
+| Stuff CI, STUF-225 (P0) | Refresh the fleet window, rank the three largest avoidable waits and cut the largest verified source. | Separate cancellations, queue time, execution and reuse. Match inputs, preserve coverage and measure production p90 and runner minutes. Coordinate with emulation and Niceforge. |
+| Laputa Workstation | Integrate [the six replacements](https://github.com/laputa-systems/laputa/tree/integrate/desktop-restart) on current master. U1 is complete. | Independent seat and privilege reviews, audio proof, LAP-164 install without test hooks, LAP-179 census, installed packages and idle PSS at most 155 MiB on one generation. Verify the six retired programs are absent. |
+| Laputa station | Continue [the event-driven client](https://github.com/laputa-systems/laputa/tree/feat/station-resume). The XSH pin lacks authenticated station support. | Simulated WPA2-PSK with the incumbent stopped, interruption and recovery before replacing it. |
+| Tinyland CU1 and Laputa DC | Drive a real Wayland client from XSH on a remote-only desktop. Qualify pinned cua-driver 0.87.0 independently for musl and Wayland. | Verify pixels, client state and teardown offline. Test revocation and isolation before broader access. Separate physical and model-driven evaluation. |
+| XSH Linux observability | Omit arguments from private reports. Test cgroup ownership, concurrent invocation and cancellation on a delegated host. | Compare ptop on builds and authorized agent workloads. Share a typed btop view and structured output. Trial syscall tracing on both Linux musl architectures without another daemon. |
+| XSH browser compiler and XWeb | Accept checked application modules. Move Fleet grouping, sorting and pagination through records, collections, control flow and calls. | Differential browser and CSP tests, semantic coverage and deleted handwritten JavaScript. Keep transport work separate. |
+| Laputa PM, Buildlib and usr | Independently prepare the compiler runtime and static SDK. Keep Alpine supported, including explicit provisioning. | [Distribution gates](#campaign-distribution-independence), then replace host compilation in the consumer and a native producer. |
+| Deser, Stats, Tansu and Kache | Retire upstream Deser in the shared Stats producer and its consumers together. | Check resolved packages, crossing types and features. Exercise production paths. Adding a second family fails the retirement gate. |
+
+**What has run**
+
+- The [STUF-225 candidate](https://github.com/laputa-systems/stuff/commit/0e4bdaf628724ffe0ba17c81b73932569306017b)
+  covers December 19–25 UTC, 119 repositories in aggregate and 110 public
+  rows. The [regression check](https://github.com/laputa-systems/stuff/actions/runs/52180384038)
+  rejected it with 26 regressions, nine explained by queue time. Keep the
+  accepted dashboard baseline. After macOS cancellations,
+  [expat-parity](https://github.com/laputa-systems/expat-parity/actions/runs/51147138217)
+  waited 28 h 50 min for a rerun and [fz](https://github.com/laputa-systems/fz/actions/runs/51584508756)
+  waited 72 min. The 30-day rust-brotli fallback includes
+  [a 30-second lint job](https://github.com/laputa-systems/rust-brotli/actions/runs/47244223475)
+  that waited 109 min. Count these waits separately from runner use.
+  Verify Forge compilation,
+  big-pile-of-zig arm64 checkout and the FX timeout against repeat visits
+  before ranking savings. Resume the newer collection after the API reserve
+  clears. The snapshot alone establishes no speedup.
+- [Laputa #277](https://github.com/laputa-systems/laputa/pull/277) restores
+  the Workstation queue. Candidate `18f6df6a` passed 249 focused tests.
+  Two wider runs had 38 and 36 failures. Resolve or reproduce them on the
+  base before promotion. Station `30e25878` still lacks authenticated Wi-Fi.
+- [Tinyland #110](https://github.com/laputa-systems/tinyland/pull/110)
+  exercises offline remote input. [XSH #1757](https://github.com/laputa-systems/xsh/pull/1757)
+  omits arguments from private reports. Command output and process visibility
+  remain separate concerns. The delegated cgroup check still needs a host.
+- [Browser modules](https://github.com/laputa-systems/xsh/commit/539b3749e5b7a3411b56f1181cd97b7b2aa8a875)
+  passed twelve differential cases and reproduced the XWeb predicate.
+  Only one exported pure predicate with string or string-list inputs is supported.
+- Tansu `061ec13e` moved API types and WebAuthn to owned Deser. The application
+  still pulls four upstream packages through Stats. The net increase of four
+  packages and changed Rust trait identities block standalone adoption.
+
+**Rust displacement**
+
+Move application logic and orchestration into XSH behind typed interfaces.
+Start with usr hooks, the Stats agent and a Stuff inventory command. Inside
+XSH, separate tools and build-time generators from the runtime. For each
+port use unchanged inputs, compare behavior and cost, move the normal caller,
+then delete the superseded code, dependencies and build steps. Count Rust
+source, required build tools and shipped executables separately. Retain
+native runtime, ABI, compiler, codec, cryptographic and measured hot paths
+where justified. Compare the actual dependency and execution closures.
+Apply the same retirement test to XWeb application ports independently of
+the scripting rule. No blanket language ban or release waiver follows.
+
+**Next proofs by owner**
+
+- **XSH and Stuff.** Start native adoption with the offline dependency inventory.
+  The experimental loader at XSH e4e66fde omitted the real loader's missing
+  field detail for an empty object. Require identical output, errors,
+  interruption and tracebacks, reproducible static artifacts and interpreter
+  rollback before changing defaults. Compare unchanged XLD, XTS, XFX and
+  XSQLite inputs after this compiler tranche. Include startup, wall time,
+  CPU instructions, peak memory, compilation cost, native boundary overhead
+  and remaining interpreted hotspots. Keep Lab promotion independent of release timing.
+- **Stats.** Compare UInt and byte buffers with the software reference, Rust
+  and TypeScript on the wire corpus. Document gaps in the porting guide.
+  Finish STA2 and all STB2 groups in both directions. Keep Rust as the
+  performance baseline. Compare daily SQLite partitions with current
+  retention for bytes written, durability, late arrivals and cross-day reads.
+  Compare native server cost on matched traffic before setting targets.
+  Preserve exact aggregates, delivery, release identity and missing observations.
+  Follow with causal trace analysis, bounded diagnostic grouping, uptime
+  checks and error budgets. Keep Devour an external reference.
+- **Freight and Kache.** Run the controlled hosted comparison with trial jobs
+  actually executed. Keep the five-change, dual-architecture, cancellation,
+  native-link and macOS gates. Make compiler differential testing permanent
+  (KACH-126). Charge background incremental work to total editing-session CPU
+  and storage (KACH-151). Track Buildlib action caching and the upstream-outage
+  drill separately.
+- **Niceforge.** Exercise Core replication, release reads and real gh clients
+  in isolation while NICE-87 and guest portability proceed. Require restore
+  and failover proof and seven days of meaningful self-use with measured
+  failures, throughput and intervention. Keep Tier 2 and current routing.
+- **Graviola and Crabc.** Consolidate qualified provider releases and retire
+  redundant consumers, preserving test oracles and legacy CPU exceptions.
+  [XSH release 5f0d918f](https://github.com/laputa-systems/xsh/actions/runs/52161166766)
+  verified Crabc `d783a643` linkage for both xsh and xsht on Linux arm64 and
+  x86-64. Exercise the released products in downstream builds. Resolve the
+  separate full-corpus timeout and apply the [runtime gates](#runtime-and-provider-gates)
+  to each new consumer. Record linked providers and what disappeared.
+- **Laputa.** Qualify S3 resume, the shared logger under bounded loss and
+  independent typed lifecycle events. Keep the native Wayland chooser, keyboard
+  fixes, authenticated time and SSH key generation visible in the installed
+  candidate. Respect the Ghostty submission restriction and chromium-build hold.
+  Continue xgit's fallback-free correctness, storage safety and interoperation work.
+
+### Registry repair handoff, 2026-12-27
+
+The repair team stopped earlier that day. Its changes are on `main`. The
+licensing and convergence dashboard PRs #702 and #703 have also merged.
 
 On `main` since 26 December, each read once by another agent and tested only against the tests' fake store, never a live store, gateway or registry:
 
@@ -58,9 +166,9 @@ record says, so these gaps show as "not recorded" until a record exists:
 
 ### Distribution independence
 
-The [first SDK trial](#campaign-distribution-independence) passed on native
-Linux x86-64 and arm64. Keep Alpine supported in usr. Move the trial into
-Buildlib and repeat from a clean seed before replacing the pinned v12 builder.
+The [clean seed trial](#campaign-distribution-independence) passed on native
+Linux x86-64 and arm64. Keep Alpine supported in usr. Deliver independently
+obtainable SDKs and move a real build before replacing the pinned v12 builder.
 
 ### Owned-tools v12
 
@@ -87,9 +195,12 @@ neither the C runtime nor the crypto provider linked into a shipped binary.
    lines in `dev/images.lock`. Keep the newer Gluon in usr pending producer
    review. Respect existing holds, the xgit campaign's ownership, Ghostty's
    owner-only update and Asterinas's next rebuild boundary.
-4. Repeat the three-rule check on published defaults. The Python exemptions
-   for vpn, fz and llvm-prebuilt-musl no longer matched an install. Check
-   each exception against the actual consumer before retiring it.
+4. The restart check covered 119 published defaults. Rerunning 20 changed
+   trees and three affected by exemption edits, with 96 unchanged results,
+   yielded 252 findings in 37 repositories, 27 fixable. Seven additional
+   findings concern Darling package managers. [Play #175](https://github.com/joshuarli/play/pull/175)
+   removes two findings on its branch. Its macOS build was cancelled.
+   Keep the three-rule gate open on every active consumer.
 
 ### Repomod remediation, 2026-12-26
 
@@ -477,7 +588,8 @@ Existing owner approvals, holds, tier boundaries, CI priorities and acceptance c
 
 ### Resume work
 
-Apply the [December 27 XSH policy](#xsh-feature-policy-2026-12-27) ahead of
+Apply the [restart queue](#fleet-restart-2026-12-27) and
+[December 27 XSH policy](#xsh-feature-policy-2026-12-27) ahead of
 older consolidation directions. Keep project-specific holds and production
 decisions in force.
 
@@ -2167,8 +2279,9 @@ See the [Forge MTT archive and technical index](https://github.com/laputa-system
 
 The owner asked to port fleet TypeScript and JavaScript scripting to XSH, under
 the same XSH-first rule as Python. Code tied to pi is out of scope, because pi
-has a native TypeScript SDK. App code, browser code and scripts whose value is
-an npm library also stay in TypeScript. The rule this campaign applies: a
+has a native TypeScript SDK. This scripting rule excludes application and
+browser code. Qualify those independently under [XWeb adoption](#fleet-restart-2026-12-27).
+Scripts that need an npm library stay in TypeScript. Under this rule a
 script that uses only Node built-ins is a candidate, and one that needs vite,
 esbuild, playwright, vitest, effect, ws, an MCP or agent-host client, the
 TypeScript compiler API or a pi SDK stays. A port also removes that script's
@@ -2676,11 +2789,25 @@ probes passed, as did the UAPI and compiler runtime check.
 
 The same inputs built [usr's su-exec](https://github.com/joshuarli/usr/blob/fff930226e6feea5031b5aafb491ded2b39ac08f/src/su-exec.c).
 All four runs dropped the user, group and supplementary groups to 65534.
-This was an isolated trial. The normal build still uses its existing compiler.
-The arm64 PM run used a cached seed for its runtime-only XSH package.
-Repeat from a fresh pinned seed under LAP-94. Buildlib should resolve the
-SDK and compiler execution inputs separately, then run the same test before
-retiring any host dependencies. Keep explicit Alpine setup in usr.
+That trial reused the arm64 seed for the runtime-only XSH package.
+
+**Fresh seeds.** [Laputa #278](https://github.com/laputa-systems/laputa/pull/278)
+fixes a reproducibility defect that repeated exports missed. The same package
+key produced different libc.a member names in different build directories.
+With musl 1.2.6-22, separate package builds and repeated SDK exports matched
+per architecture. Both fresh seeds passed 16 smoke tests each. Buildlib
+`a41c0576` verified separate execution and SDK inputs in a local trial.
+A wrong-target SDK failed before extraction. Header dependencies and linker
+traces showed only the selected SDK and local objects. On both architectures
+offline Alpine and Debian containers matched on the credential, UAPI,
+compiler runtime and constructor checks. This used an explicit loader for
+owned Clang and LLD. The static-tool PATH alone cannot run that pair.
+
+The trial still depends on pinned bootstrap images. It does not qualify
+cold host setup, publish the SDK or switch usr. At usr `391e11d7` the caller
+is `dotfiles/su-exec-test.xsh`, which invokes host cc. Replace that invocation
+once the inputs are independently available, prove the full identity suite
+and move a normal native producer. Keep explicit Alpine setup in usr.
 
 ### Era 2 · Replace consumer inputs
 
