@@ -5,7 +5,8 @@ type Verdict = {ok: Bool, errors: List[Str]}
 
 proc errors(directory: Path) -> Result[List[Str], Error] {
   let out = cd (directory) { run.capture --text --timeout=30s todo --file TODO.md check --json }?
-  guard let verdict = json.decode(out.stdout)?.require(Verdict) else { fail f"todo check: {out.stderr.trim()}" }
+  let answer = json.decode(out.stdout) ?? null
+  guard let verdict = answer.require(Verdict) else { fail f"todo check: {out.stderr.trim()}" }
   fail "todo check failed without naming an error" when ! verdict.ok and verdict.errors.is_empty()
   Ok(verdict.errors)
 }
