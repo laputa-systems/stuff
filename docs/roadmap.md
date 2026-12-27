@@ -27,9 +27,12 @@ in sc4. Keep licensing report-only.
 
 **What has run**
 
-- STUF-225 covers December 19–25 UTC, 119 repositories in aggregate and
-  110 public rows. The comparison flags 26 regressions, nine explained by
-  queue time. Check cancelled runs separately. Verify Forge compilation,
+- The [STUF-225 candidate](https://github.com/laputa-systems/stuff/commit/0e4bdaf628724ffe0ba17c81b73932569306017b)
+  covers December 19–25 UTC, 119 repositories in aggregate and 110 public
+  rows. The [regression check](https://github.com/laputa-systems/stuff/actions/runs/52180384038)
+  rejected it with 26 regressions, nine explained by queue time. Keep the
+  accepted dashboard baseline. Check cancellations and reruns separately,
+  especially expat-parity's five-commit window. Verify Forge compilation,
   big-pile-of-zig arm64 checkout and the FX timeout against repeat visits
   before ranking savings. Resume the newer collection after the API reserve
   clears. The snapshot alone establishes no speedup.
