@@ -19,6 +19,10 @@ use crate::publish::r2::sigv4;
 const LEASE_HELD_POLL: Duration = Duration::from_secs(30);
 const LEASE_LIFE: Duration = Duration::from_secs(300);
 const RENEW_EVERY: Duration = Duration::from_secs(60);
+/// Everything is uploaded when a generation is activated, so a coordinator that is away for a moment, as it is
+/// while it restarts, must not end the publish. The lease is renewed meanwhile.
+const ACTIVATION_RETRIES: [Duration; 5] =
+    [Duration::from_secs(1), Duration::from_secs(4), Duration::from_secs(10), Duration::from_secs(20), Duration::from_secs(25)];
 
 fn conflict_reason(body: &[u8]) -> Option<String> {
     let value: Value = deser_json::from_slice(body).ok()?;
@@ -93,6 +97,15 @@ impl Coordinator {
             (self.sleeper)(delay);
             *waited += delay;
         };
+        let mut retries = if matches!(operation, "activate" | "rollback") { &ACTIVATION_RETRIES[..] } else { &[] }.iter();
+        let mut try_again = |error: &str| {
+            let Some(delay) = retries.next() else { return false };
+            if delay == &ACTIVATION_RETRIES[0] {
+                eprintln!("stuff: coordinator {operation}: {error}; trying again for a minute");
+            }
+            (self.sleeper)(*delay);
+            true
+        };
         loop {
             let request = http::Request::builder()
                 .method(if body.is_some() { "POST" } else { "GET" })
@@ -102,16 +115,22 @@ impl Coordinator {
                 .body(payload.clone())
                 .map_err(|e| PublishError::Config(format!("coordinator request: {e}")))?;
             let client = Client::builder().connect_timeout(Duration::from_secs(10)).expect("non-zero connect timeout").build();
-            let mut response = client.request_with_timeout(request, Some(Duration::from_secs(30)))
-                .map_err(|e| PublishError::Transport(format!("coordinator {operation}: {e}")))?;
+            let mut response = match client.request_with_timeout(request, Some(Duration::from_secs(30))) {
+                Ok(response) => response,
+                Err(error) if try_again(&error.to_string()) => continue,
+                Err(error) => return Err(PublishError::Transport(format!("coordinator {operation}: {error}"))),
+            };
             let status = response.status().as_u16();
             let retry_after = response.headers().get("retry-after")
                 .and_then(|value| value.to_str().ok())
                 .and_then(|value| value.trim().parse::<u64>().ok())
                 .map(Duration::from_secs);
             let mut bytes = Vec::new();
-            response.body_mut().take(65_537).read_to_end(&mut bytes)
-                .map_err(|e| PublishError::Transport(format!("coordinator {operation}: {e}")))?;
+            match response.body_mut().take(65_537).read_to_end(&mut bytes) {
+                Ok(_) => {}
+                Err(error) if try_again(&error.to_string()) => continue,
+                Err(error) => return Err(PublishError::Transport(format!("coordinator {operation}: {error}"))),
+            }
             if status == 503
                 && let Some(delay) = retry_after
                 && waited < self.retry_window
@@ -136,6 +155,7 @@ impl Coordinator {
                 let reason = reason.unwrap_or_else(|| "conflicts with current publication state".into());
                 return Err(PublishError::Conflict(format!("coordinator {operation}: {reason}")));
             }
+            if status >= 500 && try_again(&format!("HTTP {status}")) { continue; }
             if !(200..300).contains(&status) { return Err(PublishError::Transport(format!("coordinator {operation}: HTTP {status}"))); }
             return deser_json::from_slice(&bytes).map_err(|e| PublishError::Integrity(format!("coordinator {operation}: {e}")));
         }
@@ -194,11 +214,7 @@ impl Lease {
         let hash = sigv4::sha256_hex(manifest);
         let identity = sigv4::sha256_hex(format!("{}:{operation}:{generation}:{hash}:{}", self.coordinator.registry.as_str(), self.revision).as_bytes());
         let body = format!("{{\"token\":\"{}\",\"key\":\"{}\",\"generation\":\"{}\",\"manifest\":\"{}\",\"expectedRevision\":{}}}", self.token, identity, generation, hash, self.revision);
-        match self.coordinator.request(operation, Some(&body)) {
-            Err(PublishError::Transport(_)) => { self.coordinator.request(operation, Some(&body))?; }
-            result => { result?; }
-        }
-        Ok(())
+        self.coordinator.request(operation, Some(&body)).map(|_| ())
     }
 }
 
@@ -254,7 +270,7 @@ mod tests {
                 write!(socket, "HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}", reply.len(), reply).unwrap();
             }
         });
-        let coordinator = Coordinator { endpoint, token: "service".into(), registry: Registry::Cargo, retry_window: Duration::from_secs(15 * 60), renew_every: RENEW_EVERY, sleeper: Arc::new(thread::sleep) };
+        let coordinator = Coordinator { endpoint, token: "service".into(), registry: Registry::Cargo, retry_window: Duration::from_secs(15 * 60), renew_every: RENEW_EVERY, sleeper: Arc::new(|_| {}) };
         let lease = coordinator.begin().unwrap();
         assert_eq!(lease.revision, 7);
         lease.activate("activate", "generation-1", b"manifest").unwrap();

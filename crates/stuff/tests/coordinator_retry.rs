@@ -229,6 +229,57 @@ fn a_lost_connection_during_a_publish_keeps_the_lease() {
     assert_eq!(paths[..4], ["begin", "renew", "renew", "renew"], "{paths:?}");
 }
 
+/// Answers `activate` as told, one entry a request, and everything else with a lease.
+fn activate_against(answers: Vec<Option<u16>>) -> (Result<(), PublishError>, Vec<Duration>, usize) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    let (sleeps, sleeper) = recorder();
+    let server = thread::spawn(move || {
+        let mut asked = 0;
+        loop {
+            let (mut socket, _) = listener.accept().unwrap();
+            let path = read_request(&mut socket);
+            let answer = if path.ends_with("/activate") {
+                asked += 1;
+                answers.get(asked - 1).copied().unwrap_or(Some(200))
+            } else {
+                Some(200)
+            };
+            if let Some(status) = answer {
+                reply(&mut socket, status, None, r#"{"token":"lease-1","revision":7,"expires":100}"#);
+            }
+            if path.ends_with("/abort") {
+                return asked;
+            }
+        }
+    });
+    let lease = coordinator(endpoint, Duration::from_secs(60), sleeper).begin().unwrap();
+    let result = lease.activate("activate", "generation-1", b"manifest");
+    drop(lease);
+    let sleeps = sleeps.lock().unwrap().clone();
+    (result, sleeps, server.join().unwrap())
+}
+
+#[test]
+fn an_activation_outlasts_a_coordinator_that_restarts() {
+    let (result, sleeps, asked) = activate_against(vec![None, None, Some(502), Some(500)]);
+    result.expect("the coordinator came back");
+    assert_eq!((sleeps.len(), asked), (4, 5));
+
+    let (result, sleeps, asked) = activate_against(vec![None; 20]);
+    assert!(matches!(result, Err(PublishError::Transport(_))));
+    assert_eq!((sleeps.iter().sum(), asked), (Duration::from_secs(60), 6));
+}
+
+#[test]
+fn an_activation_that_the_coordinator_refuses_is_not_tried_again() {
+    for status in [401, 409] {
+        let (result, sleeps, asked) = activate_against(vec![Some(status)]);
+        assert!(result.is_err(), "{status}");
+        assert_eq!((sleeps.len(), asked), (0, 1), "{status}");
+    }
+}
+
 #[test]
 fn a_lease_that_the_coordinator_gave_up_stops_the_publish_at_once() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
