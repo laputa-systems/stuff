@@ -150,13 +150,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** stuff-registries
 - **Effort:** S
 
-### STUF-280 · P2 · Move the musl toolchain image and consumers to owned-tools v12
+### STUF-280 · P2 · Move consumers to owned-tools v12 and the musl image built on it
 
 - **Area:** Fleet policy / images
-- **Where:** docker/musl/Dockerfile; fleet/policy/owned-tools-image.toml; fleet/policy/tools-lock.toml
-- **Problem:** Policy approves owned-tools v12, git release-ce37e787 and Gluon release-55d4e866 (2026-12-27). The musl toolchain Dockerfile and many consumer repositories still pin v11 or the older releases, so the owned-tool-substitution and tools-lock rules report errors.
-- **Recommendation:** Get owner approval to publish a rebuilt musl toolchain image, repin its Dockerfile to v12 and publish it. Move the consumers with the two rules' fixers.
-- **Acceptance:** Both rules pass on Stuff and on every active consumer.
+- **Where:** fleet/policy/owned-tools-image.toml; fleet/policy/tools-lock.toml; fleet/policy/musl-toolchain.toml
+- **Problem:** Policy approves owned-tools v12, git release-ce37e787, Gluon release-55d4e866 and the musl toolchain image built on v12 (`sha256:80d45e1d…`, 2026-12-27). Many consumer repositories still pin the older images or releases, so the owned-tool-substitution, tools-lock and linux-musl-toolchain rules report errors.
+- **Recommendation:** Move the consumers with the three rules' fixers.
+- **Acceptance:** The three rules pass on every active consumer.
 - **Fix with:** fleet-release
 - **Effort:** M
 

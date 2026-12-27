@@ -56,20 +56,18 @@ rate limit stopped two checks: branch protection in gh and in jaq.
 
 1. Read the current Working Contract and fleet skills. Refresh default CI, PRs,
    claims, changes and holds. Leave #619 and other owners' work alone.
-2. Land the open pull requests:
-   [leveldb-rs #10](https://github.com/laputa-systems/leveldb-rs/pull/10) and
-   [hickory-dns #18](https://github.com/laputa-systems/hickory-dns/pull/18) wait
-   for macOS runners. Update
-   [hickory-dns #19](https://github.com/laputa-systems/hickory-dns/pull/19) after
-   #18. Merge [porygon #4](https://github.com/joshuarli/porygon/pull/4) and
-   [node-build #163](https://github.com/laputa-systems/node-build/pull/163), which
-   take crates from the mirror, once the owner approves. The coordinator of
+2. Land the open pull requests.
+   [hickory-dns #18](https://github.com/laputa-systems/hickory-dns/pull/18) and
+   [#19](https://github.com/laputa-systems/hickory-dns/pull/19) are parked until
+   macOS capacity is available: GitHub cancelled the last macOS job of #18 in 28
+   attempts, up to 2026-12-27, and every other job passed. Rerun that job, merge
+   #18, then update #19 and rerun its two macOS jobs. The coordinator of
    xgit's campaign owns [xgit #2](https://github.com/laputa-systems/xgit/pull/2) and
    xgit's own switch to the mirror, which now holds every crate its lock names.
 3. Repair the other fixable findings. ffmpeg-build, rustybench, xts, img,
    defuddle-rs and laputa's npm source have a clean plan. Leave pinned Rust
-   nightlies alone. STUF-280 tracks moving the musl toolchain image and consumers to
-   owned-tools v12. discover's `.npmrc` needs a change by hand.
+   nightlies alone. STUF-280 tracks moving consumers to owned-tools v12 and the musl
+   toolchain image built on it. discover's `.npmrc` needs a change by hand.
    Review the dependency upgrades in aincrad2 and gluon before applying them.
 4. Take the manual groups by owner. Start with the 73 vulnerability findings and
    the 578 documentation errors. Preserve SC4 ticket IDs and its pending backlog,
