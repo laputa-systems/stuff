@@ -37,14 +37,21 @@ in sc4. Keep licensing report-only.
   waited 72 min. The 30-day rust-brotli fallback includes
   [a 30-second lint job](https://github.com/laputa-systems/rust-brotli/actions/runs/47244223475)
   that waited 109 min. Count these waits separately from runner use.
-  Verify Forge compilation,
-  big-pile-of-zig arm64 checkout and the FX timeout against repeat visits
-  before ranking savings. Resume the newer collection after the API reserve
+  Check Forge compilation and big-pile-of-zig arm64 checkout against repeat
+  visits before ranking savings. After [FX build reuse](https://github.com/laputa-systems/fx/commit/f61d5d8de),
+  three successful main pushes spent 363, 383 and 360 seconds in deterministic
+  E2E. The slowest job on each was arm64 unit shard 4/6 at 800, 790 and 818
+  seconds. Inspect that shard first. Keep queue delay separate and collect
+  more pushes before accepting a new p90. Resume collection after the API reserve
   clears. The snapshot alone establishes no speedup.
 - [Laputa #277](https://github.com/laputa-systems/laputa/pull/277) restores
   the Workstation queue. Candidate `18f6df6a` passed 249 focused tests.
-  Two wider runs had 38 and 36 failures. Resolve or reproduce them on the
-  base before promotion. Station `30e25878` still lacks authenticated Wi-Fi.
+  [Current integration](https://github.com/laputa-systems/laputa/commit/eb70017b7e8e23c327f01ef895ff07c43ea393c1)
+  includes master `64cb803d`. The Alpine system and integration run had 39
+  failures against 35 on master. Both failed the browser downloads fixture.
+  The journal power-cut test passed alone after failing in the combined run.
+  Recheck the suite with the required copy utility and VM placement before
+  installed qualification. Station `30e25878` still lacks authenticated Wi-Fi.
 - [Tinyland #110](https://github.com/laputa-systems/tinyland/pull/110)
   exercises offline remote input. [XSH #1757](https://github.com/laputa-systems/xsh/pull/1757)
   omits arguments from private reports. Command output and process visibility
@@ -55,6 +62,14 @@ in sc4. Keep licensing report-only.
 - Tansu `061ec13e` moved API types and WebAuthn to owned Deser. The application
   still pulls four upstream packages through Stats. The net increase of four
   packages and changed Rust trait identities block standalone adoption.
+  [Stats candidate](https://github.com/joshuarli/stats/commit/98e679b5853ff7fc10ca2362d0be83b971d8bdd9)
+  removes upstream Deser from the producer and agent. The agent's public
+  types now implement different Rust traits. A local pairing with producer
+  0.4.0 removed upstream Deser from Tansu but resolved 201 Linux musl build
+  and normal packages against 200 on master. WebAuthn uses Graviola 0.4.6
+  while Stats brings laputa-graviola 0.4.5. Keep promotion blocked. Preserve
+  the incoming span parent and sampling bit, validate delivery and producer
+  fields in the strict receiver fixture and acknowledge the actual batch size.
 
 **Rust displacement**
 
