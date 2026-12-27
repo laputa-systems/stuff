@@ -339,6 +339,12 @@ pub fn fetch_release_with_timeout(
                     )
                     .with_package(package.clone()));
                 }
+                if delay == 1.0 {
+                    eprintln!(
+                        "PyPI has no {package}; it may be too new to show yet, so this waits up to {} minutes for it",
+                        (retry_timeout_secs / 60.0).ceil()
+                    );
+                }
                 let wait = delay.min(retry_timeout_secs - elapsed);
                 std::thread::sleep(Duration::from_secs_f64(wait));
                 delay = (delay * 2.0).min(60.0);
