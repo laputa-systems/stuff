@@ -12,6 +12,7 @@ use dependency_enrichment as enrichment
 use dependency_explore as explore
 use dependency_graph as graph
 use dependency_insights as insights
+use dependency_licenses as licenses
 use dependency_load as load
 use dependency_loc_view as loc
 use dependency_migrations as migrations
@@ -193,6 +194,7 @@ export proc render(
       body: weight_view.page(weights, risk.duplicate_panel(data))? + "\n<script src=\"assets/weight.js\"></script>",
     ),
     Page(id: "packages", title: "Packages", body: explore.packages(data, cache.results, now)?),
+    Page(id: "licenses", title: "Licenses", body: licenses.page(root, data, fleet, excluded)?),
     Page(id: "lines", title: "Lines", body: loc.page(code, copied, hidden.to_list())?),
     Page(id: "changes", title: "Changes", body: changes.page(diff)?),
     Page(
