@@ -1,5 +1,5 @@
 {
- "commit": "3eb4ea61ef09338eee2fd5af3e950961da31ba33",
+ "commit": "f047c10115ab0e2c82c78703183ca5fcc14a0d43",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -36,9 +36,25 @@
     "shape": "script"
    },
    {
+    "command": "uv run --offline --script scripts/data-store.py check research/statcan-13100837.zip",
+    "kind": "make-recipe",
+    "line": 68,
+    "name": "research-survival",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check research/statcan-13100392.zip",
+    "kind": "make-recipe",
+    "line": 83,
+    "name": "research-mortality",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
     "command": "$MAKEVAR build --locked --offline --manifest-path $MAKEVAR -p sc4-economy --example coast",
     "kind": "make-recipe",
-    "line": 41,
+    "line": 105,
     "name": "research-coast",
     "path": "Makefile",
     "shape": "script"
@@ -204,7 +220,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 339,
+    "lines": 348,
     "path": "scripts/research.py"
    },
    {
@@ -258,7 +274,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 102,
+    "lines": 107,
     "path": "scripts/test_data_store.py"
    },
    {
@@ -330,7 +346,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 286,
+    "lines": 322,
     "path": "scripts/test_research.py"
    },
    {
@@ -416,7 +432,7 @@
    "tool": 2
   },
   "make_recipes": {
-   "script": 5,
+   "script": 7,
    "tool": 5
   }
  },
@@ -441,6 +457,6 @@
   "legacy_runtimes": [
    "python"
   ],
-  "make_recipes": 5
+  "make_recipes": 7
  }
 }

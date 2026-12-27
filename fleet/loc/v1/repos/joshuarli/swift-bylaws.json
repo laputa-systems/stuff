@@ -1,8 +1,40 @@
 {
  "commit": "9f292f838c1b9080e64b596f9663e8c5573ea91e",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"C":127,"JSON":148,"JavaScript":12,"Lua":23,"Markdown":3369,"Python":245,"Ruby":26,"Rust":37,"Swift":54640,"TOML":22,"TypeScript":421},"commit":"804deb14c27821f284571d210fb5905be4cf02e1","date":"2026-09-14","error":null,"tree":"c03beaac9252d2cd68a258b619a9ec616b3a33cf"},
+   {"code":{"C":127,"JSON":148,"JavaScript":12,"Lua":23,"Markdown":3426,"Python":245,"Ruby":26,"Rust":37,"Swift":56237,"TOML":22,"TypeScript":421},"commit":"cd96168330c0231e0d2e0be3fd467205d96c360c","date":"2026-09-15","error":null,"tree":"d9dd1328417f33dff757b9f86d76bd5540abcb8b"},
+   {"code":{"Bash":104,"C":127,"JSON":148,"JavaScript":12,"Lua":23,"Markdown":4083,"Python":245,"Ruby":26,"Rust":37,"Swift":60910,"TOML":22,"TypeScript":421},"commit":"0d6babf279ec00190903966231844a9c1bf171d3","date":"2026-09-16","error":null,"tree":"ec8c44738c8e854b758bf743246cdc92542fca4e"},
+   {"code":{"Bash":116,"C":127,"JSON":148,"JavaScript":12,"Lua":23,"Markdown":4223,"Python":245,"Ruby":26,"Rust":37,"Swift":63620,"TOML":22,"TypeScript":421},"commit":"21fdd5a45dffe1b2d3eb796b65ef578e030e3eb3","date":"2026-09-17","error":null,"tree":"1b0a58e907dc5b809d4e76212cfef4d6ccb53ac1"},
+   {"code":{"Bash":144,"C":127,"JSON":148,"JavaScript":12,"Lua":23,"Markdown":4267,"Python":245,"Ruby":26,"Rust":37,"Swift":65594,"TOML":22,"TypeScript":421},"commit":"ccd27b46b6bee8470a628ed39886744b09a4a7d3","date":"2026-09-18","error":null,"tree":"837de2f0819e6ba572b1da4f5fc14733b2d579c1"},
+   {"code":{"Bash":144,"C":127,"JSON":176,"JavaScript":12,"Lua":23,"Markdown":4312,"Python":245,"Ruby":26,"Rust":37,"Swift":67885,"TOML":22,"TypeScript":421},"commit":"4901328e5d055d79dc47c81097cd1beb30f3f2c0","date":"2026-09-19","error":null,"tree":"150d526a1b572e3aa1820af7d68b6a36c655cc9f"},
+   {"code":{"Bash":144,"C":127,"JSON":182,"JavaScript":12,"Lua":23,"Markdown":4339,"Python":245,"Ruby":26,"Rust":37,"Swift":68089,"TOML":22,"TypeScript":421},"commit":"49a23e71d52c51fe7a860b8a3629c44518592425","date":"2026-09-20","error":null,"tree":"8bbc150d46307518a63212ec6e89efc7b11588d8"},
+   {"code":{"Bash":144,"C":127,"JSON":182,"JavaScript":12,"Lua":23,"Markdown":4375,"Python":245,"Ruby":26,"Rust":37,"Swift":68089,"TOML":22,"TypeScript":421},"commit":"64e909a4cd973d7e973d094d5b03ef2408d574a1","date":"2026-09-22","error":null,"tree":"63c6a1337da08978a5347bcfc21a0ae491260b23"},
+   {"code":{"Bash":144,"C":127,"JSON":182,"JavaScript":12,"Lua":23,"Markdown":4407,"Python":245,"Ruby":26,"Rust":37,"Swift":68467,"TOML":22,"TypeScript":421},"commit":"c4253195a6b3c938ea02fa78eb82394cc862b7cd","date":"2026-09-26","error":null,"tree":"3e1d62aba1c15dca9fb779ec5836f92bf46e5054"},
+   {"code":{"Bash":144,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":4407,"Python":245,"Ruby":26,"Rust":37,"Swift":68967,"TOML":22,"TypeScript":421},"commit":"030f7c5183a9dfcfd7472cfbe89139b43c33c77e","date":"2026-09-27","error":null,"tree":"ff28a06462f1aeba2c598e997abf94f792c0c249"},
+   {"code":{"Bash":144,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":4407,"Python":245,"Ruby":26,"Rust":37,"Swift":68967,"TOML":22,"TypeScript":421},"commit":"c6c672a841256a0e9c673387bbf40a3b178e0251","date":"2026-10-19","error":null,"tree":"171e4768d733a031e1e48c42cadbab3dd8265a65"},
+   {"code":{"Bash":144,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":4407,"Python":245,"Ruby":26,"Rust":37,"Swift":68967,"TOML":22,"TypeScript":421},"commit":"fa90b69304c8a6196f2c0944ddbbcbd2dba7dded","date":"2026-10-21","error":null,"tree":"836b13810c312a852fd6f84866a7bf940c2621c1"},
+   {"code":{"Bash":144,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":4407,"Python":245,"Ruby":26,"Rust":37,"Swift":68957,"TOML":22,"TypeScript":421},"commit":"9ddc362ec5c5961e6f8691de9a458c36ebbde3a4","date":"2026-10-23","error":null,"tree":"df40d13a592ce4460f724ce459bd6a181fe1330c"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":5675,"Python":245,"Ruby":26,"Rust":37,"Swift":93218,"TOML":22,"TypeScript":421},"commit":"464b43d0b5b3d4c7ec4c4807f44259b2b3391f56","date":"2026-10-25","error":null,"tree":"f9fa81fc5bc8e3d8bc958742d182342b00532cee"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":5739,"Python":245,"Ruby":26,"Rust":37,"Swift":97970,"TOML":22,"TypeScript":421},"commit":"74f7808b98ca0d32bbf5fd4b0d0ece363ea672b5","date":"2026-10-27","error":null,"tree":"b9a0bf97588a7550342a1cd1d99664511f9824d2"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":5731,"Python":245,"Ruby":26,"Rust":37,"Swift":99570,"TOML":22,"TypeScript":421},"commit":"a782f3d03665040137b777187df59ce83266a8f8","date":"2026-10-29","error":null,"tree":"b4364ab69add73f2e75dfa7dc1ad1149a9be34c2"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":5731,"Python":245,"Ruby":26,"Rust":37,"Swift":102078,"TOML":22,"TypeScript":421},"commit":"f335b95421b3cfa552fb2683794b9a986050e804","date":"2026-10-31","error":null,"tree":"97aefb9c0bddfe5c7b50d856ec8e98635bfcc6b7"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":5994,"Python":245,"Ruby":26,"Rust":37,"Swift":112783,"TOML":22,"TypeScript":421},"commit":"0ba734cd20ebcfea7ff90146555d5744a564b7f2","date":"2026-11-06","error":null,"tree":"7940653d7a1acb5b4ff093f24ec7f8621fcd0ddd"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":6024,"Python":245,"Ruby":26,"Rust":37,"Swift":112783,"TOML":22,"TypeScript":421},"commit":"47b1e479a46d989d7d9cfbb7fd090ac842e0dd92","date":"2026-11-07","error":null,"tree":"c58025c1ee43ae70ae53a802d382ac166b7c44f8"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":6024,"Python":245,"Ruby":26,"Rust":37,"Swift":112783,"TOML":22,"TypeScript":421},"commit":"e0ac1ec6d919c7a6fcaa6052b9dfec6ff3d86166","date":"2026-11-15","error":null,"tree":"47a64918a5e04a12ac5c0757283ef11947ba53ec"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Markdown":6024,"Python":245,"Ruby":26,"Rust":37,"Swift":112783,"TOML":22,"TypeScript":421},"commit":"ce257d4699bb09bad51fca33e96eaa17b7836fc5","date":"2026-11-17","error":null,"tree":"45855bfa0d30a890da5f89ab72c6228f1a6461ee"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Makefile":8,"Markdown":6038,"Python":245,"Ruby":26,"Rust":37,"Swift":112801,"TOML":22,"TypeScript":421},"commit":"0d42612938a4ba53f7bc90e43a7de16ad14592e7","date":"2026-11-24","error":null,"tree":"b60b1e1d1c3b75ede6cee20c0dc292a3b41fa990"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Makefile":8,"Markdown":6041,"Python":245,"Ruby":26,"Rust":37,"Swift":112801,"TOML":22,"TypeScript":421},"commit":"b0d7d75dfc2cbf5ab859c590412cb7370f12d508","date":"2026-11-26","error":null,"tree":"03eb7e622676f004883c7010fcac47b438902951"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Makefile":8,"Markdown":6041,"Python":245,"Ruby":26,"Rust":37,"Swift":112801,"TOML":22,"TypeScript":421},"commit":"d97cef4705b4938b90377970f23fce7dd22ca766","date":"2026-11-29","error":null,"tree":"79fa6c4123635a56bd6bbee57b3240537f27d719"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Makefile":20,"Markdown":6048,"Python":245,"Ruby":26,"Rust":37,"Swift":112801,"TOML":22,"TypeScript":421},"commit":"947d498f96325ddd017d759b75a01e0839548592","date":"2026-11-30","error":null,"tree":"6195818585d2b97cb2d5715f5c6f09d0f313f739"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Makefile":20,"Markdown":6048,"Python":245,"Ruby":26,"Rust":37,"Swift":112801,"TOML":22,"TypeScript":421},"commit":"629c6df77b08b63527fa17e5946ade81f0b3efd5","date":"2026-12-16","error":null,"tree":"719593e30a50055ba5c1295e9a523ca02fa418a3"},
+   {"code":{"Bash":161,"C":127,"JSON":175,"JavaScript":12,"Lua":23,"Makefile":20,"Markdown":6048,"Python":245,"Ruby":26,"Rust":37,"Swift":112801,"TOML":22,"TypeScript":421},"commit":"9f292f838c1b9080e64b596f9663e8c5573ea91e","date":"2026-12-21","error":null,"tree":"cf47d123fd511dcba4947092d7a4649c16532eab"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 4061387,
@@ -18,58 +50,6 @@
    },
    {
     "bytes": 294622,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 158,
-       "code": 2038,
-       "comment": 7,
-       "shebang": 0,
-       "total": 2203
-      },
-      "name": "Swift"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 56,
-       "comment": 0,
-       "shebang": 0,
-       "total": 56
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 36,
-       "comment": 0,
-       "shebang": 0,
-       "total": 36
-      },
-      "name": "YAML"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 12,
-       "comment": 0,
-       "shebang": 0,
-       "total": 12
-      },
-      "name": "JSON"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 6,
-       "comment": 0,
-       "shebang": 0,
-       "total": 6
-      },
-      "name": "Lua"
-     }
-    ],
     "file_count": 37,
     "lines": {
      "blank": 1596,
@@ -165,18 +145,6 @@
     "name": "Ruby"
    },
    {
-    "bytes": 520,
-    "file_count": 2,
-    "lines": {
-     "blank": 4,
-     "code": 22,
-     "comment": 0,
-     "shebang": 0,
-     "total": 26
-    },
-    "name": "TOML"
-   },
-   {
     "bytes": 879,
     "file_count": 3,
     "lines": {
@@ -187,6 +155,18 @@
      "total": 26
     },
     "name": "Lua"
+   },
+   {
+    "bytes": 520,
+    "file_count": 2,
+    "lines": {
+     "blank": 4,
+     "code": 22,
+     "comment": 0,
+     "shebang": 0,
+     "total": 26
+    },
+    "name": "TOML"
    },
    {
     "bytes": 693,
@@ -216,7 +196,6 @@
   "paths": [
    "joshuarli/swift-bylaws"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 4402328,
    "file_count": 1172,
@@ -229,7 +208,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/swift-bylaws",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

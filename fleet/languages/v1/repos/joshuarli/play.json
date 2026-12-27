@@ -1,5 +1,5 @@
 {
- "commit": "c88026196db034b223fbccb11cef4eb8b506a303",
+ "commit": "59f71566ccf0946c819c068e6b1d14ad0e2b07a2",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -525,7 +525,7 @@
    "vendored": 20
   },
   "python": {
-   "application": 22,
+   "application": 23,
    "orchestration": 8,
    "vendored": 1
   },

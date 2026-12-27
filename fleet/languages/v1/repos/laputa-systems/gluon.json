@@ -1,5 +1,5 @@
 {
- "commit": "2184106b76214c6b333f880178c4bc836773902e",
+ "commit": "f3df70fdca7897004890085a3570eee38a1454fb",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -170,7 +170,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 554,
+    "lines": 590,
     "path": "tests/differential/run.sh"
    },
    {
@@ -211,7 +211,7 @@
    "orchestration": 1
   },
   "python": {
-   "application": 30
+   "application": 31
   },
   "shell": {
    "application": 14,
@@ -322,7 +322,7 @@
    "surface": "shell"
   },
   {
-   "count": 11,
+   "count": 13,
    "interpreter": "python",
    "path": "tests/differential/run.sh",
    "role": "orchestration",

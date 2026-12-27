@@ -1,8 +1,35 @@
 {
  "commit": "54ef5436e28aa217686741d757dc2fedf19baa76",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Makefile":10,"Zig":126},"commit":"bf84f123686f560edbf67624c3c99080388472f5","date":"2026-09-01","error":null,"tree":"f8e871f6aed1e0cff9e1e94c43d790ebcdf2c4a9"},
+   {"code":{"Makefile":10,"Zig":126},"commit":"ca46be98eb7ecabff3783a33a00170db74f42fd8","date":"2026-10-24","error":null,"tree":"dc865d6073ec8491e08ac4ce66766b5c65af47a3"},
+   {"code":{"Makefile":10,"Zig":126},"commit":"37544a545a89ce94721cba6a953fb18f26123ab3","date":"2026-10-26","error":null,"tree":"cde4894828313c09de8dce12bf7d6692a8d01476"},
+   {"code":{"Makefile":10,"Zig":126},"commit":"3fb5efd2bf095bf7ea3260027f86ef5ac51e82ba","date":"2026-10-27","error":null,"tree":"a6c754169296a152b93487e07b7716d22d940ee0"},
+   {"code":{"Makefile":22,"Zig":132},"commit":"b69810d6709f8f84bfebe06986274d6ab157c202","date":"2026-10-29","error":null,"tree":"9cf086a3c917935878081985f980374331d322f4"},
+   {"code":{"Makefile":22,"Zig":132},"commit":"65f4b0339e2e746bcd4553a8df85b2a89b9ca3dd","date":"2026-11-02","error":null,"tree":"f7b5b521a54ed187bd61e2330393110acbc69d24"},
+   {"code":{"Makefile":22,"Zig":132},"commit":"ca64a97d7e7bd3417a9e0273dcad5728590ce9b3","date":"2026-11-10","error":null,"tree":"44a1047b3d9d0ef5b1a5e33552544696c38a719e"},
+   {"code":{"Makefile":22,"Zig":132},"commit":"38be0030e0636e32010e47aa2ce825ead0ad83f5","date":"2026-11-12","error":null,"tree":"075403585ccc289be820f3dd6c5dddd9998194e4"},
+   {"code":{"Makefile":41,"Markdown":8,"Zig":204},"commit":"f28d1287992ff511c7cdd1e7d4265b3ed0dd9197","date":"2026-11-17","error":null,"tree":"a23dc35bf7a71788c9b3b0e649a5561a31ddab31"},
+   {"code":{"Makefile":41,"Markdown":8,"Zig":204},"commit":"51ecdc7a77925d894b6345398ed46a51ea9997e9","date":"2026-11-23","error":null,"tree":"5a43d707d80f9817fc3f8579236f67eb329f4382"},
+   {"code":{"Makefile":31,"Markdown":14,"Zig":204},"commit":"be9604fd641a59539cdd39fe06797a980aaa14b4","date":"2026-11-24","error":null,"tree":"f201687ea3eb86156f53e16ec2caf70e02c7ec5c"},
+   {"code":{"Makefile":31,"Markdown":17,"Zig":204},"commit":"a225c7f2f19021cbdac9a5281ca1656fd1f92c1b","date":"2026-11-25","error":null,"tree":"a7b8bcfbc395337c9a0236f0e1f4836e816458b0"},
+   {"code":{"Makefile":32,"Markdown":17,"Zig":204},"commit":"70c58d8b01e326f7e4bdb40c47c451df06f5d219","date":"2026-11-26","error":null,"tree":"6bad44233543b7f32cdb32d758a60509596e0367"},
+   {"code":{"Makefile":32,"Markdown":17,"Zig":204},"commit":"e98bbd1ff9340759090162e332e4639c3d22f0e9","date":"2026-11-29","error":null,"tree":"f9ddefa1a2216ac3662b838f21fd21e62a83e17b"},
+   {"code":{"Makefile":32,"Markdown":17,"Zig":204},"commit":"b132a013b4d5ca5c87ca8c4cda04677ad9cb87bd","date":"2026-11-30","error":null,"tree":"2dd619ada3de5b7667deb5d426920929d3581fe8"},
+   {"code":{"Makefile":32,"Markdown":17,"Zig":204},"commit":"4926e4fde16311c2ac4b3936f6436b1933fa0694","date":"2026-12-02","error":null,"tree":"e17db772562baea0c793f030c6cfb0519a84b1ab"},
+   {"code":{"Makefile":32,"Markdown":19,"Zig":204},"commit":"dba3c5212bed36e674920ae8b27881b17d267ca2","date":"2026-12-05","error":null,"tree":"994df452c79710d4ecad945b0e9ac505dcb6a3af"},
+   {"code":{"Makefile":32,"Markdown":19,"Zig":204},"commit":"0ed5332532f254f616c2985b76672f3ec5a87ee7","date":"2026-12-06","error":null,"tree":"109e2720609143f2ee0c7b09aabba871da2659a4"},
+   {"code":{"Makefile":32,"Markdown":22,"Zig":204},"commit":"b8347c75aa1d9ce08214969a4a80fafbbc194e6b","date":"2026-12-13","error":null,"tree":"6b971222c37189775cab1b95364ecf9a5b8f6867"},
+   {"code":{"Makefile":32,"Markdown":22,"Zig":204},"commit":"7ec8357e7699632fd6641bd24b1ede93b7356f57","date":"2026-12-14","error":null,"tree":"36b42ca820802cad406246ddcac7dba148a11e76"},
+   {"code":{"Makefile":32,"Markdown":22,"Zig":204},"commit":"44559a64decab0d702240512cb7e735c38ba4d62","date":"2026-12-21","error":null,"tree":"638e13362a7530f888b46f09bd8b6055be339c49"},
+   {"code":{"Makefile":32,"Markdown":22,"Zig":204},"commit":"54ef5436e28aa217686741d757dc2fedf19baa76","date":"2026-12-27","error":null,"tree":"a94f77763012be1d602415f2435602e39663779c"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 9617,
@@ -44,7 +71,6 @@
   "paths": [
    "laputa-systems/zzz"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 12980,
    "file_count": 5,
@@ -57,7 +83,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/zzz",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

@@ -1813,6 +1813,12 @@
    "purl": "pkg:command/cp"
   },
   {
+   "display_name": "crabc",
+   "ecosystem": "command",
+   "name": "crabc",
+   "purl": "pkg:command/crabc"
+  },
+  {
    "display_name": "crabc-aarch64-musl-gcc",
    "ecosystem": "command",
    "name": "crabc-aarch64-musl-gcc",
@@ -2047,6 +2053,12 @@
    "purl": "pkg:command/mount"
   },
   {
+   "display_name": "musl",
+   "ecosystem": "command",
+   "name": "musl",
+   "purl": "pkg:command/musl"
+  },
+  {
    "display_name": "musl-gcc",
    "ecosystem": "command",
    "name": "musl-gcc",
@@ -2113,6 +2125,12 @@
    "purl": "pkg:command/parse_lock"
   },
   {
+   "display_name": "paste",
+   "ecosystem": "command",
+   "name": "paste",
+   "purl": "pkg:command/paste"
+  },
+  {
    "display_name": "prepare-worktree.sh",
    "ecosystem": "command",
    "name": "prepare-worktree.sh",
@@ -2173,6 +2191,12 @@
    "purl": "pkg:command/rmdir"
   },
   {
+   "display_name": "run.sh",
+   "ecosystem": "command",
+   "name": "run.sh",
+   "purl": "pkg:command/run.sh"
+  },
+  {
    "display_name": "run_cases",
    "ecosystem": "command",
    "name": "run_cases",
@@ -2189,6 +2213,12 @@
    "ecosystem": "command",
    "name": "run_math_recorded",
    "purl": "pkg:command/run_math_recorded"
+  },
+  {
+   "display_name": "run_tsd_fifo_progress.sh",
+   "ecosystem": "command",
+   "name": "run_tsd_fifo_progress.sh",
+   "purl": "pkg:command/run_tsd_fifo_progress.sh"
   },
   {
    "display_name": "rust-check.sh",
@@ -2267,6 +2297,12 @@
    "ecosystem": "command",
    "name": "source_runtime_expected_static_surface",
    "purl": "pkg:command/source_runtime_expected_static_surface"
+  },
+  {
+   "display_name": "static",
+   "ecosystem": "command",
+   "name": "static",
+   "purl": "pkg:command/static"
   },
   {
    "display_name": "strings",
@@ -11497,11 +11533,11 @@
    "path": ".github/workflows/arm64-emulated.yml"
   },
   {
-   "blob": "fc76395f91f607fef8a7d22bd5f6953338bd6f3d",
+   "blob": "3b9538314670f57160f76a28365aa018492d7efb",
    "path": ".github/workflows/arm64-libc.yml"
   },
   {
-   "blob": "0dd6c1ec46005d419cc233f06925bed79741887e",
+   "blob": "ec39d2a9bbe224f187b0c390ff38dd1afdfb3f15",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -11597,6 +11633,10 @@
    "path": "compat/allocator/test-adapter/Cargo.toml"
   },
   {
+   "blob": "aef41c0a887cf57773fe603d4970797c52a78440",
+   "path": "compat/atomic-builtins/run.sh"
+  },
+  {
    "blob": "631dbce5d9132847a276449431cfd95315faba5c",
    "path": "compat/lto/native-facade-lto-fixture/Cargo.lock"
   },
@@ -11613,11 +11653,15 @@
    "path": "compat/lto/native-std-lto-fixture/Cargo.toml"
   },
   {
+   "blob": "60334b344cb55a12bb005ab81d558f7b4865054e",
+   "path": "compat/math-compare/run.sh"
+  },
+  {
    "blob": "06dad0960365033d369af827d501af0b82d3e007",
    "path": "compat/perf/native/Cargo.toml"
   },
   {
-   "blob": "e770909cecf3aa4ba67ea9e5a4b258950e5e4368",
+   "blob": "d3464414b291625b6418adab651718f1eb7eb4eb",
    "path": "compat/pthread-stress/run_tsd_fifo_progress.sh"
   },
   {
@@ -15041,7 +15085,7 @@
    "path": "compat/x86_64/run_x86_statat_reference.sh"
   },
   {
-   "blob": "035f73311c8d5f87a9fc5444115c2aa36b0f2376",
+   "blob": "af655e1f1ad0e5947cddfde80454d4e96c2374e8",
    "path": "compat/x86_64/run_x86_statfs_reference.sh"
   },
   {
@@ -15329,7 +15373,7 @@
    "path": "scripts/generate_compatibility_dashboard.py"
   },
   {
-   "blob": "19c2e880962f4dd05b4b038337054fc9c0dbbbdc",
+   "blob": "2b8c795a30602201e1a03f8b2710f2ad7f3967a5",
    "path": "scripts/lanes/prepare-worktree.sh"
   },
   {
@@ -15373,7 +15417,7 @@
    "path": "scripts/sysroot_dist.py"
   },
   {
-   "blob": "13fc53f2d938a47ba1e920bd15f1f6be0f548b4e",
+   "blob": "5a627725cfff2c33ab3753cd03b01d7d26566dba",
    "path": "scripts/test_python.py"
   },
   {
@@ -15385,7 +15429,7 @@
    "path": "unwinder/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "d1fc047c29360c2212bf03e3313a1e665369b080abc38d7b6b2c10f237f05be5",
+ "inputs_fingerprint": "585805d01a9307fde6559a5df49241d28b0c594e464bc5a7facaf42dd2cadad9",
  "instances": [
   {
    "commit": null,
@@ -19432,6 +19476,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/crabc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/crabc#shell",
+   "purl": "pkg:command/crabc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/crabc-aarch64-musl-gcc",
    "context": "shell",
    "first_party": false,
@@ -20121,6 +20178,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/musl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/musl#shell",
+   "purl": "pkg:command/musl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/musl-gcc",
    "context": "dockerfile",
    "first_party": false,
@@ -20256,6 +20326,19 @@
    "first_party": false,
    "id": "pkg:command/parse_lock#shell",
    "purl": "pkg:command/parse_lock",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/paste",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/paste#shell",
+   "purl": "pkg:command/paste",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -20485,6 +20568,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/run.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/run.sh#workflow",
+   "purl": "pkg:command/run.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/run_cases",
    "context": "shell",
    "first_party": false,
@@ -20516,6 +20612,19 @@
    "first_party": false,
    "id": "pkg:command/run_math_recorded#shell",
    "purl": "pkg:command/run_math_recorded",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/run_tsd_fifo_progress.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/run_tsd_fifo_progress.sh#workflow",
+   "purl": "pkg:command/run_tsd_fifo_progress.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -20802,6 +20911,19 @@
    "first_party": false,
    "id": "pkg:command/source_runtime_expected_static_surface#shell",
    "purl": "pkg:command/source_runtime_expected_static_surface",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/static",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/static#shell",
+   "purl": "pkg:command/static",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

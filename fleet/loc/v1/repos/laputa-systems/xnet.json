@@ -1,0 +1,43 @@
+{
+ "commit": "39350d8fd2a63925d83b928bc671406194797371",
+ "counting": "revisions --no-config --output json-compact",
+ "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": []
+ },
+ "loc": {
+  "languages": [
+   {
+    "bytes": 17152,
+    "file_count": 1,
+    "lines": {
+     "blank": 24,
+     "code": 47,
+     "comment": 0,
+     "shebang": 0,
+     "total": 71
+    },
+    "name": "Markdown"
+   }
+  ],
+  "paths": [
+   "laputa-systems/xnet"
+  ],
+  "totals": {
+   "bytes": 17152,
+   "file_count": 1,
+   "lines": {
+    "blank": 24,
+    "code": 47,
+    "comment": 0,
+    "shebang": 0,
+    "total": 71
+   }
+  }
+ },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
+ "repository": "laputa-systems/xnet",
+ "schema": 2,
+ "state": "complete"
+}

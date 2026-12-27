@@ -1,8 +1,19 @@
 {
  "commit": "16f3c0ee9b386aae1022a8c06cd463ccb5a8bd73",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":3107,"C":39,"Dockerfile":89,"JSON":262,"Makefile":5,"Markdown":590,"Python":1639,"Rust":34009,"TOML":56},"commit":"254818c6ee55937a20ac27ece62b2202baef3acf","date":"2026-09-01","error":null,"tree":"fc83da67105f1cabf0aaec159dafc935a7b4235c"},
+   {"code":{"Bash":3107,"C":39,"Dockerfile":89,"JSON":262,"Makefile":5,"Markdown":590,"Python":1639,"Rust":35598,"TOML":56},"commit":"3d31255b3c098488b678a9d991d8d963bd673b4c","date":"2026-10-30","error":null,"tree":"ae8e53e4e8a7bd11a5d6888f1295f05b4130ddbb"},
+   {"code":{"Bash":3107,"C":39,"Dockerfile":89,"JSON":262,"Makefile":5,"Markdown":590,"Python":1639,"Rust":35598,"TOML":56},"commit":"18790519b82caf445a4d0537a2e9cfa0e27de815","date":"2026-12-14","error":null,"tree":"f2d7922d780004f0b1b5141b8a83279fa81d6e0b"},
+   {"code":{"Bash":3107,"C":39,"Dockerfile":89,"JSON":262,"Makefile":5,"Markdown":590,"Python":1639,"Rust":35602,"TOML":56},"commit":"6ff5c2070fe3e1ba5db662ff3c8be3984893e12f","date":"2026-12-20","error":null,"tree":"4997d6884842543c2f122ef66ff5f6d3c33d3767"},
+   {"code":{"Bash":3107,"C":39,"Dockerfile":89,"JSON":262,"Makefile":5,"Markdown":590,"Python":1639,"Rust":35602,"TOML":56},"commit":"c71ae162b83aef30dc4856eed9b975dd08efd40b","date":"2026-12-21","error":null,"tree":"13ed0e1f1b41a9075220c8dea9ceffa23c0f48f8"},
+   {"code":{"Bash":3107,"C":39,"Dockerfile":89,"JSON":262,"Makefile":5,"Markdown":590,"Python":1639,"Rust":35555,"TOML":56},"commit":"16f3c0ee9b386aae1022a8c06cd463ccb5a8bd73","date":"2026-12-27","error":null,"tree":"25ed948987635cd25c7654345fed36550d4d7c42"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 1562281,
@@ -42,28 +53,6 @@
    },
    {
     "bytes": 37871,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 43,
-       "comment": 3,
-       "shebang": 0,
-       "total": 46
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 31,
-       "comment": 0,
-       "shebang": 0,
-       "total": 31
-      },
-      "name": "JSON"
-     }
-    ],
     "file_count": 2,
     "lines": {
      "blank": 124,
@@ -138,7 +127,6 @@
   "paths": [
    "laputa-systems/oxwifid"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 1861251,
    "file_count": 209,
@@ -151,7 +139,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/oxwifid",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

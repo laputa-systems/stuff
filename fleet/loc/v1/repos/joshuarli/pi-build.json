@@ -1,8 +1,41 @@
 {
  "commit": "abf00e7eb7989ac59cd74fe6821b0a1fa2aeafbc",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":210,"JSON":1204,"JavaScript":1755,"Makefile":41,"Markdown":5259,"Python":538,"TOML":23,"TypeScript":121816},"commit":"45b8f0ea3a4028f0ac1b4403adde8253687dd22b","date":"2026-11-13","error":null,"tree":"5316ab7f29a66500de24d4e6367b18dc3c2decfd"},
+   {"code":{"Bash":213,"JSON":1204,"JavaScript":1942,"Makefile":42,"Markdown":5280,"Python":570,"TOML":23,"TypeScript":121816},"commit":"940ff521ad6eb11df7156619388830b768d454d8","date":"2026-11-14","error":null,"tree":"609d6b1c418d4ecfa72aac82ffc62217a8330c9e"},
+   {"code":{"Bash":341,"JSON":1870,"JavaScript":2856,"Makefile":45,"Markdown":7015,"Python":707,"TOML":26,"TypeScript":140173},"commit":"17c01b4ddbb9201fe98a804d3f82cf3cae52bbf1","date":"2026-11-15","error":null,"tree":"b3c6b13b8fc0c712eb14c9d6e09f418a6f00338e"},
+   {"code":{"Bash":345,"JSON":1971,"JavaScript":2902,"Makefile":45,"Markdown":7190,"Python":707,"TOML":26,"TypeScript":141883},"commit":"3c01d4bd4c6d33518ba7ed520e3a9bcc6edae3dd","date":"2026-11-16","error":null,"tree":"76f75cf3cfb85d8548b8694175438681f24c59d9"},
+   {"code":{"Bash":346,"JSON":1971,"JavaScript":3075,"Makefile":45,"Markdown":7191,"Python":707,"TOML":26,"TypeScript":141883},"commit":"442f463954a6ead8fb9223f8c148bcc4c1bc66cf","date":"2026-11-17","error":null,"tree":"d4387219bbb434b68b5f4f98a8085e4f1d3143c2"},
+   {"code":{"Bash":346,"JSON":1971,"JavaScript":3152,"Makefile":68,"Markdown":7714,"Python":2029,"TOML":36,"TypeScript":141883},"commit":"235d3be03fc03dec6f217a3d9a2ff71a6f200c98","date":"2026-11-19","error":null,"tree":"497bec79315a45e10bf3937a47dd4d973b7bf64b"},
+   {"code":{"Bash":346,"JSON":1971,"JavaScript":3152,"Makefile":71,"Markdown":7750,"Python":2300,"TOML":36,"TypeScript":141883},"commit":"a69f7f37fcec3a537dc51be4f59cd42aae32b0f8","date":"2026-11-20","error":null,"tree":"81a33044850d72c9057f30b09cd360a22a70bb68"},
+   {"code":{"Bash":346,"JSON":1971,"JavaScript":3152,"Makefile":71,"Markdown":7192,"Python":2300,"TOML":36,"TypeScript":141883},"commit":"3cbd3c119c8c7077af45370a7074e634aeeb43ea","date":"2026-11-21","error":null,"tree":"641a71a045819a57055855b012db46e97145dd43"},
+   {"code":{"Bash":346,"JSON":1971,"JavaScript":3152,"Makefile":71,"Markdown":7199,"Python":2300,"TOML":36,"TypeScript":141883},"commit":"b997fe708e2f73d5d32f38f4289920808e3af833","date":"2026-11-22","error":null,"tree":"c2bc231ccb87b6cb771d083bc32a845a814b5ce5"},
+   {"code":{"Bash":346,"JSON":1971,"JavaScript":3152,"Makefile":74,"Markdown":7200,"Python":2300,"TOML":36,"TypeScript":141883},"commit":"7cbb75f88c1cef36a88ab54f5b4e9f6000379791","date":"2026-11-23","error":null,"tree":"5c41e80e6b5c3a7811370fecabef4d9450946e6a"},
+   {"code":{"Bash":346,"JSON":1971,"JavaScript":3152,"Makefile":74,"Markdown":7203,"Python":2300,"TOML":36,"TypeScript":141883},"commit":"c8fcb8acc23d343fac96a0f1200f9f722de0423e","date":"2026-11-25","error":null,"tree":"92d961f21fb425b88cf11a34ad1dc30b249adfa2"},
+   {"code":{"Bash":345,"JSON":1971,"JavaScript":3152,"Makefile":74,"Markdown":7203,"Python":2300,"TOML":36,"TypeScript":141883},"commit":"b0f4e94b5a4dab900745b66833aac7046bf6a36a","date":"2026-11-26","error":null,"tree":"a5d274f479139da7b89b9b8edc1ec9dc8415ce2b"},
+   {"code":{"Bash":345,"JSON":1971,"JavaScript":3152,"Makefile":74,"Markdown":7203,"Python":2300,"TOML":36,"TypeScript":141883},"commit":"664758c40917887f2cbba97309b48fdb5a806fcc","date":"2026-11-29","error":null,"tree":"9bcd555b1e3592810a2a727b7c60ca69a44eb29f"},
+   {"code":{"Bash":345,"JSON":1971,"JavaScript":3154,"Makefile":74,"Markdown":7210,"Python":2300,"TOML":36,"TypeScript":141883},"commit":"7385d18345663d016f4460b6ad0086912e885463","date":"2026-11-30","error":null,"tree":"afe7e2f600e8c30b776957728d407c2d2c37c676"},
+   {"code":{"Bash":267,"JSON":1005,"JavaScript":2098,"Makefile":68,"Markdown":4585,"Python":1902,"TOML":36,"TypeScript":103327},"commit":"0e726698b6afd9713c73a9af5ed22c60514670b1","date":"2026-12-01","error":null,"tree":"7e544b3c4b33815053f27aca97524c39e2168b9d"},
+   {"code":{"Bash":267,"JSON":1005,"JavaScript":2098,"Makefile":68,"Markdown":4585,"Python":1902,"TOML":36,"TypeScript":103327},"commit":"0d971dda1e60f51a894a3cca5378113ae3c00ae2","date":"2026-12-04","error":null,"tree":"497a478dc3a1e3dd9143bc460622dba6893d3dc7"},
+   {"code":{"Bash":271,"JSON":1005,"JavaScript":2098,"Makefile":68,"Markdown":4591,"Python":1902,"TOML":36,"TypeScript":103327},"commit":"8db13c1f71cb383aa61d5aa41543225e098913b7","date":"2026-12-05","error":null,"tree":"ef202e55f24b48d3fe34f79e67e7efef70ef6334"},
+   {"code":{"Bash":272,"JSON":1005,"JavaScript":2463,"Makefile":68,"Markdown":4606,"Python":1902,"TOML":36,"TypeScript":103327},"commit":"cfe43d9a43a50e82c29ce1666c1c950b33258a3e","date":"2026-12-06","error":null,"tree":"aba93fbafa61730ef8bb7837ad445201a905b7a9"},
+   {"code":{"Bash":272,"JSON":1005,"JavaScript":2463,"Makefile":68,"Markdown":4606,"Python":1902,"TOML":36,"TypeScript":103327},"commit":"8c0ce0fe60bc5fa28ea70900946f534aee1a890f","date":"2026-12-07","error":null,"tree":"f26bc101c3021c93973ca9614c0a698525c1a942"},
+   {"code":{"Bash":272,"JSON":1024,"JavaScript":2463,"Makefile":68,"Markdown":4635,"Python":1902,"TOML":36,"TypeScript":104274},"commit":"e8d56450d5c91cfbea61b1921c63e2fc0b315922","date":"2026-12-13","error":null,"tree":"5e3b1863cf537ceaa9cbba789ad2efc011553d85"},
+   {"code":{"Bash":272,"JSON":1024,"JavaScript":2463,"Makefile":68,"Markdown":4635,"Python":1914,"TOML":36,"TypeScript":104274},"commit":"d83281166189f9dcb6dfeccf9dee565f0b59b35f","date":"2026-12-14","error":null,"tree":"a5fc3d04f151a04f43f93305348feb8ff3019b4a"},
+   {"code":{"Bash":272,"JSON":1024,"JavaScript":2463,"Makefile":68,"Markdown":4635,"Python":1914,"TOML":36,"TypeScript":104274},"commit":"3a332990f66dc1fe4d6992245666e0efee096b43","date":"2026-12-16","error":null,"tree":"028280296c3c7971b3c1694ec6600d878a17581a"},
+   {"code":{"Bash":272,"JSON":1024,"JavaScript":2463,"Makefile":68,"Markdown":4636,"Python":1914,"TOML":36,"TypeScript":104274},"commit":"d39f0ad2025140452d92d5f0c099979cb67cc82d","date":"2026-12-17","error":null,"tree":"ce7012dc3300c0809ea0229b8b6d858b7d5bd3b5"},
+   {"code":{"Bash":272,"JSON":1024,"JavaScript":2463,"Makefile":68,"Markdown":4636,"Python":1914,"TOML":36,"TypeScript":104274},"commit":"eb67ff454c4023fea34199654cef037159e19774","date":"2026-12-21","error":null,"tree":"6a68e31eeda96c2f6a54b27327b0fbb4581a3aba"},
+   {"code":{"Bash":295,"INI":2,"JSON":977,"JavaScript":2463,"Makefile":65,"Markdown":4636,"TypeScript":104274,"XSH":5541},"commit":"ca7cb54a50384d7a775290c34a4ba68f22df7cf3","date":"2026-12-23","error":null,"tree":"531d12e9f2b4b3c134771fd9530d3bccba01c131"},
+   {"code":{"Bash":295,"INI":2,"JSON":977,"JavaScript":2463,"Makefile":65,"Markdown":4636,"TypeScript":104274,"XSH":5541},"commit":"becffe49359b0a5758695594ea0ae003799b6c29","date":"2026-12-24","error":null,"tree":"ab80c96b03850f44e60fdc06f1615db2275288a5"},
+   {"code":{"Bash":295,"INI":2,"JSON":977,"JavaScript":2463,"Makefile":65,"Markdown":4644,"TypeScript":104274,"XSH":5541},"commit":"f47cd0e5261fad6267327e4102b1f20fd055540c","date":"2026-12-26","error":null,"tree":"a8201a7387b1f1b9fa147fd52e5644e8fb4aef9a"},
+   {"code":{"Bash":295,"INI":2,"JSON":977,"JavaScript":2488,"Makefile":65,"Markdown":4644,"TypeScript":104274,"XSH":5541},"commit":"abf00e7eb7989ac59cd74fe6821b0a1fa2aeafbc","date":"2026-12-27","error":null,"tree":"ade39132639c93182791774afa3ca2d816dd3ba9"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 5688688,
@@ -17,106 +50,14 @@
     "name": "TypeScript"
    },
    {
-    "bytes": 554512,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 20,
-       "code": 391,
-       "comment": 13,
-       "shebang": 0,
-       "total": 424
-      },
-      "name": "TypeScript"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 309,
-       "comment": 0,
-       "shebang": 0,
-       "total": 309
-      },
-      "name": "JSON"
-     },
-     {
-      "lines": {
-       "blank": 5,
-       "code": 282,
-       "comment": 10,
-       "shebang": 0,
-       "total": 297
-      },
-      "name": "JavaScript"
-     },
-     {
-      "lines": {
-       "blank": 4,
-       "code": 221,
-       "comment": 4,
-       "shebang": 0,
-       "total": 229
-      },
-      "name": "YAML"
-     },
-     {
-      "lines": {
-       "blank": 3,
-       "code": 63,
-       "comment": 0,
-       "shebang": 0,
-       "total": 66
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 1,
-       "code": 26,
-       "comment": 0,
-       "shebang": 0,
-       "total": 27
-      },
-      "name": "Markdown"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 15,
-       "comment": 0,
-       "shebang": 0,
-       "total": 15
-      },
-      "name": "Mermaid"
-     },
-     {
-      "lines": {
-       "blank": 1,
-       "code": 10,
-       "comment": 0,
-       "shebang": 0,
-       "total": 11
-      },
-      "name": "XML"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 5,
-       "comment": 0,
-       "shebang": 0,
-       "total": 5
-      },
-      "name": "TOML"
-     }
-    ],
+    "bytes": 555098,
     "file_count": 43,
     "lines": {
-     "blank": 1769,
-     "code": 4636,
+     "blank": 1771,
+     "code": 4644,
      "comment": 27,
      "shebang": 0,
-     "total": 6432
+     "total": 6442
     },
     "name": "Markdown"
    },
@@ -133,14 +74,14 @@
     "name": "XSH"
    },
    {
-    "bytes": 142129,
+    "bytes": 144001,
     "file_count": 19,
     "lines": {
-     "blank": 184,
-     "code": 2463,
-     "comment": 94,
+     "blank": 185,
+     "code": 2488,
+     "comment": 96,
      "shebang": 1,
-     "total": 2742
+     "total": 2770
     },
     "name": "JavaScript"
    },
@@ -157,7 +98,7 @@
     "name": "JSON"
    },
    {
-    "bytes": 13168,
+    "bytes": 13120,
     "file_count": 2,
     "lines": {
      "blank": 17,
@@ -169,7 +110,7 @@
     "name": "Bash"
    },
    {
-    "bytes": 2615,
+    "bytes": 2621,
     "file_count": 1,
     "lines": {
      "blank": 13,
@@ -196,20 +137,20 @@
   "paths": [
    "joshuarli/pi-build"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 6686095,
+   "bytes": 6688511,
    "file_count": 486,
    "lines": {
-    "blank": 10012,
-    "code": 118253,
-    "comment": 5197,
+    "blank": 10015,
+    "code": 118286,
+    "comment": 5199,
     "shebang": 3,
-    "total": 133465
+    "total": 133503
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/pi-build",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

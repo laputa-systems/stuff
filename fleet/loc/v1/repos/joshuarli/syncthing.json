@@ -1,8 +1,49 @@
 {
  "commit": "3444dc54a6bcaeb40f158cb0cbf0b91227aee89c",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":1799,"Batch":5,"CSS":10572,"Dockerfile":157,"Go":81829,"HTML":3651,"INI":20,"JSON":26443,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1135,"YAML":57},"commit":"9af3c75f377c51a7e3f285704025385104d8f428","date":"2026-09-01","error":null,"tree":"388088df3d3228c2ed2e8b55818b731bca355dfb"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10572,"Dockerfile":157,"Go":81829,"HTML":3651,"INI":20,"JSON":26443,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1135,"YAML":57},"commit":"ed8d87f251bbb2e3551c6c14e3c308e6aaf86a14","date":"2026-09-08","error":null,"tree":"382c19cc6ae747af12068b84b5e243e478b4fad5"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10572,"Dockerfile":157,"Go":81854,"HTML":3651,"INI":20,"JSON":26443,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1135,"YAML":57},"commit":"2ca95cf1498104113fdfde46df4107f2450a0f71","date":"2026-09-09","error":null,"tree":"59c80e891a2d430fdcbcf458fdb674866d27b9b3"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10572,"Dockerfile":157,"Go":81906,"HTML":3651,"INI":20,"JSON":26443,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1135,"YAML":57},"commit":"813863cdf4e62e157651e00bf436be401f16f0c3","date":"2026-09-13","error":null,"tree":"0c143b561f257855a58af182028c91fa6261769a"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10572,"Dockerfile":157,"Go":81902,"HTML":3651,"INI":20,"JSON":26440,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1135,"YAML":57},"commit":"bb19c017ae672b766338e21ab8c4d8ef6024fae3","date":"2026-09-15","error":null,"tree":"c1f60cfb111e965ea84312a1417137b09ba213e8"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":81977,"HTML":3651,"INI":20,"JSON":26440,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1135,"YAML":57},"commit":"94c3c1cdef718d568686620cbff268eeaaf2c87d","date":"2026-09-23","error":null,"tree":"cd829185d9a9c5982f2471d9bd49a435795119ba"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":81977,"HTML":3651,"INI":20,"JSON":26440,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1135,"YAML":57},"commit":"b223f729c63561a6e9e08e3f66c3284e207eb443","date":"2026-09-29","error":null,"tree":"d0f8996785ca9795caa9d608dd0c43c721a5d61f"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":81944,"HTML":3651,"INI":20,"JSON":26440,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1133,"YAML":57},"commit":"05b6704ef5080b8013c690b83b831d0dbedca5a0","date":"2026-10-01","error":null,"tree":"bd2199accb000508d17d2c1d9bccebd1ef084950"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":81940,"HTML":3651,"INI":20,"JSON":26440,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1133,"YAML":57},"commit":"7ad73b408adc792cabeed41d89a37b93e2bd84d0","date":"2026-10-05","error":null,"tree":"b08d375e925384c1763f8efe52791146f9444662"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":81940,"HTML":3651,"INI":20,"JSON":26551,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1133,"YAML":57},"commit":"4461a1ce354d3990660966ad70176e00246adb61","date":"2026-10-06","error":null,"tree":"7e8c7044250ba7531bad867281acb37c97367b50"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":81940,"HTML":3651,"INI":20,"JSON":26551,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1133,"YAML":57},"commit":"6868119860b0e9cba44978ad929f6a4561f33919","date":"2026-10-07","error":null,"tree":"925bcf0198e1a98d49f203ea7c4f41941b76db87"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":81955,"HTML":3651,"INI":20,"JSON":26551,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1133,"YAML":57},"commit":"5fb192176ded31f75cb745ce483a7f78c0e38054","date":"2026-10-08","error":null,"tree":"5e1232e70dbddf0fab048a57cbad20b78e64033d"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":81973,"HTML":3651,"INI":20,"JSON":26551,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1133,"YAML":57},"commit":"a0fd63763f153dd0969199ab889fdfb53de33c00","date":"2026-10-10","error":null,"tree":"cd75450a53b9517a8974fad2b8dc291d115d30df"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":81973,"HTML":3651,"INI":20,"JSON":27091,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":285,"SQL":227,"XML":1133,"YAML":57},"commit":"d70d210320c4dcce67774c5bf1f545912b99e5d8","date":"2026-10-13","error":null,"tree":"167aa18fb033cdbc96ae087552ebccaf001bce59"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82212,"HTML":3651,"INI":20,"JSON":27091,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":300,"SQL":227,"XML":1133,"YAML":61},"commit":"2d2ffc160ed60c8e62141fefd7a0b71960e9e77d","date":"2026-10-19","error":null,"tree":"6c5b7734071ed96f8a0174a2552ce2ce74562f6b"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82212,"HTML":3659,"INI":20,"JSON":27091,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":300,"SQL":227,"XML":1133,"YAML":61},"commit":"775573cb2c062af3c9ce443e4e8a57abbacd7c64","date":"2026-10-20","error":null,"tree":"01b9cda52e24fed12717a95844ee5f28bd0256a4"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82212,"HTML":3659,"INI":20,"JSON":27091,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":300,"SQL":227,"XML":1133,"YAML":61},"commit":"d6d0181f7d466381c4b39ec8fd944c364f939b32","date":"2026-10-21","error":null,"tree":"236ee19cfe12651b968f7caaf72a172ed3b954f5"},
+   {"code":{"Bash":1799,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82227,"HTML":3659,"INI":20,"JSON":27091,"JavaScript":39240,"Makefile":5,"Markdown":729,"PowerShell":17,"Protocol Buffers":300,"SQL":227,"XML":1133,"YAML":61},"commit":"a4a2da477f32d29eda98cc6eb08554dfe5078875","date":"2026-10-24","error":null,"tree":"3690800ee66ce259c0b0317dae5aec7bf20ec7cb"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82227,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":5,"Markdown":849,"PowerShell":17,"Protocol Buffers":300,"Python":320,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"0d2183cf8990aa2e6ea0d73a4fd91cbe851042f8","date":"2026-10-27","error":null,"tree":"dcefcb6a95bc6f591edc479bcc2a66c69f02d596"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82227,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":5,"Markdown":854,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"674b92bd59293e08de2532a429dde3fb7bcab085","date":"2026-10-29","error":null,"tree":"a1390bc08f7352548055b1c8ea411ccc30893da6"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82210,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":5,"Markdown":854,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"118b2004db1f4852871fbf954806a5a6801179a4","date":"2026-11-09","error":null,"tree":"b9543ca71d5caf260ffda5760623435f268742db"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82210,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":5,"Markdown":854,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"c3b923c206ae8e460ea6c6a393aeb02c4bbe8910","date":"2026-11-10","error":null,"tree":"e9163a1679c4a3846d423e43f96c87b38920a885"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82210,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":5,"Markdown":854,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"39ee63372266319cd069a019ede3d5b02ea5ade8","date":"2026-11-12","error":null,"tree":"40b64ec47a9ddf92913247c830342796cc9bb467"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82210,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":5,"Markdown":854,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"21f5f231c49509102c79625a29863a15587d2b3f","date":"2026-11-13","error":null,"tree":"1e63bbad180beea88f24e478d4a598451ba80959"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82210,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":5,"Markdown":854,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"ec65eef529fd87db3dc97edab2b78dd0c640bcc9","date":"2026-11-16","error":null,"tree":"ac8f65b0dcb7a8ab80e77c9d48c07e6b03c87bae"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":5,"Markdown":856,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"5997118eeacdb422fdcada7834323600cf609e79","date":"2026-11-17","error":null,"tree":"66bf87972bddd8ad6cc4c6f24a660ccb198079c6"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":858,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"92441a2526ab5c372858599a62d127c8dc0abb98","date":"2026-11-23","error":null,"tree":"5947403d08befbfb7ba9e4ee71d2c63c2cf50c9e"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":858,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"ba3eed784d854d324ec5798e92fe7fa58f1d0b25","date":"2026-11-29","error":null,"tree":"f87c40ef4a306c792a2802dfb5dadd3c1d7ae722"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":865,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"82e255f03865c26ac0a25641d44f1d852fa569a7","date":"2026-11-30","error":null,"tree":"4d4b34b8c8ed493bf7a8b0d165956282f58e6646"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":865,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"082e9071e93a6c62df480b6023b28da327029da4","date":"2026-12-04","error":null,"tree":"9aeb8432b5d056ab21f5a1bc70b691c00ff8ca46"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":865,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"20058534b9e36785573c2f14e375424c551c20cf","date":"2026-12-05","error":null,"tree":"99162c6d4b09f228fd886142d09591f15f983ff1"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":865,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"f781340ce3a969c5610433a152e25dd2eca8f6c2","date":"2026-12-06","error":null,"tree":"cbf19873fd175bc7afe6fda39c26cfc559497ac1"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":865,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"532498885f5c6ad2c71da4687b785c6415fb0b9c","date":"2026-12-07","error":null,"tree":"8e71eae67bf2de1d44b2fef0878dc847a592997c"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":865,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"ba2519cbe8f80e727c6d74505c778b6e6afb138d","date":"2026-12-16","error":null,"tree":"7b90d9c4e62cb9cad709fd835a1710ce561ad283"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":865,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"1171b565408d1555fbf6867f7b1f88f3554748e1","date":"2026-12-21","error":null,"tree":"efd0a43b816e010c06cf1a80adbb52707c3ea21c"},
+   {"code":{"Bash":1900,"Batch":5,"CSS":10614,"Dockerfile":157,"Go":82297,"HTML":3659,"INI":20,"JSON":27091,"Java":14808,"Java Properties":18,"JavaScript":39240,"Kotlin":6885,"Makefile":16,"Markdown":865,"PowerShell":17,"Protocol Buffers":300,"Python":315,"SQL":227,"TOML":79,"XML":20438,"YAML":61},"commit":"3444dc54a6bcaeb40f158cb0cbf0b91227aee89c","date":"2026-12-27","error":null,"tree":"9343ff03fb827d4c4dceeefb2ad3911a4eaf4c18"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 2958222,
@@ -90,18 +131,6 @@
    },
    {
     "bytes": 249439,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 29,
-       "code": 314,
-       "comment": 5,
-       "shebang": 0,
-       "total": 348
-      },
-      "name": "JavaScript"
-     }
-    ],
     "file_count": 38,
     "lines": {
      "blank": 133,
@@ -126,28 +155,6 @@
    },
    {
     "bytes": 47984,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 20,
-       "comment": 0,
-       "shebang": 0,
-       "total": 20
-      },
-      "name": "YAML"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 5,
-       "comment": 0,
-       "shebang": 0,
-       "total": 5
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 28,
     "lines": {
      "blank": 278,
@@ -243,18 +250,6 @@
     "name": "Makefile"
    },
    {
-    "bytes": 264,
-    "file_count": 1,
-    "lines": {
-     "blank": 3,
-     "code": 17,
-     "comment": 0,
-     "shebang": 0,
-     "total": 20
-    },
-    "name": "PowerShell"
-   },
-   {
     "bytes": 608,
     "file_count": 2,
     "lines": {
@@ -265,6 +260,18 @@
      "total": 20
     },
     "name": "INI"
+   },
+   {
+    "bytes": 264,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 17,
+     "comment": 0,
+     "shebang": 0,
+     "total": 20
+    },
+    "name": "PowerShell"
    },
    {
     "bytes": 603,
@@ -294,7 +301,6 @@
   "paths": [
    "joshuarli/syncthing"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 11646892,
    "file_count": 1081,
@@ -307,7 +313,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/syncthing",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

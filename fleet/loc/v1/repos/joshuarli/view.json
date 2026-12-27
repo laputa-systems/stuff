@@ -1,8 +1,41 @@
 {
  "commit": "0519da2e8180061834b1d3ec0dbbc90306df9e0d",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":49,"Markdown":48,"Swift":3289,"XML":26},"commit":"0b0bef588ccde38477e0939513b88fb12beea2cc","date":"2026-10-23","error":null,"tree":"d40d80a5b9b4c469857b061447b416f644570c48"},
+   {"code":{"Bash":49,"Makefile":9,"Markdown":132,"Swift":3699,"XML":26},"commit":"073f139bfa269c69f9077184808c51998d248ec8","date":"2026-10-27","error":null,"tree":"56564b031a9814c0dbcc4a41b9e66ef704821372"},
+   {"code":{"Bash":76,"Makefile":9,"Markdown":141,"Swift":4264,"XML":26},"commit":"cf090c6a5f4305708f53b9eab043850879cd2361","date":"2026-11-02","error":null,"tree":"d20601903808165c247085fd8df7bd9b9fe0cc06"},
+   {"code":{"Bash":76,"Makefile":9,"Markdown":141,"Swift":4270,"XML":26},"commit":"e58c595428b5cc1bbd7f5d19f1cc1c0e7fc1f6ed","date":"2026-11-08","error":null,"tree":"bbec1766c7abc4419d18a7fb8a6a2c06321a8434"},
+   {"code":{"Bash":76,"Makefile":11,"Markdown":161,"Swift":6140,"XML":32},"commit":"cf70946b2958d69083dec8706d9e38292d1eff5f","date":"2026-11-09","error":null,"tree":"590109f5361bf0d5fc08f046e6ad9bffcd2b456f"},
+   {"code":{"Bash":95,"Makefile":19,"Markdown":272,"Rust":4401,"TOML":61,"XML":32},"commit":"ee9e39296606799ede3414286c2b7dcf9e70a8ef","date":"2026-11-10","error":null,"tree":"f7377912bad7a8d69eabaef149a89d1a28aa44d9"},
+   {"code":{"Bash":95,"Makefile":19,"Markdown":275,"Rust":5020,"TOML":62,"XML":32},"commit":"b44a9ccc64ea808e9c9c8ecb263f3464bd418416","date":"2026-11-11","error":null,"tree":"74e989a44f2c8b5aa9f5d020456c1dd12c7ef1de"},
+   {"code":{"Bash":95,"Makefile":19,"Markdown":276,"Rust":5251,"TOML":62,"XML":32},"commit":"32ed701e680d47c1fdf90f8c5118f3d52ec997cc","date":"2026-11-12","error":null,"tree":"5b9975b6d1413de3ee118c6bd5d023fc3522e44d"},
+   {"code":{"Bash":95,"Makefile":19,"Markdown":365,"Rust":5755,"TOML":62,"XML":32},"commit":"c6173e181d5db0aeb3200842dbb6ef4866a55c6c","date":"2026-11-13","error":null,"tree":"9ced6376688893bc16f8557df53798c2c39b5d95"},
+   {"code":{"Bash":95,"Makefile":19,"Markdown":369,"Rust":6125,"TOML":62,"XML":32},"commit":"976b052ed6881a6c035f15d73b0ffe7b61422f18","date":"2026-11-14","error":null,"tree":"23027995907d3567b8b6a301cd12ce55333d1260"},
+   {"code":{"Bash":95,"Makefile":19,"Markdown":369,"Rust":6170,"TOML":62,"XML":32},"commit":"f5eb21d9d86097be81717d78ef44e0137a7504b7","date":"2026-11-17","error":null,"tree":"fe6f2a1bde6af65916958a54e37bd75cab3bc990"},
+   {"code":{"Bash":95,"Makefile":19,"Markdown":369,"Rust":6208,"TOML":62,"XML":32},"commit":"b154d9a5887cfb5326051fbb37bccd602b695e48","date":"2026-11-23","error":null,"tree":"4701b3be01ecf37270983266810cd386ec9530ca"},
+   {"code":{"Bash":95,"Makefile":22,"Markdown":369,"Rust":6184,"TOML":61,"XML":32},"commit":"db62aae4abbc62f59a4ad928cba3994c3c74fbbd","date":"2026-11-24","error":null,"tree":"3747b75025a48166b0d3f6b3c5b8fde9d7092445"},
+   {"code":{"Bash":95,"Makefile":22,"Markdown":372,"Rust":6184,"TOML":61,"XML":32},"commit":"ca3063bd761ad0ee5cc8f2716ad7397d44912f61","date":"2026-11-25","error":null,"tree":"2de5389aa8d576e9fe5fbc8d8a8a68d2043657c9"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":388,"Rust":7446,"TOML":61,"XML":32},"commit":"d24350da80a832cb0832889bb6a66bc71fa55f02","date":"2026-11-26","error":null,"tree":"7a5dafc90f4fd09e5f467e7b6bdf255f7efadd35"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":367,"Rust":7707,"TOML":61,"XML":32},"commit":"1288f459909f79ae970b07c0d63191fbb1e9c304","date":"2026-11-27","error":null,"tree":"aec72a1d407ddb00a87d9e17515805cd0521f1c6"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":367,"Rust":7710,"TOML":61,"XML":32},"commit":"ddf7d9ce3180fe8a7126364c73e55408e6fa759b","date":"2026-11-29","error":null,"tree":"b6c8ecf85376964b64e76cf65acec9c6354e6220"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":367,"Rust":7710,"TOML":61,"XML":32},"commit":"e4142f3ea4e67e40f06878d73545738f64246ab0","date":"2026-11-30","error":null,"tree":"0759b62629d87315ef6be1a7455fd5852b02e289"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":367,"Rust":7710,"TOML":61,"XML":32},"commit":"da4413be788c405e17ab76136f3ac880dd67c284","date":"2026-12-02","error":null,"tree":"9170eb2c5d1d9bc0309a349e1f66a6e26c3fc11e"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":364,"Rust":7710,"TOML":61,"XML":32},"commit":"b84a7b001db599d21162364f888ba8298fb1c502","date":"2026-12-05","error":null,"tree":"101c2a0312c24199f4bbfc8de6507cfd2683e16e"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":364,"Rust":7710,"TOML":61,"XML":32},"commit":"f213f6734f00384192b81cfec3e500d14aab8dd9","date":"2026-12-06","error":null,"tree":"252430c2272a0ac9c55381e26e02d4a13c4999da"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":364,"Rust":7710,"TOML":61,"XML":32},"commit":"a4631ac19d63e3923c212594533344e1fc1ef478","date":"2026-12-07","error":null,"tree":"e4cbbcc7cf064e95dc67b376b5d7fd8b2d6f024c"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":364,"Rust":7710,"TOML":61,"XML":32},"commit":"8dda0410a4e39d7ab31f8db906a4d46d9bb393ca","date":"2026-12-13","error":null,"tree":"0a41c29e34d74e83ed4ab3db6723e8c4c09151cf"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":364,"Rust":7710,"TOML":61,"XML":32},"commit":"3e15e085fbed96f7e3dc870aa491180c266788c9","date":"2026-12-14","error":null,"tree":"017b12c11f0dcf0ab64ccdb830cfbe2dd435f5fa"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":365,"Rust":7929,"TOML":61,"XML":32},"commit":"097c517b925aada66c940793f7d7876c021c8b09","date":"2026-12-16","error":null,"tree":"407a6b1eb05d131e0fbb48c90c350fa57c4f42ef"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":365,"Rust":7929,"TOML":61,"XML":32},"commit":"7e4e333b7e8d59f749549bab9bbee04dcdaa8cb3","date":"2026-12-21","error":null,"tree":"98a5c5fd8a4d553437ada1a2b987587266e1e45b"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":373,"Rust":7929,"TOML":61,"XML":32},"commit":"2dd4697c8075bde4c10bffb6f3029fa530cd73dd","date":"2026-12-26","error":null,"tree":"f3aab79f80a40389e3b0c867c2be9d5d52638f03"},
+   {"code":{"Bash":94,"Makefile":22,"Markdown":373,"Rust":7929,"TOML":61,"XML":32},"commit":"0519da2e8180061834b1d3ec0dbbc90306df9e0d","date":"2026-12-27","error":null,"tree":"762bcb43ff2c0797003ac31378045e2f029873b8"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 388365,
@@ -18,18 +51,6 @@
    },
    {
     "bytes": 39874,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 11,
-       "comment": 0,
-       "shebang": 0,
-       "total": 11
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 7,
     "lines": {
      "blank": 124,
@@ -92,7 +113,6 @@
   "paths": [
    "joshuarli/view"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 436133,
    "file_count": 25,
@@ -105,7 +125,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/view",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

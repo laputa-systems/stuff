@@ -499,6 +499,12 @@
    "purl": "pkg:cargo/zmij"
   },
   {
+   "display_name": "basename",
+   "ecosystem": "command",
+   "name": "basename",
+   "purl": "pkg:command/basename"
+  },
+  {
    "display_name": "browser-generated-check",
    "ecosystem": "command",
    "name": "browser-generated-check",
@@ -523,10 +529,22 @@
    "purl": "pkg:command/chmod"
   },
   {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
+  },
+  {
    "display_name": "cp",
    "ecosystem": "command",
    "name": "cp",
    "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
   },
   {
    "display_name": "cut",
@@ -553,10 +571,40 @@
    "purl": "pkg:command/echo"
   },
   {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
    "display_name": "git",
    "ecosystem": "command",
    "name": "git",
    "purl": "pkg:command/git"
+  },
+  {
+   "display_name": "id",
+   "ecosystem": "command",
+   "name": "id",
+   "purl": "pkg:command/id"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
+  },
+  {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
+  },
+  {
+   "display_name": "ls",
+   "ecosystem": "command",
+   "name": "ls",
+   "purl": "pkg:command/ls"
   },
   {
    "display_name": "make",
@@ -577,6 +625,12 @@
    "purl": "pkg:command/mktemp"
   },
   {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
    "display_name": "pnpm",
    "ecosystem": "command",
    "name": "pnpm",
@@ -589,10 +643,10 @@
    "purl": "pkg:command/printf"
   },
   {
-   "display_name": "python3",
+   "display_name": "readlink",
    "ecosystem": "command",
-   "name": "python3",
-   "purl": "pkg:command/python3"
+   "name": "readlink",
+   "purl": "pkg:command/readlink"
   },
   {
    "display_name": "rm",
@@ -619,10 +673,28 @@
    "purl": "pkg:command/sh"
   },
   {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
    "display_name": "sleep",
    "ecosystem": "command",
    "name": "sleep",
    "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "sudo",
+   "ecosystem": "command",
+   "name": "sudo",
+   "purl": "pkg:command/sudo"
+  },
+  {
+   "display_name": "sync",
+   "ecosystem": "command",
+   "name": "sync",
+   "purl": "pkg:command/sync"
   },
   {
    "display_name": "test",
@@ -637,10 +709,34 @@
    "purl": "pkg:command/touch"
   },
   {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
    "display_name": "uv",
    "ecosystem": "command",
    "name": "uv",
    "purl": "pkg:command/uv"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "write_stamp",
+   "ecosystem": "command",
+   "name": "write_stamp",
+   "purl": "pkg:command/write_stamp"
   },
   {
    "display_name": "actions/checkout",
@@ -5905,7 +6001,7 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "afcccf8c394b5f24cd45e73f6b174700f3920a6e",
+   "blob": "0e90a097ca2c0f25f6af0166d910b32743e22953",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -5921,7 +6017,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "79bc7b2e857f9576851dfbb700df626cec2f9cfc",
+   "blob": "c6902260c503552fb3d92ebe19d69657ac2a7c3c",
    "path": "Makefile"
   },
   {
@@ -5965,12 +6061,24 @@
    "path": "rust-toolchain.toml"
   },
   {
+   "blob": "b9f73cce977245f5a6135f47c1456c52d890ed08",
+   "path": "tools/enable_chromium_sandbox.sh"
+  },
+  {
    "blob": "87a8bab2373e3acfc863c5598ab4f71b9b40f9f4",
    "path": "tools/test-parallel-test.sh"
   },
   {
    "blob": "935233dadc717f83e23cd658a2d2c0d8c30719c6",
    "path": "tools/test-parallel.sh"
+  },
+  {
+   "blob": "59ac698a51f7e3e8751c0fc6a55da179c13dbbef",
+   "path": "tools/xsh"
+  },
+  {
+   "blob": "f073a8ee5f644a14bb173139943d3dded6550397",
+   "path": "tools/xsh-run"
   },
   {
    "blob": "a79badb40cf452f8eb007b77b529eaaeba1f19b2",
@@ -5985,7 +6093,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "e4c1cbd072bb8a20807c1f127aea657c43a25464d7fd8b3bb96dcc2aa67a5fee",
+ "inputs_fingerprint": "c49cf018d63b65a8d6d9256dab15c653b98b69907cbdf9d7c5a3c747ca6230ec",
  "instances": [
   {
    "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",
@@ -7133,6 +7241,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/basename",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/basename#shell",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/browser-generated-check",
    "context": "makefile",
    "first_party": false,
@@ -7198,11 +7319,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cp",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/cp#shell",
    "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/curl#shell",
+   "purl": "pkg:command/curl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7276,11 +7423,76 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/git",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/git#makefile",
    "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/id",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/id#shell",
+   "purl": "pkg:command/id",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kill#shell",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ln#shell",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ls",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ls#shell",
+   "purl": "pkg:command/ls",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7341,6 +7553,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/pnpm",
    "context": "makefile",
    "first_party": false,
@@ -7380,11 +7605,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/python3",
-   "context": "workflow",
+   "component": "pkg:command/readlink",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/python3#workflow",
-   "purl": "pkg:command/python3",
+   "id": "pkg:command/readlink#shell",
+   "purl": "pkg:command/readlink",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7471,11 +7696,63 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sleep",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sleep#shell",
    "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sudo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sudo#shell",
+   "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sync",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sync#shell",
+   "purl": "pkg:command/sync",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7523,11 +7800,63 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/uv",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/uv#makefile",
    "purl": "pkg:command/uv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/write_stamp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/write_stamp#shell",
+   "purl": "pkg:command/write_stamp",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

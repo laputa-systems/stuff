@@ -1,8 +1,25 @@
 {
  "commit": "ac822eabc310296665b451476f57341f6a24530f",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Markdown":342,"Rust":4536,"TOML":32},"commit":"6de9bc64b0053b8fac616d2a24366e74b103a1bd","date":"2026-11-23","error":null,"tree":"87df0e1fa985594cb0173ee996ed4bf218856aeb"},
+   {"code":{"Markdown":341,"Rust":5200,"TOML":32},"commit":"5d56c5815adc63bad2739a46a8bf5dde651e0869","date":"2026-11-26","error":null,"tree":"2725af2e400f59f9a3b74660bca30ca17739210b"},
+   {"code":{"Markdown":1104,"Rust":13953,"TOML":44},"commit":"f31fafec9782bc97562f85a5d405994bd924f987","date":"2026-12-01","error":null,"tree":"c58768bda6e9db43888c0ed5f24ecbff068f807f"},
+   {"code":{"Markdown":1100,"Rust":13953,"TOML":44},"commit":"592015813d5dabebfc5f0822861cd99d45355dd3","date":"2026-12-05","error":null,"tree":"3adea79f7a5d75517601e225320b00c0c3c12607"},
+   {"code":{"Makefile":15,"Markdown":1100,"Rust":13953,"TOML":44},"commit":"fb427c048e4227dc49009f9afa1cc9c6ff902de0","date":"2026-12-06","error":null,"tree":"8ddf22dcdd152c9a92f7a01bf6694f94a9a0bb38"},
+   {"code":{"Makefile":15,"Markdown":1100,"Rust":13953,"TOML":44},"commit":"8b1aa214a2ca910e17a48ab26667047f5798a9b7","date":"2026-12-07","error":null,"tree":"bcd4127d576549bd2f09bb67046e7d5889cf3521"},
+   {"code":{"Makefile":15,"Markdown":1100,"Rust":13953,"TOML":44},"commit":"78aab9012f80d991c3217788b4d78afbc6a61e05","date":"2026-12-13","error":null,"tree":"c67af599ba5c39d856dd047e8b81d90412fa2407"},
+   {"code":{"Makefile":15,"Markdown":1100,"Rust":13953,"TOML":44},"commit":"d7aafcaa675a415f6e9056d02819f36b4b110ef1","date":"2026-12-14","error":null,"tree":"2db027d9f221de7d14bda82939f371fe48699901"},
+   {"code":{"Makefile":15,"Markdown":1100,"Rust":13953,"TOML":44},"commit":"ce64dfdbe5e01380ad84261ad2b6f36e34009b36","date":"2026-12-16","error":null,"tree":"3b072e985d3e71431e319571cb3a22357aa89635"},
+   {"code":{"Makefile":15,"Markdown":1100,"Rust":13953,"TOML":45},"commit":"116839889d6e9fbff4ae3b756794fb23a553c6bb","date":"2026-12-20","error":null,"tree":"e10c7b913d71970326d2b8b81f400aa400bd085f"},
+   {"code":{"Makefile":15,"Markdown":1100,"Rust":13953,"TOML":45},"commit":"5707838cf50c92d68ffc0d5b0eb783ed11619cae","date":"2026-12-21","error":null,"tree":"d1b41e87a3d3de959f8e9fe559e8357c2d0d20d7"},
+   {"code":{"Makefile":15,"Markdown":1100,"Rust":14001,"TOML":45},"commit":"ac822eabc310296665b451476f57341f6a24530f","date":"2026-12-27","error":null,"tree":"d3f365546a3f0f64e2492edf0cb357be85e6e5c2"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 595501,
@@ -18,18 +35,6 @@
    },
    {
     "bytes": 95860,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 22,
-       "comment": 0,
-       "shebang": 0,
-       "total": 22
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 10,
     "lines": {
      "blank": 245,
@@ -68,7 +73,6 @@
   "paths": [
    "joshuarli/iphone"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 693345,
    "file_count": 65,
@@ -81,7 +85,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/iphone",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

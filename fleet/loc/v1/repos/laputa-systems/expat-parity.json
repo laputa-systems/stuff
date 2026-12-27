@@ -1,8 +1,29 @@
 {
  "commit": "3c5a46f4b5e2e421960047349cbf591d24907170",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":62,"C":15533,"JSON":1080,"Markdown":1462,"Python":213,"Rust":14302,"TOML":178,"XML":11},"commit":"e2bbf09040c5f304a22b4d26662677b6e369b364","date":"2026-10-12","error":null,"tree":"75590f7bae865e25f70b31cafc837055f2890d2c"},
+   {"code":{"Bash":153,"C":15901,"JSON":1080,"Markdown":2761,"Python":242,"Rust":20811,"TOML":178,"XML":11},"commit":"a990a8ca542bae6df654e28b590cbfedc1ff1c3d","date":"2026-10-13","error":null,"tree":"9744d6bd7e98fbd2c467e2ea5763b2a23a5960d8"},
+   {"code":{"Bash":153,"C":16064,"JSON":1080,"Markdown":3620,"Python":242,"Rust":23905,"TOML":178,"XML":11},"commit":"15a42c5dcb634f44be23a3891d323c84fca185df","date":"2026-10-14","error":null,"tree":"ff2baa5172796199b545ab96e30a32bf775cf7ee"},
+   {"code":{"Bash":154,"C":16078,"JSON":1080,"Markdown":3878,"Python":242,"Rust":25425,"TOML":178,"XML":11},"commit":"606a7d89636e4b7b0742b33fba4fc7053f543510","date":"2026-10-15","error":null,"tree":"b4a3d2305099e865df073d4f4da27fcfd7344463"},
+   {"code":{"Bash":154,"C":16125,"JSON":1080,"Markdown":3886,"Python":242,"Rust":26024,"TOML":178,"XML":11},"commit":"70038a4ef676da019e13e4354a2338c0f526ae3a","date":"2026-10-16","error":null,"tree":"2ee97acfacd261a234dae8d8adcd06e537ab1fa1"},
+   {"code":{"Bash":154,"C":16125,"JSON":1080,"Markdown":3978,"Python":242,"Rust":26938,"TOML":178,"XML":11},"commit":"12ecc1a3076341b81ba093e41f92b7ee1b7295c4","date":"2026-10-17","error":null,"tree":"72f88a67ed4780ed3aae955bfbc84682436514d7"},
+   {"code":{"Bash":174,"C":16125,"JSON":1080,"Markdown":4120,"Python":242,"Rust":26939,"TOML":182,"XML":11},"commit":"bfe5373b4c86a7fd1c43f7630ba405ecacf44475","date":"2026-10-18","error":null,"tree":"dd863b7c6ca03e158ed8241c7166c5031c75b23e"},
+   {"code":{"Bash":423,"C":18067,"JSON":1080,"Markdown":5433,"Python":401,"Rust":34129,"TOML":205,"XML":11},"commit":"67d272c976272a4fc6e9404112c34e4ab8ab3887","date":"2026-11-16","error":null,"tree":"6988340dec550221ef90956a3b6d6074ba8a9152"},
+   {"code":{"Bash":426,"C":18067,"JSON":1080,"Markdown":5651,"Python":401,"Rust":34525,"TOML":209,"XML":11},"commit":"ba46312c72485ad706c6fb65f08f3965165acd58","date":"2026-11-17","error":null,"tree":"e04cd295dd5f915adce7c6fd7b2083c2e2a98e88"},
+   {"code":{"Bash":510,"C":18198,"JSON":1080,"Makefile":25,"Markdown":5798,"Python":401,"Rust":34919,"TOML":209,"XML":11},"commit":"911bf0c819f4dffd7dead62bccb7d92c1592af3a","date":"2026-12-06","error":null,"tree":"34d5e5370ad14fb3667edc1dc2e17e622e443866"},
+   {"code":{"Bash":510,"C":18198,"JSON":1080,"Makefile":25,"Markdown":5798,"Python":401,"Rust":34919,"TOML":209,"XML":11},"commit":"dda88fe012016981fce63b1524fe306fcb152c96","date":"2026-12-13","error":null,"tree":"80bc400995c39366bb04bf8345c97c4db7205b7e"},
+   {"code":{"Bash":510,"C":18198,"JSON":1080,"Makefile":25,"Markdown":5798,"Python":401,"Rust":34919,"TOML":209,"XML":11},"commit":"8bf1699c6c3ad97c1f263412c64f58f9bee8687a","date":"2026-12-14","error":null,"tree":"87b56f97f60579e7fa6860791e463681c6c853a5"},
+   {"code":{"Bash":510,"C":18198,"JSON":1080,"Makefile":25,"Markdown":5798,"Python":401,"Rust":34919,"TOML":209,"XML":11},"commit":"08939f6806978bcfd3aa23ef170ece4ffb834da2","date":"2026-12-21","error":null,"tree":"e110bb3ec4ede37572c36ea4628eeb813c55b897"},
+   {"code":{"Bash":510,"C":18198,"JSON":1080,"Makefile":25,"Markdown":5798,"Python":401,"Rust":34919,"TOML":209,"XML":11},"commit":"424c91a841e4734427595d98dc0ed8e5396156c3","date":"2026-12-23","error":null,"tree":"2f75cc6639dc693a5fbc916469dba6e14c0958b1"},
+   {"code":{"Bash":514,"C":18198,"JSON":1080,"Makefile":27,"Markdown":5802,"Python":401,"Rust":34919,"TOML":211,"XML":11},"commit":"754619213d3a28da3d1fb00f64065d5ff28a92be","date":"2026-12-25","error":null,"tree":"0f1a9d4e18b47ee091eda63fe50e96ebf4f8eb1e"},
+   {"code":{"Bash":514,"C":18198,"JSON":1080,"Makefile":27,"Markdown":5802,"Python":401,"Rust":34919,"TOML":210,"XML":11},"commit":"3c5a46f4b5e2e421960047349cbf591d24907170","date":"2026-12-27","error":null,"tree":"2a6bf194cdd0dc3893a8fa314e9abb85bc8afc82"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 1694701,
@@ -29,46 +50,14 @@
     "name": "C"
    },
    {
-    "bytes": 418856,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 8,
-       "code": 29,
-       "comment": 5,
-       "shebang": 0,
-       "total": 42
-      },
-      "name": "Rust"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 24,
-       "comment": 8,
-       "shebang": 0,
-       "total": 32
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 2,
-       "comment": 0,
-       "shebang": 0,
-       "total": 2
-      },
-      "name": "TOML"
-     }
-    ],
+    "bytes": 419139,
     "file_count": 19,
     "lines": {
-     "blank": 662,
-     "code": 5798,
+     "blank": 663,
+     "code": 5802,
      "comment": 13,
      "shebang": 0,
-     "total": 6473
+     "total": 6478
     },
     "name": "Markdown"
    },
@@ -85,14 +74,14 @@
     "name": "JSON"
    },
    {
-    "bytes": 31784,
+    "bytes": 31854,
     "file_count": 18,
     "lines": {
      "blank": 52,
-     "code": 510,
-     "comment": 142,
+     "code": 514,
+     "comment": 143,
      "shebang": 18,
-     "total": 722
+     "total": 727
     },
     "name": "Bash"
    },
@@ -109,26 +98,26 @@
     "name": "Python"
    },
    {
-    "bytes": 6489,
+    "bytes": 6557,
     "file_count": 9,
     "lines": {
-     "blank": 39,
-     "code": 209,
-     "comment": 17,
+     "blank": 40,
+     "code": 210,
+     "comment": 19,
      "shebang": 0,
-     "total": 265
+     "total": 269
     },
     "name": "TOML"
    },
    {
-    "bytes": 1055,
+    "bytes": 1335,
     "file_count": 1,
     "lines": {
-     "blank": 5,
-     "code": 25,
-     "comment": 0,
+     "blank": 6,
+     "code": 27,
+     "comment": 2,
      "shebang": 0,
-     "total": 30
+     "total": 35
     },
     "name": "Makefile"
    },
@@ -148,20 +137,20 @@
   "paths": [
    "laputa-systems/expat-parity"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 3389038,
+   "bytes": 3389739,
    "file_count": 222,
    "lines": {
-    "blank": 5310,
-    "code": 61151,
-    "comment": 12849,
+    "blank": 5313,
+    "code": 61162,
+    "comment": 12854,
     "shebang": 24,
-    "total": 79334
+    "total": 79353
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/expat-parity",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

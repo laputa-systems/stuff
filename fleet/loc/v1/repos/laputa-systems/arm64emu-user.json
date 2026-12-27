@@ -1,64 +1,77 @@
 {
  "commit": "024527388b81a0a0541ab56b517c5933e17d30be",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Assembly":3163,"Bash":2296,"C":50674,"Makefile":129,"Markdown":4739},"commit":"486ddb1749e38283ba3695b3e12b45274c383422","date":"2026-09-01","error":null,"tree":"fbdeed55ee355743144a8eab609aa54d8aa1576a"},
+   {"code":{"Assembly":3163,"Bash":2358,"C":50812,"Makefile":129,"Markdown":4811},"commit":"2cff41df5be62cf3f4fdcf6e307e3fd2166b6998","date":"2026-09-03","error":null,"tree":"3215538decac672ffbcca74344ba9dd8e94c7170"},
+   {"code":{"Assembly":3163,"Bash":2408,"C":51472,"Makefile":129,"Markdown":4907},"commit":"be34b68544cd0a4614150115571b2866d37988f8","date":"2026-09-08","error":null,"tree":"fed62857960c60c56a81853899cc3f560d250628"},
+   {"code":{"Assembly":3163,"Bash":2456,"C":52120,"Makefile":129,"Markdown":5127},"commit":"cc2d252fda8e32258e66322fb1da9d81f389180a","date":"2026-09-09","error":null,"tree":"f7eed1ae0573846df2f2a4022182baccc91b1e27"},
+   {"code":{"Assembly":3163,"Bash":2460,"C":53388,"Makefile":129,"Markdown":5269},"commit":"82395027347761e38ee85e92fd1c040751c3f72b","date":"2026-09-10","error":null,"tree":"99a7fd4e500203b96cd94f9d4adfc140429a0863"},
+   {"code":{"Assembly":3163,"Bash":2460,"C":53895,"Makefile":129,"Markdown":5334},"commit":"31417d37507460cb5b946ae14558baeff1052e03","date":"2026-09-11","error":null,"tree":"78fbe01e4e1df9428e1f7748c180e74b8b1b728b"},
+   {"code":{"Assembly":3163,"Bash":2517,"C":57117,"Makefile":129,"Markdown":5711},"commit":"4ba49c2b4352dbac9882af49390837b9117c98b2","date":"2026-09-13","error":null,"tree":"6609624f68fdfdc8182f86678944d3813eac86b7"},
+   {"code":{"Assembly":3163,"Bash":2538,"C":57998,"Makefile":129,"Markdown":5911},"commit":"ab37eeb354a5d3847f6b7ca391b95ae5fd3e8fd8","date":"2026-09-14","error":null,"tree":"cb13b89ccb2a53cd17129c0a5fe4737e4164c86f"},
+   {"code":{"Assembly":3163,"Bash":2616,"C":59473,"Makefile":129,"Markdown":6096},"commit":"2c007377b935dab1e9558557881f87d84cc08259","date":"2026-09-15","error":null,"tree":"3d64e4549f56e4076f3c53d490eb7768b8dc1f12"},
+   {"code":{"Assembly":3163,"Bash":2616,"C":59473,"Makefile":129,"Markdown":6096},"commit":"cf7f46ead6281f6efd1eaa00b55a42fa2e98da83","date":"2026-09-16","error":null,"tree":"b4e41b453f4d00f58129f384e5bd5d3e5faaa330"},
+   {"code":{"Assembly":3163,"Bash":2642,"C":60102,"Makefile":129,"Markdown":6214},"commit":"1c98f02bf42e32c86f57d98e346e019c41a9a8c2","date":"2026-09-21","error":null,"tree":"0d386ba6363364b929a59cbee2d9f4a398b32cb7"},
+   {"code":{"Assembly":3163,"Bash":2704,"C":61016,"Makefile":129,"Markdown":6300},"commit":"db46811849a31ed09c154ea7c2035811d7fef5bd","date":"2026-09-22","error":null,"tree":"d0659238e8dc876b18bb16dac0ba97ac50b247ee"},
+   {"code":{"Assembly":3163,"Bash":2858,"C":63571,"Makefile":129,"Markdown":6594},"commit":"d3d2890cc112a62d8367df5779b988b71bb3863e","date":"2026-09-24","error":null,"tree":"14daa9c619d31309722825f337279b47b9bc4307"},
+   {"code":{"Assembly":3163,"Bash":2861,"C":65229,"Makefile":129,"Markdown":6754},"commit":"23a08d7c48c47ad306506cd88163dc6c3409365c","date":"2026-09-25","error":null,"tree":"7946680c82ff60e5e53d73d73450e490077d33ed"},
+   {"code":{"Assembly":3163,"Bash":2919,"C":68055,"Makefile":129,"Markdown":7021},"commit":"701c67e0f01a444a809c0759709e53818ace384a","date":"2026-09-26","error":null,"tree":"bde7f096b92168b72f26041c2f522ab9fc0979e1"},
+   {"code":{"Assembly":3163,"Bash":2987,"C":69866,"Makefile":129,"Markdown":7285},"commit":"4fb4f1e4d1ef8962da6f1de797a759c96ce5066a","date":"2026-09-27","error":null,"tree":"821e283c72aaee177ab05c82ed0433ced112b3d2"},
+   {"code":{"Assembly":3163,"Bash":3071,"C":70444,"Makefile":129,"Markdown":7356},"commit":"f47b6d2304d28916a65cc21962773b27c2c651e6","date":"2026-09-28","error":null,"tree":"2e56f8a7edea32aa2b0f67ca47c0b0ac710d9b4d"},
+   {"code":{"Assembly":3163,"Bash":3071,"C":70459,"Makefile":129,"Markdown":7356},"commit":"55a63ee5924ba35f1419ca11486e2e710d6041cd","date":"2026-09-30","error":null,"tree":"bce66f38a8afe8a422482dde00dea8edeb485c4f"},
+   {"code":{"Assembly":3163,"Bash":3072,"C":71103,"Makefile":129,"Markdown":7396},"commit":"d7d39e73e9ab4afc6717f20997cb1b082c85b2f4","date":"2026-10-01","error":null,"tree":"018c87d0677a8d9447c60e3db7dd4b370b08e63f"},
+   {"code":{"Assembly":3163,"Bash":3074,"C":71279,"Makefile":129,"Markdown":7414},"commit":"f35df69b5dce9fd85b9a8017b27530b8ee4f805d","date":"2026-10-02","error":null,"tree":"9f58c86548b0013a1d42eb9212a4442c24eba11f"},
+   {"code":{"Assembly":3163,"Bash":3321,"C":76103,"Makefile":129,"Markdown":7856},"commit":"6ce1180dcde5e1b6d43fac198205e115e5c407cf","date":"2026-10-03","error":null,"tree":"357db1012dd339d118f2893d7a2096c7c9cf3388"},
+   {"code":{"Assembly":3163,"Bash":3455,"C":76422,"Makefile":129,"Markdown":8018},"commit":"2a5bdea42f6ae6f07334cf3a64bfbfe6f9129297","date":"2026-10-04","error":null,"tree":"eb6e02f980fb3f191f7402f12e5f589e1c76e523"},
+   {"code":{"Assembly":3163,"Bash":3690,"C":77912,"Makefile":129,"Markdown":8286},"commit":"d9e45c2a79ffcafdffc98f8540c168ed3c26df17","date":"2026-10-05","error":null,"tree":"9b40964fce51408746f58e1530fc34f269ddbdf0"},
+   {"code":{"Assembly":3163,"Bash":3715,"C":78590,"Makefile":129,"Markdown":8381},"commit":"90fe88ca71794d29eecddc4b8925d68b79a2c342","date":"2026-10-15","error":null,"tree":"689f7b7c125938867e9de222890c6c4433960473"},
+   {"code":{"Assembly":3163,"Bash":3716,"C":74906,"Makefile":62,"Markdown":7906},"commit":"7a8331db29cd4c9549dcc3430aaa88bfea7b15ac","date":"2026-12-22","error":null,"tree":"3553f513eda500ff712f34d5f2e680e76453f31c"},
+   {"code":{"Assembly":3358,"Bash":4950,"C":76115,"Makefile":64,"Markdown":8110},"commit":"1e85b90740443eafb256c7454acb078a80f8872e","date":"2026-12-23","error":null,"tree":"b84d2bec692f1e30f8652046c8406d9bbb27a55c"},
+   {"code":{"AWK":33,"Assembly":3358,"Bash":4917,"C":76733,"Makefile":64,"Markdown":8184,"XSH":717},"commit":"b11633c813f2d63be2b8e4d2141b638cc86cdbdc","date":"2026-12-24","error":null,"tree":"cfe7ba20f53699db98e965913a739caa2ef83d18"},
+   {"code":{"AWK":33,"Assembly":3358,"Bash":5008,"C":78219,"Makefile":64,"Markdown":8428,"XSH":718},"commit":"c7901881774c8301648ef2494f3748c381bb943b","date":"2026-12-25","error":null,"tree":"42d573c2727068b2c8e13c95dd72b3b4b6fd490c"},
+   {"code":{"AWK":33,"Assembly":3358,"Bash":5039,"C":79248,"Makefile":64,"Markdown":8490,"XSH":719},"commit":"bdff50ff6e4e1385e7c9c65c614a0a73d9f899dc","date":"2026-12-26","error":null,"tree":"407bec1a3b7132544427a21db7b4b016a50ebaa6"},
+   {"code":{"AWK":33,"Assembly":3358,"Bash":5039,"C":79248,"Makefile":64,"Markdown":8497,"XSH":719},"commit":"024527388b81a0a0541ab56b517c5933e17d30be","date":"2026-12-27","error":null,"tree":"e5b8e473a5df08af96f43148186fc3655b9b48fd"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 4922928,
-    "file_count": 420,
+    "bytes": 5050162,
+    "file_count": 450,
     "lines": {
-     "blank": 6272,
-     "code": 76115,
-     "comment": 26085,
+     "blank": 6530,
+     "code": 79248,
+     "comment": 26194,
      "shebang": 0,
-     "total": 108472
+     "total": 111972
     },
     "name": "C"
    },
    {
-    "bytes": 603473,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 3,
-       "code": 43,
-       "comment": 0,
-       "shebang": 0,
-       "total": 46
-      },
-      "name": "C"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 30,
-       "comment": 0,
-       "shebang": 0,
-       "total": 30
-      },
-      "name": "Bash"
-     }
-    ],
+    "bytes": 629224,
     "file_count": 13,
     "lines": {
-     "blank": 871,
-     "code": 8110,
+     "blank": 945,
+     "code": 8497,
      "comment": 0,
      "shebang": 0,
-     "total": 8981
+     "total": 9442
     },
     "name": "Markdown"
    },
    {
-    "bytes": 418652,
-    "file_count": 18,
+    "bytes": 438541,
+    "file_count": 17,
     "lines": {
-     "blank": 238,
-     "code": 4950,
-     "comment": 2087,
-     "shebang": 17,
-     "total": 7292
+     "blank": 247,
+     "code": 5039,
+     "comment": 2113,
+     "shebang": 16,
+     "total": 7415
     },
     "name": "Bash"
    },
@@ -75,6 +88,18 @@
     "name": "Assembly"
    },
    {
+    "bytes": 33246,
+    "file_count": 5,
+    "lines": {
+     "blank": 59,
+     "code": 719,
+     "comment": 13,
+     "shebang": 0,
+     "total": 791
+    },
+    "name": "XSH"
+   },
+   {
     "bytes": 7101,
     "file_count": 1,
     "lines": {
@@ -85,25 +110,37 @@
      "total": 135
     },
     "name": "Makefile"
+   },
+   {
+    "bytes": 1408,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 33,
+     "comment": 5,
+     "shebang": 0,
+     "total": 38
+    },
+    "name": "AWK"
    }
   ],
   "paths": [
    "laputa-systems/arm64emu-user"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 6058290,
-   "file_count": 475,
+   "bytes": 6265818,
+   "file_count": 510,
    "lines": {
-    "blank": 7543,
-    "code": 92597,
-    "comment": 28560,
-    "shebang": 17,
-    "total": 128717
+    "blank": 7943,
+    "code": 96958,
+    "comment": 28713,
+    "shebang": 16,
+    "total": 133630
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/arm64emu-user",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

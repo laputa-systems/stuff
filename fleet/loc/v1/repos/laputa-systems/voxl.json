@@ -1,8 +1,43 @@
 {
  "commit": "11102c1988737199b3320958dabb30046d66a815",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Nix":5,"Rust":1155,"TOML":25},"commit":"051bb63627368678f113401aea86776f825cdf21","date":"2026-10-13","error":null,"tree":"b855c92b3e292fe89e713a2465b9352490077148"},
+   {"code":{"Bash":14,"C":58,"HTML":30,"JavaScript":512,"Nix":5,"Python":78,"Rust":1643,"TOML":25},"commit":"9dc3d48e4d1399edf0330f25f366651b8698ae6c","date":"2026-10-14","error":null,"tree":"05ca22b5fda3c2224c1b818250d8ee38a3fe4297"},
+   {"code":{"Bash":89,"C":58,"HTML":30,"JavaScript":635,"Nix":5,"Python":167,"Rust":2066,"TOML":25},"commit":"f5978c3b871aac5973b4efb908d627a5a3c75976","date":"2026-10-15","error":null,"tree":"93a3dee88d6c1280ce6dcd2ac2decdc8ddaa8c57"},
+   {"code":{"Bash":106,"C":58,"HTML":30,"JavaScript":635,"Markdown":117,"Nix":46,"Python":167,"Rust":2084,"TOML":25},"commit":"b6e4424b90944b459fee275b846514aced5c6049","date":"2026-10-16","error":null,"tree":"9032affeaeed05aaa4b701bbb8d5075a44007e87"},
+   {"code":{"Bash":153,"C":58,"HTML":2705,"JSON":50,"JavaScript":461,"Markdown":242,"Nix":65,"Python":349,"Rust":4000,"TOML":46,"TypeScript":1802},"commit":"e5cd60d49a814055d2f91817c5f5cc035f08140d","date":"2026-10-17","error":null,"tree":"796ea1cec3947188d527cc2f6191e472d7641701"},
+   {"code":{"Bash":153,"C":58,"HTML":2705,"JSON":50,"JavaScript":520,"Markdown":133,"Nix":65,"Python":349,"Rust":4287,"TOML":47,"TypeScript":1836},"commit":"462b56a058edf99c07c60b852c9bdaf2f862d85e","date":"2026-10-19","error":null,"tree":"61518ce3f4137d964aa956a4ef8574582e7b6240"},
+   {"code":{"Bash":260,"C":58,"HTML":2744,"JSON":50,"JavaScript":606,"Markdown":154,"Nix":65,"Python":459,"Rust":4900,"TOML":51,"TypeScript":1959},"commit":"c01f39c5dd86e234c74c52623fb868ab6505cfb1","date":"2026-10-20","error":null,"tree":"b2e3a9d2528244896a862583628b3db07f7bf29a"},
+   {"code":{"Bash":260,"C":58,"HTML":2744,"JSON":50,"JavaScript":606,"Markdown":163,"Nix":65,"Python":499,"Rust":5060,"TOML":51,"TypeScript":1959},"commit":"957d6ac91c01655b657a2a4328137a2a1cd55caf","date":"2026-10-21","error":null,"tree":"9442e1a6a1801da7e6d9e6d1b2549ad7e37ebc89"},
+   {"code":{"Bash":260,"C":58,"HTML":2744,"JSON":50,"JavaScript":900,"Markdown":203,"Nix":65,"Python":499,"Rust":7415,"TOML":78,"TypeScript":1974},"commit":"b5b2c7221545cec276b2c345dc283703346dfde7","date":"2026-10-22","error":null,"tree":"75828711977443da2c58165cc9c6e81f11ef4690"},
+   {"code":{"Bash":260,"C":58,"HTML":2744,"JSON":50,"JavaScript":900,"Markdown":230,"Nix":65,"Python":575,"Rust":9593,"TOML":105,"TypeScript":1974},"commit":"41689989452ed89db010720eb1392793673cb825","date":"2026-10-25","error":null,"tree":"665c3dc7b8faac530f58645868bb3c0c000278f3"},
+   {"code":{"Bash":260,"C":58,"HTML":2744,"JSON":50,"JavaScript":900,"Markdown":247,"Nix":65,"Python":575,"Rust":9863,"TOML":105,"TypeScript":1974},"commit":"0127805587279c0652cf5128fdff5d2975a83cb5","date":"2026-10-28","error":null,"tree":"6a8ce1e806f610c732ef362bdd2b85640ec31d1b"},
+   {"code":{"Bash":260,"C":58,"HTML":2744,"JSON":50,"JavaScript":900,"Markdown":247,"Nix":65,"Python":575,"Rust":9898,"TOML":109,"TypeScript":1980},"commit":"acdac72b79b37205d5019ae983655fcdc0c43c27","date":"2026-10-29","error":null,"tree":"7332f7678dd5658a9c01ff47244412b1ac316155"},
+   {"code":{"Bash":260,"C":58,"HTML":2747,"JSON":50,"JavaScript":900,"Markdown":249,"Nix":65,"Python":575,"Rust":10014,"TOML":109,"TypeScript":1992},"commit":"6438111e96f55d32930edcf2567b901f6cc1b830","date":"2026-10-31","error":null,"tree":"e5b296c6e324a4ab03eabae1087559b9f66ebaff"},
+   {"code":{"Bash":260,"C":58,"HTML":2747,"JSON":50,"JavaScript":900,"Markdown":258,"Nix":65,"Python":575,"Rust":10229,"TOML":109,"TypeScript":1992},"commit":"f97f9d4f2f4a1cff2d449c9e1fd6ea1f6b01bbce","date":"2026-11-02","error":null,"tree":"1511dc6f436e79369392353f12501b055484afdf"},
+   {"code":{"Bash":260,"C":58,"HTML":2749,"JSON":50,"JavaScript":969,"Markdown":306,"Nix":65,"Python":580,"Rust":10772,"TOML":111,"TypeScript":1998},"commit":"56571d3801ce00d803f7271ba2c0f287213b5b75","date":"2026-11-03","error":null,"tree":"8a0c4d25666378853a32bce54eb22ed33999b5ad"},
+   {"code":{"Bash":260,"C":58,"HTML":2749,"JSON":50,"JavaScript":969,"Markdown":366,"Nix":65,"Python":580,"Rust":10798,"TOML":111,"TypeScript":1998},"commit":"a24c7171bc3b678101a14b3b21521836a414bf7b","date":"2026-11-04","error":null,"tree":"1d34671bae8ffd1c94a4ba19c2c4db7e7332f10b"},
+   {"code":{"Bash":260,"C":58,"HTML":2749,"JSON":50,"JavaScript":969,"Markdown":366,"Nix":65,"Python":580,"Rust":10800,"TOML":111,"TypeScript":2008},"commit":"9d004076f73cb374bdb87ff96d2e23e44b9f47b9","date":"2026-11-05","error":null,"tree":"bacbebe753b4233a10220ad15cb0c129dde184c3"},
+   {"code":{"Bash":358,"C":58,"HTML":2749,"JSON":50,"JavaScript":969,"Markdown":389,"Nix":67,"Python":668,"Rust":10800,"TOML":111,"TypeScript":2022},"commit":"c0f1ac06a61f998345ca0d4e4acc4f28fd8937fc","date":"2026-11-06","error":null,"tree":"4b3c599bd438de10c48778d75ff336bf02ffd3ff"},
+   {"code":{"Bash":358,"C":58,"HTML":2749,"JSON":50,"JavaScript":969,"Markdown":389,"Nix":67,"Python":668,"Rust":11082,"TOML":111,"TypeScript":2022},"commit":"176f8befef4c4420e7bc6df5f143886a0f023b8a","date":"2026-11-07","error":null,"tree":"8677efb2b1605d0c779a30cc0e4c18ba8e8ba7ac"},
+   {"code":{"Bash":358,"C":58,"HTML":2749,"JSON":50,"JavaScript":969,"Markdown":390,"Nix":67,"Python":668,"Rust":11114,"TOML":111,"TypeScript":2022},"commit":"b963394c2fde0d4a3c3dcc8664ad5b5df9bebed7","date":"2026-11-09","error":null,"tree":"d2f20184f78d09f672e9bb8560b4580ca597b97c"},
+   {"code":{"Bash":378,"C":58,"HTML":2749,"JSON":50,"JavaScript":969,"Markdown":394,"Nix":67,"Python":668,"Rust":11114,"TOML":111,"TypeScript":2022},"commit":"3eda62874b2b3f160bc0b2e1ea20c434e0de5325","date":"2026-11-10","error":null,"tree":"4f5447306425d9b6f1ab340d467c6e05fe13645d"},
+   {"code":{"Bash":378,"C":58,"HTML":2750,"JSON":50,"JavaScript":969,"Markdown":411,"Nix":67,"Python":668,"Rust":11307,"TOML":128,"TypeScript":2120},"commit":"2ea4f8f0e491d570e38abad49b813550f1570385","date":"2026-11-11","error":null,"tree":"245aaf889bb1d8e738863fc8d7ad877e1d849be9"},
+   {"code":{"Bash":378,"C":58,"HTML":2928,"JSON":50,"JavaScript":969,"Markdown":415,"Nix":67,"Python":668,"Rust":11586,"TOML":128,"TypeScript":2240},"commit":"c0ea9f4a1ca51cda3a9f761aaff1388eee8dcf89","date":"2026-11-14","error":null,"tree":"4bede4bf74d3f9810d5e78121ac220081d37e926"},
+   {"code":{"Bash":378,"C":58,"HTML":2928,"JSON":50,"JavaScript":969,"Markdown":417,"Nix":67,"Python":668,"Rust":11594,"TOML":130,"TypeScript":2240},"commit":"93ad2d4839a3d1a9086a07307bfe66baa75f2504","date":"2026-11-15","error":null,"tree":"0b2b963505f1ee4653e48ae5c6f40cff96e81486"},
+   {"code":{"Bash":378,"C":58,"HTML":2928,"JSON":50,"JavaScript":969,"Markdown":417,"Nix":67,"Python":668,"Rust":11594,"TOML":131,"TypeScript":2240},"commit":"1b411238124781a6080641a89805f62ea1ecb29b","date":"2026-11-17","error":null,"tree":"8f5243a9319a855f553fb8a23d2ca549f997c81c"},
+   {"code":{"Bash":378,"C":58,"HTML":2978,"JSON":50,"JavaScript":969,"Markdown":428,"Nix":80,"Python":668,"Rust":11594,"TOML":131,"TypeScript":2388},"commit":"21f194f9e446e7073abd7bbd52e0b397c3800b42","date":"2026-11-20","error":null,"tree":"030be43fcdd2110d3fb811ab3d2fd50f7257bce8"},
+   {"code":{"Bash":378,"C":58,"HTML":2978,"JSON":50,"JavaScript":969,"Markdown":428,"Nix":80,"Python":668,"Rust":11634,"TOML":131,"TypeScript":2388},"commit":"86aaacae3ee7717edff21f5a19107a9f75e3487e","date":"2026-12-05","error":null,"tree":"da7922d7893a1bd732ead174f887ae129b8b7dfe"},
+   {"code":{"Bash":378,"C":58,"HTML":2978,"JSON":50,"JavaScript":969,"Makefile":31,"Markdown":428,"Nix":80,"Python":668,"Rust":11634,"TOML":131,"TypeScript":2388},"commit":"6fc9409313eea73ec3881c7e71c9acc02272e63a","date":"2026-12-06","error":null,"tree":"b1506ce714aaf3c8a4425f5224a7e5dd80f46db9"},
+   {"code":{"Bash":378,"C":58,"HTML":2978,"JSON":58,"JavaScript":969,"Makefile":51,"Markdown":614,"Nix":80,"Python":668,"Rust":13974,"TOML":155,"TypeScript":2388},"commit":"50b402dd7503501c86e2a218b0063eb4be22825f","date":"2026-12-13","error":null,"tree":"e20f404c73f09a2ed831469f17cea1eebcdd1901"},
+   {"code":{"Bash":378,"C":58,"HTML":2978,"JSON":58,"JavaScript":969,"Makefile":51,"Markdown":614,"Nix":80,"Python":668,"Rust":13974,"TOML":155,"TypeScript":2388},"commit":"11102c1988737199b3320958dabb30046d66a815","date":"2026-12-27","error":null,"tree":"6a55b9809b9ac1125a8820d0171446bfe2ebe4f9"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 556086,
@@ -18,28 +53,6 @@
    },
    {
     "bytes": 279988,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 5,
-       "code": 726,
-       "comment": 16,
-       "shebang": 0,
-       "total": 747
-      },
-      "name": "CSS"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 5,
-       "comment": 0,
-       "shebang": 0,
-       "total": 5
-      },
-      "name": "JavaScript"
-     }
-    ],
     "file_count": 4,
     "lines": {
      "blank": 5,
@@ -88,28 +101,6 @@
    },
    {
     "bytes": 52201,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 27,
-       "comment": 9,
-       "shebang": 0,
-       "total": 36
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 5,
-       "comment": 0,
-       "shebang": 0,
-       "total": 5
-      },
-      "name": "PowerShell"
-     }
-    ],
     "file_count": 4,
     "lines": {
      "blank": 132,
@@ -196,7 +187,6 @@
   "paths": [
    "laputa-systems/voxl"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 1124510,
    "file_count": 150,
@@ -209,7 +199,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/voxl",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

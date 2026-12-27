@@ -1,8 +1,28 @@
 {
  "commit": "1cd62726926bed40cadbb114eff66931f42583a6",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":60,"INI":2,"JSON":302,"Markdown":113,"Python":490,"Rust":11453,"TOML":159},"commit":"ebbcd73de7dd64a33bf8a6520254316ef3175922","date":"2026-09-01","error":null,"tree":"cb9e79ef336b80c68fe8a23f613398d3f3a0b556"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Markdown":113,"Python":490,"Rust":11509,"TOML":159},"commit":"68f08541c43374b9fae1c401528b3ef0b5711839","date":"2026-09-03","error":null,"tree":"6c88230d3002689b83c6c9cf09ae7e1658666f52"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Markdown":113,"Python":490,"Rust":11509,"TOML":159},"commit":"3d0adc46704c1d985a9fefe2034650488d96d49e","date":"2026-09-08","error":null,"tree":"8c2bdb8b27da2eff1769cc255ff180608a1ad94b"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Markdown":113,"Python":490,"Rust":11509,"TOML":159},"commit":"d5e8be4c9d8d6278ce57a700e3fd2080e772942a","date":"2026-10-10","error":null,"tree":"5a0242668b417160062151e86f33adc5eea60e7f"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Markdown":113,"Python":490,"Rust":11509,"TOML":159},"commit":"d62e12c2ed899a388a9ab40fc45cdec5254b0566","date":"2026-10-15","error":null,"tree":"696670934ca38d2a49682bc23334b4ccd6050b63"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Markdown":113,"Python":490,"Rust":11645,"TOML":159},"commit":"4657021e5bd53b4393a3050cde52609b43b63f31","date":"2026-10-21","error":null,"tree":"0276b2e4fa3faa68673d69a81c89762c75078c3d"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Markdown":113,"Python":490,"Rust":11645,"TOML":162},"commit":"d2b5537d414e090edf807c0eb4d816b2caede659","date":"2026-11-13","error":null,"tree":"df705c2e049ece53337adb55118b568f9baa07ff"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Makefile":5,"Markdown":113,"Python":490,"Rust":11645,"TOML":156},"commit":"f547200ca59301a747ecb6002aac46d63a6a9500","date":"2026-11-15","error":null,"tree":"48e02cc5c980d28891850be9483d7d5bd870dee6"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Makefile":10,"Markdown":113,"Python":490,"Rust":11645,"TOML":156},"commit":"26ac739bdd7966ff81a02ac48a21b737d3edc97e","date":"2026-11-23","error":null,"tree":"f440358bd9a7e077008a6366b1faec6b510b6207"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Makefile":10,"Markdown":113,"Python":490,"Rust":11645,"TOML":156},"commit":"7f36e1dba6a0a6d80f58441eb55d2ccee8836092","date":"2026-12-02","error":null,"tree":"cffdfd70854aaac50d0a630b10a76c2af70984ce"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Makefile":10,"Markdown":113,"Python":490,"Rust":11645,"TOML":156},"commit":"503a57f8a519c586c85d734e78a4a9b0f6846960","date":"2026-12-05","error":null,"tree":"c7b9cb6d6d7b791260e1f8b832f3b5932b3c7e12"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Makefile":10,"Markdown":113,"Python":490,"Rust":11645,"TOML":156},"commit":"9056ef7e0311333665273b049f2b74b1b38b6c02","date":"2026-12-06","error":null,"tree":"743ddd2f0689c5da481c6c15107788c92529ccf3"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Makefile":10,"Markdown":113,"Python":490,"Rust":11645,"TOML":156},"commit":"3867ae18389e4b57ea047f499fb7b75eac23c0bd","date":"2026-12-13","error":null,"tree":"19877a6231c77dc54602378338885e7352b6c8fd"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Makefile":10,"Markdown":113,"Python":490,"Rust":11645,"TOML":156},"commit":"9948f825fa130691fcac6c4a4484ec89b125b694","date":"2026-12-14","error":null,"tree":"7a9f5e3214c6ff573b937f084ec4236f46c9c08c"},
+   {"code":{"Bash":60,"INI":2,"JSON":292,"Makefile":10,"Markdown":113,"Python":490,"Rust":11645,"TOML":156},"commit":"1cd62726926bed40cadbb114eff66931f42583a6","date":"2026-12-27","error":null,"tree":"f13c9768ca27f137b9dda29c025e2f19eb26c255"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 549291,
@@ -54,18 +74,6 @@
    },
    {
     "bytes": 6148,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 3,
-       "code": 11,
-       "comment": 3,
-       "shebang": 0,
-       "total": 17
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 4,
     "lines": {
      "blank": 48,
@@ -116,7 +124,6 @@
   "paths": [
    "laputa-systems/webpki"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 591589,
    "file_count": 54,
@@ -129,7 +136,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/webpki",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }
