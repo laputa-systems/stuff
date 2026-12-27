@@ -225,9 +225,9 @@ fn snapshot_dependency_reference(name: &str, reference: &str) -> Option<String> 
     {
         return None;
     }
-    let package_separator = normalized.find('@');
-    let peer_suffix = normalized.find('(');
-    if package_separator.is_some_and(|p| peer_suffix.is_none_or(|s| p < s)) {
+    // An `@` after a colon is the user of a URL, as in `git+ssh://git@host/team/package.git#commit`.
+    let package_separator = normalized.find(['@', ':', '(']).filter(|p| normalized[*p..].starts_with('@'));
+    if package_separator.is_some() {
         Some(normalized.strip_prefix('/').unwrap_or(normalized).to_string())
     } else {
         Some(format!("{name}@{normalized}"))
@@ -703,6 +703,28 @@ mod tests {
         assert!(format!("{err}").contains("YAML") || format!("{err}").contains("uplicate"), "{err}");
         let bad = PnpmOptions { target_ids: vec!["a".to_string(), "a".to_string()], ..opts() };
         assert!(parse_pnpm_lock(&read_lock("pnpm-v9-local.yaml"), bad).is_err());
+    }
+
+    /// As pnpm 10.28 writes it for a package that depends on another over SSH.
+    #[test]
+    fn a_dependency_over_ssh_finds_its_snapshot() {
+        let outer = "git+ssh://git@git.example.test/team/outer.git#c611bd0e94077b2d279d9e307633743c22d64f70";
+        let inner = "git+ssh://git@git.example.test/team/inner.git#3bd1f800cdf65fa7919aef4d6b6126be3ef2dfc5";
+        let package = |name: &str, key: &str| {
+            let (repo, commit) = key.strip_prefix("git+").unwrap().split_once('#').unwrap();
+            format!("  {name}@{key}:\n    resolution: {{commit: {commit}, repo: {repo}, type: git}}\n    version: 1.0.0\n")
+        };
+        let lock = format!(
+            "lockfileVersion: '9.0'\nimporters:\n  .:\n    dependencies:\n      outer:\n        specifier: git+ssh://git@git.example.test/team/outer.git\n        version: {outer}\npackages:\n{}{}snapshots:\n  inner@{inner}: {{}}\n  outer@{outer}:\n    dependencies:\n      inner: {inner}\n",
+            package("inner", inner),
+            package("outer", outer),
+        );
+        let project = parse_pnpm_lock(&lock, opts()).unwrap();
+        assert!(project.packages.iter().all(|package| package.source_kind == SourceKind::Git));
+        assert_eq!(project.roots[0].package_key.as_deref(), Some(format!("outer@{outer}").as_str()));
+
+        let error = parse_pnpm_lock(&lock.replace("inner: git+", "inner: other@git+"), opts()).unwrap_err();
+        assert!(error.to_string().contains("no matching snapshot: other@git+ssh"), "{error}");
     }
 
     #[test]
