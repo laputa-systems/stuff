@@ -3645,7 +3645,7 @@
    "path": "scripts/package-app.sh"
   }
  ],
- "inputs_fingerprint": "4a1832acd7623024b3c683170ef1f715e931aeea35ad51211349ce6d176f6fb0",
+ "inputs_fingerprint": "e0442e437933b7c9684b5875c0dfeaa1fc8fd54329f41f6319da741006c96fb9",
  "instances": [
   {
    "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",

@@ -2764,7 +2764,7 @@
    "display_name": "owned-tools",
    "ecosystem": "docker",
    "name": "owned-tools",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "ubuntu",
@@ -3467,12 +3467,6 @@
    "ecosystem": "pypi",
    "name": "wassima",
    "purl": "pkg:pypi/wassima"
-  },
-  {
-   "display_name": "apt/</tmp/pins",
-   "ecosystem": "system",
-   "name": "apt/</tmp/pins",
-   "purl": "pkg:system/apt/%3C/tmp/pins"
   },
   {
    "display_name": "apt/ca-certificates",
@@ -25776,7 +25770,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
+   "constraint": "sha256:34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9",
    "evidence": [
     {
      "locator": "L4",
@@ -25790,7 +25784,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -25809,24 +25803,6 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/ubuntu?digest=sha256%3A73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L6",
-     "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
-    }
-   ],
-   "from": "rust-cpython/tools:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%3C/tmp/pins#"
   },
   {
    "condition": null,
@@ -26671,7 +26647,7 @@
    "path": "rust-cpython/sources.lock.json"
   },
   {
-   "blob": "43901b60d0a449955c100ba9bc823f0f5f65627c",
+   "blob": "84e80a4b5e39f8a7bce03f5d931223c1522d4a95",
    "path": "rust-cpython/tools/cloud-ubuntu.Dockerfile"
   },
   {
@@ -26695,7 +26671,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "4d0740119e7f5fb497b248471e4bffeb0cbe51b07b1a31c9bc97ec7dca0b01f9",
+ "inputs_fingerprint": "1b15a85b5285c6938a37aa288351794e7e25557dd0a44d51992b4af6c9632192",
  "instances": [
   {
    "commit": null,
@@ -33927,11 +33903,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "component": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "id": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -35474,19 +35450,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/%3C/tmp/pins",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%3C/tmp/pins#",
-   "purl": "pkg:system/apt/%3C/tmp/pins",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/ca-certificates",
    "context": "",
    "first_party": false,
@@ -35643,6 +35606,12 @@
   }
  ],
  "issues": [
+  {
+   "kind": "dynamic_value",
+   "locator": "L84",
+   "message": "unresolved package install arguments",
+   "path": ".github/workflows/reference-qualification.yml"
+  },
   {
    "kind": "dynamic_value",
    "locator": "jobs.smoke-linux.steps[2].run",

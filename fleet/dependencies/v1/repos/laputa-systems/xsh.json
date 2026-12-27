@@ -3181,18 +3181,6 @@
    "purl": "pkg:npm/undici-types"
   },
   {
-   "display_name": "apt/$@",
-   "ecosystem": "system",
-   "name": "apt/$@",
-   "purl": "pkg:system/apt/%24%40"
-  },
-  {
-   "display_name": "apt/\\\"\\$@\\",
-   "ecosystem": "system",
-   "name": "apt/\\\"\\$@\\",
-   "purl": "pkg:system/apt/%5C%22%5C%24%40%5C"
-  },
-  {
    "display_name": "rust",
    "ecosystem": "toolchain",
    "name": "rust",
@@ -21688,60 +21676,6 @@
   },
   {
    "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%24%40#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L19",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%24%40#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L23",
-     "path": "scripts/setup-dev"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%5C%22%5C%24%40%5C#"
-  },
-  {
-   "condition": null,
    "constraint": "1.1.0",
    "evidence": [
     {
@@ -22353,7 +22287,7 @@
    "path": "third_party/regex-lite/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "c10ff90cffc4d55b165857cd3a39529610fff80d7da0ef7e1f1ca58583abacab",
+ "inputs_fingerprint": "989e8e96d84359b4f609b07261b54b2acda6deed3ccc7e7eb0d9e603168976e9",
  "instances": [
   {
    "commit": null,
@@ -30196,32 +30130,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/%24%40",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%24%40#",
-   "purl": "pkg:system/apt/%24%40",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%5C%22%5C%24%40%5C",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%5C%22%5C%24%40%5C#",
-   "purl": "pkg:system/apt/%5C%22%5C%24%40%5C",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:toolchain/rust",
    "context": "",
    "first_party": false,
@@ -30414,6 +30322,24 @@
    "locator": "dependencies.rustix",
    "message": "named registry 'mycrates' cannot be resolved statically",
    "path": "crates/xsht/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L16",
+   "message": "unresolved package install arguments",
+   "path": "scripts/setup-dev"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L19",
+   "message": "unresolved package install arguments",
+   "path": "scripts/setup-dev"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L23",
+   "message": "unresolved package install arguments",
+   "path": "scripts/setup-dev"
   }
  ],
  "projects": [
@@ -30551,11 +30477,6 @@
    "directory": "formal/scripts/case-tables",
    "ecosystem": "cargo",
    "id": "formal/scripts/case-tables:cargo"
-  },
-  {
-   "directory": "scripts",
-   "ecosystem": "generic",
-   "id": "scripts:repo"
   },
   {
    "directory": "third_party/regex-lite",

@@ -5823,7 +5823,7 @@
    "path": "tests/x86_none_build_std/archive.sh"
   }
  ],
- "inputs_fingerprint": "2e80710a43c1bc0a004ad27da504db5a8c3d4b4e9bb3e01c0695d059a303c1e4",
+ "inputs_fingerprint": "1b9098d12bfabf9285c5fb152d5fc93d4e54aed1ca413330536e22a300e72864",
  "instances": [
   {
    "commit": null,

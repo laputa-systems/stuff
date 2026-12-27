@@ -22,6 +22,36 @@ export type Census = {
 
 type Provider = {role: Str, option: Str}
 
+## Distinct declared components per repository. An image can be a build stage or a test input.
+export type Distribution = {
+  apk: List[model.Component],
+  packages: List[model.Component],
+  images: List[model.Component],
+  libraries: List[model.Component],
+  commands: Int,
+}
+
+## Use the inventory's manager namespaces, including mirrored and first-party images.
+export pure distribution(repo: model.RepositoryData) -> Distribution {
+  var apk: List[model.Component] = []
+  var packages: List[model.Component] = []
+  var images: List[model.Component] = []
+  var libraries: List[model.Component] = []
+  var commands = 0
+  for item in repo.components {
+    match item.ecosystem {
+      "apk" => { apk += [item] }
+      "docker" => { images += [item] }
+      "command" => { commands += 1 }
+      "system" => {
+        if rx"^(apt|brew|dnf|pacman)/".matches(item.name) { packages += [item] } else { libraries += [item] }
+      }
+      else => {}
+    }
+  }
+  Distribution(apk:, packages:, images:, libraries:, commands:)
+}
+
 pure providers(policy: List[roles.Role]) -> Map[Str, List[Provider]] {
   var index: Map[Str, List[Provider]] = {}
   for role in policy {

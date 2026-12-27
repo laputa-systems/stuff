@@ -3736,7 +3736,7 @@
    "display_name": "joshuarli/musl-toolchain",
    "ecosystem": "docker",
    "name": "joshuarli/musl-toolchain",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F"
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F"
   },
   {
    "display_name": "owned-tools",
@@ -4943,24 +4943,6 @@
    "ecosystem": "system",
    "name": "apt/pkg-config",
    "purl": "pkg:system/apt/pkg-config"
-  },
-  {
-   "display_name": "brew/<<<\"${notes}",
-   "ecosystem": "system",
-   "name": "brew/<<<\"${notes}",
-   "purl": "pkg:system/brew/%3C%3C%3C%22%24%7Bnotes%7D"
-  },
-  {
-   "display_name": "brew/baskingspot/tap/${repo}\\`",
-   "ecosystem": "system",
-   "name": "brew/baskingspot/tap/${repo}\\`",
-   "purl": "pkg:system/brew/baskingspot/tap/%24%7Brepo%7D%5C%60"
-  },
-  {
-   "display_name": "brew/baskingspot/tap/tool`",
-   "ecosystem": "system",
-   "name": "brew/baskingspot/tap/tool`",
-   "purl": "pkg:system/brew/baskingspot/tap/tool%60"
   },
   {
    "display_name": "rust",
@@ -40290,60 +40272,6 @@
   },
   {
    "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L38",
-     "path": "support/gh-actions/scripts/test-release-notes.sh"
-    }
-   ],
-   "from": "support/gh-actions/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/%3C%3C%3C%22%24%7Bnotes%7D#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L57",
-     "path": "support/gh-actions/scripts/release-notes.sh"
-    }
-   ],
-   "from": "support/gh-actions/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/baskingspot/tap/%24%7Brepo%7D%5C%60#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L38",
-     "path": "support/gh-actions/scripts/test-release-notes.sh"
-    }
-   ],
-   "from": "support/gh-actions/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/baskingspot/tap/tool%60#"
-  },
-  {
-   "condition": null,
    "constraint": ">=1.40",
    "evidence": [
     {
@@ -41978,7 +41906,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
+   "constraint": "sha256:80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326",
    "evidence": [
     {
      "locator": "L1",
@@ -41992,7 +41920,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
@@ -45337,7 +45265,7 @@
    "path": "tests/peers/ssh/Dockerfile.dropbear"
   },
   {
-   "blob": "34543a1dc30bf800471c69053e281d8a8c280576",
+   "blob": "acce97a3698800e5ebcf609378fd1526f1616785",
    "path": "tests/peers/ssh/Dockerfile.openssh"
   },
   {
@@ -45489,7 +45417,7 @@
    "path": "zig"
   }
  ],
- "inputs_fingerprint": "4d66079bdf616ed1a1b3e463ca95d897d3ecd240942a55049f112a7d6b894c58",
+ "inputs_fingerprint": "fa76b347e0657b5829a7354ab0822af9532a703ea4e4da49b5457c68c8fe66c7",
  "instances": [
   {
    "commit": null,
@@ -54372,11 +54300,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -57427,45 +57355,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/brew/%3C%3C%3C%22%24%7Bnotes%7D",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/%3C%3C%3C%22%24%7Bnotes%7D#",
-   "purl": "pkg:system/brew/%3C%3C%3C%22%24%7Bnotes%7D",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/brew/baskingspot/tap/%24%7Brepo%7D%5C%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/baskingspot/tap/%24%7Brepo%7D%5C%60#",
-   "purl": "pkg:system/brew/baskingspot/tap/%24%7Brepo%7D%5C%60",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/brew/baskingspot/tap/tool%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/baskingspot/tap/tool%60#",
-   "purl": "pkg:system/brew/baskingspot/tap/tool%60",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:toolchain/rust",
    "context": "",
    "first_party": false,
@@ -57533,6 +57422,18 @@
    "locator": null,
    "message": "no lockfile at libs/websocket/test/autobahn/uv.lock",
    "path": "libs/websocket/test/autobahn/uv.lock"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L57",
+   "message": "unresolved package install arguments",
+   "path": "support/gh-actions/scripts/release-notes.sh"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L38",
+   "message": "unresolved package install arguments",
+   "path": "support/gh-actions/scripts/test-release-notes.sh"
   },
   {
    "kind": "dynamic_value",
@@ -58139,11 +58040,6 @@
    "directory": "libs/yaml",
    "ecosystem": "generic",
    "id": "libs/yaml:repo"
-  },
-  {
-   "directory": "support/gh-actions/scripts",
-   "ecosystem": "generic",
-   "id": "support/gh-actions/scripts:repo"
   },
   {
    "directory": "support/infra/harness",

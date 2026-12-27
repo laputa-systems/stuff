@@ -1,12 +1,6 @@
 {
  "components": [
   {
-   "display_name": ">/dev/null",
-   "ecosystem": "apk",
-   "name": ">/dev/null",
-   "purl": "pkg:apk/%3E/dev/null"
-  },
-  {
    "display_name": "libstdc++",
    "ecosystem": "apk",
    "name": "libstdc++",
@@ -2101,24 +2095,6 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/actions/upload-artifact@v7.0.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L154",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/%3E/dev/null#"
   },
   {
    "condition": null,
@@ -28109,21 +28085,8 @@
    "path": "sources/pi-subagents/scripts/build-package.mjs"
   }
  ],
- "inputs_fingerprint": "9009f781439eca6194204bf4e12069d34c83effa0511d95ce84532b44019820a",
+ "inputs_fingerprint": "15bf448490038098b08433bdf0af03daa7ee45d6eac4f537bc0da03bb55b13a5",
  "instances": [
-  {
-   "commit": null,
-   "component": "pkg:apk/%3E/dev/null",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/%3E/dev/null#",
-   "purl": "pkg:apk/%3E/dev/null",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
   {
    "commit": null,
    "component": "pkg:apk/libstdc%2B%2B",

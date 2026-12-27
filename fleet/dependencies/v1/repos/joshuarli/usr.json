@@ -373,6 +373,12 @@
    "purl": "pkg:command/amixer"
   },
   {
+   "display_name": "any",
+   "ecosystem": "command",
+   "name": "any",
+   "purl": "pkg:command/any"
+  },
+  {
    "display_name": "api-launchers",
    "ecosystem": "command",
    "name": "api-launchers",
@@ -865,6 +871,12 @@
    "purl": "pkg:command/name.out"
   },
   {
+   "display_name": "netstat",
+   "ecosystem": "command",
+   "name": "netstat",
+   "purl": "pkg:command/netstat"
+  },
+  {
    "display_name": "networksetup",
    "ecosystem": "command",
    "name": "networksetup",
@@ -881,6 +893,12 @@
    "ecosystem": "command",
    "name": "node",
    "purl": "pkg:command/node"
+  },
+  {
+   "display_name": "nothing",
+   "ecosystem": "command",
+   "name": "nothing",
+   "purl": "pkg:command/nothing"
   },
   {
    "display_name": "npm",
@@ -1249,6 +1267,12 @@
    "purl": "pkg:command/test"
   },
   {
+   "display_name": "to",
+   "ecosystem": "command",
+   "name": "to",
+   "purl": "pkg:command/to"
+  },
+  {
    "display_name": "top",
    "ecosystem": "command",
    "name": "top",
@@ -1381,10 +1405,22 @@
    "purl": "pkg:command/xcrun"
   },
   {
+   "display_name": "xfx-adopt",
+   "ecosystem": "command",
+   "name": "xfx-adopt",
+   "purl": "pkg:command/xfx-adopt"
+  },
+  {
    "display_name": "xfx-adoption-d6",
    "ecosystem": "command",
    "name": "xfx-adoption-d6",
    "purl": "pkg:command/xfx-adoption-d6"
+  },
+  {
+   "display_name": "xfx-adoption-xd",
+   "ecosystem": "command",
+   "name": "xfx-adoption-xd",
+   "purl": "pkg:command/xfx-adoption-xd"
   },
   {
    "display_name": "xsh",
@@ -1439,12 +1475,6 @@
    "ecosystem": "local",
    "name": "usr-hook",
    "purl": "pkg:local/usr-hook"
-  },
-  {
-   "display_name": "apt/$*",
-   "ecosystem": "system",
-   "name": "apt/$*",
-   "purl": "pkg:system/apt/%24%2A"
   },
   {
    "display_name": "rust",
@@ -1813,24 +1843,6 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/laputa-systems/buildlib@release-e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660#setup#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L100",
-     "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/deps.sh"
-    }
-   ],
-   "from": "dotfiles/base/.agents/skills/instabox-move-repo/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%24%2A#"
   },
   {
    "condition": null,
@@ -3143,7 +3155,7 @@
    "path": ".github/workflows/pi-code-mode.yml"
   },
   {
-   "blob": "c912842aaafe7947b7ae3e2c0470493af6711eb1",
+   "blob": "87e0252459a5939dae4bab8adb0a659d6ed1b9f8",
    "path": ".github/workflows/pi-offline-verify.yml"
   },
   {
@@ -3355,7 +3367,7 @@
    "path": "dotfiles/base/.local/bin/dsh"
   },
   {
-   "blob": "57fc3d5671790ed71dae34481af58e45360c7f90",
+   "blob": "56a44ea6934d30065a8c3a01d922d2239c4821b9",
    "path": "dotfiles/base/.local/bin/ecount"
   },
   {
@@ -3371,7 +3383,7 @@
    "path": "dotfiles/base/.local/bin/find"
   },
   {
-   "blob": "8e3bf223cd8d9fdefa87b01e157ff8de041590d5",
+   "blob": "0c9b943fd58e5db062dcf32fc7f791ac5f55b13f",
    "path": "dotfiles/base/.local/bin/gh-cancel-pr-runs"
   },
   {
@@ -3383,15 +3395,15 @@
    "path": "dotfiles/base/.local/bin/ghostty-fda-check"
   },
   {
-   "blob": "795fa9555e67758b563fdd3d5b6ad7bc3e7f7356",
+   "blob": "f27df85b3644e1c8b94c8f0e758f7bfdef5592c0",
    "path": "dotfiles/base/.local/bin/git-bench"
   },
   {
-   "blob": "5f90dae971a81bc9d86e70b09d0ccfe42330afe9",
+   "blob": "3d86b077c061995a20a410a6b32743f6ec1cea2f",
    "path": "dotfiles/base/.local/bin/git-review"
   },
   {
-   "blob": "63c2d8156436c124aaf4761c8a5b71fd98ec851b",
+   "blob": "e10d8ca38b44fbf67ddaabd3fb1bf0a89a7b6a03",
    "path": "dotfiles/base/.local/bin/git-tune"
   },
   {
@@ -3431,7 +3443,7 @@
    "path": "dotfiles/base/.local/bin/mpdl"
   },
   {
-   "blob": "2511dd3f5575787a0299fd4750b375ddda7cd558",
+   "blob": "be5f23e0a973c196db09cb2130be8e10b2db2818",
    "path": "dotfiles/base/.local/bin/optimize-epub"
   },
   {
@@ -3451,7 +3463,7 @@
    "path": "dotfiles/base/.local/bin/pi-codex-api-interactive"
   },
   {
-   "blob": "eca0f41dad2ac757d6246e5090eb36eeb81276a3",
+   "blob": "2c3387bd50ed6956be5068890e6015abca4704b7",
    "path": "dotfiles/base/.local/bin/pk"
   },
   {
@@ -3487,7 +3499,7 @@
    "path": "dotfiles/base/.local/bin/setup-git-client.sh"
   },
   {
-   "blob": "457b6dd6c37faac6f0d76da6d43407bb8c7db294",
+   "blob": "51a6aae2a680f33df9e8af759bb0a3f8fd2a4608",
    "path": "dotfiles/base/.local/bin/setup-kache"
   },
   {
@@ -3503,7 +3515,7 @@
    "path": "dotfiles/base/.local/bin/standards"
   },
   {
-   "blob": "7c7cc06cf3200e364803a2005e4d3b61a0be8798",
+   "blob": "262c24da0d2570587460c036f6bb236b2dd82ae4",
    "path": "dotfiles/base/.local/bin/stream"
   },
   {
@@ -3511,7 +3523,7 @@
    "path": "dotfiles/base/.local/bin/subagent-bridge"
   },
   {
-   "blob": "2782d441be302994caa7f63e270ec172ed9118f0",
+   "blob": "3fb46cfe345b79db128e28d9837041b8ee2fade5",
    "path": "dotfiles/base/.local/bin/subagent-bridge-reload"
   },
   {
@@ -3531,7 +3543,7 @@
    "path": "dotfiles/base/.local/bin/usage"
   },
   {
-   "blob": "f079bb9288e82133b7ce807c46d4aeb0d74316ca",
+   "blob": "74d1f920fda096af01d5e3323cff874643218adc",
    "path": "dotfiles/base/.local/bin/vdl"
   },
   {
@@ -3539,7 +3551,7 @@
    "path": "dotfiles/base/.local/bin/workflow-lint"
   },
   {
-   "blob": "a194ebb5575043fbaabc17e0990b54af06b412be",
+   "blob": "770dc3ea31693290a3c3bbcca023447445980f5b",
    "path": "dotfiles/base/.local/bin/worktree-create"
   },
   {
@@ -3631,7 +3643,7 @@
    "path": "dotfiles/darwin/.local/bin/fix-tailscale-magicdns"
   },
   {
-   "blob": "170cb51ab36bfdd8d331941baa72b79aff81d834",
+   "blob": "8ce40e85f10becb337e25701afc056a11965eef3",
    "path": "dotfiles/darwin/.local/bin/freeport"
   },
   {
@@ -3647,7 +3659,7 @@
    "path": "dotfiles/darwin/.local/bin/macos-kill-simulators"
   },
   {
-   "blob": "2099bec68b24d58aaf668201c0a2e2e1df4de2fa",
+   "blob": "12a834409c1c5b134023c77d0c94bb191ac6ad59",
    "path": "dotfiles/darwin/.local/bin/safari-cloud-tabs"
   },
   {
@@ -3667,7 +3679,7 @@
    "path": "dotfiles/dsh-launcher-test.sh"
   },
   {
-   "blob": "d5174d8d267e93702af78f2270440233b9d92f62",
+   "blob": "e09c04e961b71ce7e79d129ee6211340d9d51ca8",
    "path": "dotfiles/gh-cancel-pr-runs-test.sh"
   },
   {
@@ -3915,16 +3927,20 @@
    "path": "lint"
   },
   {
-   "blob": "07b484b41a82595368d3406e229001613b466db5",
+   "blob": "54e5fa6c354034de4a38d7ffe11237f032760a1b",
    "path": "sync"
   },
   {
-   "blob": "58e76b31cd87d8f467d6352f6158894b4e5ff4f6",
+   "blob": "b368c525f8de046d1a907f1ede51f7027b05b175",
    "path": "tailscale/Makefile"
   },
   {
-   "blob": "92a603e5b607a0191969c8963510ae235a0e3117",
+   "blob": "8578f91912e00d6e8c7d11243c61fa5932df8bb3",
    "path": "tools/agent-run/tests/test.sh"
+  },
+  {
+   "blob": "80a3864c98dd76f3a30f950480358b480c3a61c2",
+   "path": "tools/agent-run/tests/xfx_workflow.sh"
   },
   {
    "blob": "38d7b1b2a9e0d8f89975979cd21f126c1e1eed5b",
@@ -3979,7 +3995,7 @@
    "path": "tools/code-mode/probe"
   },
   {
-   "blob": "573acef0fa0d5b110258c9353335f5638cb110b1",
+   "blob": "95f68284a92120938e50e7f08c9845c283bbf3ec",
    "path": "tools/code-mode/tests/test.sh"
   },
   {
@@ -4079,7 +4095,7 @@
    "path": "tools/mdtool/tests/metadata-test.sh"
   },
   {
-   "blob": "77fffefa38588c4b4f15014606dd01cc9f3ffef8",
+   "blob": "179d7801932cffd955c80768c4af279fc942a079",
    "path": "tools/mdtool/tests/native-cli-test.sh"
   },
   {
@@ -4247,12 +4263,28 @@
    "path": "tools/workflow-lint/check.sh"
   },
   {
+   "blob": "3ff690358c0305d32d240a5eebab168e5ca17d19",
+   "path": "tools/xfx-adopt/run.sh"
+  },
+  {
+   "blob": "473b83180e0bc81ca57113d8b5a90088397307a9",
+   "path": "tools/xfx-adopt/tests/test.sh"
+  },
+  {
    "blob": "05d8a2a117f2779c205d0371adf456a0106f7c09",
    "path": "tools/xfx-adoption-d6/run.sh"
   },
   {
    "blob": "ade61673958d51927cda2158f5f81bcbdb356d1f",
    "path": "tools/xfx-adoption-d6/test.sh"
+  },
+  {
+   "blob": "368e0fca4ed1539f5a92d90723d4ea2f5353de2b",
+   "path": "tools/xfx-adoption-xd/run.sh"
+  },
+  {
+   "blob": "b56c6184780ed10138eab4687a3b6321afc2dec4",
+   "path": "tools/xfx-adoption-xd/test.sh"
   },
   {
    "blob": "4648bf71628ac110417ad959567d6d05e3454309",
@@ -4291,7 +4323,7 @@
    "path": "wifi/bin/wifi-bench.sh"
   }
  ],
- "inputs_fingerprint": "12f9aae66276c98dbf3dddce41384bc5a98314c83428b78ee604e4f24599bf3c",
+ "inputs_fingerprint": "c54b036367cb7a35a8ee8b01926eb31638344600d21791f230cf443702e2f3c0",
  "instances": [
   {
    "commit": "ece6c9546dd52b2644d217c66bf107c08b83b87f",
@@ -5101,6 +5133,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/any",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/any#makefile",
+   "purl": "pkg:command/any",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/api-launchers",
    "context": "shell",
    "first_party": false,
@@ -5340,19 +5385,6 @@
    "first_party": false,
    "id": "pkg:command/cp#workflow",
    "purl": "pkg:command/cp",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/curl",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/curl#makefile",
-   "purl": "pkg:command/curl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6310,6 +6342,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/netstat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/netstat#shell",
+   "purl": "pkg:command/netstat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/networksetup",
    "context": "shell",
    "first_party": false,
@@ -6341,6 +6386,19 @@
    "first_party": false,
    "id": "pkg:command/node#shell",
    "purl": "pkg:command/node",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nothing",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/nothing#makefile",
+   "purl": "pkg:command/nothing",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7298,6 +7356,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/to",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/to#makefile",
+   "purl": "pkg:command/to",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/top",
    "context": "shell",
    "first_party": false,
@@ -7597,11 +7668,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/xfx-adopt",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xfx-adopt#shell",
+   "purl": "pkg:command/xfx-adopt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/xfx-adoption-d6",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/xfx-adoption-d6#shell",
    "purl": "pkg:command/xfx-adoption-d6",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xfx-adoption-xd",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xfx-adoption-xd#shell",
+   "purl": "pkg:command/xfx-adoption-xd",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7727,19 +7824,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/%24%2A",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%24%2A#",
-   "purl": "pkg:system/apt/%24%2A",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:toolchain/rust",
    "context": "",
    "first_party": false,
@@ -7752,17 +7836,19 @@
    "version": "1.100.1"
   }
  ],
- "issues": [],
+ "issues": [
+  {
+   "kind": "dynamic_value",
+   "locator": "L100",
+   "message": "unresolved package install arguments",
+   "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/deps.sh"
+  }
+ ],
  "projects": [
   {
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
-  },
-  {
-   "directory": "dotfiles/base/.agents/skills/instabox-move-repo/scripts",
-   "ecosystem": "generic",
-   "id": "dotfiles/base/.agents/skills/instabox-move-repo/scripts:repo"
   },
   {
    "directory": "tools/debloat-mac",

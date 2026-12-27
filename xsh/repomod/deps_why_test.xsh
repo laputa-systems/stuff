@@ -1,5 +1,6 @@
 ##! Dependency why CLI behavior on isolated inventory snapshots.
 
+use dependency_wire
 use fleet.intent
 
 type Object = Map[Str, Any]
@@ -67,7 +68,7 @@ proc setup(root: Path) {
   inventory.mkdir()
   let entry = {commit: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", inputs_fingerprint: "fingerprint", state: "complete"}
   (inventory / "index.json").write(
-    codec.encode("json", {schema: 1, parser_version: 11, repositories: {"acme/tool": entry, "acme/zebra": entry}})?,
+    codec.encode("json", {schema: 1, parser_version: dependency_wire.PARSER_VERSION, repositories: {"acme/tool": entry, "acme/zebra": entry}})?,
   )
   (root / "catalog.toml").write(
     "version = 3\n[workspace]\nroot = '~/repos'\npersonal_owner = 'acme'\n[repos.acme]\ntool = ['tool']\nzebra = ['tool']\n",

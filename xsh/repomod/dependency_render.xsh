@@ -200,7 +200,7 @@ export proc render(
     ),
     Page(id: "packages", title: "Packages", body: explore.packages(data, cache.results, now)?),
     Page(id: "licenses", title: "Licenses", body: licenses.page(root, data, fleet, excluded)?),
-    Page(id: "convergence", title: "Convergence", body: convergence.page(root, data, fleet, policy, delta?.previous ?? {})?),
+    Page(id: "convergence", title: "Convergence", body: convergence.page(root, data, fleet, policy, delta?.previous ?? {}, inventory.entries)?),
     Page(id: "lines", title: "Lines", body: loc.page(code, copied, hidden.to_list())?),
     Page(id: "changes", title: "Changes", body: changes.page(diff)?),
     Page(

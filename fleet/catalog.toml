@@ -698,6 +698,15 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 [policy."joshuarli/box2"]
 standing = "unclassified"
 
+[campaigns.distribution-independence]
+repositories = ["laputa-systems/stuff", "laputa-systems/buildlib", "laputa-systems/laputa", "joshuarli/usr"]
+scope = "Build environments, native SDK and runtime inputs, unprivileged sync and distribution dependency accounting"
+objective = "Run the same verified Linux userspace inputs on Alpine and glibc hosts independently of Laputa deployment"
+disposition = "active"
+eras = [1, 2, 3]
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-distribution-independence"
+next = "Qualify the exported musl startup objects with the static PIE constructor test and exercise an offline consumer on both Linux architectures"
+
 [campaigns.stuff-convergence]
 repositories = ["laputa-systems/stuff"]
 scope = "Provider census, consumer qualification, dependency reduction and incumbent retirement"

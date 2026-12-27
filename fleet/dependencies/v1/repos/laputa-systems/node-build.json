@@ -1,46 +1,16 @@
 {
  "components": [
   {
-   "display_name": "\\\"$@\\\";",
-   "ecosystem": "apk",
-   "name": "\\\"$@\\\";",
-   "purl": "pkg:apk/%5C%22%24%40%5C%22%3B"
-  },
-  {
-   "display_name": ".github/workflows/scripts/build_native.xsh",
-   "ecosystem": "apk",
-   "name": ".github/workflows/scripts/build_native.xsh",
-   "purl": "pkg:apk/.github/workflows/scripts/build_native.xsh"
-  },
-  {
-   "display_name": "bootstrap/buildlib-tasks",
-   "ecosystem": "apk",
-   "name": "bootstrap/buildlib-tasks",
-   "purl": "pkg:apk/bootstrap/buildlib-tasks"
-  },
-  {
    "display_name": "curl",
    "ecosystem": "apk",
    "name": "curl",
    "purl": "pkg:apk/curl"
   },
   {
-   "display_name": "exec",
-   "ecosystem": "apk",
-   "name": "exec",
-   "purl": "pkg:apk/exec"
-  },
-  {
    "display_name": "g++",
    "ecosystem": "apk",
    "name": "g++",
    "purl": "pkg:apk/g%2B%2B"
-  },
-  {
-   "display_name": "sh",
-   "ecosystem": "apk",
-   "name": "sh",
-   "purl": "pkg:apk/sh"
   },
   {
    "display_name": "UCD.zip",
@@ -1597,96 +1567,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L83",
-     "path": ".github/workflows/scripts/build_native.xsh"
-    }
-   ],
-   "from": ".github/workflows/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/%5C%22%24%40%5C%22%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L83",
-     "path": ".github/workflows/scripts/build_native.xsh"
-    }
-   ],
-   "from": ".github/workflows/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/.github/workflows/scripts/build_native.xsh#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L83",
-     "path": ".github/workflows/scripts/build_native.xsh"
-    }
-   ],
-   "from": ".github/workflows/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/bootstrap/buildlib-tasks#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L83",
-     "path": ".github/workflows/scripts/build_native.xsh"
-    }
-   ],
-   "from": ".github/workflows/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/exec#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L83",
-     "path": ".github/workflows/scripts/build_native.xsh"
-    }
-   ],
-   "from": ".github/workflows/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/sh#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "L250",
      "path": ".github/workflows/release.yml"
     }
@@ -1752,7 +1632,7 @@
    "resolved_version": "2.56.0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool"
+   "to": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A05f072a83d87bc36f92b874c7c0c715ce3f60c9f9a6f52e9f74ffb2e8762c20c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-unknown-linux-musl",
@@ -1770,7 +1650,7 @@
    "resolved_version": "2.56.0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A637d15cf3383ceabcf141755b91f1da1806157e5880d29bc13fa3665d51fae6a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": "target == x86_64-unknown-linux-musl",
@@ -1788,7 +1668,7 @@
    "resolved_version": "2.56.0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A6030e17c66f54c8a28076234dcb461c1ea939b6fa07c4a3f85cecebf22d4d66e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": null,
@@ -10225,7 +10105,7 @@
  ],
  "inputs": [
   {
-   "blob": "2ab6b4d09716c098a27ae76b6a37415be9eecfc9",
+   "blob": "eeead9d015f76eb4ddbda3183ebd715ac3ffa658",
    "path": ".github/tools.lock.json"
   },
   {
@@ -10337,47 +10217,8 @@
    "path": "sources.lock.json"
   }
  ],
- "inputs_fingerprint": "6f6cea8cc5160f4f14702d34744707425bbe5f342758c524b4461af3236449fc",
+ "inputs_fingerprint": "86cb4a868a6d4cdd14f77990f059181bba27fa575b8e8c26b7e4be7f711512cc",
  "instances": [
-  {
-   "commit": null,
-   "component": "pkg:apk/%5C%22%24%40%5C%22%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/%5C%22%24%40%5C%22%3B#",
-   "purl": "pkg:apk/%5C%22%24%40%5C%22%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/.github/workflows/scripts/build_native.xsh",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/.github/workflows/scripts/build_native.xsh#",
-   "purl": "pkg:apk/.github/workflows/scripts/build_native.xsh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/bootstrap/buildlib-tasks",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/bootstrap/buildlib-tasks#",
-   "purl": "pkg:apk/bootstrap/buildlib-tasks",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
   {
    "commit": null,
    "component": "pkg:apk/curl",
@@ -10393,37 +10234,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/exec",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/exec#",
-   "purl": "pkg:apk/exec",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/g%2B%2B",
    "context": "",
    "first_party": false,
    "id": "pkg:apk/g%2B%2B#",
    "purl": "pkg:apk/g%2B%2B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/sh",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/sh#",
-   "purl": "pkg:apk/sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -10470,12 +10285,12 @@
    "version": null
   },
   {
-   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "commit": "ce37e7876c0f365862c09b57805363e41acd6560",
    "component": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz",
    "context": "role=tool;product=git;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool",
-   "purl": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz",
+   "id": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A05f072a83d87bc36f92b874c7c0c715ce3f60c9f9a6f52e9f74ffb2e8762c20c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A05f072a83d87bc36f92b874c7c0c715ce3f60c9f9a6f52e9f74ffb2e8762c20c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/git-build",
    "source_kind": "url",
@@ -10483,12 +10298,12 @@
    "version": "2.56.0"
   },
   {
-   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "commit": "ce37e7876c0f365862c09b57805363e41acd6560",
    "component": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=git;target=aarch64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A637d15cf3383ceabcf141755b91f1da1806157e5880d29bc13fa3665d51fae6a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A637d15cf3383ceabcf141755b91f1da1806157e5880d29bc13fa3665d51fae6a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/git-build",
    "source_kind": "url",
@@ -10496,12 +10311,12 @@
    "version": "2.56.0"
   },
   {
-   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "commit": "ce37e7876c0f365862c09b57805363e41acd6560",
    "component": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=git;target=x86_64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A6030e17c66f54c8a28076234dcb461c1ea939b6fa07c4a3f85cecebf22d4d66e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A6030e17c66f54c8a28076234dcb461c1ea939b6fa07c4a3f85cecebf22d4d66e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/git-build",
    "source_kind": "url",
@@ -12940,17 +12755,25 @@
    "version": null
   }
  ],
- "issues": [],
+ "issues": [
+  {
+   "kind": "dynamic_value",
+   "locator": "L83",
+   "message": "unresolved package install arguments",
+   "path": ".github/workflows/scripts/build_native.xsh"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L50",
+   "message": "unresolved package install arguments",
+   "path": "scripts/setup-dev"
+  }
+ ],
  "projects": [
   {
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
-  },
-  {
-   "directory": ".github/workflows/scripts",
-   "ecosystem": "generic",
-   "id": ".github/workflows/scripts:repo"
   },
   {
    "directory": ".github/workflows",

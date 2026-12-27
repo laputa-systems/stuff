@@ -451,18 +451,6 @@
    "purl": "pkg:system/brew/invoke"
   },
   {
-   "display_name": "brew/make)",
-   "ecosystem": "system",
-   "name": "brew/make)",
-   "purl": "pkg:system/brew/make%29"
-  },
-  {
-   "display_name": "brew/make,",
-   "ecosystem": "system",
-   "name": "brew/make,",
-   "purl": "pkg:system/brew/make%2C"
-  },
-  {
    "display_name": "brew/of",
    "ecosystem": "system",
    "name": "brew/of",
@@ -1284,42 +1272,6 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/brew/make%29#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L2",
-     "path": "Makefile"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/make%2C#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L2",
-     "path": "Makefile"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
    "to": "pkg:system/brew/of#"
   },
   {
@@ -1507,7 +1459,7 @@
    "path": "tests/src/tutorial/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "ff8f285a52904da3831d9dc3bcd507c732d1377c85f4fc087aafefbe3e9a4640",
+ "inputs_fingerprint": "a77bdf9b7fb8bfb19aee292822d96eb44d685a46d7bfa0d1c3fa0e6506b1a4de",
  "instances": [
   {
    "commit": null,
@@ -2811,32 +2763,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/brew/make%29",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/make%29#",
-   "purl": "pkg:system/brew/make%29",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/brew/make%2C",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/make%2C#",
-   "purl": "pkg:system/brew/make%2C",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/brew/of",
    "context": "",
    "first_party": false,
@@ -2874,6 +2800,12 @@
    "locator": "jobs.select.steps[0].run",
    "message": "artifact URL 'https://api.github.com/repos/${heartbeat_repository}/actions/workflows/runner-heartbeat.yml/runs' is not literal",
    "path": ".github/workflows/select-runner.yml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L2",
+   "message": "unresolved package install arguments",
+   "path": "Makefile"
   },
   {
    "kind": "unsupported_format",

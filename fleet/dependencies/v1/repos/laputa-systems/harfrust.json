@@ -6257,7 +6257,7 @@
    "path": "scripts/update-unicode-tables.mk"
   }
  ],
- "inputs_fingerprint": "eba815f41c310d15a75a8882e58a1aaf4c470bda22c4ab8d14cb34a2d304a61c",
+ "inputs_fingerprint": "39e14614d026a84d8d1388376ff2d6604ec2de74f04543e92dc2abe1bb4b3032",
  "instances": [
   {
    "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",

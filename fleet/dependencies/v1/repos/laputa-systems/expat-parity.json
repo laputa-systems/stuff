@@ -4691,7 +4691,7 @@
    "path": "tests/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "1e9026d137121fed5bf32fe3f378853691367f566d1b2918a6990e42097d76a3",
+ "inputs_fingerprint": "2b22436adff24d31326ae709108ef930fc8fc49ef67076b0dcdc10e04573a204",
  "instances": [
   {
    "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",

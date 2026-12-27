@@ -4123,7 +4123,7 @@
    "path": "scripts/version-bump.sh"
   }
  ],
- "inputs_fingerprint": "a2694f723284d74f4769d7bd11bf130a969fe2554eca7dfa683570713f384a44",
+ "inputs_fingerprint": "2f54ee2d0589bd1bd6bed879b6e13ac595bd7640ff4080813453bb29e8d20bfc",
  "instances": [
   {
    "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",

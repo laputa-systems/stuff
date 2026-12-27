@@ -140,14 +140,13 @@ export pure logical_lines(text: Str) -> List[LogicalLine] {
 }
 
 ## Expand simple shell variables while bounding recursive substitutions.
-export pure expand(token: Str, values: Map[Str, Str], depth: Int) -> List[Str] {
-  return [] when depth > 3
+export pure expand(token: Str, values: Map[Str, Str], depth: Int, keep_unresolved = false) -> List[Str] {
   let pattern = rx"^\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?$"
   return [token] unless pattern.matches(token)
   let name = pattern.captures(token)[1]
-  guard let value = values.get(name) else { return [] }
+  return if keep_unresolved { [token] } else { [] } when depth >= 3 or name not in values
   let result = collect {
-    for word in words(value) { yield @expand(word, values, depth + 1) }
+    for word in words(values[name]) { yield @expand(word, values, depth + 1, keep_unresolved:) }
   }
   result
 }
@@ -167,12 +166,21 @@ export pure package_name(token: Str) -> Str {
   value.split(":")[0]
 }
 
-pure package_tokens(text: Str, values: Map[Str, Str], manager: Str, pacman: Bool) -> List[Install] {
+pure package_tokens(text: Str, values: Map[Str, Str], manager: Str, pacman: Bool, keep_unresolved: Bool) -> List[Install] {
   var syncing = false
   let result: List[Install] = collect {
-    for raw in words(text) {
+    var redirect = false
+    for raw in words(text.split(";")[0]) {
       let token = strip_quotes(raw)
-      break when token in ["&&", "||", ";", "|"]
+      break when token in ["&&", "||", "|", "#"]
+      if redirect {
+        redirect = false
+        continue
+      }
+      if rx"^[0-9]*[<>]".matches(token) {
+        redirect = rx"^[0-9]*[<>]+$".matches(token)
+        continue
+      }
       if pacman and (rx"^-[a-zA-Z]*S[a-zA-Z]*$".matches(token) or token in ["--sync", "--sysupgrade"]) {
         syncing = true
         continue
@@ -180,7 +188,7 @@ pure package_tokens(text: Str, values: Map[Str, Str], manager: Str, pacman: Bool
 
       continue when token.starts_with("-") or (pacman and token.starts_with("+"))
       break when pacman and ! syncing
-      for item in expand(token, values, 0) {
+      for item in expand(token, values, 0, keep_unresolved:) {
         let name = package_name(item)
         yield Install(manager:, name:) when name != ""
       }
@@ -190,7 +198,7 @@ pure package_tokens(text: Str, values: Map[Str, Str], manager: Str, pacman: Bool
 }
 
 ## Extract supported package-manager installations from one logical line.
-export pure system_package_installs(line: Str, values: Map[Str, Str]) -> List[Install] {
+export pure system_package_installs(line: Str, values: Map[Str, Str], keep_unresolved = false) -> List[Install] {
   let patterns = [
     rx"(?u)\bapk\s+add\b",
     rx"(?u)\b(?:apt|apt-get|aptitude)\s+install\b",
@@ -203,14 +211,14 @@ export pure system_package_installs(line: Str, values: Map[Str, Str]) -> List[In
     for index, pattern in patterns {
       for hit in pattern.find(line) {
         let suffix = source[hit.end..] as Str
-        yield @package_tokens(suffix, values, names[index], false)
+        yield @package_tokens(suffix, values, names[index], false, keep_unresolved)
       }
     }
 
     for hit in rx"(?u)\bpacman".find(line) {
       let suffix = source[hit.end..] as Str
       continue when suffix != "" and rx"(?u)^[\w-]".matches(suffix)
-      yield @package_tokens(suffix, values, "pacman", true)
+      yield @package_tokens(suffix, values, "pacman", true, keep_unresolved)
       break
     }
   }
@@ -223,6 +231,7 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
   var components: List[model.Component] = []
   var instances: List[model.Instance] = []
   var edges: List[model.Edge] = []
+  var issues: List[model.Issue] = []
   var seen: Set[Str] = set.from([])
   var components_seen: Set[Str] = set.from([])
   for input in inputs {
@@ -231,8 +240,16 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
     let project = model.project_key(directory, "generic")
     let values = assignments(input.text)
     for line in logical_lines(input.text) {
-      for item in system_package_installs(line.text, values) {
+      var uncertain = false
+      for item in system_package_installs(line.text, values, keep_unresolved: true) {
         continue when item.manager == "apk" and containers.matches(input.path)
+        if ! rx"^[a-zA-Z0-9_+@][a-zA-Z0-9_.+@-]*(/[a-zA-Z0-9_+@][a-zA-Z0-9_.+@-]*)*$".matches(item.name) {
+          if ! uncertain {
+            issues += [model.issue("dynamic_value", "unresolved package install arguments", path: input.path, locator: f"L{line.line}")]
+            uncertain = true
+          }
+          continue
+        }
         let ecosystem = if item.manager == "apk" { "apk" } else { "system" }
         let name = if item.manager == "apk" { item.name } else { item.manager + "/" + item.name }
         let component = model.purl(ecosystem, name)?
@@ -273,5 +290,5 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
     }
   }
 
-  Ok(model.AdapterResult(projects:, components:, instances:, edges:, issues: []))
+  Ok(model.AdapterResult(projects:, components:, instances:, edges:, issues:))
 }

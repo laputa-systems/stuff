@@ -6165,7 +6165,7 @@
    "path": "tools/hwsim/scen_nl_vif_ping.sh"
   }
  ],
- "inputs_fingerprint": "918ad8d35e412493d2a6ff0bcb0667e229ee5f0d7ec730fc1e8a56dad09019f9",
+ "inputs_fingerprint": "2bb6bba745b34dd6a526692276f4f2639b6598aac88c824a426f7207a7b39ef0",
  "instances": [
   {
    "commit": null,

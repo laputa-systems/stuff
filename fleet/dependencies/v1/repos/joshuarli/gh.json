@@ -12627,7 +12627,7 @@
    "path": "xsh/bootstrap/xsh-run"
   }
  ],
- "inputs_fingerprint": "1848b8179844fe967326620b6ddba4e7c1eebb712c042678789e0a0e8f085b45",
+ "inputs_fingerprint": "1a59fccef0c934fd206b0d34a1c8a45a41544b65bce4375d530cbcfa3ee5791d",
  "instances": [
   {
    "commit": null,

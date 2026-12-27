@@ -15,6 +15,20 @@ test matches_direct_workflows_only {
   assert ! actions.matches(".github/workflows/ci.txt")
 }
 
+test root_action_keeps_local_identity_and_other_steps [error] {
+  let result = get("""
+    jobs:
+      test:
+        steps:
+          - uses: ./
+          - uses: actions/checkout@v4
+    """)?
+  assert result.issues.is_empty() and result.instances.len() == 2
+  assert result.instances[0].component == "pkg:local/." and result.instances[0].first_party
+  assert result.instances[1].component == "pkg:github/actions/checkout"
+  assert result.edges[0].scope == "ci" and result.edges[0].source_kind == "path"
+}
+
 test uses_pins_comments_local_docker_and_case [error] {
   let source = """
     jobs:

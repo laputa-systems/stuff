@@ -1828,13 +1828,13 @@
    "display_name": "joshuarli/musl-toolchain",
    "ecosystem": "docker",
    "name": "joshuarli/musl-toolchain",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F"
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F"
   },
   {
    "display_name": "owned-tools",
    "ecosystem": "docker",
    "name": "owned-tools",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "playwright",
@@ -2717,12 +2717,6 @@
    "ecosystem": "npm",
    "name": "ws",
    "purl": "pkg:npm/ws?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F7c2bc15bde74b023d0771b7d867c4cbc135f12ea155feca85f8ec07c557596b3641f65156b9d5e93d338e0c6cd62a27cc8be9a901dc935dcd26068de0efdc333.tgz"
-  },
-  {
-   "display_name": "brew/binaryen\");",
-   "ecosystem": "system",
-   "name": "brew/binaryen\");",
-   "purl": "pkg:system/brew/binaryen%22%29%3B"
   },
   {
    "display_name": "node",
@@ -5418,7 +5412,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
+   "constraint": "sha256:80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326",
    "evidence": [
     {
      "locator": "L1",
@@ -5432,11 +5426,11 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
+   "constraint": "sha256:80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326",
    "evidence": [
     {
      "locator": "L1",
@@ -5450,11 +5444,11 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
+   "constraint": "sha256:34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9",
    "evidence": [
     {
      "locator": "L4",
@@ -5468,11 +5462,11 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
+   "constraint": "sha256:34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9",
    "evidence": [
     {
      "locator": "L4",
@@ -5486,7 +5480,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -17838,24 +17832,6 @@
   },
   {
    "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L429",
-     "path": "scripts/build-defuddle-wasm.mjs"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/binaryen%22%29%3B#"
-  },
-  {
-   "condition": null,
    "constraint": "1.0",
    "evidence": [
     {
@@ -18793,11 +18769,11 @@
    "path": "docker/linux-e2e-baselines.Dockerfile"
   },
   {
-   "blob": "d75d0ef8f3b1fac703c650ddbc65a4aa2df71151",
+   "blob": "a57abea9e6e3be0ef9c2176e0808562328a3c883",
    "path": "docker/linux-musl.Dockerfile"
   },
   {
-   "blob": "07c249ad4deab7821f2ddc0760de232ac4e1d732",
+   "blob": "afac019c1a40e86d25b3c5b97cf7b6483d3cd6d5",
    "path": "docker/rust-check.Dockerfile"
   },
   {
@@ -18893,7 +18869,7 @@
    "path": "vendor/tantivy/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "2412513bcdab0ed1a3b3ce88734263d88517a83d91ca95c6d740eb88e0f4ee3a",
+ "inputs_fingerprint": "060284de8e56e78695d4b9a65719cf529206a1feccd6efe8141704e29e326e89",
  "instances": [
   {
    "commit": null,
@@ -23408,11 +23384,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -23421,11 +23397,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "component": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "id": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -25449,19 +25425,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/brew/binaryen%22%29%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/binaryen%22%29%3B#",
-   "purl": "pkg:system/brew/binaryen%22%29%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:toolchain/node",
    "context": "",
    "first_party": false,
@@ -25544,6 +25507,12 @@
    "path": "docker/rust-check.Dockerfile"
   },
   {
+   "kind": "dynamic_value",
+   "locator": "L429",
+   "message": "unresolved package install arguments",
+   "path": "scripts/build-defuddle-wasm.mjs"
+  },
+  {
    "kind": "vendored_unknown",
    "locator": null,
    "message": "vendored tree has no recognized manifest",
@@ -25605,11 +25574,6 @@
    "directory": "docker",
    "ecosystem": "generic",
    "id": "docker:repo"
-  },
-  {
-   "directory": "scripts",
-   "ecosystem": "generic",
-   "id": "scripts:repo"
   },
   {
    "directory": "vendor/tantivy",

@@ -747,7 +747,7 @@
    "path": "trees/stuff/vm-watchdog/vm-watchdog"
   }
  ],
- "inputs_fingerprint": "279002727c89126acbe66e788c9a0860409f248738cf2e5e00dc5c12b4099ebe",
+ "inputs_fingerprint": "eb91a985e1ceec4cf8ba67e769c402657f0a7e2b4a121bca962a3f9be53ce31b",
  "instances": [
   {
    "commit": "7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90",

@@ -4,7 +4,7 @@ use dependency_model as model
 use fleet.intent
 
 ## Version of the dependency input parser.
-export const PARSER_VERSION = 11
+export const PARSER_VERSION = 12
 
 type InputKey = {a_path: Str, b_blob: Str}
 

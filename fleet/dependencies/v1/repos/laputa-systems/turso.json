@@ -13501,22 +13501,10 @@
    "purl": "pkg:system/apt/pkg-config"
   },
   {
-   "display_name": "apt/postgresql-client-$pg_version",
-   "ecosystem": "system",
-   "name": "apt/postgresql-client-$pg_version",
-   "purl": "pkg:system/apt/postgresql-client-%24pg_version"
-  },
-  {
    "display_name": "apt/procps",
    "ecosystem": "system",
    "name": "apt/procps",
    "purl": "pkg:system/apt/procps"
-  },
-  {
-   "display_name": "apt/python${PYTHON_VERSION}-dev",
-   "ecosystem": "system",
-   "name": "apt/python${PYTHON_VERSION}-dev",
-   "purl": "pkg:system/apt/python%24%7BPYTHON_VERSION%7D-dev"
   },
   {
    "display_name": "apt/python3",
@@ -22235,24 +22223,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L14",
-     "path": ".devcontainer/Dockerfile"
-    }
-   ],
-   "from": ".devcontainer:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/python%24%7BPYTHON_VERSION%7D-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "L130",
      "path": ".devcontainer/Dockerfile"
     }
@@ -22535,24 +22505,6 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/mingw-w64#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L195",
-     "path": ".github/workflows/sqltest.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/postgresql-client-%24pg_version#"
   },
   {
    "condition": null,
@@ -178059,7 +178011,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "9c58d459f4cbdc275df4440b1420fde431f86c20d8c2f06072eca7a635d8628e",
+ "inputs_fingerprint": "729d04b9fe836826ff8e2729f352062bcd8a803fb368591094c4d477769fa592",
  "instances": [
   {
    "commit": null,
@@ -217830,37 +217782,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/postgresql-client-%24pg_version",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/postgresql-client-%24pg_version#",
-   "purl": "pkg:system/apt/postgresql-client-%24pg_version",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/procps",
    "context": "",
    "first_party": false,
    "id": "pkg:system/apt/procps#",
    "purl": "pkg:system/apt/procps",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/python%24%7BPYTHON_VERSION%7D-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/python%24%7BPYTHON_VERSION%7D-dev#",
-   "purl": "pkg:system/apt/python%24%7BPYTHON_VERSION%7D-dev",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -218105,6 +218031,12 @@
  "issues": [
   {
    "kind": "dynamic_value",
+   "locator": "L14",
+   "message": "unresolved package install arguments",
+   "path": ".devcontainer/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
    "locator": "L157",
    "message": "artifact URL 'https://github.com/deluan/zsh-in-docker/releases/download/v${ZSH_IN_DOCKER_VERSION}/zsh-in-docker.sh' is not literal",
    "path": ".devcontainer/Dockerfile"
@@ -218138,6 +218070,12 @@
    "locator": "jobs.build-native.steps[7].run",
    "message": "artifact URL 'https://github.com/llvm/llvm-project/releases/download/llvmorg-$version/LLVM-$version-win64.exe' is not literal",
    "path": ".github/workflows/rust.yml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L195",
+   "message": "unresolved package install arguments",
+   "path": ".github/workflows/sqltest.yml"
   },
   {
    "kind": "unsupported_format",

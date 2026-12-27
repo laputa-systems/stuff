@@ -1684,7 +1684,7 @@
    "display_name": "owned-tools",
    "ecosystem": "docker",
    "name": "owned-tools",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "github.com/actions/scaleset",
@@ -3091,120 +3091,6 @@
    "purl": "pkg:npm/yaml"
   },
   {
-   "display_name": "apt/$(cargo",
-   "ecosystem": "system",
-   "name": "apt/$(cargo",
-   "purl": "pkg:system/apt/%24%28cargo"
-  },
-  {
-   "display_name": "apt/$(rustc",
-   "ecosystem": "system",
-   "name": "apt/$(rustc",
-   "purl": "pkg:system/apt/%24%28rustc"
-  },
-  {
-   "display_name": "apt/*)",
-   "ecosystem": "system",
-   "name": "apt/*)",
-   "purl": "pkg:system/apt/%2A%29"
-  },
-  {
-   "display_name": "apt/;;",
-   "ecosystem": "system",
-   "name": "apt/;;",
-   "purl": "pkg:system/apt/%3B%3B"
-  },
-  {
-   "display_name": "apt/>/dev/null",
-   "ecosystem": "system",
-   "name": "apt/>/dev/null",
-   "purl": "pkg:system/apt/%3E/dev/null"
-  },
-  {
-   "display_name": "apt/>/dev/null;",
-   "ecosystem": "system",
-   "name": "apt/>/dev/null;",
-   "purl": "pkg:system/apt/%3E/dev/null%3B"
-  },
-  {
-   "display_name": "apt/}",
-   "ecosystem": "system",
-   "name": "apt/}",
-   "purl": "pkg:system/apt/%7D"
-  },
-  {
-   "display_name": "apt//etc/apt/sources.list;",
-   "ecosystem": "system",
-   "name": "apt//etc/apt/sources.list;",
-   "purl": "pkg:system/apt//etc/apt/sources.list%3B"
-  },
-  {
-   "display_name": "apt//etc/apt/sources.list.d/*",
-   "ecosystem": "system",
-   "name": "apt//etc/apt/sources.list.d/*",
-   "purl": "pkg:system/apt//etc/apt/sources.list.d/%2A"
-  },
-  {
-   "display_name": "apt//etc/os-release;",
-   "ecosystem": "system",
-   "name": "apt//etc/os-release;",
-   "purl": "pkg:system/apt//etc/os-release%3B"
-  },
-  {
-   "display_name": "apt//var/cache/apt/archives/*.deb",
-   "ecosystem": "system",
-   "name": "apt//var/cache/apt/archives/*.deb",
-   "purl": "pkg:system/apt//var/cache/apt/archives/%2A.deb"
-  },
-  {
-   "display_name": "apt//var/cache/ldconfig/aux-cache",
-   "ecosystem": "system",
-   "name": "apt//var/cache/ldconfig/aux-cache",
-   "purl": "pkg:system/apt//var/cache/ldconfig/aux-cache"
-  },
-  {
-   "display_name": "apt//var/lib/apt/lists/*",
-   "ecosystem": "system",
-   "name": "apt//var/lib/apt/lists/*",
-   "purl": "pkg:system/apt//var/lib/apt/lists/%2A"
-  },
-  {
-   "display_name": "apt//var/log/alternatives.log",
-   "ecosystem": "system",
-   "name": "apt//var/log/alternatives.log",
-   "purl": "pkg:system/apt//var/log/alternatives.log"
-  },
-  {
-   "display_name": "apt//var/log/apt",
-   "ecosystem": "system",
-   "name": "apt//var/log/apt",
-   "purl": "pkg:system/apt//var/log/apt"
-  },
-  {
-   "display_name": "apt//var/log/dpkg.log;",
-   "ecosystem": "system",
-   "name": "apt//var/log/dpkg.log;",
-   "purl": "pkg:system/apt//var/log/dpkg.log%3B"
-  },
-  {
-   "display_name": "apt/1",
-   "ecosystem": "system",
-   "name": "apt/1",
-   "purl": "pkg:system/apt/1"
-  },
-  {
-   "display_name": "apt/DEBIAN_VERSION_FULL",
-   "ecosystem": "system",
-   "name": "apt/DEBIAN_VERSION_FULL",
-   "purl": "pkg:system/apt/DEBIAN_VERSION_FULL"
-  },
-  {
-   "display_name": "apt/VERSION_CODENAME",
-   "ecosystem": "system",
-   "name": "apt/VERSION_CODENAME",
-   "purl": "pkg:system/apt/VERSION_CODENAME"
-  },
-  {
    "display_name": "apt/build-essential",
    "ecosystem": "system",
    "name": "apt/build-essential",
@@ -3215,18 +3101,6 @@
    "ecosystem": "system",
    "name": "apt/ca-certificates",
    "purl": "pkg:system/apt/ca-certificates"
-  },
-  {
-   "display_name": "apt/cargo",
-   "ecosystem": "system",
-   "name": "apt/cargo",
-   "purl": "pkg:system/apt/cargo"
-  },
-  {
-   "display_name": "apt/case",
-   "ecosystem": "system",
-   "name": "apt/case",
-   "purl": "pkg:system/apt/case"
   },
   {
    "display_name": "apt/coreutils",
@@ -3247,24 +3121,6 @@
    "purl": "pkg:system/apt/e2fsprogs"
   },
   {
-   "display_name": "apt/esac",
-   "ecosystem": "system",
-   "name": "apt/esac",
-   "purl": "pkg:system/apt/esac"
-  },
-  {
-   "display_name": "apt/esac;",
-   "ecosystem": "system",
-   "name": "apt/esac;",
-   "purl": "pkg:system/apt/esac%3B"
-  },
-  {
-   "display_name": "apt/exit",
-   "ecosystem": "system",
-   "name": "apt/exit",
-   "purl": "pkg:system/apt/exit"
-  },
-  {
    "display_name": "apt/findutils",
    "ecosystem": "system",
    "name": "apt/findutils",
@@ -3283,18 +3139,6 @@
    "purl": "pkg:system/apt/git"
   },
   {
-   "display_name": "apt/grep",
-   "ecosystem": "system",
-   "name": "apt/grep",
-   "purl": "pkg:system/apt/grep"
-  },
-  {
-   "display_name": "apt/in",
-   "ecosystem": "system",
-   "name": "apt/in",
-   "purl": "pkg:system/apt/in"
-  },
-  {
    "display_name": "apt/iproute2",
    "ecosystem": "system",
    "name": "apt/iproute2",
@@ -3305,12 +3149,6 @@
    "ecosystem": "system",
    "name": "apt/libc6-dev",
    "purl": "pkg:system/apt/libc6-dev"
-  },
-  {
-   "display_name": "apt/libc6-dev;",
-   "ecosystem": "system",
-   "name": "apt/libc6-dev;",
-   "purl": "pkg:system/apt/libc6-dev%3B"
   },
   {
    "display_name": "apt/libgcc-14-dev",
@@ -3353,18 +3191,6 @@
    "ecosystem": "system",
    "name": "apt/python3",
    "purl": "pkg:system/apt/python3"
-  },
-  {
-   "display_name": "apt/rm",
-   "ecosystem": "system",
-   "name": "apt/rm",
-   "purl": "pkg:system/apt/rm"
-  },
-  {
-   "display_name": "apt/rustc",
-   "ecosystem": "system",
-   "name": "apt/rustc",
-   "purl": "pkg:system/apt/rustc"
   },
   {
    "display_name": "apt/tar",
@@ -12504,385 +12330,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/%24%28cargo#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%24%28rustc#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%2A%29#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%3B%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt//etc/apt/sources.list%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt//etc/apt/sources.list.d/%2A#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt//etc/os-release%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt//var/cache/apt/archives/%2A.deb#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt//var/cache/ldconfig/aux-cache#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt//var/lib/apt/lists/%2A#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt//var/log/alternatives.log#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt//var/log/apt#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt//var/log/dpkg.log%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/DEBIAN_VERSION_FULL#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/VERSION_CODENAME#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
    "to": "pkg:system/apt/ca-certificates#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/cargo#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/case#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/esac#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/esac%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/exit#"
   },
   {
    "condition": null,
@@ -12918,79 +12366,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/grep#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/in#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/libc6-dev%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/rm#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "scripts/materials/rust-runner.Dockerfile"
-    }
-   ],
-   "from": "scripts/materials:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/rustc#"
+   "to": "pkg:system/apt/libc6-dev#"
   },
   {
    "condition": null,
@@ -13138,7 +12514,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
+   "constraint": "sha256:34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9",
    "evidence": [
     {
      "locator": "L1",
@@ -13152,61 +12528,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L59",
-     "path": "scripts/linux-host.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%3E/dev/null#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L121",
-     "path": "scripts/linux-host.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%3E/dev/null%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L121",
-     "path": "scripts/linux-host.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%7D#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -14131,24 +13453,6 @@
    "scope": "runtime",
    "source_kind": "url",
    "to": "pkg:artifact/UniversalMac_27.3_26C62_Restore.ipsw?checksum=sha256%3A4a7db30fe135832b8955753c21722894324640f6cf772a5cb7522cda31d9cb87&download_url=https%3A%2F%2Fupdates.cdn-apple.com%2F2026FallFCS%2F4686dae0-e307-41d0-91de-505318423d84%2FUniversalMac_27.3_26C62_Restore.ipsw#runtime"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L46",
-     "path": "smolrunners/scripts/linux-host.sh"
-    }
-   ],
-   "from": "smolrunners/scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%3E/dev/null#"
   },
   {
    "condition": null,
@@ -15895,7 +15199,7 @@
    "path": "scripts/forge-census.xsh"
   },
   {
-   "blob": "412aac6f68a0bd9180313c28a78517f9fb50ebdc",
+   "blob": "41f944e24182145837c6b195c56280dae55fb2dc",
    "path": "scripts/forge-deploy.Dockerfile"
   },
   {
@@ -16643,7 +15947,7 @@
    "path": "web/package.json"
   }
  ],
- "inputs_fingerprint": "08a1a60c322d8ceaed7d2ffdf7c07d0531fb92b8e4534a765a6f0b1e05d9e50d",
+ "inputs_fingerprint": "e920ac429f06ba3df7667ad9da4524a5bef562b68aa6b0fba12698bd4ba80d45",
  "instances": [
   {
    "commit": null,
@@ -20690,11 +19994,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "component": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "id": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -24083,253 +23387,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/%24%28cargo",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%24%28cargo#",
-   "purl": "pkg:system/apt/%24%28cargo",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%24%28rustc",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%24%28rustc#",
-   "purl": "pkg:system/apt/%24%28rustc",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%2A%29",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%2A%29#",
-   "purl": "pkg:system/apt/%2A%29",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%3B%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%3B%3B#",
-   "purl": "pkg:system/apt/%3B%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%3E/dev/null",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%3E/dev/null#",
-   "purl": "pkg:system/apt/%3E/dev/null",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%3E/dev/null%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%3E/dev/null%3B#",
-   "purl": "pkg:system/apt/%3E/dev/null%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%7D",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%7D#",
-   "purl": "pkg:system/apt/%7D",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt//etc/apt/sources.list%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt//etc/apt/sources.list%3B#",
-   "purl": "pkg:system/apt//etc/apt/sources.list%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt//etc/apt/sources.list.d/%2A",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt//etc/apt/sources.list.d/%2A#",
-   "purl": "pkg:system/apt//etc/apt/sources.list.d/%2A",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt//etc/os-release%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt//etc/os-release%3B#",
-   "purl": "pkg:system/apt//etc/os-release%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt//var/cache/apt/archives/%2A.deb",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt//var/cache/apt/archives/%2A.deb#",
-   "purl": "pkg:system/apt//var/cache/apt/archives/%2A.deb",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt//var/cache/ldconfig/aux-cache",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt//var/cache/ldconfig/aux-cache#",
-   "purl": "pkg:system/apt//var/cache/ldconfig/aux-cache",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt//var/lib/apt/lists/%2A",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt//var/lib/apt/lists/%2A#",
-   "purl": "pkg:system/apt//var/lib/apt/lists/%2A",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt//var/log/alternatives.log",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt//var/log/alternatives.log#",
-   "purl": "pkg:system/apt//var/log/alternatives.log",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt//var/log/apt",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt//var/log/apt#",
-   "purl": "pkg:system/apt//var/log/apt",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt//var/log/dpkg.log%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt//var/log/dpkg.log%3B#",
-   "purl": "pkg:system/apt//var/log/dpkg.log%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/1",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/1#",
-   "purl": "pkg:system/apt/1",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/DEBIAN_VERSION_FULL",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/DEBIAN_VERSION_FULL#",
-   "purl": "pkg:system/apt/DEBIAN_VERSION_FULL",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/VERSION_CODENAME",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/VERSION_CODENAME#",
-   "purl": "pkg:system/apt/VERSION_CODENAME",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/build-essential",
    "context": "",
    "first_party": false,
@@ -24348,32 +23405,6 @@
    "first_party": false,
    "id": "pkg:system/apt/ca-certificates#",
    "purl": "pkg:system/apt/ca-certificates",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/cargo",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/cargo#",
-   "purl": "pkg:system/apt/cargo",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/case",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/case#",
-   "purl": "pkg:system/apt/case",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -24421,45 +23452,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/esac",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/esac#",
-   "purl": "pkg:system/apt/esac",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/esac%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/esac%3B#",
-   "purl": "pkg:system/apt/esac%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/exit",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/exit#",
-   "purl": "pkg:system/apt/exit",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/findutils",
    "context": "",
    "first_party": false,
@@ -24499,32 +23491,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/grep",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/grep#",
-   "purl": "pkg:system/apt/grep",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/in",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/in#",
-   "purl": "pkg:system/apt/in",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/iproute2",
    "context": "",
    "first_party": false,
@@ -24543,19 +23509,6 @@
    "first_party": false,
    "id": "pkg:system/apt/libc6-dev#",
    "purl": "pkg:system/apt/libc6-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/libc6-dev%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/libc6-dev%3B#",
-   "purl": "pkg:system/apt/libc6-dev%3B",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -24655,32 +23608,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/rm",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/rm#",
-   "purl": "pkg:system/apt/rm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/rustc",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/rustc#",
-   "purl": "pkg:system/apt/rustc",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/tar",
    "context": "",
    "first_party": false,
@@ -24746,12 +23673,6 @@
   }
  ],
  "issues": [
-  {
-   "kind": "parse_error",
-   "locator": null,
-   "message": "Cargo.lock has no package list",
-   "path": "Cargo.lock"
-  },
   {
    "kind": "dynamic_value",
    "locator": "L11",

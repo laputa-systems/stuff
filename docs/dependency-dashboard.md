@@ -310,6 +310,26 @@ its value, and every charted value also appears as text.
 
 ## Convergence
 
+### Distribution independence
+
+Open `convergence.html#distribution` to compare visible repositories,
+including forks. Each row shows inventory coverage and the recorded input
+revision. Expand the counts to follow packages to their evidence. Counts
+use distinct components within a repository, so two versions of one APK
+count once. Other packages cover apt, brew, dnf and pacman. Library lookups
+cover other system dependencies. Images count distinct components across
+build stages, tests and owned mirrors. Tags can share a component, while
+digest or registry qualifiers can distinguish components. Commands count
+distinct recorded names across shell surfaces. Use the repository link to
+inspect them.
+
+Zero means no declaration was captured. The graph cannot establish a
+production image's ancestry, actual host tool or library use, or isolation.
+Keep bootstrap and reference inputs visible until workload evidence
+supports a scoped exception. [Promotion requires runtime evidence](roadmap.md#campaign-distribution-independence).
+
+### Provider choices
+
 Expand a provider to see the repository, package version, scope and source
 locations. Follow a package to its callers. The [role table](../fleet/dependency-roles.toml)
 matches declarations, including local Cargo names. A provider name describes

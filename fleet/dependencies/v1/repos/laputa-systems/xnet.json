@@ -1,11 +1,2980 @@
 {
- "components": [],
- "edges": [],
- "inputs": [],
- "inputs_fingerprint": "ba1ceaa7cb6c6c75c0347c36c13cbfec87496aa60884b76a070340962f8c7ba2",
- "instances": [],
+ "components": [
+  {
+   "display_name": "build-base",
+   "ecosystem": "apk",
+   "name": "build-base",
+   "purl": "pkg:apk/build-base"
+  },
+  {
+   "display_name": "busybox",
+   "ecosystem": "apk",
+   "name": "busybox",
+   "purl": "pkg:apk/busybox"
+  },
+  {
+   "display_name": "conntrack-tools",
+   "ecosystem": "apk",
+   "name": "conntrack-tools",
+   "purl": "pkg:apk/conntrack-tools"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "apk",
+   "name": "curl",
+   "purl": "pkg:apk/curl"
+  },
+  {
+   "display_name": "iproute2",
+   "ecosystem": "apk",
+   "name": "iproute2",
+   "purl": "pkg:apk/iproute2"
+  },
+  {
+   "display_name": "iproute2-ss",
+   "ecosystem": "apk",
+   "name": "iproute2-ss",
+   "purl": "pkg:apk/iproute2-ss"
+  },
+  {
+   "display_name": "iproute2-tc",
+   "ecosystem": "apk",
+   "name": "iproute2-tc",
+   "purl": "pkg:apk/iproute2-tc"
+  },
+  {
+   "display_name": "nftables",
+   "ecosystem": "apk",
+   "name": "nftables",
+   "purl": "pkg:apk/nftables"
+  },
+  {
+   "display_name": "openssh",
+   "ecosystem": "apk",
+   "name": "openssh",
+   "purl": "pkg:apk/openssh"
+  },
+  {
+   "display_name": "openssl",
+   "ecosystem": "apk",
+   "name": "openssl",
+   "purl": "pkg:apk/openssl"
+  },
+  {
+   "display_name": "openssl-dev",
+   "ecosystem": "apk",
+   "name": "openssl-dev",
+   "purl": "pkg:apk/openssl-dev"
+  },
+  {
+   "display_name": "openssl-libs-static",
+   "ecosystem": "apk",
+   "name": "openssl-libs-static",
+   "purl": "pkg:apk/openssl-libs-static"
+  },
+  {
+   "display_name": "tcpdump",
+   "ecosystem": "apk",
+   "name": "tcpdump",
+   "purl": "pkg:apk/tcpdump"
+  },
+  {
+   "display_name": "wireguard-tools",
+   "ecosystem": "apk",
+   "name": "wireguard-tools",
+   "purl": "pkg:apk/wireguard-tools"
+  },
+  {
+   "display_name": "buildlib-xsh.zip",
+   "ecosystem": "artifact",
+   "name": "buildlib-xsh.zip",
+   "purl": "pkg:artifact/buildlib-xsh.zip"
+  },
+  {
+   "display_name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "ecosystem": "artifact",
+   "name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin"
+  },
+  {
+   "display_name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl"
+  },
+  {
+   "display_name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl"
+  },
+  {
+   "display_name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "ecosystem": "artifact",
+   "name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin"
+  },
+  {
+   "display_name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl"
+  },
+  {
+   "display_name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl"
+  },
+  {
+   "display_name": "addr_add",
+   "ecosystem": "command",
+   "name": "addr_add",
+   "purl": "pkg:command/addr_add"
+  },
+  {
+   "display_name": "apk",
+   "ecosystem": "command",
+   "name": "apk",
+   "purl": "pkg:command/apk"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "base64",
+   "ecosystem": "command",
+   "name": "base64",
+   "purl": "pkg:command/base64"
+  },
+  {
+   "display_name": "basename",
+   "ecosystem": "command",
+   "name": "basename",
+   "purl": "pkg:command/basename"
+  },
+  {
+   "display_name": "brew",
+   "ecosystem": "command",
+   "name": "brew",
+   "purl": "pkg:command/brew"
+  },
+  {
+   "display_name": "busybox",
+   "ecosystem": "command",
+   "name": "busybox",
+   "purl": "pkg:command/busybox"
+  },
+  {
+   "display_name": "capture_start",
+   "ecosystem": "command",
+   "name": "capture_start",
+   "purl": "pkg:command/capture_start"
+  },
+  {
+   "display_name": "capture_wait",
+   "ecosystem": "command",
+   "name": "capture_wait",
+   "purl": "pkg:command/capture_wait"
+  },
+  {
+   "display_name": "cargo",
+   "ecosystem": "command",
+   "name": "cargo",
+   "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "cc",
+   "ecosystem": "command",
+   "name": "cc",
+   "purl": "pkg:command/cc"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "cut",
+   "ecosystem": "command",
+   "name": "cut",
+   "purl": "pkg:command/cut"
+  },
+  {
+   "display_name": "date",
+   "ecosystem": "command",
+   "name": "date",
+   "purl": "pkg:command/date"
+  },
+  {
+   "display_name": "dd",
+   "ecosystem": "command",
+   "name": "dd",
+   "purl": "pkg:command/dd"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "env",
+   "ecosystem": "command",
+   "name": "env",
+   "purl": "pkg:command/env"
+  },
+  {
+   "display_name": "fail",
+   "ecosystem": "command",
+   "name": "fail",
+   "purl": "pkg:command/fail"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "finish_udp_server",
+   "ecosystem": "command",
+   "name": "finish_udp_server",
+   "purl": "pkg:command/finish_udp_server"
+  },
+  {
+   "display_name": "gcc",
+   "ecosystem": "command",
+   "name": "gcc",
+   "purl": "pkg:command/gcc"
+  },
+  {
+   "display_name": "gen_keys",
+   "ecosystem": "command",
+   "name": "gen_keys",
+   "purl": "pkg:command/gen_keys"
+  },
+  {
+   "display_name": "git",
+   "ecosystem": "command",
+   "name": "git",
+   "purl": "pkg:command/git"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "gzip",
+   "ecosystem": "command",
+   "name": "gzip",
+   "purl": "pkg:command/gzip"
+  },
+  {
+   "display_name": "head",
+   "ecosystem": "command",
+   "name": "head",
+   "purl": "pkg:command/head"
+  },
+  {
+   "display_name": "hostname",
+   "ecosystem": "command",
+   "name": "hostname",
+   "purl": "pkg:command/hostname"
+  },
+  {
+   "display_name": "httpd",
+   "ecosystem": "command",
+   "name": "httpd",
+   "purl": "pkg:command/httpd"
+  },
+  {
+   "display_name": "id",
+   "ecosystem": "command",
+   "name": "id",
+   "purl": "pkg:command/id"
+  },
+  {
+   "display_name": "iface_up",
+   "ecosystem": "command",
+   "name": "iface_up",
+   "purl": "pkg:command/iface_up"
+  },
+  {
+   "display_name": "ip",
+   "ecosystem": "command",
+   "name": "ip",
+   "purl": "pkg:command/ip"
+  },
+  {
+   "display_name": "iperf3",
+   "ecosystem": "command",
+   "name": "iperf3",
+   "purl": "pkg:command/iperf3"
+  },
+  {
+   "display_name": "jaq",
+   "ecosystem": "command",
+   "name": "jaq",
+   "purl": "pkg:command/jaq"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
+  },
+  {
+   "display_name": "ldd",
+   "ecosystem": "command",
+   "name": "ldd",
+   "purl": "pkg:command/ldd"
+  },
+  {
+   "display_name": "line_count",
+   "ecosystem": "command",
+   "name": "line_count",
+   "purl": "pkg:command/line_count"
+  },
+  {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
+  },
+  {
+   "display_name": "log",
+   "ecosystem": "command",
+   "name": "log",
+   "purl": "pkg:command/log"
+  },
+  {
+   "display_name": "ls",
+   "ecosystem": "command",
+   "name": "ls",
+   "purl": "pkg:command/ls"
+  },
+  {
+   "display_name": "mkdir",
+   "ecosystem": "command",
+   "name": "mkdir",
+   "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mkfifo",
+   "ecosystem": "command",
+   "name": "mkfifo",
+   "purl": "pkg:command/mkfifo"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
+   "display_name": "nft",
+   "ecosystem": "command",
+   "name": "nft",
+   "purl": "pkg:command/nft"
+  },
+  {
+   "display_name": "nft_flush",
+   "ecosystem": "command",
+   "name": "nft_flush",
+   "purl": "pkg:command/nft_flush"
+  },
+  {
+   "display_name": "nft_load",
+   "ecosystem": "command",
+   "name": "nft_load",
+   "purl": "pkg:command/nft_load"
+  },
+  {
+   "display_name": "nproc",
+   "ecosystem": "command",
+   "name": "nproc",
+   "purl": "pkg:command/nproc"
+  },
+  {
+   "display_name": "ns_add",
+   "ecosystem": "command",
+   "name": "ns_add",
+   "purl": "pkg:command/ns_add"
+  },
+  {
+   "display_name": "od",
+   "ecosystem": "command",
+   "name": "od",
+   "purl": "pkg:command/od"
+  },
+  {
+   "display_name": "openssl",
+   "ecosystem": "command",
+   "name": "openssl",
+   "purl": "pkg:command/openssl"
+  },
+  {
+   "display_name": "pass",
+   "ecosystem": "command",
+   "name": "pass",
+   "purl": "pkg:command/pass"
+  },
+  {
+   "display_name": "pcapcheck",
+   "ecosystem": "command",
+   "name": "pcapcheck",
+   "purl": "pkg:command/pcapcheck"
+  },
+  {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "readelf",
+   "ecosystem": "command",
+   "name": "readelf",
+   "purl": "pkg:command/readelf"
+  },
+  {
+   "display_name": "readlink",
+   "ecosystem": "command",
+   "name": "readlink",
+   "purl": "pkg:command/readlink"
+  },
+  {
+   "display_name": "record_env",
+   "ecosystem": "command",
+   "name": "record_env",
+   "purl": "pkg:command/record_env"
+  },
+  {
+   "display_name": "rm",
+   "ecosystem": "command",
+   "name": "rm",
+   "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "run_goodput",
+   "ecosystem": "command",
+   "name": "run_goodput",
+   "purl": "pkg:command/run_goodput"
+  },
+  {
+   "display_name": "run_marker_once",
+   "ecosystem": "command",
+   "name": "run_marker_once",
+   "purl": "pkg:command/run_marker_once"
+  },
+  {
+   "display_name": "run_rtt",
+   "ecosystem": "command",
+   "name": "run_rtt",
+   "purl": "pkg:command/run_rtt"
+  },
+  {
+   "display_name": "run_udp_client",
+   "ecosystem": "command",
+   "name": "run_udp_client",
+   "purl": "pkg:command/run_udp_client"
+  },
+  {
+   "display_name": "rustc",
+   "ecosystem": "command",
+   "name": "rustc",
+   "purl": "pkg:command/rustc"
+  },
+  {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
+  },
+  {
+   "display_name": "setup_kernel_wg_adapter",
+   "ecosystem": "command",
+   "name": "setup_kernel_wg_adapter",
+   "purl": "pkg:command/setup_kernel_wg_adapter"
+  },
+  {
+   "display_name": "setup_kernel_wg_direct",
+   "ecosystem": "command",
+   "name": "setup_kernel_wg_direct",
+   "purl": "pkg:command/setup_kernel_wg_direct"
+  },
+  {
+   "display_name": "setup_topology",
+   "ecosystem": "command",
+   "name": "setup_topology",
+   "purl": "pkg:command/setup_topology"
+  },
+  {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "shasum",
+   "ecosystem": "command",
+   "name": "shasum",
+   "purl": "pkg:command/shasum"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
+   "display_name": "ssh",
+   "ecosystem": "command",
+   "name": "ssh",
+   "purl": "pkg:command/ssh"
+  },
+  {
+   "display_name": "ssh-keygen",
+   "ecosystem": "command",
+   "name": "ssh-keygen",
+   "purl": "pkg:command/ssh-keygen"
+  },
+  {
+   "display_name": "sshd",
+   "ecosystem": "command",
+   "name": "sshd",
+   "purl": "pkg:command/sshd"
+  },
+  {
+   "display_name": "start_bg",
+   "ecosystem": "command",
+   "name": "start_bg",
+   "purl": "pkg:command/start_bg"
+  },
+  {
+   "display_name": "start_echo_servers",
+   "ecosystem": "command",
+   "name": "start_echo_servers",
+   "purl": "pkg:command/start_echo_servers"
+  },
+  {
+   "display_name": "start_udp_server",
+   "ecosystem": "command",
+   "name": "start_udp_server",
+   "purl": "pkg:command/start_udp_server"
+  },
+  {
+   "display_name": "stat",
+   "ecosystem": "command",
+   "name": "stat",
+   "purl": "pkg:command/stat"
+  },
+  {
+   "display_name": "strace",
+   "ecosystem": "command",
+   "name": "strace",
+   "purl": "pkg:command/strace"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "command",
+   "name": "tar",
+   "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "tc",
+   "ecosystem": "command",
+   "name": "tc",
+   "purl": "pkg:command/tc"
+  },
+  {
+   "display_name": "tcpdump",
+   "ecosystem": "command",
+   "name": "tcpdump",
+   "purl": "pkg:command/tcpdump"
+  },
+  {
+   "display_name": "tee",
+   "ecosystem": "command",
+   "name": "tee",
+   "purl": "pkg:command/tee"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "timeout",
+   "ecosystem": "command",
+   "name": "timeout",
+   "purl": "pkg:command/timeout"
+  },
+  {
+   "display_name": "touch",
+   "ecosystem": "command",
+   "name": "touch",
+   "purl": "pkg:command/touch"
+  },
+  {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
+   "display_name": "true",
+   "ecosystem": "command",
+   "name": "true",
+   "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "veth_pair",
+   "ecosystem": "command",
+   "name": "veth_pair",
+   "purl": "pkg:command/veth_pair"
+  },
+  {
+   "display_name": "wait_file",
+   "ecosystem": "command",
+   "name": "wait_file",
+   "purl": "pkg:command/wait_file"
+  },
+  {
+   "display_name": "wait_log",
+   "ecosystem": "command",
+   "name": "wait_log",
+   "purl": "pkg:command/wait_log"
+  },
+  {
+   "display_name": "warm_kernel_tunnel",
+   "ecosystem": "command",
+   "name": "warm_kernel_tunnel",
+   "purl": "pkg:command/warm_kernel_tunnel"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "wg",
+   "ecosystem": "command",
+   "name": "wg",
+   "purl": "pkg:command/wg"
+  },
+  {
+   "display_name": "write_full_env",
+   "ecosystem": "command",
+   "name": "write_full_env",
+   "purl": "pkg:command/write_full_env"
+  },
+  {
+   "display_name": "alpine",
+   "ecosystem": "docker",
+   "name": "alpine",
+   "purl": "pkg:docker/alpine?digest=sha256%3Adeacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e"
+  }
+ ],
+ "edges": [
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[6]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-d2cf4d149c76bf0046e13189de9f01abce1b78b3",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/buildlib-xsh.zip?checksum=sha256%3Aa33943d14397ad8fa8264a9181f3480fa891e170479dedc528b75acef5a86fe9&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fbuildlib%2Freleases%2Fdownload%2Frelease-d2cf4d149c76bf0046e13189de9f01abce1b78b3%2Fbuildlib-xsh.zip#library"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3A202f911cdccfd653f95636a51d4e70a3786c0231d686eb706f597d33ac285b79&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A8fde68b89140f476abb66123a0372e29a238f6201affd02e568806b1fbbb9b62&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[4]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3Ab8b146963e9356b51dd0ef9a4614692f1d0005a3624b58816e9d2f2404d55520&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3Aa5619e568a46f9a6eda7245457d2900f69f3aed03cb7601d18cef1affb00249c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A35a3367a2066a6431b7ca84eb393191dbb2cf5ac980dd06fc7953ac76dd8c24d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[5]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3A336db172ccc3372d82c4def41620b7ddf20690861082f83c8165a16279150f36&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl#tool"
+  },
+  {
+   "condition": null,
+   "constraint": "0.5-r4",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.5-r4",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/build-base@0.5-r4#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.38.0-r13",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.38.0-r13",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/busybox@1.38.0-r13#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.4.9-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.4.9-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/conntrack-tools@1.4.9-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "8.24.0-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "8.24.0-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/curl@8.24.0-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "7.3.0-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "7.3.0-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/iproute2-ss@7.3.0-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "7.3.0-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "7.3.0-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/iproute2-tc@7.3.0-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "7.3.0-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "7.3.0-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/iproute2@7.3.0-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1.7-r1",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.7-r1",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/nftables@1.1.7-r1#"
+  },
+  {
+   "condition": null,
+   "constraint": "10.6_p2-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "10.6_p2-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/openssh@10.6_p2-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "3.5.10-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.5.10-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/openssl-dev@3.5.10-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "3.5.10-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.5.10-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/openssl-libs-static@3.5.10-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "3.5.10-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.5.10-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/openssl@3.5.10-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "4.99.7-r0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.99.7-r0",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/tcpdump@4.99.7-r0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.0.20260223-r1",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.20260223-r1",
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/wireguard-tools@1.0.20260223-r1#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e",
+   "evidence": [
+    {
+     "locator": "L3",
+     "path": "tests/netns/Dockerfile"
+    }
+   ],
+   "from": "tests/netns:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.25",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/alpine@3.25?digest=sha256%3Adeacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "91d6c11b2c90c196ad8ddd91ae274dbf432e5db3",
+   "path": "dev/acquire"
+  },
+  {
+   "blob": "4b4b59300e636f08a087924f3ec2dd6586028587",
+   "path": "dev/n1/inside.sh"
+  },
+  {
+   "blob": "09f1eac74bbf3828645b9dfe1311c41be426aa9d",
+   "path": "dev/n1/run.sh"
+  },
+  {
+   "blob": "ba3aa3f7a321316d1351a473af10cf9fde3fb4a9",
+   "path": "dev/n2/controller/inside.sh"
+  },
+  {
+   "blob": "67e2546e91deb863fd3b2f02c994b2377720950c",
+   "path": "dev/n2/controller/run.sh"
+  },
+  {
+   "blob": "92252113cd24dbcb890857d7b3a26bcf69e044e0",
+   "path": "dev/n3/netns/adapter-receipt.sh"
+  },
+  {
+   "blob": "f942a46ec7990398e4808958cf83bd43fc3bba40",
+   "path": "dev/n3/netns/inside.sh"
+  },
+  {
+   "blob": "413a4336d31862f1c97aba5a54383bf092d67633",
+   "path": "dev/n3/netns/run.sh"
+  },
+  {
+   "blob": "0b998cf78467fe5c3a232ff5bf51eb167c5fd938",
+   "path": "dev/n3/relay/inside.sh"
+  },
+  {
+   "blob": "64065d3addce964e1dadf8256287e09235925f6f",
+   "path": "dev/n3/relay/run.sh"
+  },
+  {
+   "blob": "a55998347d83b70291428dd5f664f1249a3aa297",
+   "path": "dev/n4/synthetic/inside.sh"
+  },
+  {
+   "blob": "b8e6d60627a6cea81886a105a9183c4034425858",
+   "path": "dev/n4/synthetic/run.sh"
+  },
+  {
+   "blob": "316f403e075c6df740980c19ab2d6bf5f3c8c268",
+   "path": "dev/n4/xsh-pin-probe-12ec.sh"
+  },
+  {
+   "blob": "54e0a40807a46a53ba04fd5bbe74e3d264a90755",
+   "path": "dev/n4/xsh-pin-probe.sh"
+  },
+  {
+   "blob": "770e41dc11811ad4f980e714936cd3fba9eae4ec",
+   "path": "dev/native/adapter-selftest-inner.sh"
+  },
+  {
+   "blob": "60297cf967ff54e33a1aae15c9999ba1bb3167f4",
+   "path": "dev/native/adapter-selftest.sh"
+  },
+  {
+   "blob": "d0b1c0065355543f6cb87c5223f4a044e4bec1b0",
+   "path": "dev/native/keytool-checks.sh"
+  },
+  {
+   "blob": "bfcf74903e09168272285643f5194cab19e3cd56",
+   "path": "dev/native/keytool-selftest.sh"
+  },
+  {
+   "blob": "c65b2128d3b48db02708ce1f175c0e56743d2dd6",
+   "path": "dev/spike/build-boringtun.sh"
+  },
+  {
+   "blob": "58e834c5dc367e64564dc671550a8108baa58cfa",
+   "path": "dev/spike/certs/gen.sh"
+  },
+  {
+   "blob": "790ea3f94429cceb62905250b109d500c89a9888",
+   "path": "dev/spike/linux/adapter_direct.sh"
+  },
+  {
+   "blob": "038d27b1bd08b1855f026e02a7116ab8ec181671",
+   "path": "dev/spike/linux/adapter_relay.sh"
+  },
+  {
+   "blob": "6fc96af13424ecd65c66f4e0413e44bb616ace43",
+   "path": "dev/spike/linux/baseline.sh"
+  },
+  {
+   "blob": "ddb5b32f96dc7e0f9655eb095a8f3d0524981ff3",
+   "path": "dev/spike/linux/common.sh"
+  },
+  {
+   "blob": "f37bd4178b7226ec1ae1e9bd6b6fa470848b9edb",
+   "path": "dev/spike/linux/inside.sh"
+  },
+  {
+   "blob": "b51fdfa7a8c9961f3528389c4563678f896937de",
+   "path": "dev/spike/linux/interop.sh"
+  },
+  {
+   "blob": "ed14c148e96c81481b1dca3967b9595d7a25a471",
+   "path": "dev/spike/linux/path_change.sh"
+  },
+  {
+   "blob": "30bbf64bb81d798c9742fdb76301b54d302b96d5",
+   "path": "dev/spike/linux/relay_xsh.sh"
+  },
+  {
+   "blob": "e9cda90b6a722c87400c30046bdbb4578210125f",
+   "path": "dev/spike/linux/userspace.sh"
+  },
+  {
+   "blob": "0fc9c594972ca839b484e3c76e881cc223dc5629",
+   "path": "dev/spike/linux/userspace_relay.sh"
+  },
+  {
+   "blob": "57db24c66b39eac00f7db232f6bf21f733e3ff85",
+   "path": "dev/spike/linux/xsh_adapter.sh"
+  },
+  {
+   "blob": "6165b40d84d4dd7c0f4425842825225f4fbe1112",
+   "path": "dev/spike/repro-boringtun-inner.sh"
+  },
+  {
+   "blob": "57b0a9bbe90b6f200995b65e5b6e1138423a443e",
+   "path": "dev/spike/repro-build-inner.sh"
+  },
+  {
+   "blob": "22fb97c9c32aaf29d8e297b2dabb757d0bec43fb",
+   "path": "dev/spike/reproducible-build.sh"
+  },
+  {
+   "blob": "6c4f0ca792d133befbe2b5ffe96398fa498c902d",
+   "path": "dev/spike/run.sh"
+  },
+  {
+   "blob": "ad716da6d846e9a3f13627d435e2d058bd2c5a9c",
+   "path": "dev/spike/summarize.sh"
+  },
+  {
+   "blob": "e60ef0b55ce3c985a3ebee1103e1466e5ebc0224",
+   "path": "native/adapter/build.sh"
+  },
+  {
+   "blob": "a814a9985c111e49455bf4257f6e110cd8aacdb2",
+   "path": "native/keytool/build.sh"
+  },
+  {
+   "blob": "a790fc7ab3738a9121619815638f97029524b415",
+   "path": "sources.lock.json"
+  },
+  {
+   "blob": "376d93a598039fd9db2d367f4ba38d732b01bf19",
+   "path": "tests/netns/Dockerfile"
+  },
+  {
+   "blob": "3bc9c212c5119220ba0aa87d9d808f7ff38bc3ce",
+   "path": "tests/netns/lib.sh"
+  },
+  {
+   "blob": "962f9109e42c9b5a55fb78f15cffa24eec6f8349",
+   "path": "tests/netns/n1.sh"
+  },
+  {
+   "blob": "bf2e8ea1bf44a61dcc8a94ed45847d46bc4f2eaf",
+   "path": "tests/netns/n2.sh"
+  },
+  {
+   "blob": "74ddaf5f4d37e8fa92d70649bf4dfc72d0d3536a",
+   "path": "tests/netns/n3.sh"
+  },
+  {
+   "blob": "3c9e9277cf3f3b825464665ef8663ae8f3a3d42d",
+   "path": "tests/netns/run-host.sh"
+  },
+  {
+   "blob": "ae944cbe6141c435ffc63cd78c7f687a5eb11910",
+   "path": "tests/netns/run-n1.sh"
+  },
+  {
+   "blob": "ebe8ed9f126ae75fe429cc3c254f8cc886b9a28d",
+   "path": "tests/netns/run-n2.sh"
+  },
+  {
+   "blob": "5be46806afc74eb226c6c1255e6f0aba6e0b8177",
+   "path": "tests/netns/run-n3.sh"
+  },
+  {
+   "blob": "4e9a6f5bdbed3aa6b3c6c211b50c9545d7dfcb26",
+   "path": "tests/netns/run.sh"
+  },
+  {
+   "blob": "41d41a5a964a3f3489fb308221a6db04f56c6378",
+   "path": "tests/netns/tailscale_bench.sh"
+  },
+  {
+   "blob": "96c6f92c57d29134eca477f961480d9b574b8e73",
+   "path": "tests/netns/tailscale_bench_host.sh"
+  },
+  {
+   "blob": "a83081091ca66392748477d245706ef5f2dab2b7",
+   "path": "tests/policy/receipt-firewall.sh"
+  }
+ ],
+ "inputs_fingerprint": "5e16bb23c751f3e9a1a29b94be0379e3696421c8442ffec67a8a310cf2fa3a95",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:apk/build-base",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/build-base@0.5-r4#",
+   "purl": "pkg:apk/build-base@0.5-r4",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.5-r4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/busybox",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/busybox@1.38.0-r13#",
+   "purl": "pkg:apk/busybox@1.38.0-r13",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.38.0-r13"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/conntrack-tools",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/conntrack-tools@1.4.9-r0#",
+   "purl": "pkg:apk/conntrack-tools@1.4.9-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.4.9-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/curl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/curl@8.24.0-r0#",
+   "purl": "pkg:apk/curl@8.24.0-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "8.24.0-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/iproute2-ss",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/iproute2-ss@7.3.0-r0#",
+   "purl": "pkg:apk/iproute2-ss@7.3.0-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "7.3.0-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/iproute2-tc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/iproute2-tc@7.3.0-r0#",
+   "purl": "pkg:apk/iproute2-tc@7.3.0-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "7.3.0-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/iproute2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/iproute2@7.3.0-r0#",
+   "purl": "pkg:apk/iproute2@7.3.0-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "7.3.0-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/nftables",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/nftables@1.1.7-r1#",
+   "purl": "pkg:apk/nftables@1.1.7-r1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.7-r1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/openssh",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/openssh@10.6_p2-r0#",
+   "purl": "pkg:apk/openssh@10.6_p2-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "10.6_p2-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/openssl-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/openssl-dev@3.5.10-r0#",
+   "purl": "pkg:apk/openssl-dev@3.5.10-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.5.10-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/openssl-libs-static",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/openssl-libs-static@3.5.10-r0#",
+   "purl": "pkg:apk/openssl-libs-static@3.5.10-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.5.10-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/openssl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/openssl@3.5.10-r0#",
+   "purl": "pkg:apk/openssl@3.5.10-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.5.10-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/tcpdump",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/tcpdump@4.99.7-r0#",
+   "purl": "pkg:apk/tcpdump@4.99.7-r0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "4.99.7-r0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/wireguard-tools",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/wireguard-tools@1.0.20260223-r1#",
+   "purl": "pkg:apk/wireguard-tools@1.0.20260223-r1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.20260223-r1"
+  },
+  {
+   "commit": "d2cf4d149c76bf0046e13189de9f01abce1b78b3",
+   "component": "pkg:artifact/buildlib-xsh.zip",
+   "context": "role=library;product=buildlib-xsh.zip",
+   "first_party": false,
+   "id": "pkg:artifact/buildlib-xsh.zip?checksum=sha256%3Aa33943d14397ad8fa8264a9181f3480fa891e170479dedc528b75acef5a86fe9&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fbuildlib%2Freleases%2Fdownload%2Frelease-d2cf4d149c76bf0046e13189de9f01abce1b78b3%2Fbuildlib-xsh.zip#library",
+   "purl": "pkg:artifact/buildlib-xsh.zip?checksum=sha256%3Aa33943d14397ad8fa8264a9181f3480fa891e170479dedc528b75acef5a86fe9&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fbuildlib%2Freleases%2Fdownload%2Frelease-d2cf4d149c76bf0046e13189de9f01abce1b78b3%2Fbuildlib-xsh.zip",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/buildlib",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-d2cf4d149c76bf0046e13189de9f01abce1b78b3"
+  },
+  {
+   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "component": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "context": "role=tool;product=xsh-release;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3A202f911cdccfd653f95636a51d4e70a3786c0231d686eb706f597d33ac285b79&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin#tool",
+   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3A202f911cdccfd653f95636a51d4e70a3786c0231d686eb706f597d33ac285b79&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+  },
+  {
+   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "component": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "context": "role=tool;product=xsh-release;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A8fde68b89140f476abb66123a0372e29a238f6201affd02e568806b1fbbb9b62&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl#tool",
+   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A8fde68b89140f476abb66123a0372e29a238f6201affd02e568806b1fbbb9b62&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+  },
+  {
+   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "component": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "context": "role=tool;product=xsh-release;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3Ab8b146963e9356b51dd0ef9a4614692f1d0005a3624b58816e9d2f2404d55520&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl#tool",
+   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3Ab8b146963e9356b51dd0ef9a4614692f1d0005a3624b58816e9d2f2404d55520&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+  },
+  {
+   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "component": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "context": "role=tool;product=xsht-release;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3Aa5619e568a46f9a6eda7245457d2900f69f3aed03cb7601d18cef1affb00249c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin#tool",
+   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3Aa5619e568a46f9a6eda7245457d2900f69f3aed03cb7601d18cef1affb00249c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+  },
+  {
+   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "component": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "context": "role=tool;product=xsht-release;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A35a3367a2066a6431b7ca84eb393191dbb2cf5ac980dd06fc7953ac76dd8c24d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl#tool",
+   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A35a3367a2066a6431b7ca84eb393191dbb2cf5ac980dd06fc7953ac76dd8c24d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+  },
+  {
+   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "component": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "context": "role=tool;product=xsht-release;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3A336db172ccc3372d82c4def41620b7ddf20690861082f83c8165a16279150f36&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl#tool",
+   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3A336db172ccc3372d82c4def41620b7ddf20690861082f83c8165a16279150f36&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/addr_add",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/addr_add#shell",
+   "purl": "pkg:command/addr_add",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apk",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/apk#dockerfile",
+   "purl": "pkg:command/apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/apk#shell",
+   "purl": "pkg:command/apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/base64",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/base64#shell",
+   "purl": "pkg:command/base64",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basename",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/basename#shell",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/brew",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/brew#shell",
+   "purl": "pkg:command/brew",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/busybox",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/busybox#shell",
+   "purl": "pkg:command/busybox",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/capture_start",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/capture_start#shell",
+   "purl": "pkg:command/capture_start",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/capture_wait",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/capture_wait#shell",
+   "purl": "pkg:command/capture_wait",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cargo#shell",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cc#shell",
+   "purl": "pkg:command/cc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/curl#shell",
+   "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cut",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cut#shell",
+   "purl": "pkg:command/cut",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/date",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/date#shell",
+   "purl": "pkg:command/date",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dd",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dd#shell",
+   "purl": "pkg:command/dd",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/env",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/env#shell",
+   "purl": "pkg:command/env",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/fail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/fail#shell",
+   "purl": "pkg:command/fail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/finish_udp_server",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/finish_udp_server#shell",
+   "purl": "pkg:command/finish_udp_server",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gcc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gcc#shell",
+   "purl": "pkg:command/gcc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gen_keys",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gen_keys#shell",
+   "purl": "pkg:command/gen_keys",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/git#shell",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gzip",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gzip#shell",
+   "purl": "pkg:command/gzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/head#shell",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/hostname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/hostname#shell",
+   "purl": "pkg:command/hostname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/httpd",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/httpd#shell",
+   "purl": "pkg:command/httpd",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/id",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/id#shell",
+   "purl": "pkg:command/id",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/iface_up",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/iface_up#shell",
+   "purl": "pkg:command/iface_up",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ip",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ip#shell",
+   "purl": "pkg:command/ip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/iperf3",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/iperf3#shell",
+   "purl": "pkg:command/iperf3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jaq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jaq#shell",
+   "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kill#shell",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ldd",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ldd#shell",
+   "purl": "pkg:command/ldd",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/line_count",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/line_count#shell",
+   "purl": "pkg:command/line_count",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ln#shell",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/log",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/log#shell",
+   "purl": "pkg:command/log",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ls",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ls#shell",
+   "purl": "pkg:command/ls",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkfifo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkfifo#shell",
+   "purl": "pkg:command/mkfifo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nft",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nft#shell",
+   "purl": "pkg:command/nft",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nft_flush",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nft_flush#shell",
+   "purl": "pkg:command/nft_flush",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nft_load",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nft_load#shell",
+   "purl": "pkg:command/nft_load",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nproc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nproc#shell",
+   "purl": "pkg:command/nproc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ns_add",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ns_add#shell",
+   "purl": "pkg:command/ns_add",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/od",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/od#shell",
+   "purl": "pkg:command/od",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/openssl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/openssl#shell",
+   "purl": "pkg:command/openssl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pass",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/pass#shell",
+   "purl": "pkg:command/pass",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pcapcheck",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/pcapcheck#shell",
+   "purl": "pkg:command/pcapcheck",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/readelf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/readelf#shell",
+   "purl": "pkg:command/readelf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/readlink",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/readlink#shell",
+   "purl": "pkg:command/readlink",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/record_env",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/record_env#shell",
+   "purl": "pkg:command/record_env",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/run_goodput",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/run_goodput#shell",
+   "purl": "pkg:command/run_goodput",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/run_marker_once",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/run_marker_once#shell",
+   "purl": "pkg:command/run_marker_once",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/run_rtt",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/run_rtt#shell",
+   "purl": "pkg:command/run_rtt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/run_udp_client",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/run_udp_client#shell",
+   "purl": "pkg:command/run_udp_client",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rustc#shell",
+   "purl": "pkg:command/rustc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sed#shell",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/setup_kernel_wg_adapter",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/setup_kernel_wg_adapter#shell",
+   "purl": "pkg:command/setup_kernel_wg_adapter",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/setup_kernel_wg_direct",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/setup_kernel_wg_direct#shell",
+   "purl": "pkg:command/setup_kernel_wg_direct",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/setup_topology",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/setup_topology#shell",
+   "purl": "pkg:command/setup_topology",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sh#shell",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/shasum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/shasum#shell",
+   "purl": "pkg:command/shasum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ssh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ssh#shell",
+   "purl": "pkg:command/ssh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ssh-keygen",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ssh-keygen#shell",
+   "purl": "pkg:command/ssh-keygen",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sshd",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sshd#shell",
+   "purl": "pkg:command/sshd",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/start_bg",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/start_bg#shell",
+   "purl": "pkg:command/start_bg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/start_echo_servers",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/start_echo_servers#shell",
+   "purl": "pkg:command/start_echo_servers",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/start_udp_server",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/start_udp_server#shell",
+   "purl": "pkg:command/start_udp_server",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/stat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/stat#shell",
+   "purl": "pkg:command/stat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/strace",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/strace#shell",
+   "purl": "pkg:command/strace",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tar#shell",
+   "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tc#shell",
+   "purl": "pkg:command/tc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tcpdump",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tcpdump#shell",
+   "purl": "pkg:command/tcpdump",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tee",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tee#shell",
+   "purl": "pkg:command/tee",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/touch",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/touch#shell",
+   "purl": "pkg:command/touch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/true#shell",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/veth_pair",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/veth_pair#shell",
+   "purl": "pkg:command/veth_pair",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wait_file",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wait_file#shell",
+   "purl": "pkg:command/wait_file",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wait_log",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wait_log#shell",
+   "purl": "pkg:command/wait_log",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/warm_kernel_tunnel",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/warm_kernel_tunnel#shell",
+   "purl": "pkg:command/warm_kernel_tunnel",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wg",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wg#shell",
+   "purl": "pkg:command/wg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/write_full_env",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/write_full_env#shell",
+   "purl": "pkg:command/write_full_env",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/alpine?digest=sha256%3Adeacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/alpine@3.25?digest=sha256%3Adeacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e#",
+   "purl": "pkg:docker/alpine@3.25?digest=sha256%3Adeacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": "3.25"
+  }
+ ],
  "issues": [],
- "projects": [],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  },
+  {
+   "directory": "tests/netns",
+   "ecosystem": "generic",
+   "id": "tests/netns:repo"
+  }
+ ],
  "repository": "laputa-systems/xnet",
  "schema": 1,
  "tags": [
