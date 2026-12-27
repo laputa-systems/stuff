@@ -1,43 +1,34 @@
 use std::io::Read;
 use std::os::unix::process::CommandExt;
-use std::process::{Command, Output, Stdio};
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::process::{Command, Output};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use rustix::process::{Pid, Signal, kill_process_group};
-use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
 
 use crate::publish::PublishError;
+use crate::publish::interrupt::Hold;
 
 const POLL: Duration = Duration::from_millis(20);
 
-/// Holds back the first Ctrl-C, termination or hangup while Cargo runs. Cargo has then rewritten the
-/// workspace's `Cargo.lock` for the loopback index, and the publication puts it back before it ends.
-/// A second Ctrl-C or termination, or any signal after [`Stop::finish`], ends the process as usual. A
-/// closed terminal can send its hangup twice, from the kernel and from the shell, so that one never
-/// counts as second. A signal that was ignored at the start, as `nohup` does, stays ignored.
-pub(super) struct Stop {
-    received: Arc<AtomicUsize>,
-    passes: Arc<AtomicBool>,
+/// Set while a [`Stop`] exists, and for good once one has reported a signal. The publish then ends by
+/// itself, so nothing else may end the process.
+static ENDS_ITSELF: AtomicUsize = AtomicUsize::new(0);
+
+/// Whether the publish deals with a signal itself.
+pub(crate) fn ends_itself() -> bool {
+    ENDS_ITSELF.load(Ordering::SeqCst) != 0
 }
+
+/// Holds back the first signal while Cargo runs. Cargo has then rewritten the workspace's `Cargo.lock`
+/// for the loopback index, and the publication puts it back before it ends.
+pub(super) struct Stop(Hold);
 
 impl Stop {
     pub(super) fn install() -> Result<Self, PublishError> {
-        let stop = Self { received: Arc::default(), passes: Arc::default() };
-        for (name, signal) in [("INT", SIGINT), ("TERM", SIGTERM), ("HUP", SIGHUP)] {
-            if is_ignored(name) {
-                continue;
-            }
-            signal_hook::flag::register_conditional_default(signal, Arc::clone(&stop.passes))
-                .and_then(|_| signal_hook::flag::register_usize(signal, Arc::clone(&stop.received), signal as usize))
-                .and_then(|id| match signal {
-                    SIGHUP => Ok(id),
-                    _ => signal_hook::flag::register(signal, Arc::clone(&stop.passes)),
-                })
-                .map_err(|error| PublishError::Config(format!("could not install the signal handler: {error}")))?;
-        }
-        Ok(stop)
+        let hold = Hold::new()?;
+        ENDS_ITSELF.fetch_add(1, Ordering::SeqCst);
+        Ok(Self(hold))
     }
 
     /// Runs `command`, whose output is piped, and ends it, with everything it started, when a signal arrives.
@@ -62,35 +53,24 @@ impl Stop {
         Ok(Output { status, stdout: stdout.join().unwrap_or_default(), stderr: stderr.join().unwrap_or_default() })
     }
 
-    pub(super) fn finish(&self) -> Result<(), PublishError> {
-        self.passes.store(true, Ordering::SeqCst);
-        self.check()
+    /// Reports the signal that arrived. One that comes later is no longer this one's to deal with.
+    pub(super) fn finish(self) -> Result<(), PublishError> {
+        let result = self.check();
+        if result.is_err() {
+            ENDS_ITSELF.fetch_add(1, Ordering::SeqCst);
+        }
+        result
     }
 
     fn check(&self) -> Result<(), PublishError> {
-        match self.received.load(Ordering::SeqCst) {
-            0 => Ok(()),
-            signal => Err(PublishError::Interrupted(signal as i32)),
-        }
+        self.0.received().map_or(Ok(()), |signal| Err(PublishError::Interrupted(signal)))
     }
 }
 
 impl Drop for Stop {
     fn drop(&mut self) {
-        self.passes.store(true, Ordering::SeqCst);
+        ENDS_ITSELF.fetch_sub(1, Ordering::SeqCst);
     }
-}
-
-/// Whether this process ignores a signal that it has not registered yet. A child inherits that, and a
-/// shell that sends itself the signal then lives on. Reading it directly takes unsafe code.
-fn is_ignored(signal: &str) -> bool {
-    Command::new("/bin/sh")
-        .args(["-c", &format!("kill -{signal} $$; exit 0")])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|status| status.success())
 }
 
 fn read_all<R: Read + Send + 'static>(pipe: Option<R>) -> std::thread::JoinHandle<Vec<u8>> {

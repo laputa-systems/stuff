@@ -16,7 +16,7 @@ pub mod semver;
 pub mod server;
 pub mod snapshot;
 mod sources;
-mod stop;
+pub(crate) mod stop;
 pub mod store;
 pub mod wire;
 pub mod wirejson;

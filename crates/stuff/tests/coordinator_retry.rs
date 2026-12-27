@@ -309,8 +309,7 @@ fn a_lease_that_the_coordinator_gave_up_stops_the_publish_at_once() {
     server.join().unwrap();
 }
 
-/// Starts a real publish and returns the first line it writes to standard error, then ends it.
-fn first_line_of_a_publish(work: &std::path::Path, endpoint: &str) -> String {
+fn start_publish(work: &std::path::Path, endpoint: &str) -> std::process::Child {
     let config = work.join("config");
     std::fs::create_dir_all(&config).unwrap();
     std::fs::write(
@@ -320,7 +319,7 @@ fn first_line_of_a_publish(work: &std::path::Path, endpoint: &str) -> String {
     .unwrap();
     let lockfile = work.join("Cargo.lock");
     std::fs::write(&lockfile, "version = 4\n").unwrap();
-    let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_stuff"))
+    std::process::Command::new(env!("CARGO_BIN_EXE_stuff"))
         .args(["publish", "cargo", "--lockfile"])
         .arg(&lockfile)
         .env_clear()
@@ -335,7 +334,12 @@ fn first_line_of_a_publish(work: &std::path::Path, endpoint: &str) -> String {
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::piped())
         .spawn()
-        .unwrap();
+        .unwrap()
+}
+
+/// Starts a real publish and returns the first line it writes to standard error, then ends it.
+fn first_line_of_a_publish(work: &std::path::Path, endpoint: &str) -> String {
+    let mut child = start_publish(work, endpoint);
     let (sent, line) = std::sync::mpsc::channel();
     let mut stderr = BufReader::new(child.stderr.take().unwrap());
     thread::spawn(move || {
@@ -371,4 +375,59 @@ fn a_publish_says_what_it_waits_for() {
         first_line_of_a_publish(work.path(), &endpoint),
         format!("stuff: another publish on this machine holds {}; waiting up to 20 minutes\n", lock.display())
     );
+}
+
+/// Stops a publish that holds the lease and waits for an answer. Returns the operations that the
+/// coordinator got, and how long the publish went on after the last signal.
+fn stop_publish(signals: &[rustix::process::Signal], answers_abort: bool) -> (Vec<String>, Duration) {
+    use std::os::unix::process::ExitStatusExt;
+    let work = tempfile::tempdir().unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    let (seen, operations) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        let mut unanswered = Vec::new();
+        while let Ok((mut socket, _)) = listener.accept() {
+            let path = read_request(&mut socket);
+            let operation = path.rsplit('/').next().unwrap().to_string();
+            match operation.as_str() {
+                "begin" => reply(&mut socket, 200, None, r#"{"token":"lease-1","revision":7,"expires":100}"#),
+                "abort" if answers_abort => reply(&mut socket, 200, None, "{}"),
+                _ => unanswered.push(socket),
+            }
+            let _ = seen.send(operation);
+        }
+    });
+    let mut child = start_publish(work.path(), &endpoint);
+    let next = || operations.recv_timeout(Duration::from_secs(20)).expect("the publish asks for more");
+    let mut got = vec![next(), next()];
+    let pid = rustix::process::Pid::from_child(&child);
+    let mut sent = std::time::Instant::now();
+    for (index, signal) in signals.iter().enumerate() {
+        if index > 0 {
+            got.push(next());
+        }
+        sent = std::time::Instant::now();
+        rustix::process::kill_process(pid, *signal).unwrap();
+    }
+    let status = child.wait().unwrap();
+    let took = sent.elapsed();
+    assert_eq!(status.signal(), Some(signals[0].as_raw()), "{status:?}");
+    got.extend(operations.try_iter());
+    (got, took)
+}
+
+#[test]
+fn a_stopped_publish_gives_its_lease_back() {
+    use rustix::process::Signal;
+    for signal in [Signal::INT, Signal::TERM, Signal::HUP] {
+        let (operations, _) = stop_publish(&[signal], true);
+        assert_eq!(operations.first().map(String::as_str), Some("begin"));
+        assert_eq!(operations.last().map(String::as_str), Some("abort"), "the lease stays held after {signal:?}: {operations:?}");
+    }
+    // A coordinator that doesn't answer must not keep the terminal.
+    let (_, took) = stop_publish(&[Signal::INT], false);
+    assert!(took < Duration::from_secs(10), "{took:?}");
+    let (_, took) = stop_publish(&[Signal::INT, Signal::INT], false);
+    assert!(took < Duration::from_secs(2), "a second Ctrl-C waited {took:?}");
 }

@@ -10,6 +10,8 @@ use std::time::{Duration, Instant};
 use deser_value::Value;
 use h12tiny_client_sync::{http, Client};
 
+use crate::publish::cargo::stop;
+use crate::publish::interrupt::Hold;
 use crate::publish::{Environment, PublishError, Registry};
 use crate::publish::service::PublishingService;
 use crate::publish::r2::sigv4;
@@ -19,6 +21,9 @@ use crate::publish::r2::sigv4;
 const LEASE_HELD_POLL: Duration = Duration::from_secs(30);
 const LEASE_LIFE: Duration = Duration::from_secs(300);
 const RENEW_EVERY: Duration = Duration::from_secs(60);
+/// How long a stopped publish waits for the coordinator to take its lease back.
+const RELEASE_WAIT: Duration = Duration::from_secs(5);
+const SIGNAL_POLL: Duration = Duration::from_millis(50);
 /// Everything is uploaded when a generation is activated, so a coordinator that is away for a moment, as it is
 /// while it restarts, must not end the publish. The lease is renewed meanwhile.
 const ACTIVATION_RETRIES: [Duration; 5] =
@@ -54,6 +59,7 @@ pub struct Lease {
     stop: Option<Sender<()>>,
     thread: Option<JoinHandle<()>>,
     renewal_failed: Arc<AtomicBool>,
+    watch: Option<(Sender<()>, JoinHandle<()>)>,
 }
 
 impl Coordinator {
@@ -201,7 +207,34 @@ impl Coordinator {
                 }
             }
         });
-        Ok(Lease { coordinator, token, revision, stop: Some(stop), thread: Some(thread), renewal_failed })
+        // Without the handler a signal ends the publish as it always did, and only the lease stays behind.
+        let watch = Hold::new().ok().map(|hold| self.release_on_signal(hold, token.clone()));
+        Ok(Lease { coordinator, token, revision, stop: Some(stop), thread: Some(thread), renewal_failed, watch })
+    }
+
+    fn abort(&self, token: &str) {
+        let _ = self.request("abort", Some(&format!("{{\"token\":\"{token}\"}}")));
+    }
+
+    /// Gives the lease back when a signal stops the publish, so that the next one doesn't wait until it
+    /// expires. The process then ends by that signal. A second Ctrl-C ends it at once.
+    fn release_on_signal(&self, hold: Hold, token: String) -> (Sender<()>, JoinHandle<()>) {
+        let coordinator = self.clone();
+        let (end, ended) = mpsc::channel();
+        let watch = thread::spawn(move || {
+            while matches!(ended.recv_timeout(SIGNAL_POLL), Err(mpsc::RecvTimeoutError::Timeout)) {
+                let Some(signal) = hold.received().filter(|_| !stop::ends_itself()) else { continue };
+                let (sent, released) = mpsc::channel();
+                thread::spawn(move || {
+                    coordinator.abort(&token);
+                    let _ = sent.send(());
+                });
+                let _ = released.recv_timeout(RELEASE_WAIT);
+                let _ = signal_hook::low_level::emulate_default_handler(signal);
+                std::process::exit(1);
+            }
+        });
+        (end, watch)
     }
 }
 
@@ -222,7 +255,11 @@ impl Drop for Lease {
     fn drop(&mut self) {
         if let Some(stop) = self.stop.take() { let _ = stop.send(()); }
         if let Some(thread) = self.thread.take() { let _ = thread.join(); }
-        let _ = self.coordinator.request("abort", Some(&format!("{{\"token\":\"{}\"}}", self.token)));
+        self.coordinator.abort(&self.token);
+        if let Some((end, watch)) = self.watch.take() {
+            let _ = end.send(());
+            let _ = watch.join();
+        }
     }
 }
 
