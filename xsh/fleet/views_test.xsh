@@ -499,6 +499,30 @@ test second_campaign_does_not_change_venus_readiness [error] {
   assert intent.field(intent.object_at(after, "brief")?, "staffed").require(List[Str])? == ["laputa-independent"]
 }
 
+test only_a_start_prerequisite_holds_back_ready_work [error] {
+  var data = fixture()
+  let campaigns = intent.object_at(data, "campaigns")?
+  let venus = intent.object_at(campaigns, "laputa-venus")?
+  let other = intent.object_at(campaigns, "usr-xsh")?
+  let observed: intent.Object = {metadata: {"org/venus": {archived: false}}, environments: {"dev-dri": true}}
+  for point in ["start", "qualified", "adopted", "accepted"] {
+    let requires: intent.Object = {[point]: ["usr-xsh"]}
+    data = data.set("campaigns", {"laputa-venus": venus.set("requires", requires), "usr-xsh": other})
+    let result = project(data, observed, ["org/venus"], ["campaigns", "ready"])?
+    let found = row(rows(result, "campaigns")?, "laputa-venus")?
+    let waits = intent.field(found, "waits").require(List[intent.Object])?
+    assert waits.len() == 1 and intent.field(waits[0], "campaign") is "usr-xsh" and intent.field(waits[0], "before") == point
+    let expected: List[Str] = if point == "start" { [] } else { ["laputa-venus"] }
+    assert ids(rows(result, "ready")?)? == expected
+  }
+
+  let met = other.set("disposition", "completed").set("outcome", "accepted")
+  data = data.set("campaigns", {"laputa-venus": venus.set("requires", {start: ["usr-xsh"]}), "usr-xsh": met})
+  let result = project(data, observed, ["org/venus"], ["campaigns", "ready"])?
+  assert intent.field(row(rows(result, "campaigns")?, "laputa-venus")?, "waits").require(List[Any])?.is_empty()
+  assert ids(rows(result, "ready")?)? == ["laputa-venus"]
+}
+
 test tier_selection_is_explicit_and_defaults_to_four [error] {
   let data = fixture()
   let policies = intent.object_at(data, "policy")?

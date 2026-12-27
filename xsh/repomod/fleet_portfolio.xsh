@@ -26,8 +26,14 @@ export enum Outcome { Met, Unmet }
 ## How far delivery evidence reaches.
 export enum Stage { Implemented, Integrated, Qualified, Published, Adopted, Accepted }
 
+## What a qualification compared with the reference it replaces.
+export enum Gate { Parity, Performance }
+
 ## One recorded evidence stage and the exact revision that carries it.
-export type Evidence = {stage: Stage, source: Str, revision: Str, at: Str, detail: Str}
+export type Evidence = {stage: Stage, gate: Gate?, source: Str, revision: Str, at: Str, detail: Str}
+
+## A campaign this one waits for, and the point it holds back.
+export type Need = {campaign: Str, before: intent.Point, met: Bool}
 
 ## Why a readiness reason holds a campaign.
 export enum Hold { Blocks, Coordinates, Unobserved, Closed }
@@ -48,7 +54,7 @@ export type Campaign = {
   priority: Int?,
   environment: Str,
   assignment: Str,
-  requires: List[Str],
+  requires: List[Need],
   eras: List[Int],
   pause: Pause?,
   decision: Str,
@@ -121,6 +127,37 @@ export pure parse_stage(raw: Str) -> Result[Stage, Error] {
   let found = [item for item in stages if stage_name(item) == raw]
   fail f"unknown evidence stage {raw}" when found.is_empty()
   Ok(found[0])
+}
+
+## The catalog's word for a qualification gate.
+export pure gate_name(value: Gate) -> Str {
+  match value {
+    Parity => "parity"
+    Performance => "performance"
+  }
+}
+
+pure parse_gate(raw: Str) -> Result[Gate?, Error] {
+  match raw {
+    "" => Ok(null)
+    "parity" => Ok(.Parity)
+    "performance" => Ok(.Performance)
+    else => {
+      fail f"unknown evidence gate {raw}"
+    }
+  }
+}
+
+pure needs(row: intent.Object, listed: Set[Str]) -> Result[List[Need], Error] {
+  let waiting = [string(item, "campaign") for item in objects(row, "waits")?]
+  Ok([
+    Need(
+      campaign: if item.campaign in listed { item.campaign } else { not_shown },
+      before: item.before,
+      met: item.campaign not in waiting,
+    )
+    for item in intent.prerequisites(row)?
+  ])
 }
 
 pure parse_outcome(raw: Str) -> Result[Outcome?, Error] {
@@ -208,6 +245,7 @@ pure campaign(row: intent.Object, rule: text.Visibility, listed: Set[Str], obser
     for item in objects(row, "evidence")? {
       yield Evidence(
         stage: parse_stage(string(item, "stage"))?,
+        gate: parse_gate(string(item, "gate"))?,
         source: text.redact(string(item, "source"), rule),
         revision: string(item, "revision"),
         at: string(item, "at"),
@@ -246,10 +284,7 @@ pure campaign(row: intent.Object, rule: text.Visibility, listed: Set[Str], obser
       priority: intent.field(row, "priority").require()?,
       environment: text.redact(string(row, "environment"), rule),
       assignment: text.redact(string(row, "assignment"), rule),
-      requires: [
-        if name in listed { name } else { not_shown }
-        for name in names(row, "requires")?
-      ],
+      requires: needs(row, listed)?,
       eras: (row.get("eras") ?? no_eras).require()?,
       pause: pause(intent.field(row, "pause"), rule),
       decision: text.redact(string(decision, "reason"), rule),

@@ -172,8 +172,14 @@ An active campaign also needs `next`; a pause needs scope, reason, source
 and resume condition. An active campaign cannot carry an unresolved pause.
 To resume, remove the pause and record a new `decision` with the reason and
 source of the authorization in the same change. Optional campaign fields include priority (1–100),
-public assignment, environment, prerequisite campaign IDs, `eras`, and evidence
-references. `eras` lists the [north star eras](north-star.md#six-eras-of-the-fleet) (1–6) that the
+public assignment, environment, prerequisites (`requires`), `eras`, and evidence
+references. `requires` is a table that says what each prerequisite campaign holds back:
+`{ start = [...], qualified = [...], adopted = [...], accepted = [...] }`. A prerequisite is met when its
+campaign is completed and accepted. Only an unmet `start` prerequisite makes the campaign not ready; the
+others are reported in `waits` while its work goes on. A campaign can't be accepted before any of its
+prerequisites. Record only a relationship that an approved roadmap or an owner decision states.
+Evidence at stage `qualified` or `accepted` may carry `gate = "parity"` or `gate = "performance"` to
+name the comparison with the replaced reference that passed. `eras` lists the [north star eras](north-star.md#six-eras-of-the-fleet) (1–6) that the
 [roadmap framing](roadmap.md#strategic-era-framing) names the work under. It authorizes nothing and
 doesn't affect readiness; leave it out when the roadmap makes no such claim. Closed records require decision provenance; accepted outcomes
 require accepted evidence. Omitted optional fields (not JSON null) are absent.

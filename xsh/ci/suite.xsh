@@ -9,7 +9,7 @@ export const golden_sha256 = "a6147ab67201073821aca693baf63eab6dd579c4251c9fb3dc
 ## SHA-256 of each page from a native preview verified against golden.json.
 export const page_sha256: Map[Str, Str] = {
   "alignment.html": "c18a183854ad8034d8711029dea492f786556ea8aa3f5fc875b85cee730158da",
-  "campaigns.html": "8a4955516671dcac17014f60c6e1362532d2a820d806152db416451da7347e73",
+  "campaigns.html": "a68cbc1359721a0b37407709ae7b2eaf706b4276cafc6ac910f52e7f6b618f35",
   "changes.html": "3b07db0ec82e01da2ab94cab6a4cabaac986dda48e8c13606d1e2d2db1944aaa",
   "choices.html": "b19526d5a80cb9deacd4b36096ae0e1098ea1f36b659b4100ce87204840accbf",
   "ci.html": "88ae9e28a5a8957228098ca4114530f84a9e6b5763c873d4f5e36dd00343b968",
