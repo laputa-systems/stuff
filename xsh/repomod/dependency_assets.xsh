@@ -89,6 +89,11 @@ export pure navigation(counts: Counts) -> List[ui.NavGroup] {
           count: null,
         },
         {
+          page: "convergence",
+          label: "Convergence",
+          count: null,
+        },
+        {
           page: "weight",
           label: "Weight",
           count: null,

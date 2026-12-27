@@ -24,7 +24,7 @@ pure item(ecosystem: Str, name: Str, version: Str, source = "registry", url: Str
   {id: f"{purl}#", purl, component, version, source_kind: source, vcs_url: url, context: "", first_party: false}
 }
 
-proc inventory(root: Path, instances: List[intent.Object], issues: List[intent.Object] = []) {
+proc inventory(root: Path, instances: List[intent.Object], issues: List[intent.Object] = [], edges: List[intent.Object] = [], tags: List[Str] = []) {
   let path = root / "fleet/dependencies/v1"
   (path / "repos/acme").mkdir()
   let index: intent.Object = {
@@ -49,7 +49,9 @@ proc inventory(root: Path, instances: List[intent.Object], issues: List[intent.O
   let data: intent.Object = {
     repository: "acme/tool",
     inputs_fingerprint: "fingerprint",
-    tags: [],
+    tags,
+    projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}],
+    edges,
     inputs: [],
     components,
     instances,
@@ -74,6 +76,41 @@ proc changes(output: Str) -> Result[List[intent.Object]] {
 
 proc rows(row: intent.Object, field: Str) -> Result[List[intent.Object]] {
   intent.field(row, field).require()
+}
+
+test convergence_check_reports_only_new_unapproved_providers_and_coverage_losses [fs, process, error] { |ctx|
+  let root = ctx.temp_root / "repo"
+  root.mkdir()
+  let _ = git(root, ["init", "-q"])?
+  inventory(root, [])
+  let policy = root / "fleet/dependency-roles.toml"
+  let roles = "[os]\necosystem='cargo'\npreferred='fleet'\n[os.options]\nfleet=['laputa-rustix']\nother=['rustix']\n"
+  policy.write(roles)
+  let baseline = commit(root)?
+  let cli = ctx.file.parent() / "convergence_check.xsh"
+  let instance = item("cargo", "rustix", "1")
+  let edge: intent.Object = {
+    from: ".:cargo", to: "pkg:cargo/rustix@1#", relation: "direct", scope: "runtime",
+    optional: false, source_kind: "registry", resolution: "resolved",
+  }
+  inventory(root, [instance], edges: [edge])
+  let added = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli $baseline --root $root
+  assert ! added.status.ok and "acme/tool · os · other · runtime" in added.stderr, added.stderr
+  policy.write(roles + "[os.exceptions]\n'acme/tool'='bootstrap'\n")
+  let exempt = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli $baseline --root $root
+  assert exempt.status.ok, exempt.stderr
+  policy.write(roles)
+  inventory(root, [instance], edges: [edge], tags: ["fork"])
+  let fork = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli $baseline --root $root
+  assert fork.status.ok, fork.stderr
+  inventory(root, [], [{kind: "missing_lock", path: "Cargo.lock", locator: null, message: "missing"}])
+  let lost = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli $baseline --root $root
+  assert ! lost.status.ok and "lost complete coverage" in lost.stderr, lost.stderr
+  let _ = git(root, ["rm", "-f", "fleet/dependencies/v1/repos/acme/tool.json"])?
+  let broken = commit(root)?
+  inventory(root, [])
+  let missing = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli $broken --root $root
+  assert ! missing.status.ok and "missing baseline record" in missing.stderr, missing.stderr
 }
 
 test added_removed_working_tree_and_deterministic_json [fs, process, error] { |ctx|

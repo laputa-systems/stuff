@@ -6,6 +6,7 @@ use casefold
 use command_scan
 use dependency_analysis
 use dependency_command_policy
+use dependency_convergence as convergence
 use dependency_enrich
 use dependency_enrichment
 use dependency_graph
@@ -792,12 +793,31 @@ pure snapshot(loaded: dependency_load.Inventory) -> Snapshot {
   {present: true, entries: loaded.entries, repositories: loaded.repositories}
 }
 
+## Inventory gaps and new provider choices need different remediation.
+export type Regressions = {missing: List[Str], lost: List[Str], added: List[convergence.Choice]}
+
+## Compare recorded choices under the current role policy. Never treat lost coverage as retirement.
+export proc convergence_regressions(root: Path, base: Str) -> Result[Regressions, Error] {
+  let revision = revision_oid(root, base)?
+  let current = dependency_load.load_inventory(root / inventory)?
+  let names = [entry.key for entry in current.repositories if "fork" not in entry.value.tags] |> sort |> collect()
+  let old = load(root, revision, set.from(names))?
+  fail "baseline has no dependency inventory" unless old.present
+  let prior = [name for name in names if name in old.repositories]
+  let policy = dependency_roles.load_roles(root / "fleet/dependency-roles.toml")?
+  let before = convergence.debt(policy, convergence.scan(policy, old.repositories, prior))
+  let after = convergence.debt(policy, convergence.scan(policy, current.repositories, names))
+  let missing = [name for name in names if name in old.entries and name not in old.repositories]
+  let lost = [name for name in prior if old.repositories[name].issues.is_empty() and ! current.repositories[name].issues.is_empty()]
+  Ok(Regressions(missing:, lost:, added: [item for item in after if item not in before]))
+}
+
 ## Compare only the visible repositories before counting changes for dashboard pages.
 export proc dashboard_diff(
   root: Path,
   visible_inventory: dependency_load.Inventory,
   previous: dependency_load.Inventory?,
-) -> Result[intent.Object?, Error] {
+) -> Result[dependency_render.Delta?, Error] {
   let current = snapshot(visible_inventory)
   let old = if previous != null {
     snapshot(previous)
@@ -821,7 +841,7 @@ export proc dashboard_diff(
     from: if previous == null { "HEAD~1" } else { "previous snapshot" },
     to: if previous == null { "working tree" } else { "preview" },
   }
-  Ok(result)
+  Ok(dependency_render.Delta(changes: result, previous: old.repositories))
 }
 
 proc dashboard_status(data: intent.Object, names: List[Str]) -> Result[Map[Str, List[status.StatusItem]], Error] {

@@ -1,4 +1,6 @@
 ##! Dependency insight fixtures.
+use dependency_convergence as convergence
+use dependency_convergence_view as convergence_view
 use dependency_graph as graph
 use dependency_insights as insights
 use dependency_load as load
@@ -55,6 +57,45 @@ pure repo(
 pure build(repositories: Map[Str, model.RepositoryData]) -> Result[graph.Graph, Error] {
   let inventory = load.Inventory(path: p".", repositories:, entries: {})
   graph.build_graph(inventory, {}, set.empty())
+}
+
+test provider_ratchet_tracks_scope_and_ignores_mirrors_as_ownership [fs, error] {
+  let policy = roles.load_roles(p"fleet/dependency-roles.toml")?
+  let owned = instance("cargo", "laputa-rustix", "1")
+  let abi = instance("cargo", "libc", "1")
+  let other = {...instance("cargo", "rustix", "1"), repository_url: "https://mirror.example"}
+  let name = "acme/one"
+  let snapshot = repo(name, [owned, abi, other], [
+    component(owned, "cargo", "laputa-rustix"),
+    component(abi, "cargo", "libc"),
+    component(other, "cargo", "rustix"),
+  ], [edge(".:cargo", owned), edge(".:cargo", abi), edge(owned.id, other, relation: "transitive")])
+  let old: Map[Str, model.RepositoryData] = {"acme/one": snapshot}
+  let initial = convergence.scan(policy, old, [name])
+  assert initial.uses["system-calls"].len() == 2
+  assert convergence.debt(policy, initial).is_empty()
+  let current: model.RepositoryData = {...snapshot, edges: [@snapshot.edges, edge(".:cargo", other), edge(".:cargo", other), edge(".:cargo", other, scope: "dev")]}
+  let census = convergence.scan(policy, old.set(name, current), [name])
+  assert census.direct == 3 and census.identities == 3
+  let review = convergence.Choice(repository: name, role: "system-calls", option: "upstream-rustix", scope: "runtime")
+  assert convergence.debt(policy, census) == [review, {...review, scope: "dev"}]
+  let alone: model.RepositoryData = {...snapshot, edges: [edge(".:cargo", abi)]}
+  let without_preferred = convergence.scan(policy, old.set(name, alone), [name])
+  assert convergence.debt(policy, without_preferred) == [{...review, option: "libc"}]
+  let partial: model.RepositoryData = {...current, issues: [model.issue("missing_lock", "no lock")]}
+  assert convergence.comparable(old, old.set(name, partial), [name]).is_empty()
+  assert convergence.comparable(old, old.set(name, current), [name]) == [name]
+}
+
+test validate_every_artifact_before_filtering [fs, error] {
+  let source = p"fleet/policy/convergence.toml".read_text()?
+  let platforms = ["linux/amd64", "linux/arm64", "darwin/arm64"]
+  assert convergence_view.decode_policy(source, platforms) is Ok(_)
+  for pattern in ["linux-arm64", "dynamic", "musl", "sha256 = \"", "revision = \"", "https://github.com/"] {
+    let broken = source.replace(pattern, with: pattern + "!")
+    assert convergence_view.decode_policy(broken, platforms) is Err(_), pattern
+  }
+  assert convergence_view.decode_policy(source + "\ncrypto = 'typo'\n", platforms) is Err(_)
 }
 
 test version_order {

@@ -698,9 +698,18 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 [policy."joshuarli/box2"]
 standing = "unclassified"
 
+[campaigns.stuff-convergence]
+repositories = ["laputa-systems/stuff"]
+scope = "Provider census, consumer qualification, dependency reduction and incumbent retirement"
+objective = "Prove adoption of qualified shared implementations and removal of redundant execution and dependency paths"
+disposition = "active"
+eras = [2]
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-fleet-convergence"
+next = "Qualify provider changes against actual consumer builds and record digest-bound runtime and crypto evidence"
+
 [campaigns.stuff-graviola]
 repositories = ["laputa-systems/stuff"]
-scope = "STUF-148 strategic OpenSSL replacement across owned products, images and ordinary CI; retain independent interoperability/reference controls"
+scope = "STUF-148 convergence on the owned Graviola release line across products, images and ordinary CI, including OpenSSL, ring, AWS-LC, overlapping RustCrypto and divergent pins. Retain independent interoperability and reference controls."
 objective = "Remove OpenSSL and other unapproved crypto libraries from shipped products and ordinary CI"
 disposition = "active"
 eras = [1, 2]

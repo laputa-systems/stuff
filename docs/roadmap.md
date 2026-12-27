@@ -2580,6 +2580,65 @@ Carry out OS1–OS7 in order; each names its commands, done condition, and what 
   - graviola → python-build;
   - mold → its consumers.
 
+## Campaign: Fleet convergence
+
+**Owner direction, 2026-12-27.** The milestone is a real consumer running
+the qualified producer with the incumbent absent from the relevant closure.
+Record the input commit, output digest, target, workload, before/after results
+and negative control. A wrapper, a registry mirror, a passing producer suite
+or the disappearance of a manifest row cannot establish that result alone.
+Use [Convergence](dependency-dashboard.md#convergence) for the measured gaps.
+
+Prefer XSH for applications, domain logic and orchestration. Share typed XSH
+interfaces for systems services. Keep Rust or assembly where the runtime,
+kernel, ABI, compiler, reviewed cryptographic implementation, codec or measured
+hot path needs it. Favor existing producers and remove redundant work before
+extracting another library. Preserve deployment holds and upstream grants.
+
+| Work | First consumer proof |
+| --- | --- |
+| C0 · Stuff | Compare matched dependency snapshots. Inspect scope, source, actual artifact and exceptions before calling an alternative redundant. |
+| C1 · foundations | Check Deser in Kache and Tansu, Smolith in Laputa's mirror and fleet Rustix in eligible native crates. Test real formats, cancellation and OS behavior. Preserve Stuff's independent bootstrap and crates.io publication constraints. |
+| C2 · utilities | Review application uses of temporary files, traversal, CLI, signals, encoding and error helpers. Exercise cleanup, permissions and failure behavior before dropping a crate. Leave useful optimized kernels centralized. |
+| C3 · shared systems | Compare npm and PyPI process capture and group termination under timeout, output limits and cancellation. Compare acquisition in mirror, npm, PyPI and OCI with separate redirect and registry policies. Share verified byte handling while preserving each publisher's atomicity and recovery. |
+| C4 · applications | Replay Stats wire fixtures and a Stuff workflow through XSH. Qualify archives and streaming codecs with CTRS and Gluon. Check decoded images in img and media in Play against Manganese workloads. |
+| C5 · adoption | Each new producer names an external consumer and a real workload in the [target list](../fleet/policy/convergence.toml). Record implementation, qualification, release, adoption and retirement separately in the existing campaign evidence. |
+
+Keep xd's durable execution separate from product transactions and leases.
+Use the existing publication coordinator for both hosts. Compare the XSH
+network interfaces against Smolith, h12tiny and Hickory. Share headless
+fixtures across browser control and Tinyland, and qualify generated XWeb
+applications through browser parity and removal of handwritten application
+code. Keep XTS shadow comparisons and xmcp pilots within their owner gates.
+Buildlib targets every eligible build repo and Stats every long-running XSH
+service. The table of first consumers records where to start.
+
+### Runtime and provider gates
+
+Crabc is the eventual Linux and Asterinas C runtime for eligible binaries.
+Start with XSH and Laputa PID 1, then usr, Buildlib and Stuff, then Kache,
+Forge, CTRS, BCTL and Stats, then other Tier 1–3 applications and compatible
+external products. Keep macOS on the system runtime. Retain fleet Rustix as
+the typed Rust interface. Minimize direct libc crate imports at application
+boundaries. Its ABI declarations say nothing about linkage. Use the existing
+[Rustix integration](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc)
+and compare raw Rustix on musl, libc-backed Rustix on musl, then
+`rustix_use_libc` with the Crabc sysroot on the same kernel. Expand ABI
+coverage from real failures. Keep the [release gate](policy-development.md#static-musl-for-owned-linux-builds)
+until each target earns an explicit transition.
+
+Extend STUF-148 to one owned Graviola release line wherever the operation,
+protocol, CPU and target qualify. Inventory Git pins, forks, vendored copies,
+upstream releases, OpenSSL, ring, AWS-LC and overlapping RustCrypto uses.
+Preserve independent oracles, BLAKE3's separate role and necessary constant
+time and zeroization support. Keep legacy protocol requirements isolated.
+Test both modern hardware and the X200 class separately. Require a named
+temporary exception and requalification trigger for unsupported paths.
+Expose typed operations through XSH. Keep the implementations in the
+reviewed provider. Require independent interoperability and workload checks,
+output-bound linker evidence and a runtime observation of the selected
+provider before claiming migration.
+
 ## Campaign: Shared in-process foundations
 
 ### Goal and state
@@ -2590,8 +2649,10 @@ The durable rule and scope exclusions are in [fleet operations](fleet.md#shared-
 This campaign covers XSH archive/compression consolidation, shared Unicode/Intl through ICU4X,
 an owned Hickory DNS fork and Rust Expat adoption. The owner selected Hickory rather than a
 competing DNS producer, and approved Python then CMake as Expat's first consumers.
-It does not authorize a Rust Git engine, Cargo/gitoxide migration, fleet SQLite replacement,
-Node/Python Turso adoption or crabc work. Turso stays contained within Manganese. Prefer Rust
+The [fleet convergence campaign](#campaign-fleet-convergence) coordinates
+the separate xgit, xsqlite and Crabc gates under the
+[shared foundations policy](fleet.md#shared-in-process-foundations).
+Turso stays contained within Manganese. Prefer Rust
 regex-lite where suitable; leave ripgrep's regex choices alone and exclude PCRE2 replacement.
 
 ### Foundation work queue

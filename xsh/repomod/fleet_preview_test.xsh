@@ -47,6 +47,14 @@ test preview_is_reproducible_private_and_self_contained [fs, process, env, time,
   assert "vendor/ffmpeg" not in audit and "libkrunfw" not in audit
   assert "Candidate · Apache-2.0" in audit and "Unresolved" in audit
 
+  let convergence = site.files.get("convergence.html")?
+  assert "upstream-rustix" in convergence and "Complement only with rustix. Review " in convergence
+  assert "Cargo.toml" in convergence and "pkg:cargo/rustix" in convergence
+  assert "baseline" in convergence.lower() and "Nonpreferred provider uses" in convergence
+  assert "884c7abdb43581e7187d5a39a68165d4f1318db18e3e9843095b76c9f3b13baf" in convergence
+  assert "static PIE" in convergence and "Unknown" in convergence
+  assert "release-5cafd" not in convergence and "xsqlite" not in convergence
+
   for {key: name, value: content} in site.files {
     let lowered = content.lower()
     for word in absent { assert ! (word in lowered), f"{name} contains {word}" }

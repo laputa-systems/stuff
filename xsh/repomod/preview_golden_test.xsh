@@ -32,7 +32,7 @@ test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
     assert printed(menu.split("</aside>")[0], rx"(?s)<a .*?</a>", false) == nav, name
   }
 
-  assert golden.len() == 40
+  assert golden.len() == 41
   let entries = fs.walk(output, gitignore: false, hidden: true)? |> collect()
   for entry in entries {
     continue unless entry.name.ends_with(".html")

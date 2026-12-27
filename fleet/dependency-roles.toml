@@ -151,7 +151,8 @@ ecosystem = "cargo"
 preferred = "deser"
 
 [serialization.options]
-deser = ["deser", "deser-json", "deser-toml", "deser-yaml", "deser-value"]
+deser = ["laputa-deser", "laputa-deser-json", "laputa-deser-toml", "laputa-deser-yaml", "laputa-deser-value", "laputa-deser-ini", "laputa-deser-csv"]
+upstream-deser = ["deser", "deser-json", "deser-toml", "deser-yaml", "deser-value", "deser-ini", "deser-csv"]
 serde = ["serde", "serde_json", "serde_derive", "serde_core", "serde-saphyr", "serde-pickle"]
 miniserde = ["miniserde"]
 nanoserde = ["nanoserde"]
@@ -235,7 +236,8 @@ complements = ["libc"]
 
 [system-calls.options]
 libc = ["libc"]
-rustix = ["rustix"]
+rustix = ["laputa-rustix"]
+upstream-rustix = ["rustix"]
 nix = ["nix"]
 
 [tls]
@@ -251,7 +253,10 @@ ecosystem = "cargo"
 preferred = "graviola"
 
 [crypto-backend.options]
-graviola = ["graviola", "rustls-graviola"]
+graviola = ["laputa-graviola", "laputa-rustls-graviola"]
+unprefixed-graviola = ["graviola", "rustls-graviola"]
+rustcrypto = ["sha2", "hmac", "hkdf", "aes-gcm", "chacha20poly1305", "md-5", "sha1", "pbkdf2", "p256", "p384"]
+openssl = ["openssl", "openssl-sys"]
 ring = ["ring", "rustls-ring"]
 aws-lc-rs = ["aws-lc-rs", "rustls-aws-lc-rs"]
 
@@ -392,3 +397,85 @@ zip = ["zip"]
 
 [zip-archive.ban]
 zip = "exact"
+
+[xz-codec]
+ecosystem = "cargo"
+
+[xz-codec.options]
+liblzma = ["liblzma", "xz2"]
+lzma-rust2 = ["lzma-rust2"]
+
+[archive]
+ecosystem = "cargo"
+preferred = "xsh-archive"
+
+[archive.options]
+xsh-archive = ["xsh-archive"]
+tar = ["tar"]
+
+[deflate-codec]
+ecosystem = "cargo"
+preferred = "xsh-codec"
+
+[deflate-codec.options]
+xsh-codec = ["xsh-codec"]
+flate2 = ["flate2"]
+miniz = ["miniz_oxide"]
+
+[zstd-codec]
+ecosystem = "cargo"
+preferred = "xsh-codec"
+
+[zstd-codec.options]
+xsh-codec = ["xsh-codec"]
+zstd = ["zstd", "zstd-safe"]
+
+[dns]
+ecosystem = "cargo"
+preferred = "hickory"
+
+[dns.options]
+hickory = ["laputa-hickory-proto", "laputa-hickory-resolver"]
+upstream = ["hickory-resolver", "hickory-proto"]
+other = ["domain", "trust-dns-proto", "trust-dns-resolver"]
+
+[error-helpers]
+ecosystem = "cargo"
+preferred = "native-errors"
+
+[error-helpers.options]
+native-errors = []
+thiserror = ["thiserror"]
+anyhow = ["anyhow"]
+
+[file-times]
+ecosystem = "cargo"
+preferred = "std"
+
+[file-times.options]
+std = []
+filetime = ["filetime"]
+
+[socket-helpers]
+ecosystem = "cargo"
+preferred = "rustix"
+
+[socket-helpers.options]
+rustix = []
+socket2 = ["socket2"]
+
+[executable-discovery]
+ecosystem = "cargo"
+preferred = "std"
+
+[executable-discovery.options]
+std = []
+which = ["which"]
+
+[temporary-files]
+ecosystem = "cargo"
+preferred = "xsh-fs"
+
+[temporary-files.options]
+xsh-fs = ["xsh-fs"]
+tempfile = ["tempfile"]

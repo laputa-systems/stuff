@@ -1117,13 +1117,18 @@ do not establish fleet compatibility. Keep Manganese's existing XML choices and 
 
 Scope decisions are binding until the owner changes them:
 
-- No Rust Git engine, including a Cargo/gitoxide migration. Existing Git tooling remains in scope
-  for its own maintenance; this principle does not authorize rewriting it. XSH programs that use
-  Git move to one typed library in XSH's core, backed by git-build (owner, 2026-12-23). Reading
-  objects natively in XSH is a later experiment, once those programs have moved.
-- No fleet SQLite replacement or Node/Python Turso adoption. Turso stays contained within
-  Manganese, whose accepted storage scope and existing roadmap remain authoritative.
-- Crabc is a separate campaign and is outside this work.
+- [xgit](https://github.com/laputa-systems/xgit/blob/main/docs/roadmap.md)
+  owns the Rust Git engine and its conformance suite. Keep git-build behind
+  XSH's typed Git interface through the production gate and owner decision.
+  No separate engine in callers or independent Cargo/gitoxide migration.
+- [xsqlite](https://github.com/laputa-systems/xsqlite/blob/main/docs/roadmap.md)
+  owns the native XSH engine experiment. Qualify it separately from the typed
+  SQLite API. Keep incumbents through consumer replay, recovery, durability,
+  compatibility and performance gates. Turso stays contained within Manganese.
+- Follow [fleet convergence](roadmap.md#campaign-fleet-convergence) for
+  Crabc, Rustix and Graviola. Keep the static musl release gate in place
+  during qualification. A new provider needs a qualified artifact, a real
+  consumer and evidence of the incumbent's removal before retirement counts.
 - Prefer Rust `regex-lite` for matching where its semantics suffice. Leave ripgrep's engine
   choices and release features alone; this campaign does not fork or replace PCRE2.
 
