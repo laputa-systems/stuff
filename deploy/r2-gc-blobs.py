@@ -36,8 +36,6 @@ GENERATION_PREFIX = "generations/"
 MANIFEST_PREFIX = "manifests/"
 CURRENT_KEY = "current"
 DELETE_BATCH = 256
-DELETE_RETRIES = 5
-RETRYABLE = {429, 500, 502, 503, 504}
 
 
 def load_gc():
@@ -330,5 +328,5 @@ def main(argv):
 if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))
-    except PublicationError as error:
+    except (ConnectionError, PublicationError) as error:
         fail(str(error))

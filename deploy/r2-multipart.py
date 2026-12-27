@@ -6,14 +6,15 @@ Env: R2_S3_ENDPOINT (e.g. https://<account>.r2.cloudflarestorage.com),
      R2_S3_ACCESS_KEY_ID, R2_S3_SECRET_ACCESS_KEY, optional R2_S3_REGION
      (default "auto"), optional R2_S3_SESSION_TOKEN for temporary credentials.
 
-Parts are 64 MiB. A request answered 429 or 5xx is retried, R2_PUT_ATTEMPTS
-times in all (default 6). Any other failure aborts the multipart upload so no
-partial state is left behind.
+Parts are 64 MiB. A request answered 429 or 5xx, or not answered at all, is
+retried, R2_PUT_ATTEMPTS times in all (default 6). Any other failure aborts
+the multipart upload so no partial state is left behind.
 """
 
 import datetime
 import hashlib
 import hmac
+import http.client
 import os
 import sys
 import time
@@ -27,6 +28,7 @@ from r2_common import PART_SIZE, S3_CREDENTIALS, fail, load_sibling, object_url,
 
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 MAX_RETRY_AFTER = 300
+REQUEST_TIMEOUT = 120
 
 
 def sign(key, msg):
@@ -123,7 +125,7 @@ def signature_headers(
     return result
 
 
-def request(method, url, body=b"", content_type="", extra_headers=None, *, timeout=None):
+def request(method, url, body=b"", content_type="", extra_headers=None, *, timeout=REQUEST_TIMEOUT):
     payload_hash = hashlib.sha256(body).hexdigest()
     headers = signature_headers(
         method, url, payload_hash, content_type, extra_headers=extra_headers
@@ -142,6 +144,10 @@ def request(method, url, body=b"", content_type="", extra_headers=None, *, timeo
         headers = dict(e.headers)
         e.close()
         return status, data, headers
+    except (OSError, http.client.HTTPException) as e:
+        reason = e.reason if isinstance(e, urllib.error.URLError) else e
+        host = urllib.parse.urlsplit(url).hostname
+        raise ConnectionError(f"no answer from {host}: {reason}") from e
 
 
 def retry_delay(attempt, headers):
@@ -149,12 +155,20 @@ def retry_delay(attempt, headers):
     return int(after) if after.isdecimal() else min(60, 2**attempt)
 
 
-def request_with_retries(lease, *args):
+def request_with_retries(lease, *args, **kwargs):
     attempts = int(os.environ.get("R2_PUT_ATTEMPTS", "6"))
     for attempt in range(1, attempts + 1):
         if lease is not None:
             lease.check()
-        status, body, headers = request(*args)
+        try:
+            status, body, headers = request(*args, **kwargs)
+        except ConnectionError as e:
+            if attempt == attempts:
+                raise
+            delay = retry_delay(attempt, {})
+            print(f"{e}; trying again in {delay}s", file=sys.stderr)
+            time.sleep(delay)
+            continue
         if status != 429 and status < 500:
             break
         delay = retry_delay(attempt, headers)
@@ -200,7 +214,10 @@ def upload(lease=None):
         fail("initiate multipart upload returned no UploadId")
 
     def abort():
-        request("DELETE", base + f"?uploadId={quote(upload_id)}")
+        try:
+            request("DELETE", base + f"?uploadId={quote(upload_id)}")
+        except ConnectionError as e:
+            print(f"could not abort the multipart upload of {key}: {e}", file=sys.stderr)
 
     etags = []
     try:
@@ -241,7 +258,8 @@ def upload(lease=None):
             complete,
             content_type,
         )
-        if status == 412:
+        # A completion whose answer got lost ends the upload, so the retry finds none.
+        if status in (404, 412):
             verifier = load_sibling("r2_put_verification", "r2-put.py")
             sha = hashlib.sha256()
             with open(path, "rb") as source:
@@ -251,7 +269,7 @@ def upload(lease=None):
                 verifier.verify_existing_object(base, sha.hexdigest(), size)
             except verifier.PutError as error:
                 abort()
-                fail(error.detail)
+                fail(error.detail if status == 412 else f"complete multipart upload failed: HTTP {status}")
             abort()
             print(f"verified existing immutable {key} ({size} bytes)")
             return
@@ -263,6 +281,9 @@ def upload(lease=None):
     except PublicationError:
         abort()
         raise
+    except ConnectionError as e:
+        abort()
+        fail(f"multipart upload of {key} failed: {e}")
     except OSError as e:
         abort()
         fail(f"could not read {path}: {e}")
@@ -275,7 +296,7 @@ def main():
     try:
         with upload_session(sys.argv[2]) as lease:
             return upload(lease)
-    except PublicationError as error:
+    except (ConnectionError, PublicationError) as error:
         fail(str(error))
 
 

@@ -109,7 +109,7 @@ def list_all(bucket):
 def current_generation(bucket):
     if s3_ready():
         endpoint = os.environ["R2_S3_ENDPOINT"].rstrip("/")
-        status, body, _ = s3_api().request("GET", object_url(endpoint, bucket, "current"))
+        status, body, _ = s3_api().request_with_retries(None, "GET", object_url(endpoint, bucket, "current"))
         if status != 200:
             fail(f"cannot read the current marker: HTTP {status}")
         generation = body.decode("utf-8", "replace").strip()
@@ -180,7 +180,7 @@ def download_s3(bucket, key, path, tmp, size, etag):
             method="GET",
         )
         try:
-            with urllib.request.urlopen(request) as response, open(tmp, "wb") as out:
+            with urllib.request.urlopen(request, timeout=120) as response, open(tmp, "wb") as out:
                 digest = hashlib.md5()
                 received = 0
                 for chunk in iter(lambda: response.read(1 << 20), b""):

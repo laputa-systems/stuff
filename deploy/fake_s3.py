@@ -488,7 +488,10 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
                 )
                 return
             upload_id = query["uploadId"][0]
-            parts = server.uploads.pop(upload_id, {})
+            if upload_id not in server.uploads:
+                self._reply(404, b"<Error><Code>NoSuchUpload</Code></Error>")
+                return
+            parts = server.uploads.pop(upload_id)
             order = sorted(parts)
             data = b"".join(parts[number] for number in order)
             combined = hashlib.md5(b"".join(hashlib.md5(parts[n]).digest() for n in order))
