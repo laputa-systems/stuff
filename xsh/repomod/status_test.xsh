@@ -322,10 +322,20 @@ pure json_rows(output: Run) -> Result[List[intent.Object], Error] {
 test a_slow_checkout_is_not_observed_and_spares_the_rest [fs, process, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
   dirty_checkout(w)
+  let stalled = ctx.temp_root / "stalled"
+  stalled.mkdir()
+  (stalled / "git").write("#!/bin/sh\nexec sleep 30\n")
+  (stalled / "git").chmod(0o755)
+  let search = e"PATH"?
   let known = views.inventory(w.data)?
   let targets = ["acme/app", "acme/lib"]
-  let report = env ({XDG_CACHE_HOME: f"{w.cache}", REPOMOD_ROOT: f"{w.workspace}", GITHUB_API_URL: forge}) {
-    facts.status_report(w.data, known, targets, {}, time.now() * 1000000, true, null, limit: 1ms)
+  let report = env ({
+    XDG_CACHE_HOME: f"{w.cache}",
+    REPOMOD_ROOT: f"{w.workspace}",
+    GITHUB_API_URL: forge,
+    PATH: f"{stalled}:{search}",
+  }) {
+    facts.status_report(w.data, known, targets, {}, time.now() * 1000000, true, null, limit: 100ms)
   }?
   assert names(report.rows)? == targets
   assert intent.field(row(report.rows, "acme/app")?, "local") is "missing"
