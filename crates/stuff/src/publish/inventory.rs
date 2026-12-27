@@ -386,27 +386,55 @@ fn plan_first_party<'a>(
 /// Versions of one package that are published together carry one publish time, so the time cannot
 /// say which of them is `latest`. It is the highest stable one, or the highest when none is stable.
 fn tag_latest(incoming: &mut [(&Path, ArtifactRecord)]) -> Result<(), PublishError> {
-    let mut latest: FxHashMap<String, String> = FxHashMap::default();
-    for (_, record) in incoming.iter() {
-        let higher = latest.get(&record.name).is_none_or(|best| {
+    let latest = highest_versions(incoming.iter().map(|(_, record)| record));
+    for (_, record) in incoming {
+        set_latest(record, &latest[&record.name])?;
+    }
+    Ok(())
+}
+
+/// Moves `latest` where it names a version of ours that isn't there any more. The next version to be
+/// published takes it over as usual, because it is newer.
+pub(crate) fn replace_lost_latest(records: &mut [ArtifactRecord]) -> Result<(), PublishError> {
+    let served: FxHashSet<_> = records.iter().map(|record| (record.name.clone(), record.version.clone())).collect();
+    let highest = highest_versions(records.iter());
+    for record in records.iter_mut().filter(|record| record.artifact.first_party) {
+        if !served.contains(&(record.name.clone(), latest(record).to_string())) {
+            set_latest(record, &highest[&record.name])?;
+        }
+    }
+    Ok(())
+}
+
+fn highest_versions<'a>(records: impl Iterator<Item = &'a ArtifactRecord>) -> FxHashMap<String, String> {
+    let mut highest: FxHashMap<String, String> = FxHashMap::default();
+    for record in records {
+        let higher = highest.get(&record.name).is_none_or(|best| {
             is_stable_semver(&record.version)
                 .cmp(&is_stable_semver(best))
                 .then_with(|| compare_npm_version(&record.version, best))
                 .is_gt()
         });
         if higher {
-            latest.insert(record.name.clone(), record.version.clone());
+            highest.insert(record.name.clone(), record.version.clone());
         }
     }
-    for (_, record) in incoming {
-        let tags = record
-            .packument
-            .as_map_mut()
-            .and_then(|packument| packument.get_mut("dist-tags"))
-            .and_then(|tags| tags.as_map_mut())
-            .ok_or_else(|| PublishError::Integrity(format!("{} has no dist-tags", record.name)))?;
-        tags.insert("latest".to_string(), Value::from(latest[&record.name].clone()));
-    }
+    highest
+}
+
+fn latest(record: &ArtifactRecord) -> &str {
+    let tags = record.packument.as_map().and_then(|packument| packument.get("dist-tags")).and_then(|tags| tags.as_map());
+    tags.and_then(|tags| tags.get("latest")).and_then(|version| version.as_str()).unwrap_or_default()
+}
+
+fn set_latest(record: &mut ArtifactRecord, version: &str) -> Result<(), PublishError> {
+    let tags = record
+        .packument
+        .as_map_mut()
+        .and_then(|packument| packument.get_mut("dist-tags"))
+        .and_then(|tags| tags.as_map_mut())
+        .ok_or_else(|| PublishError::Integrity(format!("{} has no dist-tags", record.name)))?;
+    tags.insert("latest".to_string(), Value::from(version.to_string()));
     Ok(())
 }
 

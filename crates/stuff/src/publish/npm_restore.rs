@@ -15,7 +15,7 @@ use stuff_store::{HashAlg, write_file_durable};
 
 use crate::publish::config::Config;
 use crate::publish::coordinator::Coordinator;
-use crate::publish::inventory::library_error;
+use crate::publish::inventory::{library_error, replace_lost_latest};
 use crate::publish::npm::{SITE_DIRECTORY, library_config};
 use crate::publish::objects::Objects;
 use crate::publish::paths::Paths;
@@ -99,6 +99,9 @@ pub(crate) fn run(request: &Restore, environment: &Environment) -> Result<Restor
             "no tarball of generation {promoted} is left on this machine or in the store ({} versions), so there is nothing to publish",
             missing.len()
         )));
+    }
+    if !missing.is_empty() {
+        replace_lost_latest(&mut generation.artifacts)?;
     }
     let rebuilt = publish_generation(&site_dir, &generation, &base_url).map_err(library_error)?.generation_id;
     if let Some(confirmed) = &request.confirm {
