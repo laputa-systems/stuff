@@ -938,23 +938,9 @@ fn open_mirror(site_directory: &Path) -> Result<Mirror> {
         other => other.into(),
     })?;
     site.recover_staging()?;
-    remove_tarball_temps(&tarballs)?;
     site.check_no_symlinks_in_path()
         .map_err(|e| Error::Corrupt(e.to_string()))?;
     Ok(Mirror { site, root, generations, tarballs, _lock: lock })
-}
-
-fn remove_tarball_temps(tarballs: &Path) -> Result<()> {
-    for entry in std::fs::read_dir(tarballs)
-        .map_err(|_| Error::Operation(format!("could not read {}", tarballs.display())))?
-    {
-        let entry = entry
-            .map_err(|_| Error::Operation(format!("could not read {}", tarballs.display())))?;
-        if entry.file_name().to_string_lossy().starts_with(".tmp.") {
-            let _ = std::fs::remove_file(entry.path());
-        }
-    }
-    Ok(())
 }
 
 fn activate(

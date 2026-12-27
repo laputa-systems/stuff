@@ -100,6 +100,29 @@ fn mutation_count(fake: &FakeS3) -> usize {
 }
 
 #[test]
+fn a_publish_removes_what_a_stopped_one_left_between_the_layers() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let environment = environment(&fake, &work.path().join("home"));
+    let site = OciPaths::from_environment(&environment).site_dir;
+    stuff::publish::run(request(false), &environment).expect("publish oci");
+
+    let leftovers = [
+        site.join("blobs/sha256/.tmp.install.1.2.3"),
+        site.join("oci/manifests/sha256/.tmp.1.2.abc"),
+    ];
+    for leftover in &leftovers {
+        std::fs::write(leftover, "half a layer").expect("leftover");
+    }
+    let outcome = stuff::publish::run(request(false), &environment).expect("publish after a stopped one");
+    assert_eq!(outcome.status, Status::Unchanged);
+    for leftover in &leftovers {
+        assert!(!leftover.exists(), "{}", leftover.display());
+    }
+    assert!(!fake.state().iter().any(|object| object.key.contains(".tmp.")));
+}
+
+#[test]
 fn the_fixture_publishes_like_myoci_and_the_second_run_is_unchanged() {
     let fake = FakeS3::start_verified();
     let work = tempfile::tempdir().expect("temp dir");
