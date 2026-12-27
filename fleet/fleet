@@ -155,7 +155,8 @@ download() {
     printf 'downloading XSH release-%s to %s\n' "$revision" "$runtime" >&2
     # Run curl in the background so a signal reaches the trap while it downloads.
     curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-        --retry 3 --retry-all-errors --connect-timeout 30 --max-time 600 --max-filesize "$asset_size" \
+        --retry 3 --retry-all-errors --retry-max-time 300 --connect-timeout 30 --max-time 600 \
+        --max-filesize "$asset_size" \
         --output "$stage" "$asset_url" &
     fetching=$!
     if ! wait "$fetching"; then
