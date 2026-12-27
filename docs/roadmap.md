@@ -58,22 +58,22 @@ record says, so these gaps show as "not recorded" until a record exists:
 
 ### Distribution independence
 
-Start [distribution independence](#campaign-distribution-independence) now.
-Keep Alpine supported in usr. Move the tools and libraries needed by ordinary
-development out of host provisioning, independently of desktop readiness.
-Keep the pinned v12 builder until a replacement passes the same release gates.
+The [first SDK trial](#campaign-distribution-independence) passed on native
+Linux x86-64 and arm64. Keep Alpine supported in usr. Move the trial into
+Buildlib and repeat from a clean seed before replacing the pinned v12 builder.
 
 ### Owned-tools v12
 
 [STUF-280](../TODO.md#stuf-280--p2--move-consumers-to-owned-tools-v12-and-the-musl-image-built-on-it)
-remains open. At the December 27 checkpoint, 30 consumer PRs had merged,
+remains open. At the December 27 checkpoint, 31 consumer PRs had merged,
 including [Smolith #106](https://github.com/laputa-systems/smolith/pull/106)
 and [Vault #91](https://github.com/laputa-systems/vault/pull/91). Keep the
 approved musl image through Crabc qualification. A tool image pin proves
 neither the C runtime nor the crypto provider linked into a shipped binary.
 
-1. Finish LLVM and diff-pretty through their existing PRs. The
-   required macOS test on diff-pretty #94 timed out acquiring a runner.
+1. [LLVM #32](https://github.com/laputa-systems/llvm-prebuilt-musl/pull/32)
+   passed all three builds and the three rules on the merge tree.
+   The required macOS test on diff-pretty #94 timed out acquiring a runner.
    Keep hickory-dns #18 and #19 parked in that order.
 2. [Crabc #150](https://github.com/joshuarli/crabc/pull/150) passed all
    three rules on the merge tree. After the approved pin changes,
@@ -2665,13 +2665,22 @@ including the loader, libraries and data. Keep target headers and libraries
 out of that closure. Record the tool, sysroot and data digests, source and
 license evidence and output identity together. Licensing stays audit-only.
 
-**Current blocker.** The mirrored x86-64 musl 1.2.6-16 startup object failed
-[the constructor test](../docker/musl/musl/test-static-pie-relro.c) even with
-GNU_RELRO present. Rebuilding just `rcrt1.o` from pinned 1.2.6 with
-[Stuff's existing patch](../docker/musl/musl/0001-static-pie-relro.patch)
-passed in both Alpine and Debian containers. Laputa owns the recipe fix
-and current-source rebuild under LAP-94. Retain the unprotected control.
-Require the actual exported SDK to pass before changing the builder.
+**First SDK trial.** [Laputa #276](https://github.com/laputa-systems/laputa/pull/276)
+applies [the fleet startup fix](../docker/musl/musl/0001-static-pie-relro.patch)
+and tests permissions at constructor entry. The unpatched x86-64 package
+failed despite GNU_RELRO in the ELF header. With musl 1.2.6-21 and Linux
+headers 7.2.15-1, two exports matched per architecture. On native Linux
+x86-64 and arm64, Alpine and Debian containers produced byte-identical
+executables per target with networking disabled. The protected and unprotected
+probes passed, as did the UAPI and compiler runtime check.
+
+The same inputs built [usr's su-exec](https://github.com/joshuarli/usr/blob/fff930226e6feea5031b5aafb491ded2b39ac08f/src/su-exec.c).
+All four runs dropped the user, group and supplementary groups to 65534.
+This was an isolated trial. The normal build still uses its existing compiler.
+The arm64 PM run used a cached seed for its runtime-only XSH package.
+Repeat from a fresh pinned seed under LAP-94. Buildlib should resolve the
+SDK and compiler execution inputs separately, then run the same test before
+retiring any host dependencies. Keep explicit Alpine setup in usr.
 
 ### Era 2 · Replace consumer inputs
 
