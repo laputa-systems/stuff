@@ -485,6 +485,26 @@ fn a_lockfile_package_absent_from_live_and_state_is_downloaded_and_published() {
 }
 
 #[test]
+fn a_package_that_brings_its_dependencies_along_is_mirrored() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    live_with_retained(work.path(), &fake);
+    let tarball_bytes = tarball(NETWORK_NAME, NETWORK_VERSION);
+    let lockfile = network_lockfile(work.path(), &integrity(&tarball_bytes));
+    let text = fs::read_to_string(&lockfile).unwrap();
+    let inner = format!("}},\"node_modules/{NETWORK_NAME}/node_modules/inner\":{{\"version\":\"1.0.0\",\"inBundle\":true,\"license\":\"MIT\"}}}}}}");
+    fs::write(&lockfile, format!("{}{inner}", text.strip_suffix("}}}").unwrap())).unwrap();
+    let outcome = stuff::publish::npm::publish_with_exchange(
+        &NpmPublish { lockfile: lockfile.to_string_lossy().into_owned(), project: "demo".to_string() },
+        Options::default(),
+        &environment(work.path(), &fake, &std::env::var("PATH").unwrap()),
+        &RecordingExchange::new(tarball_bytes),
+    )
+    .unwrap();
+    assert_eq!(outcome.packages, [format!("{NETWORK_NAME}@{NETWORK_VERSION}")]);
+}
+
+#[test]
 fn a_lockfile_that_cannot_be_published_does_not_block_later_publishes() {
     let git = "{\"name\":\"demo\",\"version\":\"1.0.0\",\"lockfileVersion\":3,\"requires\":true,\"packages\":{\"\":{\"name\":\"demo\",\"version\":\"1.0.0\",\"dependencies\":{\"forked\":\"github:example/forked\"}},\"node_modules/forked\":{\"version\":\"1.0.0\",\"resolved\":\"git+ssh://git@github.com/example/forked.git#0123456789abcdef0123456789abcdef01234567\"}}}";
     let missing = integrity(&tarball(NETWORK_NAME, NETWORK_VERSION));
