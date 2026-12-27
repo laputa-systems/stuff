@@ -221,17 +221,18 @@
  "convergence.html": {
   "headings": [
    "h1: Convergence",
+   "h2: Distribution independence",
    "h2: Provider choices",
    "h2: Change over time",
    "h2: Consumer qualification",
    "h2: Linked providers"
   ],
   "items": {
-   "count": 58,
+   "count": 76,
    "first": [
-    "http h12tiny h12tiny Preferred 2 consumers \u00b7 7 paths ctrs \u00b7 pkg:cargo/h12tiny-client-sync@0.9.0 registry \u00b7 runtime \u00b7 crates/ctrs-image/Cargo.toml \u00b7 dependencies.h12tiny-client-sync, Cargo.lock \u00b7 package[name=ctrs-image,version=0.0.0].dependencies[0] ctrs \u00b7 pkg:cargo/h12tiny-core@0.9.0 registry \u00b7 runtime \u00b7 crates/ctrs/Cargo.toml \u00b7 target.'cfg(unix)'.dependencies.h12tiny-core, Cargo.lock \u00b7 package[name=ctrs,version=0.0.0].dependencies[6] ctrs \u00b7 pkg:cargo/h12tiny-server@0.9.0 registry \u00b7 runtime \u00b7 crates/ctrs/Cargo.toml \u00b7 target.'cfg(unix)'.dependencies.h12tiny-server, Cargo.lock \u00b7 package[name=ctrs,version=0.0.0].dependencies[7] ctrs \u00b7 pkg:cargo/laputa-hyper-futures-lite@1.12.0-beta.1 registry \u00b7 runtime \u00b7 crates/ctrs/Cargo.toml \u00b7 target.'cfg(unix)'.dependencies.hyper, Cargo.lock \u00b7 package[name=ctrs,version=0.0.0].dependencies[8] xsh \u00b7 pkg:cargo/h12tiny-client@0.6.0?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F fleet registry \u00b7 runtime \u00b7 crates/xsh-net/Cargo.toml \u00b7 dependencies.h12tiny-client, Cargo.lock \u00b7 package[name=xsh-net,version=0.0.1].dependencies[6] xsh \u00b7 pkg:cargo/laputa-h2-futures-lite@0.4.20-beta.0 registry \u00b7 dev \u00b7 Cargo.toml \u00b7 dev-dependencies.laputa-h2-futures-lite, Cargo.lock \u00b7 package[name=xsh,version=0.0.1].dependencies[20] xsh \u00b7 pkg:cargo/laputa-hyper-futures-lite@1.12.0-beta.0 registry \u00b7 runtime \u00b7 crates/xsh-net/Cargo.toml \u00b7 dependencies.hyper, Cargo.lock \u00b7 package[name=xsh-net,version=0.0.1].dependencies[9]",
-    "http-version http1-only http2 Exception xsh \u00b7 The net builtin's client negotiates HTTP/2 with servers that offer it, which is the only HTTP/2 use h12tiny keeps. 1 consumer \u00b7 1 path xsh \u00b7 pkg:cargo/laputa-h2-futures-lite@0.4.20-beta.0 registry \u00b7 dev \u00b7 Cargo.toml \u00b7 dev-dependencies.laputa-h2-futures-lite, Cargo.lock \u00b7 package[name=xsh,version=0.0.1].dependencies[20]",
-    "cli-arguments lexopt lexopt Preferred 3 consumers \u00b7 4 paths img \u00b7 pkg:cargo/lexopt@0.3.2 registry \u00b7 runtime \u00b7 Cargo.toml \u00b7 dependencies.lexopt, Cargo.lock \u00b7 package[name=img,version=0.14.0].dependencies[12] kache \u00b7 pkg:cargo/lexopt@0.3.2 registry \u00b7 runtime \u00b7 Cargo.toml \u00b7 dependencies.lexopt, Cargo.lock \u00b7 package[name=kache,version=2.0.0-rc.2].dependencies[22] kache \u00b7 pkg:cargo/lexopt@0.3.2 registry \u00b7 runtime \u00b7 crates/kache-e2e/Cargo.toml \u00b7 dependencies.lexopt, Cargo.lock \u00b7 package[name=kache-e2e,version=2.0.0-rc.2].dependencies[8] xsh \u00b7 pkg:cargo/lexopt@0.3.2 registry \u00b7 runtime \u00b7 third_party/rustybench/Cargo.toml \u00b7 dependencies.lexopt, Cargo.lock \u00b7 package[name=rustybench,version=0.1.0].dependencies[2]"
+    "ctrs partial \u00b7 180759f824 6 >/dev/null binutils ca-certificates gcc git musl-dev 0 4 alpine alpine messense/rust-musl-cross rust 0 0",
+    "extensions partial \u00b7 ac4f9d4889 0 0 0 0 0",
+    "gh partial \u00b7 c9ce1a8ecd 0 0 0 0 0"
    ]
   },
   "nav": [
@@ -260,6 +261,22 @@
    "Changes"
   ],
   "tables": [
+   {
+    "first": [
+    "ctrs partial \u00b7 180759f824 | 6 >/dev/null binutils ca-certificates gcc git musl-dev | 0 | 4 alpine alpine messense/rust-musl-cross rust | 0 | 0",
+    "extensions partial \u00b7 ac4f9d4889 | 0 | 0 | 0 | 0 | 0",
+    "gh partial \u00b7 c9ce1a8ecd | 0 | 0 | 0 | 0 | 0"
+    ],
+    "headers": [
+     "Repository and inventory",
+     "APK",
+     "Other packages",
+     "Images",
+     "Library lookups",
+     "Commands"
+    ],
+    "rows": 18
+   },
    {
     "first": [
      "http | h12tiny | h12tiny | Preferred | 2 consumers \u00b7 7 paths ctrs \u00b7 pkg:cargo/h12tiny-client-sync@0.9.0 registry \u00b7 runtime \u00b7 crates/ctrs-image/Cargo.toml \u00b7 dependencies.h12tiny-client-sync, Cargo.lock \u00b7 package[name=ctrs-image,version=0.0.0].dependencies[0] ctrs \u00b7 pkg:cargo/h12tiny-core@0.9.0 registry \u00b7 runtime \u00b7 crates/ctrs/Cargo.toml \u00b7 target.'cfg(unix)'.dependencies.h12tiny-core, Cargo.lock \u00b7 package[name=ctrs,version=0.0.0].dependencies[6] ctrs \u00b7 pkg:cargo/h12tiny-server@0.9.0 registry \u00b7 runtime \u00b7 crates/ctrs/Cargo.toml \u00b7 target.'cfg(unix)'.dependencies.h12tiny-server, Cargo.lock \u00b7 package[name=ctrs,version=0.0.0].dependencies[7] ctrs \u00b7 pkg:cargo/laputa-hyper-futures-lite@1.12.0-beta.1 registry \u00b7 runtime \u00b7 crates/ctrs/Cargo.toml \u00b7 target.'cfg(unix)'.dependencies.hyper, Cargo.lock \u00b7 package[name=ctrs,version=0.0.0].dependencies[8] xsh \u00b7 pkg:cargo/h12tiny-client@0.6.0?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F fleet registry \u00b7 runtime \u00b7 crates/xsh-net/Cargo.toml \u00b7 dependencies.h12tiny-client, Cargo.lock \u00b7 package[name=xsh-net,version=0.0.1].dependencies[6] xsh \u00b7 pkg:cargo/laputa-h2-futures-lite@0.4.20-beta.0 registry \u00b7 dev \u00b7 Cargo.toml \u00b7 dev-dependencies.laputa-h2-futures-lite, Cargo.lock \u00b7 package[name=xsh,version=0.0.1].dependencies[20] xsh \u00b7 pkg:cargo/laputa-hyper-futures-lite@1.12.0-beta.0 registry \u00b7 runtime \u00b7 crates/xsh-net/Cargo.toml \u00b7 dependencies.hyper, Cargo.lock \u00b7 package[name=xsh-net,version=0.0.1].dependencies[9]",

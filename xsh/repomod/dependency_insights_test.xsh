@@ -59,6 +59,24 @@ pure build(repositories: Map[Str, model.RepositoryData]) -> Result[graph.Graph, 
   graph.build_graph(inventory, {}, set.empty())
 }
 
+test distribution_separates_packages_from_library_lookups {
+  let apk = instance("apk", "zlib", "1")
+  let next = instance("apk", "zlib", "2")
+  let entries = [
+    component(apk, "apk", "zlib"),
+    component(instance("system", "apt/git", "1"), "system", "apt/git"),
+    component(instance("system", "ZLIB", "1"), "system", "ZLIB"),
+    component(instance("docker", "fleet/alpine", "1"), "docker", "fleet/alpine"),
+    component(instance("command", "apk", "1"), "command", "apk"),
+    component(instance("cargo", "alpine", "1"), "cargo", "alpine"),
+  ]
+  let snapshot = repo("acme/one", [apk, next], entries, [edge(".:repo", apk), edge(".:repo", next)])
+  let groups = convergence.distribution(snapshot)
+  assert groups.apk == [entries[0]] and groups.packages == [entries[1]]
+  assert groups.libraries == [entries[2]] and groups.images == [entries[3]]
+  assert groups.commands == 1
+}
+
 test provider_ratchet_tracks_scope_and_ignores_mirrors_as_ownership [fs, error] {
   let policy = roles.load_roles(p"fleet/dependency-roles.toml")?
   let owned = instance("cargo", "laputa-rustix", "1")

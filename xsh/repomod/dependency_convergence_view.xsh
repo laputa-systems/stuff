@@ -219,8 +219,42 @@ pure trend(policy: List[roles.Role], data: graph.Graph, previous: Map[Str, model
   Ok(ui.panel("Change over time", progress.comparisons(rows)? + changes, panel_id: "history", meta: "Baseline from Changes · complete pairs only for provider counts", flush: true))
 }
 
+pure declarations(items: List[model.Component], fleet: fleet_data.Fleet) -> Str {
+  return "0" when items.is_empty()
+  let names: List[Str] = collect {
+    for item in items {
+      yield if text.names_hidden(item.purl, fleet.rule) or text.names_hidden(item.name, fleet.rule) {
+        "Hidden"
+      } else { links.package_link(item.purl, "", item.name) }
+    }
+  }
+  f"<details><summary>{items.len()}</summary>{names.join("<br>")}</details>"
+}
+
+pure distribution(data: graph.Graph, fleet: fleet_data.Fleet, entries: Map[Str, model.IndexEntry]) -> Result[Str, Error] {
+  let rows: List[markup.Row] = collect {
+    for name in data.repositories.keys() |> sort |> collect() {
+      let groups = audit.distribution(data.repositories[name])
+      let status = if let Ok(index) = entries.get(name) {
+        let revision = if let id = index.commit { " · " + safe(id[..10], fleet) } else { "" }
+        safe(index.state, fleet) + revision
+      } else { "Unknown" }
+      yield row([
+        markup.repository(fleet, name) + "<br>" + ui.note(status),
+        declarations(groups.apk, fleet),
+        declarations(groups.packages, fleet),
+        declarations(groups.images, fleet),
+        declarations(groups.libraries, fleet),
+        f"{groups.commands}",
+      ], fleet, [name])
+    }
+  }
+  let labels = ["Repository and inventory", "APK", "Other packages", "Images", "Library lookups", "Commands"]
+  panel("distribution", "Distribution independence", labels, rows, "Declarations including forks and tests · zero means none recorded · runtime unverified")
+}
+
 ## Show only the selected graph and its matched baseline.
-export proc page(root: Path, data: graph.Graph, fleet: fleet_data.Fleet, policy: List[roles.Role], previous: Map[Str, model.RepositoryData]) [fs, error] -> Result[Str, Error] {
+export proc page(root: Path, data: graph.Graph, fleet: fleet_data.Fleet, policy: List[roles.Role], previous: Map[Str, model.RepositoryData], entries: Map[Str, model.IndexEntry]) [fs, error] -> Result[Str, Error] {
   let file = root / "fleet/policy/convergence.toml"
   let targets_file = root / "fleet/policy/platforms.toml"
   dependency_store.refuse_symlinks(file)
@@ -242,5 +276,5 @@ export proc page(root: Path, data: graph.Graph, fleet: fleet_data.Fleet, policy:
   let tools = if replacements.is_empty() or ! [name for name in fleet.portfolio.repositories.keys() if name not in data.repositories].is_empty() { "" } else {
     ui.panel("Adoption and retirement", ui.scope(migration.replacements(fleet, replacements)?), meta: "Release, consumers, incumbents and exceptions", flush: true)
   }
-  Ok(header + ui.status_strip(tiles) + caveat + providers(policy, current, pending, fleet)? + trend(policy, data, previous, names, fleet)? + targets(config, data, fleet)? + artifacts(config, data, fleet)? + tools)
+  Ok(header + ui.status_strip(tiles) + caveat + distribution(data, fleet, entries)? + providers(policy, current, pending, fleet)? + trend(policy, data, previous, names, fleet)? + targets(config, data, fleet)? + artifacts(config, data, fleet)? + tools)
 }

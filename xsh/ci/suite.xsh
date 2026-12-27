@@ -4,7 +4,7 @@ use fleet.intent
 const tiers = ["edit", "change", "scenario", "full"]
 
 ## The frozen golden content and its independently verified native page bytes.
-export const golden_sha256 = "2833a2e78af4ebdf6dff728813066ae86d2900d20e92c06f79f6725f9acf85bc"
+export const golden_sha256 = "947a8f8383b51476c88cc841f13bddd6dc682c2849b4dbdcfbf1c038ded684e5"
 
 ## SHA-256 of each page from a native preview verified against golden.json.
 export const page_sha256: Map[Str, Str] = {
@@ -13,7 +13,7 @@ export const page_sha256: Map[Str, Str] = {
   "changes.html": "c43ba9bd02dba7df292e3842c74d5a02627d1b03ce3844c010e32e93f85c228c",
   "choices.html": "09e96f9e147cbd7d9119b55cca1e46e8606cd148f7c875eb75d4e535088ff99a",
   "ci.html": "15db7c3e242f0756848aee46ae039f2dc9823a7e31d9c62dd162dda6a66e5fb2",
-  "convergence.html": "39ab129e092def0c878fc4dfe8702c9417a3d42653faacbf34700a70c2515d1c",
+  "convergence.html": "1de36f414a35fffe1689010370d5f9253e113d58c697179a09603041cd082575",
   "coverage.html": "cbc66d6e8b4f8e1afd30e3cddf642f8651cf95478f6077a4bab8c4c494adaf0a",
   "eras.html": "96873aa69e13ef2289fd279a8f58906bca94516b5611fbf6722ab4ac08bf3e6c",
   "explore.html": "e87e4ec2701195ec8d20133a4145e664c364c162fe8fd982a3333d4f27575282",

@@ -48,6 +48,10 @@ test preview_is_reproducible_private_and_self_contained [fs, process, env, time,
   assert "Candidate · Apache-2.0" in audit and "Unresolved" in audit
 
   let convergence = site.files.get("convergence.html")?
+  let distribution = convergence.split("id=\"distribution\"")[1].split("</section>")[0]
+  assert "Distribution independence" in distribution and "partial · 180759f824" in distribution
+  assert "pkg%3Aapk%2Fmusl-dev" in distribution and "pkg%3Adocker%2Falpine" in distribution
+  assert "Library lookups" in distribution and "runtime unverified" in distribution
   assert "upstream-rustix" in convergence and "Complement only with rustix. Review " in convergence
   assert "Cargo.toml" in convergence and "pkg:cargo/rustix" in convergence
   assert "baseline" in convergence.lower() and "Nonpreferred provider uses" in convergence

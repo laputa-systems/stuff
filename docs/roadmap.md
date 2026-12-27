@@ -56,25 +56,33 @@ record says, so these gaps show as "not recorded" until a record exists:
 - **The Sequence table doesn't record completion.** Its chains are shown as order, never as blockers.
 - **Dependency weight has no history.** It needs registry metadata of the day, which isn't tracked.
 
+### Distribution independence
+
+Start [distribution independence](#campaign-distribution-independence) now.
+Keep Alpine supported in usr. Move the tools and libraries needed by ordinary
+development out of host provisioning, independently of desktop readiness.
+Keep the pinned v12 builder until a replacement passes the same release gates.
+
 ### Owned-tools v12
 
 [STUF-280](../TODO.md#stuf-280--p2--move-consumers-to-owned-tools-v12-and-the-musl-image-built-on-it)
-remains open. At the December 27 checkpoint, 23 consumer PRs had merged,
+remains open. At the December 27 checkpoint, 30 consumer PRs had merged,
 including [Smolith #106](https://github.com/laputa-systems/smolith/pull/106)
 and [Vault #91](https://github.com/laputa-systems/vault/pull/91). Keep the
 approved musl image through Crabc qualification. A tool image pin proves
 neither the C runtime nor the crypto provider linked into a shipped binary.
 
-1. Finish LLVM, FFmpeg and diff-pretty through their existing PRs. The
+1. Finish LLVM and diff-pretty through their existing PRs. The
    required macOS test on diff-pretty #94 timed out acquiring a runner.
    Keep hickory-dns #18 and #19 parked in that order.
-2. Follow [Crabc #150](https://github.com/joshuarli/crabc/pull/150),
-   [CTRS #195](https://github.com/joshuarli/ctrs/pull/195) and
-   [Kache #363](https://github.com/joshuarli/kache/pull/363) through CI
-   and recheck the published defaults after each merge.
-   Crabc's candidate passed all three rules. CTRS and Kache still have
-   manual findings including benchmark bases and unlisted Alpine packages.
-   Keep Zig tool pins separate from the builder image change.
+2. [Crabc #150](https://github.com/joshuarli/crabc/pull/150) passed all
+   three rules on the merge tree. After the approved pin changes,
+   [CTRS #195](https://github.com/joshuarli/ctrs/pull/195),
+   [Kache #363](https://github.com/joshuarli/kache/pull/363) and
+   [FFmpeg #132](https://github.com/laputa-systems/ffmpeg-build/pull/132)
+   still have 13, two and 17 manual findings respectively. Check actual
+   usage before replacing packages. Keep Zig tool pins separate from
+   the SSH peer builder change in [#210](https://github.com/joshuarli/big-pile-of-zig/pull/210).
 3. Rebuild and publish XSH's two-platform test image before updating both
    lines in `dev/images.lock`. Keep the newer Gluon in usr pending producer
    review. Respect existing holds, the xgit campaign's ownership, Ghostty's
@@ -2626,6 +2634,74 @@ Carry out OS1–OS7 in order; each names its commands, done condition, and what 
   - ffmpeg-build → play;
   - graviola → python-build;
   - mold → its consumers.
+
+## Campaign: Distribution independence
+
+The fleet targets Linux and its UAPI with a controlled musl userspace. Alpine
+remains a supported host. A glibc host must be able to run the same declared
+build environment. Avoid a provisioning adapter per distribution. Keep macOS
+arm64 supported, the normal CPU and hardening floor unchanged and X200 an
+explicit legacy profile. [Provider convergence](#campaign-fleet-convergence)
+governs a future Crabc substitution on independently qualified targets.
+
+### Era 1 · Prepare and run
+
+Work in parallel. Stuff coordinates the artifact format, interface changes
+and consumer pins. Use XSH for orchestration and the existing producers,
+registries and package recipes. Keep a small pinned bootstrap available
+without a running Laputa installation or a previously built Buildlib environment.
+
+| Owner | First deliverable | Proof required for promotion |
+| --- | --- | --- |
+| Buildlib | Resolve locked tools, verify cached bytes and run declared static programs with a private PATH. Separate host, execution and compilation targets. | Reject missing, altered and wrong-target inputs. Execute offline twice. Add rootless isolation for loader-dependent tools. |
+| Laputa PM | Export a static musl SDK from the existing musl and Linux headers packages. | Verify the index and package digests. Reproduce the export. Compile and run with its UAPI headers, CRT, libc and compiler builtins on both native architectures. |
+| usr | Keep ordinary sync unprivileged on Alpine and glibc systems. Keep explicit Alpine host setup, APK and OpenRC support. | Install and repeat in a disposable home with no package manager, service changes or writes to /etc. Test explicit provisioning separately. |
+| Stuff | Mirror verified inputs and [inventory distribution dependencies](dependency-dashboard.md#distribution-independence). | Identify the repository revision, consumer path and actual selected artifacts. Separate bootstrap and compatibility uses from production. |
+
+The first handoff is an externally pinned, target-specific tar.gz containing
+`usr/include` and `usr/lib`. Laputa supplies the package identities, index and
+payload digests. Buildlib needs a separate execution closure for dynamic tools,
+including the loader, libraries and data. Keep target headers and libraries
+out of that closure. Record the tool, sysroot and data digests, source and
+license evidence and output identity together. Licensing stays audit-only.
+
+**Current blocker.** The mirrored x86-64 musl 1.2.6-16 startup object failed
+[the constructor test](../docker/musl/musl/test-static-pie-relro.c) even with
+GNU_RELRO present. Rebuilding just `rcrt1.o` from pinned 1.2.6 with
+[Stuff's existing patch](../docker/musl/musl/0001-static-pie-relro.patch)
+passed in both Alpine and Debian containers. Laputa owns the recipe fix
+and current-source rebuild under LAP-94. Retain the unprotected control.
+Require the actual exported SDK to pass before changing the builder.
+
+### Era 2 · Replace consumer inputs
+
+Qualify a small real program first. Resolve four profiles from the same
+inputs. Buildlib assembles `musl-sdk`, `runtime-minimal` and `dev-musl`
+from verified outputs into empty roots. Include only needed certificates,
+time data and dynamic libraries. Export reproducible trees and OCI images
+without APK, OpenRC, distribution databases or host configuration. Laputa
+composes `laputa-headless` and owns activation, rollback, boot and services.
+
+Move Boxes' default root and a minimal service first, then XSH's test image
+and native build producers. Replace the [v12 toolchain](#owned-tools-v12)
+and Laputa host-tools seed after their consumers pass. Remove each old
+installation, lock entry and bootstrap dependency after verifying its absence
+in the running workflow. An APK version allowed by policy alone proves no use.
+
+For every migration compare cold preparation and offline repeat builds on
+Alpine and glibc hosts, native amd64 and arm64. Record time, cache bytes,
+output equality, executable traces, compiler search and link inputs and ELF
+interpreter, dependencies and hardening. Fail undeclared fallbacks. Limit
+exceptions to the exact repository, path, input and purpose with an owner,
+evidence and removal gate. Keep reference tools isolated. Never count an
+unmeasured workload as independent.
+
+### Era 3 · Change the host
+
+Advance through microVMs, disposable workers and persistent headless nodes
+before physical servers and desktops. Reuse the qualified application
+artifacts across the transition. Keep rollback and per-machine acceptance
+with Laputa. No fleet deployment follows from SDK qualification.
 
 ## Campaign: Fleet convergence
 
