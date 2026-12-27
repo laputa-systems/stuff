@@ -679,10 +679,10 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-bu
 repositories = ["laputa-systems/node-build"]
 scope = "Node-specific OpenSSL replacement"
 objective = "Replace Node crypto and TLS internals with owned Rust implementations"
-disposition = "active"
+disposition = "paused"
 eras = [1, 2]
 plan = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#openssl-free-campaign"
-next = "Reconcile preserved staging at 9c205eb7 and exact baseline failures; resume existing reviewed OpenSSL-free slices with Graviola/Rustls and real Node consumers; preserve native addon contract"
+pause = { scope = "OpenSSL-free Node: OpenSSL ABI emulation, Node-specific X.509 compatibility, crypto adapters and crypto API parity", reason = "The fleet aims to displace Node through XSH and xts; Node's bundled OpenSSL is a scoped transitional exemption under STUF-148. Branch product/x25519-engine-integration is preserved at 9c205eb7", source = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", resume = "new explicit owner instruction" }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status", revision = "73f85c7d2429b4d1bafa79f00fa551a8acf67bc9" }] }
 
 [campaigns.stuff-completion]
@@ -705,7 +705,7 @@ objective = "Remove OpenSSL and other unapproved crypto libraries from shipped p
 disposition = "active"
 eras = [1, 2]
 plan = "https://github.com/laputa-systems/stuff/blob/main/TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci"
-next = "Reconcile STUF-180–183 and producer crypto closure (including active Node campaign); audit exact remaining dependencies and prioritize shared Graviola/Rustls fixes"
+next = "Reconcile STUF-180–183 and producer crypto closure (Node's bundled OpenSSL is exempt and doesn't block it); audit exact remaining dependencies and prioritize shared Graviola/Rustls fixes"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/TODO.md", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
 
 [policy."joshuarli/box2".management_exclusion]
