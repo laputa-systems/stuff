@@ -60,7 +60,10 @@ impl RegistryHttp {
                 drain(raw.body, limit, url, &mut body).map_err(without_answer)?;
                 let response = HttpResponse { status: raw.status, headers: raw.headers, body };
                 if is_transient_status(response.status) {
-                    return Err(Failure::Transient((status_error(url, response.status), Some(response))));
+                    let error = status_error(url, response.status);
+                    let retry_after = response.header("retry-after").map(str::to_string);
+                    let status = response.status;
+                    return Err(Failure::of_status((error, Some(response)), status, retry_after.as_deref()));
                 }
                 Ok(response)
             },
@@ -188,12 +191,9 @@ impl RegistryHttp {
             return Err(Failure::Permanent(Error::Input(format!("{url} was not found"))));
         }
         if raw.status != 200 {
-            let error = status_error(url, raw.status);
-            return Err(if is_transient_status(raw.status) {
-                Failure::Transient(error)
-            } else {
-                Failure::Permanent(error)
-            });
+            let retry_after =
+                raw.headers.iter().find(|(name, _)| name == "retry-after").map(|(_, value)| value.as_str());
+            return Err(Failure::of_status(status_error(url, raw.status), raw.status, retry_after));
         }
         let could_not = |action: &str, error: std::io::Error| {
             Failure::Permanent(Error::Operation(format!("could not {action} {}: {error}", target.display())))
@@ -298,6 +298,7 @@ impl RegistryHttp {
 fn without_answer(failure: Failure<Error>) -> Failure<(Error, Option<HttpResponse>)> {
     match failure {
         Failure::Transient(error) => Failure::Transient((error, None)),
+        Failure::Busy(error, asked) => Failure::Busy((error, None), asked),
         Failure::Permanent(error) => Failure::Permanent((error, None)),
     }
 }

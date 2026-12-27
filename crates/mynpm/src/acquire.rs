@@ -121,6 +121,7 @@ fn validate_source_url(raw: &str, expected_host: &str) -> Result<stuff_url::Url>
 pub struct FetchedResponse {
     pub status: u16,
     pub location: Option<String>,
+    pub retry_after: Option<String>,
     pub body: Vec<u8>,
 }
 
@@ -137,7 +138,10 @@ pub trait Exchange: Send + Sync {
 pub fn fetch_with_retries(exchange: &dyn Exchange, url: &stuff_url::Url, max_bytes: u64) -> Result<FetchedResponse> {
     with_retries(
         || match exchange.fetch(url, max_bytes) {
-            Ok(response) if is_transient_status(response.status) => Err(Failure::Transient(http_error(response.status, url))),
+            Ok(response) if is_transient_status(response.status) => {
+                let error = http_error(response.status, url);
+                Err(Failure::of_status(error, response.status, response.retry_after.as_deref()))
+            }
             Ok(response) => Ok(response),
             Err(error @ Error::Network(_)) => Err(Failure::Transient(error)),
             Err(error) => Err(Failure::Permanent(error)),
@@ -192,10 +196,12 @@ impl Exchange for HttpsExchange {
                 .get(http::header::LOCATION)
                 .and_then(|v| v.to_str().ok())
                 .map(|s| s.to_string());
-            return Ok(FetchedResponse { status, location, body: Vec::new() });
+            return Ok(FetchedResponse { status, location, retry_after: None, body: Vec::new() });
         }
         if status != 200 {
-            return Ok(FetchedResponse { status, location: None, body: Vec::new() });
+            let retry_after =
+                resp.headers().get(http::header::RETRY_AFTER).and_then(|v| v.to_str().ok()).map(str::to_string);
+            return Ok(FetchedResponse { status, location: None, retry_after, body: Vec::new() });
         }
         if let Some(raw) = resp.headers().get(http::header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()) {
             if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
@@ -240,7 +246,7 @@ impl Exchange for HttpsExchange {
                 }
             }
         }
-        Ok(FetchedResponse { status, location: None, body })
+        Ok(FetchedResponse { status, location: None, retry_after: None, body })
     }
 }
 
@@ -1607,6 +1613,7 @@ mod tests {
                 Ok(FetchedResponse {
                     status: 302,
                     location: Some("https://evil.test/x".to_string()),
+                    retry_after: None,
                     body: Vec::new(),
                 })
             }
@@ -1630,7 +1637,7 @@ mod tests {
 
     impl Exchange for Reply {
         fn fetch(&self, _url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
-            Ok(FetchedResponse { status: self.status, location: None, body: self.body.clone() })
+            Ok(FetchedResponse { status: self.status, location: None, retry_after: None, body: self.body.clone() })
         }
     }
 
@@ -1672,7 +1679,7 @@ mod tests {
                 self.pauses.lock().unwrap().push((error.to_string(), delay.as_secs()));
             }
         }
-        let reply = |status: u16, body: &[u8]| Ok(FetchedResponse { status, location: None, body: body.to_vec() });
+        let reply = |status: u16, body: &[u8]| Ok(FetchedResponse { status, location: None, retry_after: None, body: body.to_vec() });
         let run = |answers: Vec<Result<FetchedResponse>>| {
             let exchange = Flaky { answers: Mutex::new(answers.into()), pauses: Mutex::default() };
             let budget = Mutex::new(FetchByteBudget::new());
@@ -1683,12 +1690,12 @@ mod tests {
         };
         let (body, pauses) = run(vec![
             Err(Error::Network("connection reset".to_string())),
-            reply(503, b""),
+            Ok(FetchedResponse { retry_after: Some("9".to_string()), ..reply(503, b"").unwrap() }),
             reply(200, b"packument"),
         ]);
         assert_eq!(body.unwrap(), b"packument");
         let busy = "operation: upstream returned HTTP 503 for https://registry.npmjs.org/flatdemo";
-        assert_eq!(pauses, [("network: connection reset".to_string(), 2), (busy.to_string(), 4)]);
+        assert_eq!(pauses, [("network: connection reset".to_string(), 2), (busy.to_string(), 9)]);
 
         let (missing, pauses) = run(vec![reply(404, b"")]);
         assert!(missing.unwrap_err().to_string().contains("HTTP 404"));
@@ -1703,7 +1710,7 @@ mod tests {
         impl Exchange for Recorder {
             fn fetch(&self, _url: &stuff_url::Url, max_bytes: u64) -> Result<FetchedResponse> {
                 self.seen.lock().unwrap().push(max_bytes);
-                Ok(FetchedResponse { status: 200, location: None, body: Vec::new() })
+                Ok(FetchedResponse { status: 200, location: None, retry_after: None, body: Vec::new() })
             }
         }
         let exchange = Recorder { seen: Mutex::new(Vec::new()) };
@@ -1878,7 +1885,7 @@ mod tests {
     impl Exchange for FakeRegistry {
         fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
             if url.as_str() == self.tarball_url {
-                return Ok(FetchedResponse { status: 200, location: None, body: self.tarball.clone() });
+                return Ok(FetchedResponse { status: 200, location: None, retry_after: None, body: self.tarball.clone() });
             }
             let integrity = format!("sha512-{}", base64_engine_encode(&{
                 use sha2::Digest;
@@ -1896,7 +1903,7 @@ mod tests {
                 "{{\"name\":\"flatdemo\",\"versions\":{{\"1.2.3\":{{\"name\":\"flatdemo\",\"version\":\"1.2.3\",\"dist\":{{\"tarball\":\"{}\",\"integrity\":\"{integrity}\",\"shasum\":\"{shasum}\"}}}}}}}}",
                 self.tarball_url
             );
-            Ok(FetchedResponse { status: 200, location: None, body: body.into_bytes() })
+            Ok(FetchedResponse { status: 200, location: None, retry_after: None, body: body.into_bytes() })
         }
     }
 
@@ -2025,11 +2032,12 @@ mod tests {
                             std::thread::sleep(Duration::from_millis(5));
                         }
                     }
-                    return Ok(FetchedResponse { status: 500, location: None, body: Vec::new() });
+                    return Ok(FetchedResponse { status: 500, location: None, retry_after: None, body: Vec::new() });
                 }
                 return Ok(FetchedResponse {
                     status: 200,
                     location: None,
+                    retry_after: None,
                     body: tarball.clone(),
                 });
             }
@@ -2037,7 +2045,7 @@ mod tests {
             let body = format!(
                 "{{\"name\":\"{name}\",\"versions\":{{\"1.2.3\":{{\"name\":\"{name}\",\"version\":\"1.2.3\",\"dist\":{{\"tarball\":\"https://registry.npmjs.org/{name}/-/{name}-1.2.3.tgz\",\"integrity\":\"{integrity}\"}}}}}}}}"
             );
-            Ok(FetchedResponse { status: 200, location: None, body: body.into_bytes() })
+            Ok(FetchedResponse { status: 200, location: None, retry_after: None, body: body.into_bytes() })
         }
 
         fn pause(&self, _error: &Error, _delay: Duration) {}
@@ -2086,7 +2094,7 @@ mod tests {
     impl Exchange for SwappedTarball {
         fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> Result<FetchedResponse> {
             let body = if url.path().ends_with(".tgz") { self.served.clone() } else { self.metadata.clone() };
-            Ok(FetchedResponse { status: 200, location: None, body })
+            Ok(FetchedResponse { status: 200, location: None, retry_after: None, body })
         }
     }
 

@@ -91,7 +91,7 @@ impl Exchange for Upstream {
         } else {
             return Err(Error::Operation(format!("unexpected upstream request {url}")));
         };
-        Ok(FetchedResponse { status: 200, location: None, body })
+        Ok(FetchedResponse { status: 200, location: None, retry_after: None, body })
     }
 }
 

@@ -5,7 +5,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use crate::error::{Error, Result};
-use stuff_store::retry::{announce_and_sleep, is_transient_status, with_retries, Failure};
+use stuff_store::retry::{announce_and_sleep, with_retries, Failure};
 
 const USER_AGENT: &str = "mymirror/0.1.0";
 const MAX_REDIRECTS: u32 = 5;
@@ -69,7 +69,8 @@ impl HttpsAcquire {
             }
             if status != 200 {
                 let error = Error::transport(format!("{current}: HTTP {status}"));
-                return Err(if is_transient_status(status) { Failure::Transient(error) } else { Failure::Permanent(error) });
+                let retry_after = response.headers().get(http::header::RETRY_AFTER).and_then(|value| value.to_str().ok());
+                return Err(Failure::of_status(error, status, retry_after));
             }
             let mut body = Vec::new();
             {

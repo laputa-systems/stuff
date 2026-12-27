@@ -76,7 +76,7 @@ impl Exchange for Upstream {
         if self.drop_first && self.requests().iter().filter(|seen| **seen == url).count() == 1 {
             return Err(mynpm::error::Error::Network(format!("connection reset for {url}")));
         }
-        let ok = |body: Vec<u8>| Ok(FetchedResponse { status: 200, location: None, body });
+        let ok = |body: Vec<u8>| Ok(FetchedResponse { status: 200, location: None, retry_after: None, body });
         if url == format!("{INDEX}config.json") {
             return ok(format!("{{\"dl\":\"{DL}\"}}").into_bytes());
         }
@@ -95,6 +95,7 @@ impl Exchange for Upstream {
                 return Ok(FetchedResponse {
                     status: 302,
                     location: Some(format!("https://cdn.example/{name}-{version}.crate")),
+                    retry_after: None,
                     body: Vec::new(),
                 });
             }
