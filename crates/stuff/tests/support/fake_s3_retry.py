@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import base64
 import importlib.util
 import json
 import os
@@ -21,6 +22,18 @@ class RetryServer(base.FakeS3Server):
         super().__init__(*args, **kwargs)
         self.reject_current_remaining = 0
         self.reject_current_generation = None
+        self.arrivals = {}
+
+    def arrive(self, moment):
+        """What another machine stores right after a listing, or right after the manifest of this one."""
+        for item in self.arrivals.pop(moment, []):
+            slot = (item["bucket"], item["key"])
+            data = base64.b64decode(item["body_base64"])
+            self.objects[slot] = (data, item["content_type"])
+            self.etags[slot] = base.md5_etag(data)
+            if item["key"] == "current":
+                self.current[item["bucket"]] = data.decode()
+                self.current_etag[item["bucket"]] = self.etags[slot]
 
 
 class RetryHandler(base.FakeS3Handler):
@@ -31,7 +44,26 @@ class RetryHandler(base.FakeS3Handler):
             self.server.reject_current_generation = document.get("generation") or None
             self._reply(200, b'{"ok":true}')
             return
+        if parsed.path == "/_fake/arrive" and self.command == "POST":
+            item = json.loads(body)
+            self.server.arrivals.setdefault(item["after"], []).append(item)
+            self._reply(200, b'{"ok":true}')
+            return
         super()._control(parsed, body)
+
+    # The answer is ready when _reply gets it, so what arrives there is missing from the answer and in the
+    # store before the next request.
+    moment = None
+
+    def _reply(self, status, body=b"", headers=None):
+        moment, self.moment = self.moment, None
+        if moment:
+            self.server.arrive(moment)
+        super()._reply(status, body, headers)
+
+    def _list(self, parsed, query):
+        self.moment = "listing"
+        super()._list(parsed, query)
 
     def _put(self, parsed, body):
         server = self.server
@@ -62,6 +94,8 @@ class RetryHandler(base.FakeS3Handler):
                 server.reject_current_generation = None
             self._reply(412)
             return
+        if key.startswith("manifests/"):
+            self.moment = "manifest"
         super()._put(parsed, body)
 
 

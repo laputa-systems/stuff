@@ -29,6 +29,8 @@ pub struct TransactionOptions {
     pub coordinator: Option<Coordinator>,
     pub dry_run: bool,
     pub allow_drops: bool,
+    /// The run rebuilds a lost registry, so it promotes only while there is still nothing to replace.
+    pub rebuild: bool,
     pub expected: Option<String>,
     pub upload: UploadOptions,
     pub list_page: usize,
@@ -42,6 +44,7 @@ impl Default for TransactionOptions {
             coordinator: None,
             dry_run: false,
             allow_drops: false,
+            rebuild: false,
             expected: None,
             upload: UploadOptions::default(),
             list_page: DEFAULT_LIST_PAGE,
@@ -228,7 +231,7 @@ impl Pending {
     /// the live generation, so without one it promotes little more than those packages and says nothing about
     /// the rest. `state_dir` is the real state directory, also when the run is dry and works in a copy.
     pub(crate) fn refuse_a_lost_registry(self, state_dir: &Path) -> Result<Self, PublishError> {
-        if self.served_generation().is_some() {
+        if self.served_generation()?.is_some() {
             return Ok(self);
         }
         let Some(promoted) = read_record(state_dir)? else {
@@ -249,28 +252,29 @@ impl Pending {
     }
 
     /// The opposite check, for a command that rebuilds a registry: it must never replace a live generation.
+    /// The promotion looks again, because the upload before it takes time.
     pub(crate) fn require_a_lost_registry(mut self) -> Result<Self, PublishError> {
-        if let Some(live) = self.served_generation() {
-            return Err(PublishError::Conflict(format!(
-                "the {} registry has the live generation {live}, so it is not lost and nothing is rebuilt from the local state",
-                self.registry.as_str()
-            )));
+        if let Some(live) = self.served_generation()? {
+            return Err(not_lost(self.registry, live));
         }
+        self.options.rebuild = true;
         // With a marker left, the drop check would look for the catalog of its generation, and that is gone too.
         self.options.allow_drops = self.marker.is_some();
         Ok(self)
     }
 
     /// The generation that the marker names, unless nothing of it is left. The coordinator keeps the marker in
-    /// its own database and writes it back into an emptied store, where it serves nothing.
-    fn served_generation(&self) -> Option<&str> {
-        let live = self.marker.as_ref()?.generation.as_str();
-        let (manifest, prefix) = (format!("{}{live}.json", promote::MANIFEST_DIRECTORY), format!("generations/{live}/"));
-        self.snapshot
-            .metadata()
-            .keys()
-            .any(|key| key == &manifest || key.starts_with(&prefix))
-            .then_some(live)
+    /// its own database and writes it back into an emptied store, where it serves nothing. The listing is
+    /// older than the marker, so another machine may have promoted in between: the store has the last word.
+    fn served_generation(&self) -> Result<Option<&str>, PublishError> {
+        let Some(marker) = &self.marker else {
+            return Ok(None);
+        };
+        let live = marker.generation.as_str();
+        let prefix = format!("generations/{live}/");
+        let listed = self.snapshot.metadata().keys().any(|key| key.starts_with(&prefix));
+        let served = listed || promote::has_manifest(&self.client, &self.metadata_bucket, live)?;
+        Ok(served.then_some(live))
     }
 
     pub(crate) fn against_live_generation(mut self) -> Self {
@@ -446,13 +450,25 @@ impl Transaction {
         if !executed.uploaded.is_empty() {
             uploaded += executed.uploaded.len();
         }
+        if self.options.rebuild
+            && let Some(marker) = &self.marker
+            && marker.generation != self.generation
+            && promote::has_manifest(&self.client, &self.metadata_bucket, &marker.generation)?
+        {
+            return Err(not_lost(self.registry, &marker.generation));
+        }
         let promoted = if let Some(lease) = &self.lease {
             let manifest_key = format!("manifests/{}.json", self.generation);
             let manifest = self.client.get_object(&self.metadata_bucket, &manifest_key)?;
             lease.activate("activate", &self.generation, &manifest)?;
             !self.current_is_generation()
         } else {
-            match promote::promote_attempt(&self.client, &self.metadata_bucket, &self.generation, self.expected.as_deref())? {
+            let attempt = if self.options.rebuild {
+                promote::promote_over(&self.client, &self.metadata_bucket, &self.generation, self.marker.as_ref())?
+            } else {
+                promote::promote_attempt(&self.client, &self.metadata_bucket, &self.generation, self.expected.as_deref())?
+            };
+            match attempt {
                 promote::PromotionAttempt::Promoted(promotion) => promotion.promoted,
                 promote::PromotionAttempt::Precondition => {
                     report.status = Status::Conflict;
@@ -485,6 +501,13 @@ impl Transaction {
             .as_ref()
             .is_some_and(|marker| marker.generation == self.generation)
     }
+}
+
+fn not_lost(registry: Registry, live: &str) -> PublishError {
+    PublishError::Conflict(format!(
+        "the {} registry has the live generation {live}, so it is not lost and nothing is rebuilt from the local state",
+        registry.as_str()
+    ))
 }
 
 pub struct RollbackTarget<'a> {

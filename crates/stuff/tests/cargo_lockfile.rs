@@ -271,6 +271,67 @@ fn a_rebuild_brings_mirrored_crates_back_and_needs_the_index_that_was_live() {
     assert!(error.to_string().contains("no longer has its index"), "{error}");
 }
 
+/// Without a coordinator nothing keeps another machine from publishing while this one rebuilds.
+#[test]
+fn a_rebuild_never_replaces_a_generation_that_becomes_live_meanwhile() {
+    let upstream = Upstream::new(&[("serde", "1.0.0"), ("rustybench", "0.5.0")]);
+    let publish_from = |work: &Path, packages: &[(&str, &str)]| {
+        let store = FakeS3::start_verified();
+        let packages: Vec<_> =
+            packages.iter().map(|(name, version)| (*name, *version, upstream.checksum(name, version))).collect();
+        let lock = lockfile(work, "Cargo.lock", &packages);
+        let outcome = publish(&[&lock], &environment(work, &store), &upstream, false).unwrap();
+        (outcome.generation, store.state())
+    };
+    let confirmed = |work: &Path, store: &FakeS3| {
+        let plan = restore::run(&CargoRestore::default(), &environment(work, &FakeS3::start_verified())).unwrap();
+        let request = CargoRestore { confirm: Some(plan.generation), ..CargoRestore::default() };
+        restore::run(&request, &environment(work, store))
+    };
+    let (work, elsewhere) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let (lost, lost_objects) = publish_from(work.path(), &[("serde", "1.0.0"), ("rustybench", "0.5.0")]);
+    let (other, other_objects) = publish_from(elsewhere.path(), &[("serde", "1.0.0")]);
+    // This machine can no longer bring back all of it, so its rebuild is not the lost generation itself.
+    let archive = format!("blobs/{}.crate", upstream.checksum("rustybench", "0.5.0"));
+    for copy in ["state/cargo", "cache/cargo/site"] {
+        fs::remove_file(work.path().join(copy).join(&archive)).unwrap();
+    }
+
+    for (moment, marker, live, objects) in [
+        ("listing", None, &other, &other_objects),
+        ("manifest", None, &other, &other_objects),
+        ("listing", Some(&lost), &lost, &lost_objects),
+        ("manifest", Some(&lost), &lost, &lost_objects),
+    ] {
+        let store = FakeS3::start_retry();
+        if let Some(marker) = marker {
+            store.seed(BUCKET, "current", marker.as_bytes(), "text/plain");
+        }
+        for object in objects {
+            store.arrive_after(moment, &object.bucket, &object.key, &object.body, &object.content_type);
+        }
+        let result = confirmed(work.path(), &store);
+        assert_eq!(remote(&store, "current").unwrap(), live.as_bytes(), "after the {moment}: {result:?}");
+        let error = result.expect_err("a generation became live");
+        assert_eq!(error.classification(), ExitCode::Conflict, "after the {moment}: {error}");
+        for object in objects {
+            assert_eq!(remote(&store, &object.key).as_ref(), Some(&object.body), "{} changed", object.key);
+        }
+        if moment == "listing" {
+            assert_eq!(store.state().len(), objects.len(), "the refused rebuild uploaded something first");
+        }
+    }
+
+    // The same moment in a publish: the generation is there, so the registry is not lost.
+    let store = FakeS3::start_retry();
+    for object in &other_objects {
+        store.arrive_after("listing", &object.bucket, &object.key, &object.body, &object.content_type);
+    }
+    let lock = lockfile(elsewhere.path(), "Cargo.lock", &[("serde", "1.0.0", upstream.checksum("serde", "1.0.0"))]);
+    let outcome = publish(&[&lock], &environment(elsewhere.path(), &store), &upstream, false).unwrap();
+    assert_eq!(outcome.generation, other);
+}
+
 #[test]
 fn checksum_disagreements_fail_with_integrity_and_promote_nothing() {
     let fake = FakeS3::start_verified();

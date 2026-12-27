@@ -282,6 +282,20 @@ impl FakeS3 {
         assert_eq!(reply.status, 200);
     }
 
+    /// Lets another machine store an object right after the next listing (`listing`) or right after this
+    /// machine stored its manifest (`manifest`).
+    pub fn arrive_after(&self, moment: &str, bucket: &str, key: &str, body: &[u8], content_type: &str) {
+        let document = object(vec![
+            ("after", text_value(moment)),
+            ("bucket", text_value(bucket)),
+            ("key", text_value(key)),
+            ("body_base64", text_value(&base64::engine::general_purpose::STANDARD.encode(body))),
+            ("content_type", text_value(content_type)),
+        ]);
+        let reply = self.control("/_fake/arrive", &document);
+        assert_eq!(reply.status, 200, "arrive {bucket}/{key}");
+    }
+
     pub fn inject_failures(&self, count: u64, status: u16, retry_after: &str) {
         let document = object(vec![
             ("count", Value::from(count)),

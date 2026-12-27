@@ -98,6 +98,25 @@ pub fn check_expected(
     Ok(())
 }
 
+/// Whether the store holds the manifest of a generation now. It is the last object of one to be uploaded.
+pub fn has_manifest(client: &R2Client, bucket: &str, generation: &str) -> Result<bool, PublishError> {
+    let key = format!("{MANIFEST_DIRECTORY}{generation}.json");
+    let response = client.request(RawRequest {
+        method: "HEAD",
+        bucket,
+        key: &key,
+        query: Vec::new(),
+        body: &[],
+        content_type: None,
+        extra_headers: Vec::new(),
+    })?;
+    match response.status {
+        200 => Ok(true),
+        404 => Ok(false),
+        status => Err(PublishError::Transport(format!("HEAD {bucket}/{key}: HTTP {status}"))),
+    }
+}
+
 pub fn verify_generation(
     client: &R2Client,
     bucket: &str,
@@ -182,9 +201,18 @@ pub fn promote_attempt(
     validate_generation(generation)?;
     let marker = read_marker(client, bucket)?;
     check_expected(marker.as_ref(), expected, generation)?;
+    promote_over(client, bucket, generation, marker.as_ref())
+}
+
+/// Promotes only while the marker is still the one that the caller read, or still missing if it was.
+pub fn promote_over(
+    client: &R2Client,
+    bucket: &str,
+    generation: &str,
+    marker: Option<&Marker>,
+) -> Result<PromotionAttempt, PublishError> {
     verify_generation(client, bucket, generation)?;
     if marker
-        .as_ref()
         .is_some_and(|marker| marker.generation == generation)
     {
         return Ok(PromotionAttempt::Promoted(Promotion {
@@ -192,7 +220,7 @@ pub fn promote_attempt(
             promoted: false,
         }));
     }
-    let condition = precondition(marker.as_ref());
+    let condition = precondition(marker);
     match client.put_object(
         bucket,
         CURRENT_KEY,
