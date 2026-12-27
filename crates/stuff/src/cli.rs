@@ -1003,7 +1003,7 @@ pub fn version_text(revision: Option<&str>, terminal: bool) -> String {
 }
 
 pub fn print_help() {
-    print!("{}", help_text());
+    crate::out!("{}", help_text());
 }
 
 pub fn render_table(catalogs: &[stuff_catalog::Catalog], show_versions: bool) -> String {

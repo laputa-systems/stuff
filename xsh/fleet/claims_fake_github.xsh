@@ -134,6 +134,15 @@ pure matching(world: World, repository: Str, parts: List[Str], query: Str) -> Re
 
 pure git_route(world: World, repository: Str, parts: List[Str], query: Str) -> Result[Served] {
   let kind = parts[0]
+  if kind == "trees" and parts.len() > 1 {
+    let trees: intent.Object = intent.field(world.changes, "trees").require(intent.Object) ?? {}
+    guard let entries = intent.field(trees, parts[1]).require(List[intent.Object]) else {
+      return Ok(refuse(world, 404, "Not Found"))
+    }
+    let truncated = parts[1] in (intent.field(world.changes, "truncated_trees").require(List[Str]) ?? [])
+    return Ok(answer(world, 200, {sha: parts[1], tree: entries, truncated}))
+  }
+
   if kind == "ref" and parts.len() > 1 {
     let ref = parts[1..].join("/")
     guard let sha = world.refs.get(f"{repository} {ref}") else {
@@ -592,10 +601,16 @@ pure search_matches(raw: intent.Object, owner: Str, updated: Str, repo: Str) -> 
 
   if updated != "" {
     let stamp_value = changes_text(raw, "updated_at") ?? changes_text(raw, "created_at") ?? ""
-    return false when stamp_value < updated
+    let bounds = updated.split("..")
+    return false when stamp_value < bounds[0]
+    return false when bounds.len() == 2 and stamp_value > bounds[1]
   }
 
   true
+}
+
+pure updated_at(item: intent.Object) -> Str {
+  changes_text(item, "updated_at") ?? ""
 }
 
 pure search_route(world: World, query: Str) -> Served {
@@ -610,6 +625,8 @@ pure search_route(world: World, query: Str) -> Served {
       owner = term["user:".count_chars()..]
     } else if term.starts_with("updated:>=") {
       updated = term["updated:>=".count_chars()..]
+    } else if term.starts_with("updated:") {
+      updated = term["updated:".count_chars()..]
     } else if term.starts_with("repo:") {
       repo = term["repo:".count_chars()..]
     } else if term.starts_with("label:") {
@@ -652,6 +669,17 @@ pure search_route(world: World, query: Str) -> Served {
 
   all = [item for item in all if (if "pull_request" in item { "is:pull-request" } else { "is:issue" }) in kinds]
 
+  if query_value(query, "sort") == "updated" and query_value(query, "order") == "desc" {
+    all = all |> sort-by(updated_at, desc: true) |> collect()
+  }
+
+  let matched = all.len()
+  # GitHub returns no more than the first 1000 results of a search.
+  let limit = intent.field(world.changes, "search_limit").require(Int) ?? 1000
+  if matched > limit {
+    all = all[..limit]
+  }
+
   let requested = query_value(query, "per_page")
   let size = if requested == "" { 30 } else { requested.parse_uint() ?? 0 }
   let shown = if world.page > 0 and world.page < size { world.page } else { size }
@@ -659,7 +687,7 @@ pure search_route(world: World, query: Str) -> Served {
   let start = (page - 1) * shown
   let end = if start + shown < all.len() { start + shown } else { all.len() }
   let rows = if start >= all.len() { [] } else { all[start..end] }
-  let total = intent.field(world.changes, "search_total").require(Int) ?? all.len()
+  let total = intent.field(world.changes, "search_total").require(Int) ?? matched
   let incomplete_pages = intent.field(world.changes, "search_incomplete_pages").require(List[Int]) ?? []
   let incomplete = intent.field(world.changes, "search_incomplete") is true or page in incomplete_pages
   var served = answer(
@@ -669,8 +697,22 @@ pure search_route(world: World, query: Str) -> Served {
   )
   if start + shown < all.len() {
     let q = query_value(query, "q")
-    let next = f"{world.base}/search/issues?q={q}&per_page={size}&page={page + 1}"
+    let order = if query_value(query, "sort") == "updated" { "&sort=updated&order=desc" } else { "" }
+    let next = f"{world.base}/search/issues?q={q}&per_page={size}{order}&page={page + 1}"
     served.response.link = f"<{next}>; rel=\"next\""
+  }
+
+  # One issue is updated while its search is read page by page.
+  if let Ok(bump) = intent.field(world.changes, "bump_after_search").require(intent.Object) {
+    let issues = [
+      if intent.field(raw, "number") == intent.field(bump, "number") {
+        raw.set("updated_at", intent.field(bump, "updated_at"))
+      } else {
+        raw
+      }
+      for raw in changes_rows(world, "issues")
+    ]
+    served.world.changes = world.changes.set("issues", issues).set("bump_after_search", null)
   }
 
   served
@@ -731,6 +773,22 @@ pure repository_config(world: World, repository: Str) -> intent.Object? {
   null
 }
 
+# The page of a list that a query asks for: `list(first: N, after: "OFFSET")` among its arguments.
+pure list_page(query: Str, list: Str, rows: List[intent.Object], more: Bool) -> intent.Object {
+  let form = rx"""(\w+)\(([^()]*)\)"""
+  for hit in form.find(query) {
+    let parts = form.captures(hit.text)
+    continue unless parts[1] == list
+    let count = rx"first: (\d+)".captures(parts[2])[1].parse_uint() ?? 0
+    let after = rx"""after: "(\d+)\b"""
+    let start = if after.matches(parts[2]) { after.captures(parts[2])[1].parse_uint() ?? 0 } else { 0 }
+    let end = start + count
+    return {pageInfo: {hasNextPage: more or rows.len() > end, endCursor: f"{end}"}, nodes: rows[start..][..count]}
+  }
+
+  {pageInfo: {hasNextPage: false}, nodes: []}
+}
+
 pure graphql_repositories(world: World, query: Str) -> intent.Object {
   let alias_form = rx"""(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)"""
   var data: intent.Object = {viewer: {login: "fleet-bot"}}
@@ -752,15 +810,13 @@ pure graphql_repositories(world: World, query: Str) -> intent.Object {
     }
 
     let releases = [release_node(raw) for raw in intent.field(config, "releases").require(List[intent.Object]) ?? []]
-    let releases_more = intent.field(config, "releases_more") is true
-    let claims_more = intent.field(config, "claims_more") is true
     data = data.set(
       alias,
       {
         defaultBranchRef: {target: {oid: changes_text(config, "head") ?? ""}},
-        releases: {pageInfo: {hasNextPage: releases_more}, nodes: releases},
-        issues: {pageInfo: {hasNextPage: claims_more}, nodes: claim_items(world, repository, false)},
-        pullRequests: {pageInfo: {hasNextPage: claims_more}, nodes: claim_items(world, repository, true)},
+        releases: list_page(query, "releases", releases, intent.field(config, "releases_more") is true),
+        issues: list_page(query, "issues", claim_items(world, repository, false), false),
+        pullRequests: list_page(query, "pullRequests", claim_items(world, repository, true), false),
       },
     )
   }

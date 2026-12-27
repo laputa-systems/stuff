@@ -962,6 +962,7 @@ xts = ["library", "tool", "xsh"]
 big-pile-of-xsh = ["library", "xsh"]
 xmcp = ["library", "tool", "xsh"]
 xd = ["library", "tool", "xsh"]
+xnet = ["library", "tool", "xsh"]
 fx = ["tool", "zig", "fork", "fork-diverged"]
 rattle = ["tool", "rust", "fork", "fork-diverged"]
 ast-grep = ["tool", "rust", "fork"]
@@ -1345,3 +1346,17 @@ objective = "Qualify 100% of the admitted fleet feature surface and Git 3.0 prof
 disposition = "active"
 plan = "https://github.com/laputa-systems/xgit/blob/main/docs/roadmap.md"
 next = "G0 donor assimilation and full fleet census, with independent lane J git-build 2.98.0 rebase and native qualification; G6 complete correctness before G7 performance; adoption held"
+
+[policy."laputa-systems/xnet"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.xnet-mesh]
+repositories = ["laputa-systems/xnet"]
+scope = "Single-owner XSH-native encrypted IP mesh: WireGuard, controller, ACLs, DNS, NAT traversal, relay, rootless peer SDK and gated fleet integrations; no Tier 1 diversion or production cutover"
+objective = "Qualify a minimal self-hosted Tailscale replacement on Alpine musl amd64/arm64 and macOS arm64; use real networking workloads to drive reusable XSH capability and performance improvements"
+disposition = "active"
+eras = [2, 3, 5]
+plan = "https://github.com/laputa-systems/xnet/blob/main/docs/roadmap.md"
+next = "N0: freeze contracts and source pins, demonstrate stock WireGuard interoperability, compare kernel/UDP-adapter/userspace backends, establish simulator and namespace harness and threat model; N1-N3 lab work follows evidence; consumer integration and production adoption gated"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xnet/blob/main/docs/roadmap.md", revision = "39350d8fd2a63925d83b928bc671406194797371" }] }

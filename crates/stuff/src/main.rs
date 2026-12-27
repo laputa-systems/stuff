@@ -6,6 +6,7 @@ use stuff::cli::{parse_args, print_help, render_table, Command};
 use stuff::doctor::{load_catalogs, run_doctor, RegistrySources};
 use stuff::error::{Error, Result};
 use stuff::publish::{output, Environment, PublishError, Status};
+use stuff::{out, outln};
 
 fn main() {
     let argv: Vec<String> = std::env::args().skip(1).collect();
@@ -18,12 +19,12 @@ fn main() {
             print_help();
         } else {
             let help = stuff::cli::help_text();
-            println!("{}See stuff --help for the complete reference and repository information.", help.strip_suffix(stuff::cli::OWNED_TOOL_FOOTER).unwrap());
+            outln!("{}See stuff --help for the complete reference and repository information.", help.strip_suffix(stuff::cli::OWNED_TOOL_FOOTER).unwrap());
         }
         return;
     }
     if matches!(argv.as_slice(), [selector] if selector == "--version" || selector == "version") {
-        print!("{}", stuff::cli::version_text(option_env!("STUFF_REVISION"), std::io::stdout().is_terminal()));
+        out!("{}", stuff::cli::version_text(option_env!("STUFF_REVISION"), std::io::stdout().is_terminal()));
         return;
     }
     let parsed = match parse_args(&argv) {
@@ -99,7 +100,7 @@ fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
             let operation = stuff::publish::preflight::Operation::parse(&parsed.positionals[0]).expect("validated operation");
             let report = stuff::publish::preflight::run(operation, environment);
             if mypypi::process_policy::preflight_interrupted() { return Ok(1); }
-            if parsed.json { println!("{}", report.json()); } else { print!("{}", report.human()); }
+            if parsed.json { outln!("{}", report.json()); } else { out!("{}", report.human()); }
             Ok(if report.ready() { 0 } else { 1 })
         }
         Command::Render => run_render(parsed, environment).map(|()| 0),
@@ -109,7 +110,7 @@ fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
         Command::Repair => run_repair(parsed, environment),
         Command::LockPath => match lock_path(parsed, environment) {
             Ok(path) => {
-                println!("{}", path.display());
+                outln!("{}", path.display());
                 Ok(0)
             }
             Err(error) => {
@@ -120,7 +121,7 @@ fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
         Command::Credentials => {
             match stuff::publish::r2::credentials::shell_exports(environment, &parsed.positionals[0]) {
                 Ok(exports) => {
-                    print!("{exports}");
+                    out!("{exports}");
                     Ok(0)
                 }
                 Err(error) => {
@@ -137,9 +138,9 @@ fn run_repair(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<
     match stuff::publish::repair::npm(request, environment) {
         Ok(outcome) => {
             if request.options.json {
-                println!("{}", output::repair_json(&outcome));
+                outln!("{}", output::repair_json(&outcome));
             } else {
-                println!("{}", output::repair_human(&outcome));
+                outln!("{}", output::repair_human(&outcome));
             }
             Ok(0)
         }
@@ -160,15 +161,15 @@ fn run_publish(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result
     match stuff::publish::run(request, environment) {
         Ok(outcome) => {
             if options.json {
-                println!("{}", output::json(&outcome));
+                outln!("{}", output::json(&outcome));
             } else {
-                println!("{}", output::human(&outcome));
+                outln!("{}", output::human(&outcome));
             }
             Ok(if outcome.status == Status::Conflict { 3 } else { 0 })
         }
         Err(error) => {
             if options.json && let PublishError::Conflict(reason) = &error {
-                println!("{}", output::conflict_json(registry, options.dry_run, reason));
+                outln!("{}", output::conflict_json(registry, options.dry_run, reason));
                 Ok(3)
             } else {
                 eprintln!("{}", output::error(&error));
@@ -182,16 +183,16 @@ fn run_ls(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<()> 
     let sources = RegistrySources::from_parsed(parsed, environment)?;
     let catalogs = load_catalogs(&sources, parsed.registry_filter())?;
     if parsed.json {
-        print!("{{\"catalogs\":[");
+        out!("{{\"catalogs\":[");
         for (i, catalog) in catalogs.iter().enumerate() {
             if i > 0 {
-                print!(",");
+                out!(",");
             }
-            print!("{}", stuff_catalog::render_catalog_json(catalog).trim_end());
+            out!("{}", stuff_catalog::render_catalog_json(catalog).trim_end());
         }
-        println!("]}}");
+        outln!("]}}");
     } else {
-        print!("{}", render_table(&catalogs, parsed.versions));
+        out!("{}", render_table(&catalogs, parsed.versions));
     }
     Ok(())
 }
@@ -205,18 +206,18 @@ fn run_search(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<
     }
     catalogs.retain(|c| !c.packages.is_empty());
     if parsed.json {
-        print!("{{\"catalogs\":[");
+        out!("{{\"catalogs\":[");
         for (i, catalog) in catalogs.iter().enumerate() {
             if i > 0 {
-                print!(",");
+                out!(",");
             }
-            print!("{}", stuff_catalog::render_catalog_json(catalog).trim_end());
+            out!("{}", stuff_catalog::render_catalog_json(catalog).trim_end());
         }
-        println!("]}}");
+        outln!("]}}");
     } else if catalogs.iter().all(|c| c.packages.is_empty()) {
-        println!("no packages match '{}'", parsed.positionals[0]);
+        outln!("no packages match '{}'", parsed.positionals[0]);
     } else {
-        print!("{}", render_table(&catalogs, false));
+        out!("{}", render_table(&catalogs, false));
     }
     Ok(())
 }
@@ -228,30 +229,30 @@ fn run_diff(parsed: &stuff::cli::Parsed) -> Result<()> {
     if parsed.json {
         print_diff_json(&diff);
     } else if diff.is_empty() {
-        println!("no changes ({} -> {})", before.generation, after.generation);
+        outln!("no changes ({} -> {})", before.generation, after.generation);
     } else {
         for name in &diff.added_packages {
-            println!("added package {}", package_ref_label(name));
+            outln!("added package {}", package_ref_label(name));
         }
         for name in &diff.removed_packages {
-            println!("removed package {}", package_ref_label(name));
+            outln!("removed package {}", package_ref_label(name));
         }
         for pkg in &diff.changed_packages {
             let label = package_label(&pkg.name, pkg.source.as_deref());
             for v in &pkg.added_versions {
-                println!("added {} {}", label, v);
+                outln!("added {} {}", label, v);
             }
             for v in &pkg.removed_versions {
-                println!("removed {} {}", label, v);
+                outln!("removed {} {}", label, v);
             }
             for v in &pkg.yanked_now {
-                println!("yanked {} {}", label, v);
+                outln!("yanked {} {}", label, v);
             }
             for v in &pkg.unyanked_now {
-                println!("unyanked {} {}", label, v);
+                outln!("unyanked {} {}", label, v);
             }
             if let (Some(a), Some(b)) = (&pkg.latest_before, &pkg.latest_after) {
-                println!("latest {}: {a} -> {b}", label);
+                outln!("latest {}: {a} -> {b}", label);
             }
         }
     }
@@ -365,7 +366,7 @@ fn print_diff_json(diff: &stuff_catalog::CatalogDiff) {
         out.push('}');
     }
     out.push_str("]}\n");
-    print!("{out}");
+    out!("{out}");
 }
 
 fn run_render(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<()> {
@@ -390,6 +391,6 @@ fn run_render(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<
     };
     std::fs::write(output, body.as_bytes())
         .map_err(|e| Error::Operation(format!("could not write {output}: {e}")))?;
-    println!("rendered {} catalogs to {output}", catalogs.len());
+    outln!("rendered {} catalogs to {output}", catalogs.len());
     Ok(())
 }

@@ -804,7 +804,7 @@ fn report(checks: &[Check]) {
             CheckState::Fail => "FAIL",
             CheckState::Skip => "skip",
         };
-        println!("{status}: {} — {}", check.name, check.detail);
+        crate::outln!("{status}: {} — {}", check.name, check.detail);
     }
 }
 

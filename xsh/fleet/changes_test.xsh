@@ -1136,3 +1136,215 @@ test release_truncation_is_an_error_only_when_the_window_may_continue { |ctx|
   assert intent.field(rows[0], "repository") == lib
   assert change_label(rows[0]) == "release v2"
 }
+
+test a_repository_with_many_releases_in_the_window_can_be_acknowledged { |ctx|
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let now = time.now() / 1000
+  let since = claims.stamp(now - 3600)?
+  var releases = []
+  for index in range(130) {
+    let number = 130 - index
+    let published = claims.stamp(now - 300 - index * 10)?
+    releases = [@releases, {tag_name: f"v{number}", name: f"Tool v{number}", published_at: published}]
+  }
+
+  let old = claims.stamp(now - 9000)?
+  releases = [@releases, {tag_name: "v0", name: "Tool v0", published_at: old}]
+  var world = base_changes([tool, lib])
+  world = world.set("repos", [repo_row(tool, "oldhead").set("releases", releases), repo_row(lib, "oldhead")])
+  control(fake, {changes: world})
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--since", since, "--json"])?
+  assert ran.code == 0, ran.stderr
+  assert ran.stderr == ""
+  let body = parse(ran)?
+  assert intent.object_at(body, "errors")?.is_empty(), ran.stdout
+  let refs = [intent.field(row, "ref").require(Str)? for row in rows_of(ran)?]
+  assert refs == [f"v{130 - index}" for index in range(130)], refs.join(" ")
+  let as_of = intent.field(body, "as_of").require(Str)?
+  let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of])?
+  assert acked.code == 0, acked.stderr
+}
+
+test a_compare_of_300_files_reads_the_coordination_files_from_the_trees { |ctx|
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  control(fake, {changes: base_changes([tool, lib])})
+  let first = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  let as_of = intent.field(parse(first)?, "as_of").require(Str)?
+  assert run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of, "--json"])?.code == 0
+
+  let commit = {sha: "c1", commit: {message: "one", committer: {date: "2026-12-14T00:00:00Z"}}}
+  let response: intent.Object = {
+    status: "ahead",
+    total_commits: 40,
+    commits: [commit],
+    files: [{filename: f"a/{index}.rs"} for index in range(300)],
+  }
+  var world = base_changes([tool, lib])
+  world = world.set("repos", [repo_row(tool, "newtool"), repo_row(lib, "oldhead")])
+  world = world.set("compares", [compare_row(tool, "oldhead", "newtool", response)])
+  let trees: intent.Object = {
+    oldhead: [
+      {path: "AGENTS.md", type: "blob", sha: "agents"},
+      {path: "ROADMAP.md", type: "blob", sha: "gone"},
+      {path: "TODO.md", type: "blob", sha: "todo1"},
+      {path: "docs", type: "tree", sha: "docs1"},
+      {path: "src", type: "tree", sha: "src1"},
+    ],
+    newtool: [
+      {path: "AGENTS.md", type: "blob", sha: "agents"},
+      {path: "TODO.md", type: "blob", sha: "todo2"},
+      {path: "docs", type: "tree", sha: "docs2"},
+      {path: "src", type: "tree", sha: "src2"},
+    ],
+    docs1: [
+      {path: "guide.md", type: "blob", sha: "guide1"},
+      {path: "roadmap.md", type: "blob", sha: "roadmap"},
+    ],
+    docs2: [
+      {path: "guide.md", type: "blob", sha: "guide2"},
+      {path: "plans", type: "tree", sha: "plans"},
+      {path: "plans/roadmap-2027.md", type: "blob", sha: "next"},
+      {path: "roadmap.md", type: "blob", sha: "roadmap"},
+    ],
+  }
+  control(fake, {changes: world.set("trees", trees)})
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  assert intent.object_at(body, "errors")?.is_empty(), ran.stdout
+  let rows = rows_of(ran)?
+  assert rows.len() == 1, ran.stdout
+  assert intent.field(rows[0], "count") == 40
+  let touched = intent.field(rows[0], "coordination_files").require(List[Str])?
+  assert touched == ["ROADMAP.md", "TODO.md", "docs/plans/roadmap-2027.md"], touched.join(" ")
+  let next = intent.field(body, "as_of").require(Str)?
+  let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", next])?
+  assert acked.code == 0, acked.stderr
+
+  control(fake, {changes: world.set("trees", trees).set("truncated_trees", ["docs2"])})
+  state_file(root, ".json").write_atomic(
+    codec.encode(
+      "json",
+      {
+        schema: "stuff.fleet.changes-cursor.v3",
+        claimant: alice,
+        scope: {repos: [], owners: [], tags: []},
+        as_of,
+        heads: {[tool]: "oldhead", [lib]: "oldhead"},
+        claims: {},
+      },
+    )?,
+  )
+  let partial = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  let errors = intent.object_at(parse(partial)?, "errors")?
+  assert "truncated tree" in (pulls.text(errors, tool) ?? ""), partial.stdout
+  assert rows_of(partial)?.is_empty()
+}
+
+test an_owner_with_more_results_than_one_search_returns_can_be_acknowledged { |ctx|
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let now = time.now() / 1000
+  var issues: List[intent.Object] = []
+  for number in range(1, 24) {
+    # Pairs share a second, and so does the edge between two searches.
+    let opened = claims.stamp(now - 300 - number / 2 * 10)?
+    issues = [@issues, issue(tool, number, f"issue {number}", opened, opened)]
+  }
+
+  control(fake, {changes: base_changes([tool, lib]).set("issues", issues).set("search_limit", 7), page: 3})
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  assert intent.object_at(body, "errors")?.is_empty(), ran.stdout
+  let refs = [intent.field(row, "ref").require(Str)? for row in rows_of(ran)?] |> sort |> collect()
+  assert refs == ([f"#{number}" for number in range(1, 24)] |> sort |> collect()), refs.join(" ")
+  let as_of = intent.field(body, "as_of").require(Str)?
+  let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of])?
+  assert acked.code == 0, acked.stderr
+
+  # Eight updates in one second are more than a search of seven results can ever show.
+  let same = claims.stamp(now - 300)?
+  issues = [issue(tool, number, f"issue {number}", same, same) for number in range(1, 9)]
+  control(fake, {changes: base_changes([tool, lib]).set("issues", issues).set("search_limit", 7)})
+  let since = claims.stamp(now - 3600)?
+  let partial = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--since", since, "--json"])?
+  let errors = intent.object_at(parse(partial)?, "errors")?
+  assert "search returned 7 of 8 results" in (pulls.text(errors, tool) ?? ""), partial.stdout
+}
+
+test an_issue_updated_while_its_search_is_read_is_not_missed { |ctx|
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let now = time.now() / 1000
+  var issues: List[intent.Object] = []
+  for number in range(1, 9) {
+    let opened = claims.stamp(now - 300 - number * 10)?
+    issues = [@issues, issue(tool, number, f"issue {number}", opened, opened)]
+  }
+
+  let bump = {number: 8, updated_at: claims.stamp(now)?}
+  let world = base_changes([tool, lib]).set("issues", issues).set("bump_after_search", bump)
+  control(fake, {changes: world, page: 3})
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  assert intent.object_at(parse(ran)?, "errors")?.is_empty(), ran.stdout
+  let refs = [intent.field(row, "ref").require(Str)? for row in rows_of(ran)?] |> sort |> collect()
+  assert refs == ["#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8"], refs.join(" ")
+}
+
+test a_repository_with_many_claimed_issues_can_be_acknowledged { |ctx|
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let now = time.now() / 1000
+  # Closed issues often keep their label.
+  let seeds: Map[Str, intent.Object] = {
+    [f"{tool}#{number}"]: {title: f"Old lane {number}", body: "", state: "closed", labels: ["claimed"]}
+    for number in range(1, 251)
+  }
+  control(fake, {changes: base_changes([tool, lib]), issues: seeds})
+  let lane = claims.Lane(branch: "feat/x", summary: "work on issue 250")
+  let target = claims.Target(tool, 250)
+  assert claims.acquire(fake, target, alice, claims.default_lease, lane, now - 600)?.result == .Acquired
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  assert intent.object_at(body, "errors")?.is_empty(), ran.stdout
+  let labels = [change_label(row) for row in rows_of(ran)?]
+  assert labels == ["claim_acquired #250"], ran.stdout
+  let as_of = intent.field(body, "as_of").require(Str)?
+  let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of])?
+  assert acked.code == 0, acked.stderr
+}
