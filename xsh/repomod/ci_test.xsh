@@ -134,6 +134,11 @@ test measure_commit_attempts_and_jobs {
   assert row.critical != null
   assert row.critical.p90 == 28.0
   assert row.critical.job_id == 11
+  assert row.runner_minutes == 37.0 / 60.0
+  let first = ci.measure("acme/a", "main", runs, jobs, 0, 12000000, 1)
+  let second = ci.measure("acme/a", "main", runs, jobs, 12000000, 50000000, 1)
+  assert first.runner_minutes == 9.0 / 60.0
+  assert second.runner_minutes == 28.0 / 60.0
 }
 
 pure pull_run(id: Int, sha: Str, conclusion: ci.Conclusion, completed: Int) -> ci.Run {

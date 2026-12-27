@@ -1743,7 +1743,8 @@ Use the saved dataset to rank CI or write a snapshot. Step timings need a live G
   - The critical job is a default-branch commit's slowest job; the reported one is the job that is
     most often slowest.
   - Queue time (job creation to start) and runner minutes (all branches) are reported
-    separately.
+    separately. Each job contributes runner minutes to the window containing its workflow
+    attempt's creation time. Reruns share a run ID and can fall in different windows.
 - `fleet/repomod ci steps --repo OWNER/REPO` fetches step timings for the latest critical-path
   job, one GitHub API call.
 - `fleet/repomod ci snapshot` writes `fleet/ci/v1/index.json`. Commit it, so `git diff` shows

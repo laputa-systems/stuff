@@ -346,10 +346,10 @@ export pure measure(
 ) -> Measurement {
   var main: Map[Str, List[Run]] = {}
   var pulls: Map[Str, List[Run]] = {}
-  var window_ids: Set[Int] = set.from([])
+  var window_attempts: Set[Str] = set.from([])
   for item in runs {
     continue unless item.created >= start and item.created < end
-    window_ids = window_ids.add(item.id)
+    window_attempts = window_attempts.add(f"{item.id}:{item.attempt}")
     continue unless item.completed != null and item.conclusion != .OtherConclusion
     if item.event == .Push and item.branch == branch { main = main.set(item.sha, (main.get(item.sha) ?? []) + [item]) }
     if item.event == .PullRequest { pulls = pulls.set(item.sha, (pulls.get(item.sha) ?? []) + [item]) }
@@ -358,8 +358,8 @@ export pure measure(
   var seconds = 0.0
   var jobs_by_run: Map[Str, List[Job]] = {}
   for job in jobs {
-    if job.run_id in window_ids { seconds += duration(job) ?? 0.0 }
     let key = f"{job.run_id}:{job.attempt}"
+    if key in window_attempts { seconds += duration(job) ?? 0.0 }
     jobs_by_run = jobs_by_run.set(key, (jobs_by_run.get(key) ?? []) + [job])
   }
 
