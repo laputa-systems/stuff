@@ -4,6 +4,26 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+### XSH feature policy, 2026-12-27
+
+The owner lifted the general XSH feature freeze. [XSH owns the promotion criteria](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#continuous-qualified-evolution).
+Keep the correctness, formal verification, differential testing, performance,
+release and downstream acceptance gates. Track ordinary defects in XSH and
+deliver fixes without reopening the stabilization campaign.
+
+Run language and compiler work alongside fleet migrations. Prioritize inferred
+ownership, compact representations, effect-aware optimization, native compilation
+and incremental preparation. Use XLD, XTS, XSQLite, XD and Freight to check
+correctness and measure benefits. Record what was demonstrated in an experiment,
+what qualified, what shipped and which consumers actually adopted it.
+
+### Fleet licensing audit, 2026-12-27
+
+Use the [audit target](licensing.md#fleet-audit-target) across the fleet.
+Record the largest blockers and the full list, including unresolved cases.
+Keep this assessment report-only. Preserve the existing release checks and
+upstream grants.
+
 ### Fleet dashboard limits, 2026-12-26
 
 `make deps` is now the [fleet dashboard](dependency-dashboard.md). It shows only what a tracked
@@ -254,7 +274,7 @@ The list below keeps the state of each area, and [Handoff, 2026-12-25](#handoff-
    - **Upstream.** Four fixes are offered with the owner's consent: [0xtlt/forge #1801](https://github.com/0xtlt/forge/pull/1801), [#1802](https://github.com/0xtlt/forge/pull/1802), [#1803](https://github.com/0xtlt/forge/pull/1803) and [#1804](https://github.com/0xtlt/forge/pull/1804). Asterinas is qualified before the freestanding work is offered. From now on: a look at upstream's commits for correctness fixes every day, and a merge when enough has collected, about weekly.
    - **Rust pins.** Images now read the channel from `rust-toolchain.toml` in fz ([#84](https://github.com/laputa-systems/fz/pull/84)), srv ([#70](https://github.com/laputa-systems/srv/pull/70)), rustybench ([#58](https://github.com/laputa-systems/rustybench/pull/58)) and diff-pretty ([#91](https://github.com/laputa-systems/diff-pretty/pull/91)), and Smolith has one toolchain file instead of four ([#100](https://github.com/laputa-systems/smolith/pull/100)). Only amd64 images were built. On purpose elsewhere: bbtree stays on `nightly-2026-10-07`, because the standard `BTreeMap` later changed its drop order and bbtree's tests compare with it ([#7](https://github.com/laputa-systems/bbtree/pull/7), closed); Freight tests against both November nightlies; Gluon follows upstream's pins; rattle and antt stay on `nightly-2026-08-15`; usr's hook and xld's donor image stay on 1.100.1; oxwifid's release image stays on `rust:1.97.0-alpine3.23` for its reproducible arm64 build.
 
-1. **XSH: stabilization is closed on Linux; native compilation has started** (2026-12-25). Buildlib's, Stuff's and Laputa's suites pass on published files, no known P1 or P2 correctness defect is left there, and XSH's roadmap says what happens to each open platform issue. The release that consumers pin is `93f6b993`, for Linux on both architectures and macOS. The first compiled programs, a lexer and Stuff's inventory reader, need 5% and 8% of the interpreter's instructions on arm64, without unsafe code and with the same output on 1,610 inputs (branch `feat/native-lex`; the limit was 20%). Generated Rust compiled with Forge against a prebuilt runtime takes about 5 seconds per program. Open: the same checks on Linux, and tracebacks that match the interpreter before a product runs compiled code. The owner lifted the feature freeze for native compilation only (2026-12-25): verified XSH is translated to Rust and compiled with Forge at build or release time. Item 7 above has the state. Every other feature stays frozen, and no product runs compiled code before the measurements are reviewed. A deadline for `fs.lock`, a decode option that refuses unknown fields and one shared redaction helper are merged ([xsh #1578](https://github.com/laputa-systems/xsh/pull/1578)). The burn-down goes on beside it: every open GitHub issue is a ticket in XSH's `TODO.md`, and a ticket that isn't worth fixing goes to the owner with the reason and isn't closed quietly. A merge to XSH's master replaces a release that is still waiting, and the newer one covers both; one that is building is not touched. Other agents also merge there from hosts this coordinator can't see. **`xsht fmt` is for people only** (owner, 2026-12-24): agents, CI and scripts don't call it.
+1. **XSH: stabilization is closed on Linux; native compilation has started** (2026-12-25). Buildlib's, Stuff's and Laputa's suites pass on published files, no known P1 or P2 correctness defect is left there, and XSH's roadmap says what happens to each open platform issue. The release that consumers pin is `93f6b993`, for Linux on both architectures and macOS. The first compiled programs, a lexer and Stuff's inventory reader, need 5% and 8% of the interpreter's instructions on arm64, without unsafe code and with the same output on 1,610 inputs (branch `feat/native-lex`; the limit was 20%). Generated Rust compiled with Forge against a prebuilt runtime takes about 5 seconds per program. Open: the same checks on Linux, and tracebacks that match the interpreter before a product runs compiled code. The owner approved native compilation on 2026-12-25. Verified XSH is translated to Rust and compiled with Forge at build or release time. Item 7 above has the state. No product runs compiled code before the measurements are reviewed. A deadline for `fs.lock`, a decode option that refuses unknown fields and one shared redaction helper are merged ([xsh #1578](https://github.com/laputa-systems/xsh/pull/1578)). The burn-down goes on beside it: every open GitHub issue is a ticket in XSH's `TODO.md`, and a ticket that isn't worth fixing goes to the owner with the reason and isn't closed quietly. A merge to XSH's master replaces a release that is still waiting, and the newer one covers both; one that is building is not touched. Other agents also merge there from hosts this coordinator can't see. **`xsht fmt` is for people only** (owner, 2026-12-24): agents, CI and scripts don't call it.
 2. **Container limits: in force on Threadripper** (2026-12-24). Each environment has a budget of 4 GB and 4 CPUs ([iac #44](https://github.com/joshuarli/iac/pull/44)), and all of them together have one limit ([iac #47](https://github.com/joshuarli/iac/pull/47)). With the host full, `exec` is refused with exit 75 and the reason. `rm` still works on a full host ([iac #54](https://github.com/joshuarli/iac/pull/54)). Threadripper runs ctrs `93944248`, installed on 2026-12-24. Restarting ctrs takes the crate registry offline for about 40 seconds and failed an XSH release, so check for running builds first.
 2b. **Agents in a container without a network: the trial passed** (BOX-31, 2026-12-24, [iac #51](https://github.com/joshuarli/iac/pull/51)). The agent had no network and no credentials. A proxy on the host, reached through a socket, held the key, allowed only the model and stopped at the spending cap. It fixed USR-248 for $0.066 ([usr #334](https://github.com/joshuarli/usr/pull/334)). The attack run had all 82 forbidden requests blocked and leaked no key. Six agents with a real model then worked at the same time in their own containers; all six results were accepted, in 36 minutes and for $4.52 (BOX-28, [iac #55](https://github.com/joshuarli/iac/pull/55), [usr #337](https://github.com/joshuarli/usr/pull/337)). `xfx` is to be the first lasting user of the proxy (owner).
 2a. **mold 3.1.0 as the default linker** (owner, 2026-12-24). Our build is released for Linux on both architectures and for arm64 macOS ([mold #17](https://github.com/joshuarli/mold/pull/17), `mold-musl-3.1.0-5464524`), Buildlib installs the macOS build ([buildlib #169](https://github.com/laputa-systems/buildlib/pull/169)), and usr installs and links with it ([usr #327](https://github.com/joshuarli/usr/pull/327)). Owned-tools image v11 and the musl toolchain image carry it on native amd64 and arm64 ([#560](https://github.com/laputa-systems/stuff/pull/560)). The repositories that pin these images have moved. joshuarli/lab (a frozen benchmark snapshot), chromium-build and manganese (paused) and Asterinas (moves at its next rebuild) stay on older images on purpose. Linking `xsht` on Threadripper took 0.68 s and 963 MB with 3.1.0, 0.72 s and 986 MB with 3.0.0. USR-75 did not reproduce with either version. On macOS, Apple's `ld` stays the default and repositories choose mold for one target at a time; XSH, Niceforge and Node are qualified and Ghostty is not ([results](stack.md#linkers)). Buildlib 0.16.1 rejects a lock that lists the macOS archive, so shared locks list only the Linux ones until consumers have moved to a newer Buildlib. XSH links its macOS debug and test builds with mold. Its pin sits in its own `dev/tools.lock.json` until its workflows use Buildlib 0.17.0.
@@ -402,6 +422,10 @@ Existing owner approvals, holds, tier boundaries, CI priorities and acceptance c
 
 ### Resume work
 
+Apply the [December 27 XSH policy](#xsh-feature-policy-2026-12-27) ahead of
+older consolidation directions. Keep project-specific holds and production
+decisions in force.
+
 **Owner direction, 2026-12-20: consume the infrastructure.** XSH consolidation shifts from building infrastructure to adoption, stabilization and deleting superseded implementations. In order: (1) finish Buildlib 0.16.1 propagation and its residual producer and runtime defects, including the cmake-build regression; (2) retire Python Buildlib consumers by removing their imports, launchers and interpreter dependencies (an action-pin upgrade is not a retirement), then remove Buildlib's Python implementation once consumer qualification permits; (3) restore dedicated capacity to the TypeScript, Makefile and shell migrations, with Niceforge and Stuff as primary consumers, consuming existing Buildlib task, CI and VM primitives, expanding authoritative XSH task graphs and enforcing bootstrap-only shell boundaries; (4) XSH-225 and measured value-representation, call and collection costs; (5) dependency-aware selective testing and artifact reuse to cut aggregate runner minutes, keeping exact-green verification; (6) refresh the fleet CI and language inventories and measure migration progress against them. Research and new capabilities stay subordinate to adoption. XSH's fdu summary-only mode should eventually stream natively rather than build the tree; XMCP waits at its adoption gate for a real fleet consumer.
 
 **Owner direction, 2026-12-19: CI optimization and the XSH-native migration run in parallel.** They are complementary and no longer serialize. The migration has dedicated lanes again: Buildlib's native XSH executor qualification, its default flip and the remaining Python consumers; Stuff's worker ports and authoritative XSH task graph; usr's Python retirement; and Niceforge's eligible Python and TypeScript ports, started independently. The shell-based CI path filtering, aggregation and release selection that the CI campaign duplicated across repositories is consolidating into reusable XSH-native Buildlib primitives, built from the working XSH, Stuff and Laputa implementations. A lightweight repomod language inventory tracks the remaining eligible entry points and interpreter dependencies by role: first-party orchestration, application, upstream, independent test oracle, and unavoidable bootstrap. A repomod rule keeps new legacy scripting out of migrated surfaces. POSIX sh only acquires and verifies the pinned XSH runtime and hands off; necessary shell configuration and real Make file-dependency graphs stay. XSH deficiencies are reported upstream and their qualified fixes consumed promptly. There is no new tracker, framework or speculative rewrite.
@@ -410,21 +434,18 @@ Existing owner approvals, holds, tier boundaries, CI priorities and acceptance c
 
 **Owner direction, 2026-12-17: consumer-shaped forks.** [Source minimization](#campaign-consumer-shaped-forks-and-source-minimization-approved-2026-12-17) follows the Forge/FX precedent: physically remove unused product surfaces where a stable consumer contract and sustained ownership justify divergence. Prioritize FX, then bounded oMLX, Kache, Asterinas, Rustix and Ghostty slices in their existing campaigns; Hickory, Rustls, curl, Pi and media work stay consumer-driven. SmolVM, libkrun and Turso specialization are **paused pending explicit owner decision**. Fast CI remains P0; existing holds, compatibility and security gates remain in force.
 
-**Owner direction, 2026-12-17: consolidate around XSH.** The fleet enters a
-consolidation and stabilization phase with XSH at its center, proved by daily
+**Owner direction, 2026-12-17: consolidate around XSH.** The fleet continues
+to integrate its components around XSH, proved by daily
 dogfooding. The objective (owner, 2026-12-17): **XSH is the fleet's default and sole first-party systems scripting, automation and workflow orchestration language.** Other languages remain where they serve a distinct application, implementation or toolchain role. POSIX shell establishes the initial XSH environment and hands off immediately. The
 [XSH-native fleet campaign](#campaign-xsh-native-fleet-approved-2026-12-17)
 runs the Python, TypeScript, shell and Makefile migrations as four tracks of
-that one objective. Investment
-moves from adding independent capabilities to making the existing components
-work together. Follow [the consolidation campaign](#campaign-consolidation-around-xsh-approved-2026-12-17)
-for order, investment posture and acceptance. [XSH native compilation](#campaign-xsh-native-compilation-after-consolidation)
-follows it. Where older queues below conflict with this direction, this direction
-wins. Owner holds, pauses and production boundaries stay in force.
+that one objective. Follow [the consolidation campaign](#campaign-consolidation-around-xsh-approved-2026-12-17)
+for order, investment posture and acceptance. [XSH native compilation](#campaign-xsh-native-compilation)
+runs alongside it. Owner holds, pauses and production boundaries stay in force.
 
 **Owner direction, 2026-12-17: delivery latency and Buildlib.**
 [Continuous foundational delivery](#campaign-continuous-foundational-delivery-approved-2026-12-17)
-is on the critical path alongside XSH stabilization. Buildlib's XSH cutover is
+is on the critical path alongside XSH development. Buildlib's XSH cutover is
 the next shared-infrastructure priority: native Linux qualification on both
 architectures, migration of the remaining Python-importing consumers, XSH as the
 default executor, then removal of the Python implementation. The shell track
@@ -941,7 +962,7 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
 ## Campaign: Consumer-shaped forks and source minimization (approved 2026-12-17)
 
 **State:** approved portfolio direction, not a blanket dispatch. The fast-CI
-P0 (STUF-225), current XSH/Buildlib stabilization, Forge promotion, and named
+P0 (STUF-225), XSH qualification, Buildlib stabilization, Forge promotion, and named
 owner holds take precedence. Work already underway may finish; new capacity
 goes to CI first. Prefer cuts that directly reduce the measured critical path.
 Do not open a second campaign in a repository for work already covered by its
@@ -1503,25 +1524,17 @@ Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
    contract. Python stays allowed as a third-party build or application
    dependency where it is genuinely required. It stops being a first-party fleet
    implementation language.
-3. **XSH: stabilization above feature development.** This takes the largest
-   share of engineering. A temporary feature freeze holds. Any approved fleet
-   migration that demonstrates a language deficiency qualifies for an exception,
-   as do capabilities Stuff, Buildlib and Laputa need. Areas, with representative
-   tickets:
+3. **XSH evolves continuously.** Deliver correctness fixes as they qualify.
+   Compare runtime and compiler optimizations with the reference and measure
+   performance on real workloads. Exercise additive APIs through real consumers.
+   Language proposals can start without an immediate blocker. Compatible changes
+   need an RFC, formal semantics and qualification. Breaking changes also need
+   explicit owner approval and a tested fleet migration.
 
-   | Area | Tickets |
-   | --- | --- |
-   | Type and semantic correctness | XSH-481, XSH-446, XSH-376 |
-   | Runtime integrity | XSH-465, XSH-380, XSH-235 |
-   | Process control and liveness | XSH-461, XSH-274 |
-   | Performance | XSH-225, XSH-191, XSH-483 |
-   | Tooling and formal verification | XSH-443, XSH-149 |
-
-   [XSH-225](https://github.com/laputa-systems/xsh/issues/289) (quadratic
-   collection growth from whole-value copies) and the fast-path versus ordinary
-   evaluation discrepancies in [XSH-273](https://github.com/laputa-systems/xsh/issues/298)
-   come first. Stable semantics are also the precondition for native
-   compilation: a second backend must not encode semantics that are still moving.
+   [Lab](https://github.com/joshuarli/lab/blob/master/docs/roadmap.md#breakthrough-research)
+   can explore several generations ahead, including self-hosting and radical
+   error and control semantics. Require independent qualification before
+   promoting an experiment through XSH's existing checks.
 4. **Laputa: the fleet's system-level acceptance test.** Make these reliable and
    reproducible: bootstrap and self-hosting; package build, installation,
    upgrade and recovery; trust, signing and artifact verification; process
@@ -1533,11 +1546,10 @@ Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
 
 ### XSH stabilization checkpoint
 
-The gate is one published release on which the complete Buildlib, Stuff and Laputa
-tests pass, plus a recorded decision for each platform issue that stays open.
-[Status](#status) item 1 has the current state. Record individual fix evidence in
-XSH. Update this checkpoint when a consumer blocker or the qualified revision
-changes.
+XSH closed this campaign on 2026-12-25. Both Linux architectures passed
+release tests for `36d6927d6`. On the published x86-64 binaries, Stuff,
+Buildlib and Laputa recorded 3,548 passes, no failures and seven infrastructure
+skips in Laputa. [XSH records the consumer revisions and platform decisions](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#stabilization-results).
 
 Follow [XSH’s iteration rules](https://github.com/laputa-systems/xsh/blob/master/AGENTS.md#commands-and-invariants):
 focused checks during development, green Test and Lint on the exact integration
@@ -1563,12 +1575,11 @@ for publication; a merge is not consumer acceptance or a consumer pin change.
 | node-build, zig-build | Paused for discretionary development |
 | Other applications | Maintenance and demonstrated consumer needs |
 
-Forge and Crabc do not compete with stabilization when their work is anchored
-to XSH as the consumer.
+Prioritize Forge and Crabc work that XSH consumes.
 
 ### Capacity
 
-Illustrative split while consolidating: XSH stabilization 40%, Stuff and
+Illustrative split while consolidating: XSH engineering 40%, Stuff and
 fleet migrations 25%, Laputa stabilization 20%, supporting foundations 15%.
 The percentages are guidance, not lane limits: the coordinator allocates work
 by dependencies and available resources (owner, 2026-12-17). Move Stuff's share
@@ -1585,9 +1596,8 @@ The phase is complete when:
 - First-party fleet automation is Python-free, and the TypeScript, shell and
   Makefile tracks meet their
   [acceptance](#campaign-xsh-native-fleet-approved-2026-12-17).
-- XSH reaches a qualified revision with every known Linux-relevant P1 and P2
-  semantic and runtime-integrity defect resolved, explicit dispositions for
-  deferred platform issues, and consumer acceptance tests passing.
+- XSH met its [stabilization checkpoint](#xsh-stabilization-checkpoint) on
+  2026-12-25. Keep testing new releases against the fleet.
 - Representative consumer benchmarks guard XSH performance regressions.
 - Laputa has reproducible self-hosting, upgrade and recovery proofs.
 - Forge and Crabc are qualified through real consumers.
@@ -1598,8 +1608,7 @@ These are the targets, not claims about the current state.
 
 ### Coordinator proposals awaiting owner confirmation
 
-The owner declined lane limits and broadened the freeze exception on
-2026-12-17 (see Capacity and Sequence). Still open:
+The owner declined lane limits on 2026-12-17. Two proposals remain open.
 
 - Run Laputa's system proofs nightly and before releases, not on every pull
   request, so that bug fixes and features still merge on green Test and Lint.
@@ -1617,9 +1626,8 @@ the initial XSH environment and hands off immediately.
 
 An agent in almost any owned repository should meet the same scripting
 language, task model, module conventions, test system and bootstrap. The
-migrations are also the real workloads that make XSH stabilization meaningful:
-each port reports the language or standard-library deficiency it finds to XSH,
-rather than adding consumer-specific compensating machinery.
+migrations exercise XSH on real workloads. Each port reports language and
+standard-library deficiencies to XSH so all consumers get the fix.
 
 | Track | State | Direction | XSH capabilities it exercises |
 | --- | --- | --- | --- |
@@ -1692,7 +1700,7 @@ build systems to raise XSH line counts.
 
 **Objective.** Minimize the time from finding a defect in a foundational
 producer to running its fix in the consumer that found it. This campaign is on
-the critical path alongside XSH stabilization. The target is one engineering
+the critical path alongside XSH development. The target is one engineering
 iteration: a defect Laputa finds can be fixed in XSH, Crabc or Forge, packaged,
 consumed and regression-tested in Laputa without anyone waiting on unrelated
 work.
@@ -1922,20 +1930,16 @@ no daemon, tracker, merge queue, second dependency graph or management layer.
 reduction. Correctness, provenance, reproducibility and production
 authorization are unchanged.
 
-## Campaign: XSH native compilation (after consolidation)
+## Campaign: XSH native compilation
 
-Native ahead-of-time compilation of XSH is the next major performance frontier
-once stabilization meets its acceptance. XSH already has a typed, effect-checked
+Native ahead-of-time compilation is active. XSH already has a typed, effect-checked
 frontend and a verified indexed IR, so a native backend can use facts that
 TypeScript compilers must rediscover. Compiling efficiently would let fleet
 policy and algorithms stay in XSH instead of moving to Rust for speed.
 [XSH's roadmap](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#campaign-native-compilation)
-owns the campaign: its phases, correctness requirements and the language
-design questions it raises. It starts as a feasibility campaign, not a
-committed compiler rewrite. Profiling and read-only compiler research may run
-during stabilization; implementation starts at the stabilization gate with one
-end-to-end native slice of a real XSH utility. The owner approved that start on
-2026-12-24: the baseline measurement first, then one small program.
+owns the phases, correctness requirements and language design questions.
+Compare compiled programs with the interpreter on real workloads, including
+failure behavior. Production use still requires review of the measurements.
 
 
 ## Campaign: Fleet virtualization foundation
@@ -2275,7 +2279,7 @@ Replacing configure steps with known platform facts waits until the configure ti
 
 ### System operations in XSH: order of work
 
-Reviewed 2026-12-25 at the owner's request, from a proposal for a campaign of eight parts. There is no new campaign: most of it already has tickets, and the four steps below are the parts with a consumer that needs them now. Steps 1, 2 and 5 are done in [laputa #213](https://github.com/laputa-systems/laputa/pull/213) and XSH #1662 and #1667: the syslog receiver is the confined service, and every other one is listed as an exception with its reason. They fall under the exception to XSH's feature freeze for what Buildlib and Laputa need. They start after the Forge 0.2.4 work and beside native compilation. Each primitive arrives with its consumer, as Laputa's roadmap already requires of xinit's triggers.
+Reviewed 2026-12-25 at the owner's request, from a proposal for a campaign of eight parts. There is no new campaign: most of it already has tickets, and the four steps below are the parts with a consumer that needs them now. Steps 1, 2 and 5 are done in [laputa #213](https://github.com/laputa-systems/laputa/pull/213) and XSH #1662 and #1667: the syslog receiver is the confined service, and every other one is listed as an exception with its reason. They start after the Forge 0.2.4 work and beside native compilation. Each primitive arrives with its consumer, as Laputa's roadmap already requires of xinit's triggers.
 
 1. **xinit owns every process of a service.** First `unix.wait_pid1_event` also waits for readiness descriptors (XSH-632), which removes xinit's 100 ms poll (LAP-175). Then each service gets its own cgroup, so a descendant that starts its own session is stopped with the service (LAP-176). XSH-689, the PID 1 crash of a debug build at shutdown, belongs to the same work. Done when Laputa's guest tests leave no process of a stopped service alive and touch no other service.
 2. **A confined command without network has no network.** `linux.run_confined` refuses TCP, but UDP and other sockets stay open, so a confined build action can still send data out or ask a DNS server. Add one policy that refuses every socket except Unix ones. Buildlib's confined actions and Laputa's kernel build are the consumers. Done when a UDP, a raw and a netlink attempt each fail in a test, the kernel build still passes, and a kernel that can't enforce the policy refuses it. This does not make it a boundary for an agent: those stay in a container or VM without a network.
