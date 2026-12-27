@@ -317,8 +317,9 @@ including forks. Each row shows inventory coverage and the recorded input
 revision. Expand the counts to follow packages to their evidence. Counts
 use distinct components within a repository, so two versions of one APK
 count once. Other packages cover apt, brew, dnf and pacman. Library lookups
-cover other system dependencies. Images include every recorded image
-reference, including build stages, tests and owned mirrors. Commands count
+cover other system dependencies. Images count distinct components across
+build stages, tests and owned mirrors. Tags can share a component, while
+digest or registry qualifiers can distinguish components. Commands count
 distinct recorded names across shell surfaces. Use the repository link to
 inspect them.
 
