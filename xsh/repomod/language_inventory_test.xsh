@@ -17,7 +17,7 @@ type RustFile = {path: Str, disposition: Str}
 type RustRow = {files: List[RustFile]}
 
 pure no_policy() -> language_policy.Policy {
-  language_policy.Policy(exceptions: [], migrated: [], rust_dispositions: [])
+  language_policy.Policy(exceptions: [], migrated: [], rust_dispositions: {})
 }
 
 test rust_inventory_emits_reviewed_and_unknown_dispositions [fs, process, env, error] { |ctx|

@@ -13,7 +13,7 @@ export enum RustKind: Str { Native = "native", Transitional = "transitional", Or
 ## An exact Rust source path and its disposition.
 export type RustDisposition = {repository: Str, path: Str, disposition: RustKind, reason: Str}
 ## The language policy.
-export type Policy = {exceptions: List[class.Exception], migrated: List[Surface], rust_dispositions: List[RustDisposition]}
+export type Policy = {exceptions: List[class.Exception], migrated: List[Surface], rust_dispositions: Map[Str, RustDisposition]}
 
 type RawException = {repository: Str, path: Str, role: Str, reason: Str}
 type RawRustDisposition = {repository: Str, path: Str, disposition: Str, reason: Str}
@@ -76,8 +76,7 @@ export pure parse(source: Str) -> Result[Policy, Error] {
   } else {
     intent.field(object, "rust_disposition").require_exact()?
   }
-  var seen: List[Str] = []
-  var rust_dispositions: List[RustDisposition] = []
+  var rust_dispositions: Map[Str, RustDisposition] = {}
   for item in raw_rust {
     fail f"language-policy.toml: invalid repository {item.repository}" unless repository_name.matches(item.repository)
     fail f"language-policy.toml: invalid Rust path {item.path}" unless rx"^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.rs$".matches(item.path)
@@ -91,19 +90,16 @@ export pure parse(source: Str) -> Result[Policy, Error] {
     }
     fail f"language-policy.toml: {item.repository} {item.path} needs a reason" when item.reason.trim() == ""
     let key = f"{item.repository}\0{item.path}"
-    fail f"language-policy.toml: duplicate Rust disposition for {item.repository} {item.path}" when key in seen
-    seen += [key]
-    rust_dispositions += [{repository: item.repository, path: item.path, disposition, reason: item.reason}]
+    fail f"language-policy.toml: duplicate Rust disposition for {item.repository} {item.path}" when key in rust_dispositions
+    rust_dispositions = rust_dispositions.set(key, {repository: item.repository, path: item.path, disposition, reason: item.reason})
   }
   Ok(Policy(exceptions:, migrated:, rust_dispositions:))
 }
 
 ## Return the explicit Rust disposition for an exact repository and source path, or unknown.
 export pure rust_disposition(policy: Policy, repository: Str, path: Str) -> RustKind {
-  for item in policy.rust_dispositions {
-    return item.disposition when item.repository == repository and item.path == path
-  }
-  .Unknown
+  let item = policy.rust_dispositions.get(f"{repository}\0{path}") ?? null
+  if item == null { .Unknown } else { item.disposition }
 }
 
 ## Read the policy file.
