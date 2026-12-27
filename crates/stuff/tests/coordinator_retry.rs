@@ -194,3 +194,130 @@ fn a_lease_held_past_the_window_fails_naming_the_conflict() {
     assert_eq!(*sleeps.lock().unwrap(), vec![Duration::from_secs(30), Duration::from_secs(15)]);
     server.join().unwrap();
 }
+
+#[test]
+fn a_lost_connection_during_a_publish_keeps_the_lease() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    let (_, sleeper) = recorder();
+    let (renewed, renewal) = std::sync::mpsc::channel();
+    let server = thread::spawn(move || {
+        let mut paths = Vec::new();
+        loop {
+            let (mut socket, _) = listener.accept().unwrap();
+            let path = read_request(&mut socket).rsplit('/').next().unwrap().to_string();
+            paths.push(path.clone());
+            match (path.as_str(), paths.len()) {
+                // The connection ends without an answer.
+                ("renew", 2 | 3) => continue,
+                ("renew", 4) => renewed.send(()).unwrap(),
+                _ => {}
+            }
+            reply(&mut socket, 200, None, r#"{"token":"lease-1","revision":7,"expires":100}"#);
+            if path == "abort" {
+                return paths;
+            }
+        }
+    });
+    let coordinator =
+        coordinator(endpoint, Duration::from_secs(60), sleeper).with_renewal_every(Duration::from_secs(1));
+    let lease = coordinator.begin().unwrap();
+    renewal.recv_timeout(Duration::from_secs(20)).expect("the lease was renewed after the connection came back");
+    lease.activate("activate", "generation-1", b"manifest").expect("the publish goes on");
+    drop(lease);
+    let paths = server.join().unwrap();
+    assert_eq!(paths[..4], ["begin", "renew", "renew", "renew"], "{paths:?}");
+}
+
+#[test]
+fn a_lease_that_the_coordinator_gave_up_stops_the_publish_at_once() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    let (_, sleeper) = recorder();
+    let (refused, refusal) = std::sync::mpsc::channel();
+    let server = thread::spawn(move || {
+        for path in ["begin", "renew", "abort"] {
+            let (mut socket, _) = listener.accept().unwrap();
+            assert!(read_request(&mut socket).ends_with(path));
+            if path == "renew" {
+                reply(&mut socket, 409, None, r#"{"error":"lease expired"}"#);
+                refused.send(()).unwrap();
+            } else {
+                reply(&mut socket, 200, None, r#"{"token":"lease-1","revision":7,"expires":100}"#);
+            }
+        }
+    });
+    let coordinator =
+        coordinator(endpoint, Duration::from_secs(60), sleeper).with_renewal_every(Duration::from_millis(100));
+    let lease = coordinator.begin().unwrap();
+    refusal.recv_timeout(Duration::from_secs(20)).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    let error = lease.activate("activate", "generation-1", b"manifest").unwrap_err();
+    assert!(matches!(&error, PublishError::Conflict(_)), "{error}");
+    drop(lease);
+    server.join().unwrap();
+}
+
+/// Starts a real publish and returns the first line it writes to standard error, then ends it.
+fn first_line_of_a_publish(work: &std::path::Path, endpoint: &str) -> String {
+    let config = work.join("config");
+    std::fs::create_dir_all(&config).unwrap();
+    std::fs::write(
+        config.join("config.json"),
+        r#"{"cargo":{"bucket":"stuff-mycrates","public_base_url":"https://crates.example"}}"#,
+    )
+    .unwrap();
+    let lockfile = work.join("Cargo.lock");
+    std::fs::write(&lockfile, "version = 4\n").unwrap();
+    let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_stuff"))
+        .args(["publish", "cargo", "--lockfile"])
+        .arg(&lockfile)
+        .env_clear()
+        .env("HOME", work)
+        .env("STUFF_CONFIG_HOME", &config)
+        .env("STUFF_CACHE_HOME", work.join("cache"))
+        .env("STUFF_STATE_HOME", work.join("state"))
+        .env("STUFF_COORDINATOR_URL", endpoint)
+        .env("STUFF_COORDINATOR_TOKEN", "service")
+        .env("STUFF_S3_ACCESS_KEY_ID", "service")
+        .env("STUFF_S3_SECRET_ACCESS_KEY", "secret")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let (sent, line) = std::sync::mpsc::channel();
+    let mut stderr = BufReader::new(child.stderr.take().unwrap());
+    thread::spawn(move || {
+        let mut text = String::new();
+        let _ = stderr.read_line(&mut text);
+        let _ = sent.send(text);
+    });
+    let line = line.recv_timeout(Duration::from_secs(10));
+    child.kill().unwrap();
+    child.wait().unwrap();
+    line.expect("the publish waits without a word")
+}
+
+#[test]
+fn a_publish_says_what_it_waits_for() {
+    let work = tempfile::tempdir().unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    thread::spawn(move || {
+        while let Ok((mut socket, _)) = listener.accept() {
+            read_request(&mut socket);
+            reply(&mut socket, 409, None, r#"{"error":"lease held"}"#);
+        }
+    });
+    assert_eq!(
+        first_line_of_a_publish(work.path(), &endpoint),
+        "stuff: another writer holds cargo, or one was stopped in the last 5 minutes; waiting up to 15 minutes\n"
+    );
+
+    let lock = work.path().join("state/cargo/publish.lock");
+    let _held = stuff_store::FileLock::acquire(&lock, Duration::from_secs(5)).unwrap();
+    assert_eq!(
+        first_line_of_a_publish(work.path(), &endpoint),
+        format!("stuff: another publish on this machine holds {}; waiting up to 20 minutes\n", lock.display())
+    );
+}

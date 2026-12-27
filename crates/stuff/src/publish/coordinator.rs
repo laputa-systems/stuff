@@ -5,7 +5,7 @@ use std::sync::mpsc::{self, Sender};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use deser_value::Value;
 use h12tiny_client_sync::{http, Client};
@@ -17,6 +17,8 @@ use crate::publish::r2::sigv4;
 /// Another writer's lease is renewed while it publishes and expires five minutes after it stops,
 /// so `begin` polls a held lease within the retry window instead of failing the publish.
 const LEASE_HELD_POLL: Duration = Duration::from_secs(30);
+const LEASE_LIFE: Duration = Duration::from_secs(300);
+const RENEW_EVERY: Duration = Duration::from_secs(60);
 
 fn conflict_reason(body: &[u8]) -> Option<String> {
     let value: Value = deser_json::from_slice(body).ok()?;
@@ -31,6 +33,7 @@ pub struct Coordinator {
     token: String,
     registry: Registry,
     retry_window: Duration,
+    renew_every: Duration,
     sleeper: Arc<dyn Fn(Duration) + Send + Sync>,
 }
 
@@ -56,12 +59,18 @@ impl Coordinator {
             token: service.coordinator_token,
             registry,
             retry_window: Duration::from_secs(15 * 60),
+            renew_every: RENEW_EVERY,
             sleeper: Arc::new(thread::sleep),
         }))
     }
 
     pub fn with_retry_window(mut self, window: Duration) -> Self {
         self.retry_window = window;
+        self
+    }
+
+    pub fn with_renewal_every(mut self, interval: Duration) -> Self {
+        self.renew_every = interval;
         self
     }
 
@@ -77,6 +86,13 @@ impl Coordinator {
         let url = format!("{}/_publication/{}/{}", self.endpoint, self.registry.as_str(), operation);
         let payload = body.unwrap_or("").as_bytes().to_vec();
         let mut waited = Duration::ZERO;
+        let wait = |delay: Duration, waited: &mut Duration, why: &str| {
+            if waited.is_zero() && !matches!(operation, "renew" | "abort") {
+                eprintln!("stuff: {why}; waiting up to {} minutes", self.retry_window.as_secs().div_ceil(60));
+            }
+            (self.sleeper)(delay);
+            *waited += delay;
+        };
         loop {
             let request = http::Request::builder()
                 .method(if body.is_some() { "POST" } else { "GET" })
@@ -100,18 +116,21 @@ impl Coordinator {
                 && let Some(delay) = retry_after
                 && waited < self.retry_window
             {
-                let wait = delay.min(Duration::from_secs(60)).max(Duration::from_secs(1)).min(self.retry_window - waited);
-                (self.sleeper)(wait);
-                waited += wait;
+                let delay = delay.min(Duration::from_secs(60)).max(Duration::from_secs(1)).min(self.retry_window - waited);
+                wait(delay, &mut waited, &format!("the coordinator takes no {} publish right now", self.registry.as_str()));
                 continue;
             }
             if bytes.len() > 65_536 { return Err(PublishError::Integrity("coordinator response exceeds 64 KiB".into())); }
             if status == 409 {
                 let reason = conflict_reason(&bytes);
                 if operation == "begin" && reason.as_deref() == Some("lease held") && waited < self.retry_window {
-                    let wait = LEASE_HELD_POLL.min(self.retry_window - waited);
-                    (self.sleeper)(wait);
-                    waited += wait;
+                    let delay = LEASE_HELD_POLL.min(self.retry_window - waited);
+                    let why = format!(
+                        "another writer holds {}, or one was stopped in the last {} minutes",
+                        self.registry.as_str(),
+                        LEASE_LIFE.as_secs() / 60
+                    );
+                    wait(delay, &mut waited, &why);
                     continue;
                 }
                 let reason = reason.unwrap_or_else(|| "conflicts with current publication state".into());
@@ -145,10 +164,20 @@ impl Coordinator {
         let failure = Arc::clone(&renewal_failed);
         let (stop, rx) = mpsc::channel();
         let thread = thread::spawn(move || {
-            while matches!(rx.recv_timeout(Duration::from_secs(60)), Err(mpsc::RecvTimeoutError::Timeout)) {
-                if renewal.request("renew", Some(&format!("{{\"token\":\"{renewal_token}\"}}"))).is_err() {
-                    failure.store(true, Ordering::Release);
-                    break;
+            let retry = renewal.renew_every / 12;
+            let life = renewal.renew_every * (LEASE_LIFE.as_secs() / RENEW_EVERY.as_secs()) as u32;
+            let mut next = renewal.renew_every;
+            let mut renewed = Instant::now();
+            while matches!(rx.recv_timeout(next), Err(mpsc::RecvTimeoutError::Timeout)) {
+                let asked = Instant::now();
+                match renewal.request("renew", Some(&format!("{{\"token\":\"{renewal_token}\"}}"))) {
+                    Ok(_) => (renewed, next) = (asked, renewal.renew_every),
+                    // The lease outlives a lost connection for as long as the coordinator keeps it.
+                    Err(PublishError::Transport(_)) if renewed.elapsed() < life => next = retry,
+                    Err(_) => {
+                        failure.store(true, Ordering::Release);
+                        break;
+                    }
                 }
             }
         });
@@ -225,7 +254,7 @@ mod tests {
                 write!(socket, "HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}", reply.len(), reply).unwrap();
             }
         });
-        let coordinator = Coordinator { endpoint, token: "service".into(), registry: Registry::Cargo, retry_window: Duration::from_secs(15 * 60), sleeper: Arc::new(thread::sleep) };
+        let coordinator = Coordinator { endpoint, token: "service".into(), registry: Registry::Cargo, retry_window: Duration::from_secs(15 * 60), renew_every: RENEW_EVERY, sleeper: Arc::new(thread::sleep) };
         let lease = coordinator.begin().unwrap();
         assert_eq!(lease.revision, 7);
         lease.activate("activate", "generation-1", b"manifest").unwrap();
