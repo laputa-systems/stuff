@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 281
+Next: 283
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -158,6 +158,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Get owner approval to publish a rebuilt musl toolchain image, repin its Dockerfile to v12 and publish it. Move the consumers with the two rules' fixers.
 - **Acceptance:** Both rules pass on Stuff and on every active consumer.
 - **Fix with:** fleet-release
+- **Effort:** M
+
+### STUF-281 · P2 · The dependency snapshot rejects valid lock files and fails four repositories
+
+- **Area:** Fleet / dependency inventory
+- **Where:** xsh/repomod/dependency_cargo.xsh:147 (`Cargo.lock has no package list`); xsh/repomod/dependency_python.xsh:315 (`uv.lock has no package list`); xsh/repomod/dependency_artifact_locks.xsh:89 (`sources.lock.json has no inputs list`); the failed rows in fleet/dependencies/v1/index.json
+- **Problem:** On 2026-12-27 `fleet/repomod deps snapshot` marks 4 of 117 repositories as failed, the same 4 as in the snapshot before it. Three have valid files. joshuarli/niceforge's Cargo.lock and laputa-systems/fz's uv.lock list no packages, because the projects lock none. laputa-systems/xgit's sources.lock.json is its own format (`schema_version` 1 with an `upstream` record), not the one the reader expects. The fourth, joshuarli/bctl, fails with `captured output exceeded the capture limit of 16777216 bytes`; which command prints that much has not been established. The dashboard therefore has no current dependency data for these repositories.
+- **Recommendation:** Read a versioned Cargo.lock or uv.lock without packages as an empty lock, and keep the error for a file that is not a lock. Recognize the inputs format of sources.lock.json before claiming the file, and report another format without failing the repository. Find the oversized Git output for bctl and stream it to a file or split it.
+- **Acceptance:** `fleet/repomod deps snapshot` reports 0 failed for these four repositories, and tests cover an empty Cargo.lock, an empty uv.lock, a foreign sources.lock.json and a malformed lock that still fails.
+- **Fix with:** none
 - **Effort:** M
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
@@ -334,6 +344,16 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** For each registry, against a fake store that lost every object, the command brings back each version this machine promoted with its original checksum, names the ones it can't restore, and leaves out a version that a stopped run packed.
 - **Fix with:** durable-state
 - **Effort:** M
+
+### STUF-282 · P3 · XSH's git.fetch_blobs can fail in a long-lived partial clone, and loc.xsh works around it
+
+- **Area:** Fleet / XSH standard library
+- **Where:** laputa-systems/xsh stdlib/git.xsh (`fetch_blobs`); the `fetch.negotiationAlgorithm=noop` overlay in xsh/repomod/loc.xsh (`hydrate`); other callers of `git.fetch_blobs` in xsh/repomod
+- **Problem:** On 2026-12-27 the fetch that `git.fetch_blobs` runs failed on Threadripper's checkouts of laputa-systems/xgit (66 blobs) and joshuarli/sc4 (at least 100) with `did not send all necessary objects`, although the blobs were in the branch's current tree. The same fetch with `fetch.negotiationAlgorithm=noop` got all 66 in xgit. The likely cause is that the clone names the commits it has and GitHub assumes it has their files too. The exact trigger is unproven: fresh `--filter=blob:none` clones of xgit, xsh, stuff and loc fetched everything with both settings, and so did a local file:// server. Only the line counter has the workaround, so another caller can report blobs as unavailable that GitHub does have.
+- **Recommendation:** Set `fetch.negotiationAlgorithm=noop` inside `git.fetch_blobs`, since it asks for named blobs and has nothing to negotiate. Then move Stuff to that XSH release and delete the overlay in loc.xsh.
+- **Acceptance:** An XSH test shows that `fetch_blobs` sends no `have` lines (GIT_TRACE_PACKET), and `fleet/repomod loc snapshot` completes for every repository without the overlay.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
