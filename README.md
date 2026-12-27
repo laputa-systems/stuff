@@ -64,7 +64,9 @@ stuff render --output llms.txt
 
 Commands read the live registries by default without credentials. Use `--cargo-dir`, `--npm-dir`, `--pypi-dir`, `--oci-dir`, or `--mirror-dir` to inspect a local site, generation, or catalog. `--json` emits inventory as JSON; `--versions` includes every published version.
 
-`stuff render` requires every selected catalog to load.
+`stuff render` and `--json` output require every selected catalog to load. Otherwise `ls` and `search`
+show the registries that answer, name each other one on standard error, and exit with its failure's code.
+`doctor` reports a registry that doesn't load as a failed check and goes on with the rest.
 
 With any local directory supplied, `doctor` skips omitted registries. It refuses `--expected-generation` unless every selected registry is checked. An explicitly selected registry needs its local directory or an explicit base URL when another registry is local. Artifact sampling checks hashes as well as availability.
 

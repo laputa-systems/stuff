@@ -191,6 +191,9 @@ pub struct LocalSite {
 
 impl LocalSite {
     pub fn resolve(input: &Path) -> Result<Self> {
+        // A site's own current link is one such directory.
+        let linked = input.is_dir().then(|| canonical_if_symlink(input));
+        let input = linked.as_deref().unwrap_or(input);
         let meta = std::fs::symlink_metadata(input)
             .map_err(|_| Error::usage(format!("catalog path does not exist: {}", input.display())))?;
         if meta.file_type().is_file() {
@@ -199,9 +202,9 @@ impl LocalSite {
             let site_root = site_root_for(&generation_dir);
             return Ok(Self { site_root, generation_dir, catalog_file: input.to_path_buf() });
         }
-        if !meta.file_type().is_dir() || meta.file_type().is_symlink() {
+        if !meta.file_type().is_dir() {
             return Err(Error::usage(format!(
-                "catalog path must be a file or a real directory: {}",
+                "catalog path must be a file or a directory: {}",
                 input.display()
             )));
         }
@@ -239,7 +242,10 @@ fn canonical_if_symlink(path: &Path) -> PathBuf {
 }
 
 fn site_root_for(generation_dir: &Path) -> PathBuf {
-    let parent = generation_dir.parent();
+    // A relative path such as "." does not show the directories above it.
+    let named = if generation_dir.as_os_str().is_empty() { Path::new(".") } else { generation_dir };
+    let full = if named.is_absolute() { named.to_path_buf() } else { named.canonicalize().unwrap_or_else(|_| named.to_path_buf()) };
+    let parent = full.parent();
     let parent_is_generations = parent
         .and_then(Path::file_name)
         .is_some_and(|name| name == "generations");

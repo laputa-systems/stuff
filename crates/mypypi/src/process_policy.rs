@@ -69,10 +69,15 @@ fn allowlisted(base: &FxHashMap<String, String>) -> FxHashMap<String, String> {
         .collect()
 }
 
+/// The variables of this process. One that is not UTF-8 is left out: `std::env::vars` panics on it.
+pub fn utf8_variables() -> impl Iterator<Item = (String, String)> {
+    std::env::vars_os().filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)))
+}
+
 pub fn uv_environment(source: Option<&FxHashMap<String, String>>) -> FxHashMap<String, String> {
     match source {
         Some(map) => allowlisted(map),
-        None => allowlisted(&std::env::vars().collect()),
+        None => allowlisted(&utf8_variables().collect()),
     }
 }
 

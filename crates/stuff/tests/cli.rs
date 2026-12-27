@@ -305,3 +305,161 @@ fn output_that_cannot_be_written_is_an_error() {
     );
     assert_eq!(output.status.code(), Some(1));
 }
+
+/// Serves the files of `root` over loopback HTTP and answers 404 for the rest.
+fn serve(root: &Path) -> String {
+    use std::io::{BufRead as _, BufReader, Write as _};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let root = root.to_path_buf();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut stream = stream.unwrap();
+            let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+            let request = lines.next().unwrap().unwrap();
+            while lines.next().is_some_and(|line| !line.unwrap().is_empty()) {}
+            let path = request.split(' ').nth(1).unwrap().trim_start_matches('/').to_string();
+            let (status, body) = match std::fs::read(root.join(path)) {
+                Ok(body) => ("200 OK", body),
+                Err(_) => ("404 Not Found", Vec::new()),
+            };
+            let head = format!("HTTP/1.1 {status}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n", body.len());
+            stream.write_all(head.as_bytes()).and_then(|()| stream.write_all(&body)).unwrap();
+        }
+    });
+    base
+}
+
+/// A port that nothing listens on.
+const CLOSED: &str = "http://127.0.0.1:1";
+
+#[test]
+fn doctor_checks_the_other_registries_when_one_does_not_answer() {
+    let work = tempfile::tempdir().unwrap();
+    let catalog = package("alpha", "1.0.0", &[("1.0.0", false)]);
+    write_catalog(&work.path().join("npm/current"), "g1", &catalog);
+    write_catalog(&work.path().join("npm/generations/g1"), "g1", &catalog);
+    let npm = format!("{}/npm", serve(work.path()));
+    let checked = stuff(&[
+        "doctor", "--cargo-base", CLOSED, "--npm-base", &npm, "--pypi-base", CLOSED, "--oci-base", CLOSED, "--mirror-base", CLOSED,
+    ]);
+    assert_eq!(checked.code, 1, "{}", checked.stderr);
+    for name in ["cargo", "pypi", "oci", "mirror"] {
+        assert!(checked.stdout.contains(&format!("FAIL: catalog load — {name}: ")), "{name}: {}", checked.stdout);
+    }
+    assert!(checked.stdout.contains("ok: npm immutable catalog"), "{}", checked.stdout);
+}
+
+#[test]
+fn doctor_takes_an_empty_registry() {
+    let work = tempfile::tempdir().unwrap();
+    for directory in ["current", "generations/g1"] {
+        write_catalog(&work.path().join(directory), "g1", "");
+    }
+    let base = serve(work.path());
+    assert_eq!(
+        ok(&["doctor", "--registry", "npm", "--npm-base", &base]).lines().take(3).collect::<Vec<_>>(),
+        [
+            "ok: npm catalog — generation g1: 0 packages",
+            "ok: npm immutable catalog — generations/g1/catalog.json matches",
+            "ok: npm endpoints — empty catalog: nothing further to check",
+        ]
+    );
+}
+
+#[test]
+fn ls_and_search_show_the_registries_that_answer() {
+    let work = tempfile::tempdir().unwrap();
+    write_catalog(&work.path().join("npm/current"), "g1", &package("alpha", "1.0.0", &[("1.0.0", false)]));
+    let npm = format!("{}/npm", serve(work.path()));
+    let bases = ["--cargo-base", CLOSED, "--npm-base", &npm, "--pypi-base", CLOSED, "--oci-base", CLOSED, "--mirror-base", CLOSED];
+    for command in [&["ls"][..], &["search", "alp"]] {
+        let listed = stuff(&[command, &bases].concat());
+        assert_eq!(listed.code, 6, "{command:?}: {}", listed.stderr);
+        assert!(listed.stdout.contains("npm      alpha"), "{command:?}: {}", listed.stdout);
+        assert_eq!(listed.stderr.lines().count(), 4, "{command:?}: {}", listed.stderr);
+        // A reader of the JSON sees every selected registry or none.
+        let json = stuff(&[command, &bases, &["--json"]].concat());
+        assert_eq!((json.code, json.stdout.as_str()), (6, ""), "{command:?}: {}", json.stderr);
+    }
+    let missing = stuff(&[&["search", "zzz"][..], &bases].concat());
+    assert_eq!((missing.code, missing.stdout.as_str()), (6, "no packages match 'zzz'\n"), "{}", missing.stderr);
+}
+
+#[test]
+fn a_yanked_latest_version_is_marked() {
+    let work = tempfile::tempdir().unwrap();
+    write_catalog(work.path(), "g1", &package("alpha", "1.1.0", &[("1.1.0", true), ("1.0.0", true)]));
+    let dir = work.path().to_str().unwrap();
+    assert!(ok(&["ls", "--npm-dir", dir]).contains(" 2        1.1.0 (yanked)\n"));
+    let versions = ok(&["ls", "--npm-dir", dir, "--versions"]);
+    assert!(versions.contains(" 1.1.0 (latest, yanked)\n") && versions.contains(" 1.0.0 (yanked)\n"), "{versions}");
+}
+
+#[test]
+fn search_takes_the_other_spellings_of_a_crate_or_project() {
+    let work = tempfile::tempdir().unwrap();
+    for (registry, name) in [("cargo", "serde_json"), ("pypi", "ruamel-yaml-clib"), ("npm", "is-odd")] {
+        write_catalog(&work.path().join(registry), "g1", &package(name, "1.0.0", &[("1.0.0", false)]));
+        let file = work.path().join(registry).join("catalog.json");
+        std::fs::write(&file, std::fs::read_to_string(&file).unwrap().replace("\"npm\"", &format!("\"{registry}\""))).unwrap();
+    }
+    let dir = |registry: &str| work.path().join(registry).to_str().unwrap().to_string();
+    let found = |registry: &str, query: &str| !ok(&["search", query, &format!("--{registry}-dir"), &dir(registry)]).starts_with("no packages");
+    assert!(found("cargo", "serde-json") && found("cargo", "serde_json"));
+    assert!(found("pypi", "ruamel.yaml") && found("pypi", "Ruamel_YAML"));
+    // npm keeps names apart that differ in these characters.
+    assert!(found("npm", "is-odd") && !found("npm", "is_odd"));
+}
+
+#[test]
+fn diff_lists_versions_in_version_order() {
+    let work = tempfile::tempdir().unwrap();
+    let (before, after) = (work.path().join("before"), work.path().join("after"));
+    write_catalog(&before, "g1", &package("alpha", "1.8.0", &[("1.8.0", false)]));
+    write_catalog(&after, "g2", &package("alpha", "1.10.0", &[("1.10.0", false), ("1.9.0", false), ("1.8.0", false)]));
+    assert_eq!(
+        ok(&["diff", before.to_str().unwrap(), after.to_str().unwrap()]),
+        "added alpha 1.9.0\nadded alpha 1.10.0\nlatest alpha: 1.8.0 -> 1.10.0\n"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_site_is_found_through_its_current_link_and_from_inside_a_generation() {
+    let work = tempfile::tempdir().unwrap();
+    let generation = work.path().join("generations/g1");
+    let tarball = b"tarball";
+    write_catalog(&generation, "g1", &package("alpha", "1.0.0", &[("1.0.0", false)]));
+    std::os::unix::fs::symlink("generations/g1", work.path().join("current")).unwrap();
+    let digest: String = <sha2::Sha512 as sha2::Digest>::digest(tarball).iter().map(|byte| format!("{byte:02x}")).collect();
+    std::fs::create_dir(work.path().join("tarballs")).unwrap();
+    std::fs::write(work.path().join(format!("tarballs/{digest}.tgz")), tarball).unwrap();
+    std::fs::write(generation.join("manifest.json"), format!(r#"{{"artifacts":[{{"artifact":{{"sha512":"{digest}"}}}}]}}"#)).unwrap();
+    for (directory, path) in [(work.path(), "current"), (&generation, "."), (&generation, "catalog.json")] {
+        let checked = Command::new(env!("CARGO_BIN_EXE_stuff"))
+            .args(["doctor", "--npm-dir", path, "--sample-artifacts"])
+            .current_dir(directory)
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8(checked.stdout).unwrap();
+        assert!(stdout.contains(&format!("tarballs/{digest}.tgz hash matches")), "{path}: {stdout}{}", String::from_utf8_lossy(&checked.stderr));
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn text_that_is_not_utf_8_stops_only_the_argument_that_holds_it() {
+    use std::os::unix::ffi::OsStrExt as _;
+    let work = tempfile::tempdir().unwrap();
+    write_catalog(work.path(), "g1", &package("alpha", "1.0.0", &[("1.0.0", false)]));
+    let odd = std::ffi::OsStr::from_bytes(b"\xff");
+    let run = |dir: &std::ffi::OsStr| {
+        Command::new(env!("CARGO_BIN_EXE_stuff")).args(["ls", "--npm-dir"]).arg(dir).env("STUFF_TEST_ODD", odd).output().unwrap()
+    };
+    let listed = run(work.path().as_os_str());
+    assert_eq!(listed.status.code(), Some(0), "{}", String::from_utf8_lossy(&listed.stderr));
+    let refused = run(odd);
+    assert_eq!(refused.status.code(), Some(2));
+    assert_eq!(String::from_utf8(refused.stderr).unwrap(), "stuff: usage: argument is not UTF-8: \u{fffd}\n");
+}
