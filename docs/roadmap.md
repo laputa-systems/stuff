@@ -17,6 +17,13 @@ and incremental preparation. Use XLD, XTS, XSQLite, XD and Freight to check
 correctness and measure benefits. Record what was demonstrated in an experiment,
 what qualified, what shipped and which consumers actually adopted it.
 
+### Fleet licensing audit, 2026-12-27
+
+Use the [audit target](licensing.md#fleet-audit-target) across the fleet.
+Record the largest blockers and the full list, including unresolved cases.
+Keep this assessment report-only. Preserve the existing release checks and
+upstream grants.
+
 ### Fleet dashboard limits, 2026-12-26
 
 `make deps` is now the [fleet dashboard](dependency-dashboard.md). It shows only what a tracked

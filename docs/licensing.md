@@ -4,6 +4,39 @@ Owner-approved direction (2026-12-22): minimize downstream liability while retai
 
 The [policy inventory](../fleet/policy/licensing.toml) records confirmed or declared terms, not provenance clearance. The report-only `licensing` rule compares checkouts with it ([below](#the-licensing-rule)), and a report-only check compares [released artifacts](#the-released-artifact-check) with it. Unlisted projects require inventory, not automatic Apache licensing.
 
+## Fleet audit target
+
+The owner set two goals on 2026-12-27. Use Apache-2.0 for independently owned
+software and eliminate third-party copyleft throughout the stack. Include
+library and file-level copyleft such as LGPL and MPL. Audit the applications,
+build and bootstrap tools, test references, mirrors, images, firmware and kernel.
+Record where each dependency is used and which consumers depend on it.
+
+**Audit only.** Report the largest blockers alongside the full inventory. Keep
+existing checks and release obligations in force. This audit authorizes no
+new rejection rule, license change, dependency removal or release action.
+Separate original code from upstream code even in a fleet fork. For each
+dependency record the exact version, revision or digest, the declared terms,
+the selected terms if established and the supporting evidence. An alternative
+like zstd's BSD option needs evidence of the choice. Retain every obligation
+in a conjunction and record exceptions explicitly. Report unknown terms,
+missing projects and incomplete dependency inventories separately.
+
+The [policy inventory](../fleet/policy/licensing.toml) identifies several
+obstacles to that goal.
+
+- Check Play's shipped FFmpeg libraries against the exact corresponding source,
+  build instructions and delivery path. Play and Manganese also vendor Symphonia
+  under MPL-2.0.
+- [OSTD](https://github.com/laputa-systems/asterinas/blob/9c4f3b373f50a6223c03491a3b8eca7e51e01da5/ostd/Cargo.toml#L8)
+  inherits the [Asterinas workspace's MPL-2.0 license](https://github.com/laputa-systems/asterinas/blob/9c4f3b373f50a6223c03491a3b8eca7e51e01da5/Cargo.toml#L154).
+  Replacing Linux with that stack
+  alone would leave file-level copyleft. Include bctl's GPL/LGPL libkrunfw
+  in the guest inventory.
+- Check the [OpenSC4 imports](https://github.com/joshuarli/sc4/blob/d9ae06113c9ed8375775c048422f2d14f31cddb2/PROVENANCE.md)
+  separately from original work. Confirm contributor rights for existing
+  grants such as XSH's MIT license before proposing Apache-2.0.
+
 ## Release and review contract
 
 - Verify copyright authority, employment and invention assignment obligations, contributor grants, and provenance of ports, vendored code, patches, fixtures, generated code, firmware, fonts and datasets. Hold affected grants/releases when unresolved.
