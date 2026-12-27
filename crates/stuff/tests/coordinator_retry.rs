@@ -431,3 +431,53 @@ fn a_stopped_publish_gives_its_lease_back() {
     let (_, took) = stop_publish(&[Signal::INT, Signal::INT], false);
     assert!(took < Duration::from_secs(2), "a second Ctrl-C waited {took:?}");
 }
+
+/// Another publish can hold the registry for a quarter of an hour, so a mistake must not wait for it.
+#[test]
+fn a_mistake_in_the_arguments_shows_before_the_publish_asks_for_the_lease() {
+    let work = tempfile::tempdir().unwrap();
+    let write = |name: &str, text: &str| {
+        let path = work.path().join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    write("bad.yaml", "hello: [\n");
+    write("bad.tgz", "not an archive");
+    write("workspace/Cargo.toml", "[package]\nname = \"real\"\nversion = \"0.1.0\"\nedition = \"2024\"\n");
+    write("workspace/src/lib.rs", "");
+    write("empty/README", "");
+    let git = std::process::Command::new("git").args(["init", "-q"]).current_dir(work.path().join("workspace")).status().unwrap();
+    assert!(git.success());
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    for (arguments, reason) in [
+        ("cargo -p nope --manifest-path workspace/Cargo.toml", "has no crate nope"),
+        ("cargo -p real --manifest-path workspace/Cargo.toml", "commit these files before publishing"),
+        ("npm --lockfile nope.yaml --project demo", "could not read"),
+        ("npm --lockfile bad.yaml --project demo", "not valid YAML"),
+        ("npm --tarball bad.tgz", "bad.tgz: "),
+        ("oci --layout empty --repository demo", "empty is not an OCI image layout"),
+        ("oci --image demo=registry.example/demo:1", "oras 1.3.6 is required"),
+        ("oci --inventory nope.toml --lock nope.lock", "nope.toml"),
+    ] {
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_stuff"))
+            .arg("publish")
+            .args(arguments.split(' '))
+            .current_dir(work.path())
+            .env("ORAS", work.path().join("no-oras"))
+            .env("STUFF_CONFIG_HOME", work.path().join("config"))
+            .env("STUFF_CACHE_HOME", work.path().join("cache"))
+            .env("STUFF_STATE_HOME", work.path().join("state"))
+            .env("STUFF_COORDINATOR_URL", &endpoint)
+            .env("STUFF_COORDINATOR_TOKEN", "service")
+            .env("STUFF_S3_ACCESS_KEY_ID", "service")
+            .env("STUFF_S3_SECRET_ACCESS_KEY", "secret")
+            .stdin(std::process::Stdio::null())
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success() && stderr.contains(reason), "{arguments}: {stderr}");
+        assert!(listener.accept().is_err(), "publish {arguments} asked the coordinator first: {stderr}");
+    }
+}

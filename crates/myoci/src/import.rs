@@ -34,6 +34,11 @@ pub fn import_layout(
     import_layout_locked(state, layout, repository, tag)
 }
 
+/// Checks that the layout can be read and that `tag` chooses one image of it. Nothing is imported.
+pub fn check_layout(layout: &std::path::Path, tag: Option<&Tag>) -> Result<()> {
+    select_root(&read_layout_index(layout)?, tag).map(|_| ())
+}
+
 pub(crate) fn import_layout_locked(
     state: &State,
     layout: &std::path::Path,
@@ -111,33 +116,7 @@ pub fn import_from(
     tag: Option<&Tag>,
 ) -> Result<ImportSummary> {
     state.init()?;
-    let oras = oras_binary()?;
-    let version = Command::new(&oras)
-        .arg("version")
-        .output()
-        .map_err(|e| {
-            Error::Operation(format!(
-                "oras {ORAS_VERSION} is required: {e}; install with go install oras.land/oras/cmd/oras@v{ORAS_VERSION}"
-            ))
-        })?;
-    if !version.status.success() {
-        return Err(Error::Operation(format!(
-            "oras {ORAS_VERSION} is required; `oras version` failed"
-        )));
-    }
-    let stdout = String::from_utf8_lossy(&version.stdout);
-    let found = stdout
-        .lines()
-        .find_map(|line| line.strip_prefix("Version:"))
-        .map(str::trim)
-        .unwrap_or("unknown");
-    // A packager's build of the same release adds its name, as in 1.3.6+packager.
-    if found.split('+').next() != Some(ORAS_VERSION) {
-        return Err(Error::Operation(format!(
-            "oras {ORAS_VERSION} is required; found {found}; install with go install oras.land/oras/cmd/oras@v{ORAS_VERSION}"
-        )));
-    }
-
+    let oras = pinned_oras()?;
     let scratch = Scratch::new(state.root().join(format!(
         ".import.{}.{}",
         std::process::id(),
@@ -170,6 +149,37 @@ pub fn import_from(
     let _lock = state.lock()?;
     let _ = crate::mirror::transaction::recover_locked(state)?;
     import_layout_locked(state, scratch.path(), repository, tag)
+}
+
+/// The oras to run, which has to be the pinned version.
+pub fn pinned_oras() -> Result<String> {
+    let oras = oras_binary()?;
+    let version = Command::new(&oras)
+        .arg("version")
+        .output()
+        .map_err(|e| {
+            Error::Input(format!(
+                "oras {ORAS_VERSION} is required: {e}; install with go install oras.land/oras/cmd/oras@v{ORAS_VERSION}"
+            ))
+        })?;
+    if !version.status.success() {
+        return Err(Error::Input(format!(
+            "oras {ORAS_VERSION} is required; `oras version` failed"
+        )));
+    }
+    let stdout = String::from_utf8_lossy(&version.stdout);
+    let found = stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Version:"))
+        .map(str::trim)
+        .unwrap_or("unknown");
+    // A packager's build of the same release adds its name, as in 1.3.6+packager.
+    if found.split('+').next() != Some(ORAS_VERSION) {
+        return Err(Error::Input(format!(
+            "oras {ORAS_VERSION} is required; found {found}; install with go install oras.land/oras/cmd/oras@v{ORAS_VERSION}"
+        )));
+    }
+    Ok(oras)
 }
 
 fn oras_binary() -> Result<String> {

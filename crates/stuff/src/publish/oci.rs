@@ -70,6 +70,7 @@ pub fn publish_with(
     options: &Options,
     context: &Context,
 ) -> Result<Outcome, PublishError> {
+    check_source(source)?;
     let staging = if options.dry_run {
         Some(Staging::create(&context.paths.cache_dir, "oci-dry-run")?)
     } else {
@@ -452,6 +453,34 @@ fn remove_dir_if_present(path: &Path) -> Result<(), PublishError> {
     }
 }
 
+/// Finds what is wrong with the arguments before the publish waits for another one or reads the registry.
+fn check_source(source: &OciSource) -> Result<(), PublishError> {
+    match source {
+        OciSource::Layout { dir, repository, tag } => {
+            repository_name(repository)?;
+            myoci::import::check_layout(Path::new(dir), parse_tag(tag.as_deref())?.as_ref()).map_err(map_myoci_error)
+        }
+        OciSource::Images(images) => {
+            images.iter().try_for_each(|image| repository_name(&image.repository).map(|_| ()))?;
+            myoci::import::pinned_oras().map(|_| ()).map_err(map_myoci_error)
+        }
+        OciSource::Mirror { inventory, lock } => {
+            let parsed = myoci::mirror::Inventory::load(Path::new(inventory)).map_err(map_myoci_error)?;
+            if parsed.entries.is_empty() {
+                return Err(PublishError::Usage(format!(
+                    "mirror inventory {inventory} has no entries; refusing to publish an empty generation"
+                )));
+            }
+            let lock = myoci::mirror::MirrorLock::load(Path::new(lock)).map_err(map_myoci_error)?;
+            lock.validate_for_inventory(&parsed).map_err(map_myoci_error)
+        }
+    }
+}
+
+fn parse_tag(tag: Option<&str>) -> Result<Option<Tag>, PublishError> {
+    tag.map(Tag::parse).transpose().map_err(|error| PublishError::Usage(format!("--tag: {error}")))
+}
+
 /// Imports what the publish names and returns the `repository:tag` of each image, sorted.
 fn import_source(
     state: &myoci::state::State,
@@ -465,11 +494,7 @@ fn import_source(
             tag,
         } => {
             let repository = repository_name(repository)?;
-            let tag = tag
-                .as_deref()
-                .map(Tag::parse)
-                .transpose()
-                .map_err(|error| PublishError::Usage(format!("--tag: {error}")))?;
+            let tag = parse_tag(tag.as_deref())?;
             let summary = myoci::import::import_layout(state, Path::new(dir), &repository, tag.as_ref())
                 .map_err(map_myoci_error)?;
             packages.push(package_id(repository.as_str(), summary.tag.as_str()));
@@ -483,12 +508,6 @@ fn import_source(
             }
         }
         OciSource::Mirror { inventory, lock } => {
-            let parsed = myoci::mirror::Inventory::load(Path::new(inventory)).map_err(map_myoci_error)?;
-            if parsed.entries.is_empty() {
-                return Err(PublishError::Usage(format!(
-                    "mirror inventory {inventory} has no entries; refusing to publish an empty generation"
-                )));
-            }
             myoci::mirror::sync::run_locked(state, Path::new(inventory), Path::new(lock), false)
                 .map_err(map_myoci_error)?;
             let lock = myoci::mirror::MirrorLock::load(Path::new(lock)).map_err(map_myoci_error)?;

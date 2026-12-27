@@ -41,6 +41,7 @@ pub fn publish(
     }
     let registry = request.registry.as_deref().unwrap_or(DEFAULT_REGISTRY);
     validate_registry_name(registry)?;
+    check_request(request, registry, environment)?;
 
     let Begun { config, layout, staging, work_state, site_dir, pending, live, shared } =
         begin(options, environment)?;
@@ -66,7 +67,7 @@ pub fn publish(
         environment,
     };
     let workspace = command.workspace()?;
-    require_committed(&workspace.root, environment)?;
+    require_committed(&workspace.root, environment, |_| true)?;
     let published_store = Store::new(&layout.state_dir);
     let selection = Selection { request, workspace: &workspace, config: &config, pending: &pending, live: &live };
     let staged = selection.unpromoted(&published_store)?;
@@ -219,6 +220,30 @@ pub fn publish(
             ids
         },
     )
+}
+
+/// Finds what is wrong with the request before the publish waits for another one or reads the registry. The
+/// publish looks at the workspace again when its turn comes.
+fn check_request(request: &CargoPublish, registry: &str, environment: &Environment) -> Result<(), PublishError> {
+    let config = Config::load(&Paths::from_environment(environment).config_file())?;
+    let public_index_url = config.cargo.urls().native_index_url();
+    let command = CargoPublishCommand {
+        manifest_path: request.manifest_path.as_deref(),
+        registry,
+        registry_index_url: &public_index_url,
+        patch_index_url: &public_index_url,
+        token: "",
+        cargo_home: &CargoLayout::from_environment(environment).cargo_home,
+        environment,
+    };
+    let workspace = command.workspace()?;
+    for name in request.packages.iter().filter_map(|package| crate_name_of(package)) {
+        if !workspace.versions.contains_key(name) {
+            return Err(PublishError::Usage(format!("the workspace at {} has no crate {name}", workspace.root.display())));
+        }
+    }
+    // A publish of the same workspace changes its Cargo.lock for a while, and this one then waits for it.
+    require_committed(&workspace.root, environment, |file| !file.ends_with("Cargo.lock"))
 }
 
 /// The versions that a run was asked to publish, against the store as the run found it.
@@ -671,7 +696,8 @@ impl CargoPublishCommand<'_> {
 
 /// `cargo publish` refuses uncommitted files, but the loopback index makes it rewrite a committed
 /// `Cargo.lock` before it looks, so the check happens here and Cargo runs with `--allow-dirty`.
-fn require_committed(root: &Path, environment: &Environment) -> Result<(), PublishError> {
+/// Refuses changes that aren't committed, as soon as one of them counts.
+fn require_committed(root: &Path, environment: &Environment, counts: impl Fn(&str) -> bool) -> Result<(), PublishError> {
     let output = Command::new("git")
         .env_clear()
         .envs(environment.variables())
@@ -689,10 +715,11 @@ fn require_committed(root: &Path, environment: &Environment) -> Result<(), Publi
         }
         return Err(tool_failure("git status failed".to_string(), &errors));
     }
-    if output.stdout.is_empty() {
+    let changed = String::from_utf8_lossy(&output.stdout);
+    if !changed.lines().any(counts) {
         return Ok(());
     }
-    Err(tool_failure("commit these files before publishing".to_string(), &String::from_utf8_lossy(&output.stdout)))
+    Err(tool_failure("commit these files before publishing".to_string(), &changed))
 }
 
 fn tool_failure(summary: String, output: &str) -> PublishError {
