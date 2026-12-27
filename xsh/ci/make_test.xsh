@@ -1,5 +1,5 @@
-##! The Makefile targets a person types: `make help` lists every documented one, and `make deps` commits its own
-##! snapshots only. The second runs in a scratch repository with a stand-in fleet/repomod and srv.
+##! The Makefile targets a person types: `make help` lists every documented one, `make deps` commits its own snapshots
+##! only, and `make install` installs what Cargo built. The last two run in a scratch directory with stand-in tools.
 
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
 
@@ -8,6 +8,14 @@ const repomod_text = r"""
   case "$1 $2" in
     *' snapshot') echo new >> "fleet/$(case "$1" in deps) echo dependencies ;; *) echo "$1" ;; esac)/v1/index.json" ;;
   esac
+  """
+
+const cargo_text = r"""
+  #!/bin/sh
+  out=${CARGO_TARGET_DIR:-target}/release
+  mkdir -p "$out"
+  printf '#!/bin/sh\necho built\n' > "$out/stuff"
+  chmod 755 "$out/stuff"
   """
 
 const identity: Map[Str, Str] = {
@@ -23,11 +31,11 @@ pure checkout(ctx: Ctx) -> Path {
 }
 
 ## Runs make outside the make that may have started the tests.
-proc make(dir: Path, target: Str, path: Str) -> Result[Str] {
+proc make(dir: Path, args: List[Str], path: Str, target_dir: Str = "") -> Result[Str] {
   let ran = cd (dir) {
     env (identity) {
-      env ({PATH: path, MAKEFLAGS: "", MAKELEVEL: ""}) {
-        run.capture --text --timeout=60s make --no-print-directory ${target}
+      env ({PATH: path, MAKEFLAGS: "", MAKELEVEL: "", CARGO_TARGET_DIR: target_dir}) {
+        run.capture --text --timeout=60s make --no-print-directory @args
       }?
     }
   }?
@@ -47,7 +55,7 @@ test help_lists_every_documented_target { |ctx|
     for line in fp"{checkout(ctx)}/Makefile".read_lines()?
     if ":" in line and " ## " in line and ! line.starts_with("\t")
   ]
-  let listed = [line.split(" ")[3] for line in make(checkout(ctx), "help", e"PATH"?)?.lines()]
+  let listed = [line.split(" ")[3] for line in make(checkout(ctx), ["help"], e"PATH"?)?.lines()]
   assert "install" in documented
   assert [name for name in documented if name not in listed] == []
 }
@@ -71,9 +79,24 @@ test deps_commits_its_snapshots_and_leaves_staged_work_alone { |ctx|
   let _ = git(root, ["add", "work.txt"])?
 
   let path = e"PATH" ?? "/usr/bin:/bin"
-  let _ = make(root, "deps", f"{root}/bin:{path}")?
+  let _ = make(root, ["deps"], f"{root}/bin:{path}")?
   let committed = git(root, ["show", "--name-only", "--format=%s", "HEAD"])?.lines()
   assert committed[0] == "chore(deps): snapshot fleet dependencies, line counts and languages"
   assert committed.len() == 5 and "work.txt" not in committed, committed.join("\n")
   assert git(root, ["diff", "--cached", "--name-only"])? == "work.txt\n"
+}
+
+test install_takes_the_binary_from_cargos_target_directory { |ctx|
+  let path = e"PATH" ?? "/usr/bin:/bin"
+  for target_dir in ["", "shared"] {
+    let root = test.temp_dir(ctx, name: f"make-install-{target_dir}")?
+    fp"{root}/bin".mkdir()
+    fp"{root}/bin/cargo".write(cargo_text, mode: 0o755)
+    fp"{root}/target/release".mkdir()
+    fp"{root}/target/release/stuff".write("#!/bin/sh\necho old\n", mode: 0o755)
+    fp"{root}/Makefile".write(fp"{checkout(ctx)}/Makefile".read_text()?)
+    let _ = make(root, ["install", f"PREFIX={root}/prefix"], f"{root}/bin:{path}", target_dir:)?
+    let installed = run.text --timeout=10s ${fp"{root}/prefix/bin/stuff"}
+    assert installed? == "built\n", target_dir
+  }
 }

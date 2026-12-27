@@ -211,7 +211,7 @@ require-iac: ## Fail unless iac describes the stuff scope
 worker-deploy: require-iac worker-check ## Deploy the committed native registry release
 	sh deploy/native/deploy-worker.sh
 
-STUFF ?= target/release/stuff
+STUFF ?= $(or $(CARGO_TARGET_DIR),target)/release/stuff
 
 HOST = $(shell rustc -vV | sed -n 's/^host: //p')
 TARGET ?= $(subst -unknown-linux-gnu,-unknown-linux-musl,$(HOST))
@@ -232,7 +232,7 @@ PREFIX ?= $(HOME)/.local
 
 install: stuff-release ## Install the release stuff CLI to $(PREFIX)/bin ([PREFIX=~/.local])
 	install -d "$(PREFIX)/bin"
-	install -m 755 target/release/stuff "$(PREFIX)/bin/stuff"
+	install -m 755 "$(or $(CARGO_TARGET_DIR),target)/release/stuff" "$(PREFIX)/bin/stuff"
 	"$(PREFIX)/bin/stuff" lock-path --registry cargo >/dev/null
 
 deploy: worker-deploy ## Test and deploy the committed native registry release
