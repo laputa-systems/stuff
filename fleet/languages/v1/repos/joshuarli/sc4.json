@@ -1,12 +1,12 @@
 {
- "commit": "d989368f0b9be583a202b0f5e4d49f158917ae1b",
+ "commit": "3eb4ea61ef09338eee2fd5af3e950961da31ba33",
  "compiled": [],
  "eligible": {
   "entries": [
    {
-    "command": "sandbox-exec -p '(version 1)(allow default)(deny network*)' $MAKEVAR test --locked --offline --manif...",
+    "command": "$MAKEVAR $MAKEVAR --all-targets",
     "kind": "make-recipe",
-    "line": 13,
+    "line": 16,
     "name": "test",
     "path": "Makefile",
     "shape": "script"
@@ -14,7 +14,7 @@
    {
     "command": "cd proofs/lean && PATH=\"$$HOME/.elan/bin:$$PATH\" lake build",
     "kind": "make-recipe",
-    "line": 20,
+    "line": 26,
     "name": "proof",
     "path": "Makefile",
     "shape": "script"
@@ -22,15 +22,23 @@
    {
     "command": "uv run --offline --script scripts/research.py check --json",
     "kind": "make-recipe",
-    "line": 23,
+    "line": 29,
     "name": "research-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/research_xml.py doi:10.3390/s22176367",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "research-verify",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "$MAKEVAR build --locked --offline --manifest-path $MAKEVAR -p sc4-economy --example coast",
     "kind": "make-recipe",
-    "line": 30,
+    "line": 41,
     "name": "research-coast",
     "path": "Makefile",
     "shape": "script"
@@ -202,7 +210,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 110,
+    "lines": 165,
     "path": "scripts/research_coast.py"
    },
    {
@@ -222,6 +230,12 @@
     "language": "python",
     "lines": 327,
     "path": "scripts/setup-game-wine.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 186,
+    "path": "scripts/society_panel.py"
    },
    {
     "executable": false,
@@ -316,8 +330,14 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 271,
+    "lines": 286,
     "path": "scripts/test_research.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 50,
+    "path": "scripts/test_society_panel.py"
    },
    {
     "executable": false,
@@ -358,7 +378,7 @@
   },
   "python": {
    "application": 19,
-   "orchestration": 46
+   "orchestration": 48
   },
   "shell": {
    "orchestration": 6
@@ -385,13 +405,6 @@
    "path": "scripts/setup-game-wine",
    "role": "orchestration",
    "surface": "exec"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "Makefile",
-   "role": "orchestration",
-   "surface": "makefile"
   }
  ],
  "problems": [],
@@ -403,7 +416,7 @@
    "tool": 2
   },
   "make_recipes": {
-   "script": 4,
+   "script": 5,
    "tool": 5
   }
  },
@@ -416,11 +429,11 @@
  ],
  "totals": {
   "by_language": {
-   "python": 46,
+   "python": 48,
    "shell": 6
   },
   "ci_runs": 0,
-  "eligible_files": 52,
+  "eligible_files": 54,
   "executables": 7,
   "interpreters": [
    "python"
@@ -428,6 +441,6 @@
   "legacy_runtimes": [
    "python"
   ],
-  "make_recipes": 4
+  "make_recipes": 5
  }
 }

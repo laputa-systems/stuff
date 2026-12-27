@@ -1,95 +1,95 @@
 {
- "commit": "66572b5109a9a1f70580c4b658ddde1907ecedfb",
+ "commit": "f1d905cd3ea06752cc433be1d94e033854a65485",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 24267640,
+    "bytes": 24211873,
     "file_count": 144,
     "lines": {
      "blank": 0,
-     "code": 851871,
+     "code": 849744,
      "comment": 0,
      "shebang": 0,
-     "total": 851871
+     "total": 849744
     },
     "name": "JSON"
    },
    {
-    "bytes": 27065804,
-    "file_count": 1459,
+    "bytes": 27086880,
+    "file_count": 1461,
     "lines": {
-     "blank": 34507,
-     "code": 460977,
-     "comment": 108608,
+     "blank": 34540,
+     "code": 461294,
+     "comment": 108782,
      "shebang": 0,
-     "total": 604092
+     "total": 604616
     },
     "name": "Rust"
    },
    {
-    "bytes": 25839229,
-    "file_count": 1123,
+    "bytes": 25967676,
+    "file_count": 1136,
     "lines": {
-     "blank": 47818,
-     "code": 459009,
-     "comment": 17672,
-     "shebang": 922,
-     "total": 525421
+     "blank": 48036,
+     "code": 461105,
+     "comment": 17760,
+     "shebang": 932,
+     "total": 527833
     },
     "name": "Python"
    },
    {
-    "bytes": 10884533,
-    "file_count": 1906,
+    "bytes": 10901997,
+    "file_count": 1908,
     "lines": {
-     "blank": 27305,
-     "code": 260566,
-     "comment": 14409,
+     "blank": 27347,
+     "code": 260956,
+     "comment": 14450,
      "shebang": 0,
-     "total": 302280
+     "total": 302753
     },
     "name": "C"
    },
    {
-    "bytes": 7453516,
-    "file_count": 905,
+    "bytes": 7466925,
+    "file_count": 906,
     "lines": {
-     "blank": 14030,
-     "code": 142612,
-     "comment": 7521,
-     "shebang": 901,
-     "total": 165064
+     "blank": 14036,
+     "code": 142828,
+     "comment": 7570,
+     "shebang": 902,
+     "total": 165336
     },
     "name": "Bash"
    },
    {
-    "bytes": 4190831,
+    "bytes": 4191161,
     "file_count": 468,
     "lines": {
      "blank": 2680,
-     "code": 156955,
+     "code": 156969,
      "comment": 5387,
      "shebang": 0,
-     "total": 165022
+     "total": 165036
     },
     "name": "Assembly"
    },
    {
-    "bytes": 4036502,
+    "bytes": 4036999,
     "file_count": 78,
     "lines": {
      "blank": 2401,
-     "code": 35439,
+     "code": 35442,
      "comment": 896,
      "shebang": 0,
-     "total": 38736
+     "total": 38739
     },
     "name": "TOML"
    },
    {
-    "bytes": 2103501,
+    "bytes": 2106238,
     "embedded": [
      {
       "lines": {
@@ -144,21 +144,21 @@
     ],
     "file_count": 202,
     "lines": {
-     "blank": 4784,
-     "code": 29618,
+     "blank": 4790,
+     "code": 29662,
      "comment": 22,
      "shebang": 0,
-     "total": 34424
+     "total": 34474
     },
     "name": "Markdown"
    },
    {
-    "bytes": 651624,
+    "bytes": 651718,
     "file_count": 301,
     "lines": {
-     "blank": 2216,
-     "code": 13370,
-     "comment": 646,
+     "blank": 2218,
+     "code": 13362,
+     "comment": 652,
      "shebang": 0,
      "total": 16232
     },
@@ -230,14 +230,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 106649169,
-   "file_count": 6605,
+   "bytes": 106777456,
+   "file_count": 6623,
    "lines": {
-    "blank": 136028,
-    "code": 2414006,
-    "comment": 155327,
-    "shebang": 1823,
-    "total": 2707184
+    "blank": 136335,
+    "code": 2414951,
+    "comment": 155685,
+    "shebang": 1834,
+    "total": 2708805
    }
   }
  },

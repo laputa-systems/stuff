@@ -2287,6 +2287,12 @@
    "purl": "pkg:command/PKGBUILD.xsh"
   },
   {
+   "display_name": "abspath",
+   "ecosystem": "command",
+   "name": "abspath",
+   "purl": "pkg:command/abspath"
+  },
+  {
    "display_name": "adduser",
    "ecosystem": "command",
    "name": "adduser",
@@ -2659,12 +2665,6 @@
    "purl": "pkg:command/nm"
   },
   {
-   "display_name": "npm",
-   "ecosystem": "command",
-   "name": "npm",
-   "purl": "pkg:command/npm"
-  },
-  {
    "display_name": "ntp-ctl",
    "ecosystem": "command",
    "name": "ntp-ctl",
@@ -2861,6 +2861,12 @@
    "ecosystem": "command",
    "name": "stat",
    "purl": "pkg:command/stat"
+  },
+  {
+   "display_name": "sudo",
+   "ecosystem": "command",
+   "name": "sudo",
+   "purl": "pkg:command/sudo"
   },
   {
    "display_name": "sync",
@@ -3778,7 +3784,7 @@
   },
   {
    "condition": null,
-   "constraint": "v0.15.0",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.test.steps[2].uses",
@@ -3789,17 +3795,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v0.15.0",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@v0.15.0#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L340",
+     "locator": "L349",
      "path": "Makefile"
     }
    ],
@@ -3817,7 +3823,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L340",
+     "locator": "L349",
      "path": "Makefile"
     }
    ],
@@ -3835,7 +3841,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L340",
+     "locator": "L349",
      "path": "Makefile"
     }
    ],
@@ -3853,7 +3859,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L340",
+     "locator": "L349",
      "path": "Makefile"
     }
    ],
@@ -3871,7 +3877,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L340",
+     "locator": "L349",
      "path": "Makefile"
     }
    ],
@@ -30859,7 +30865,7 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "6f22fd606a2c847520b8474b6fce8cc1ef14819f",
+   "blob": "e2f8c2b7f66a1c7609fe1171c9443b53bbf568b9",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -30871,7 +30877,7 @@
    "path": "Dockerfile.package-tools"
   },
   {
-   "blob": "12c649d6602fcc1f4615634b77209be08dfe0042",
+   "blob": "faf0241b6a621cb788faf53da4ca3065947ac17f",
    "path": "Makefile"
   },
   {
@@ -31227,7 +31233,7 @@
    "path": "seed/Dockerfile.host-tools"
   },
   {
-   "blob": "ad2bb895f125023a3650108510ecfb6b9e26bcbd",
+   "blob": "f6a7dbe5c8a26aa2c6e0680dd671206014977663",
    "path": "tests/bench/support-test.sh"
   },
   {
@@ -31271,7 +31277,7 @@
    "path": "tests/system/network_policy_live_vm.sh"
   }
  ],
- "inputs_fingerprint": "86e9d01ba567f0c4957ac5fa395a178bc46a718fc2c42ce049dc3dd51206e90d",
+ "inputs_fingerprint": "754f39fc80132efa8f7d479a351f6b7b24de563058f865afa26e382b010b94ab",
  "instances": [
   {
    "commit": null,
@@ -37164,6 +37170,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/abspath",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/abspath#makefile",
+   "purl": "pkg:command/abspath",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/adduser",
    "context": "shell",
    "first_party": false,
@@ -37376,6 +37395,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/chmod#workflow",
    "purl": "pkg:command/chmod",
    "registry_url": null,
    "repository_url": null,
@@ -38243,19 +38275,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/npm",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/npm#makefile",
-   "purl": "pkg:command/npm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/ntp-ctl",
    "context": "shell",
    "first_party": false,
@@ -38828,6 +38847,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sudo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sudo#workflow",
+   "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sync",
    "context": "shell",
    "first_party": false,
@@ -39247,13 +39279,13 @@
    "component": "pkg:github/laputa-systems/buildlib#setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@v0.15.0#setup#",
-   "purl": "pkg:github/laputa-systems/buildlib@v0.15.0#setup",
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#setup",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "v0.15.0"
+   "version": "v0.17.0"
   },
   {
    "commit": null,

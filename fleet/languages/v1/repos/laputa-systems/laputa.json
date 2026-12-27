@@ -1,8 +1,24 @@
 {
- "commit": "946b311172d3c0891c0fe620ef3f40c85eac95a2",
+ "commit": "5693b592aa3eaf103e752047f32b6e991b625616",
  "compiled": [],
  "eligible": {
   "entries": [
+   {
+    "command": "sudo sysctl --quiet kernel.apparmor_restrict_unprivileged_userns=0",
+    "kind": "ci-run",
+    "line": 72,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "chmod a+x \"$HOME\"",
+    "kind": "ci-run",
+    "line": 79,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
    {
     "command": "$MAKEVAR $MAKEVAR check",
     "kind": "make-recipe",
@@ -12,33 +28,33 @@
     "shape": "script"
    },
    {
-    "command": "snapshot=\"$$MAKEVAR\" && test -d \"$$snapshot\"",
+    "command": "umask 022 && $MAKEVAR $MAKEVAR test $MAKEVAR",
     "kind": "make-recipe",
-    "line": 131,
-    "name": "test",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "snapshot=\"$$MAKEVAR\" && test -d \"$$snapshot\"",
-    "kind": "make-recipe",
-    "line": 131,
-    "name": "test",
+    "line": 128,
+    "name": "test-root",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "$MAKEVAR &&  $MAKEVAR ci-host-tools &&  $MAKEVAR MIRROR_BIN_DEPS= test",
     "kind": "make-recipe",
-    "line": 134,
+    "line": 139,
     "name": "test-ci",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR && $MAKEVAR test-root",
+    "kind": "make-recipe",
+    "line": 145,
+    "name": "test-ci-root",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "$MAKEVAR && $MAKEVAR ci-keys",
     "kind": "make-recipe",
-    "line": 147,
+    "line": 156,
     "name": "ci-pins",
     "path": "Makefile",
     "shape": "script"
@@ -46,7 +62,7 @@
    {
     "command": "dir=\"$MAKEVAR\";  mirror_key=\"$MAKEVAR\";  if [ \"$$MAKEVAR\" = \"$$mirror_key\" ] && [ -x \"$$dir/laputa-m...",
     "kind": "make-recipe",
-    "line": 159,
+    "line": 168,
     "name": "ci-host-tools",
     "path": "Makefile",
     "shape": "script"
@@ -54,7 +70,7 @@
    {
     "command": "make test",
     "kind": "make-recipe",
-    "line": 171,
+    "line": 180,
     "name": "test-components-integration",
     "path": "Makefile",
     "shape": "script"
@@ -62,7 +78,7 @@
    {
     "command": "cd $MAKEVAR && $MAKEVAR build -j $MAKEVAR --locked $MAKEVAR",
     "kind": "make-recipe",
-    "line": 180,
+    "line": 189,
     "name": "mirror-bin",
     "path": "Makefile",
     "shape": "script"
@@ -70,7 +86,7 @@
    {
     "command": "LAPUTA_VM_BACKEND=firecracker-restore $MAKEVAR $MAKEVAR test --jobs 1 --timeout 240s --exact-id $MAK...",
     "kind": "make-recipe",
-    "line": 202,
+    "line": 211,
     "name": "test-firecracker-restore",
     "path": "Makefile",
     "shape": "script"
@@ -78,7 +94,7 @@
    {
     "command": "$MAKEVAR $MAKEVAR test --jobs 4 --timeout 60s tests/system/firecracker_barrier.xsh",
     "kind": "make-recipe",
-    "line": 213,
+    "line": 222,
     "name": "test-firecracker-persistent",
     "path": "Makefile",
     "shape": "script"
@@ -86,7 +102,7 @@
    {
     "command": "LAPUTA_TLS_FIXTURE_BIN=\"$MAKEVAR\" $MAKEVAR $MAKEVAR test tests/system",
     "kind": "make-recipe",
-    "line": 223,
+    "line": 232,
     "name": "test-system",
     "path": "Makefile",
     "shape": "script"
@@ -94,7 +110,7 @@
    {
     "command": "umask 022 && $MAKEVAR $MAKEVAR test --fail-fast xinit/tests",
     "kind": "make-recipe",
-    "line": 227,
+    "line": 236,
     "name": "test-xinit",
     "path": "Makefile",
     "shape": "script"
@@ -102,7 +118,7 @@
    {
     "command": "$MAKEVAR $MAKEVAR test packages/linux/tests",
     "kind": "make-recipe",
-    "line": 230,
+    "line": 239,
     "name": "test-linux",
     "path": "Makefile",
     "shape": "script"
@@ -110,7 +126,7 @@
    {
     "command": "cd xinfra && $MAKEVAR $MAKEVAR test",
     "kind": "make-recipe",
-    "line": 238,
+    "line": 247,
     "name": "test-xinfra",
     "path": "Makefile",
     "shape": "script"
@@ -118,7 +134,7 @@
    {
     "command": "make --no-print-directory need-xsh",
     "kind": "make-recipe",
-    "line": 250,
+    "line": 259,
     "name": "verify",
     "path": "Makefile",
     "shape": "script"
@@ -126,7 +142,7 @@
    {
     "command": "$MAKEVAR $MAKEVAR pm.xsh -- store gc --store .out/artifacts/$MAKEVAR $(foreach plan,$MAKEVAR,--keep ...",
     "kind": "make-recipe",
-    "line": 258,
+    "line": 267,
     "name": "store-gc",
     "path": "Makefile",
     "shape": "script"
@@ -134,7 +150,7 @@
    {
     "command": "for directory in ./.out $MAKEVAR; do  if test -L \"$$directory\" || { test -e \"$$directory\" && ! test ...",
     "kind": "make-recipe",
-    "line": 263,
+    "line": 272,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -142,7 +158,7 @@
    {
     "command": "$MAKEVAR .cache",
     "kind": "make-recipe",
-    "line": 272,
+    "line": 281,
     "name": "distclean",
     "path": "Makefile",
     "shape": "script"
@@ -150,7 +166,7 @@
    {
     "command": "for tool in \"$MAKEVAR\" \"$MAKEVAR\"; do  command -v \"$$tool\" >/dev/null || {  echo \"no host XSH at $$t...",
     "kind": "make-recipe",
-    "line": 282,
+    "line": 291,
     "name": "need-host-xsh",
     "path": "Makefile",
     "shape": "script"
@@ -158,7 +174,7 @@
    {
     "command": "case \"$MAKEVAR/$MAKEVAR\" in Linux/aarch64|Linux/x86_64|Darwin/aarch64) ;;  *) echo \"make host-xsh: u...",
     "kind": "make-recipe",
-    "line": 322,
+    "line": 331,
     "name": "host-xsh",
     "path": "Makefile",
     "shape": "script"
@@ -166,7 +182,7 @@
    {
     "command": "test -f \"$MAKEVAR/Dockerfile.test\" ||  { echo \"make xsh-test-image: XSH_ROOT=$MAKEVAR is not an XSH ...",
     "kind": "make-recipe",
-    "line": 338,
+    "line": 347,
     "name": "xsh-test-image",
     "path": "Makefile",
     "shape": "script"
@@ -174,7 +190,7 @@
    {
     "command": "lock=\"$MAKEVAR/dev/images.lock\";  image=\"$$MAKEVAR\"; digest=\"$$MAKEVAR\";  [ -n \"$$image\" ] && [ \"$$d...",
     "kind": "make-recipe",
-    "line": 348,
+    "line": 357,
     "name": "xsh-test-pull",
     "path": "Makefile",
     "shape": "script"
@@ -182,7 +198,7 @@
    {
     "command": "[ -n \"$MAKEVAR\" ] && [ \"$MAKEVAR\" = \"$MAKEVAR\" ] ||  { echo \"make host-mirror: $MAKEVAR/rust-toolcha...",
     "kind": "make-recipe",
-    "line": 365,
+    "line": 374,
     "name": "host-mirror",
     "path": "Makefile",
     "shape": "script"
@@ -190,7 +206,7 @@
    {
     "command": "$MAKEVAR .out/world/$MAKEVAR/root",
     "kind": "make-recipe",
-    "line": 420,
+    "line": 429,
     "name": "root",
     "path": "Makefile",
     "shape": "script"
@@ -198,7 +214,7 @@
    {
     "command": "status=0;  $MAKEVAR check $MAKEVAR || status=1;  $MAKEVAR LAPUTA_SOURCE_CACHE=\"$MAKEVAR\" $MAKEVAR pm...",
     "kind": "make-recipe",
-    "line": 436,
+    "line": 445,
     "name": "fetch-check",
     "path": "Makefile",
     "shape": "script"
@@ -206,7 +222,7 @@
    {
     "command": "mkdir -p \"$MAKEVAR\" \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 449,
+    "line": 458,
     "name": "mirror-crates",
     "path": "Makefile",
     "shape": "script"
@@ -214,7 +230,7 @@
    {
     "command": "$MAKEVAR build --arch $MAKEVAR --jobs $MAKEVAR --package linux-exec-trace",
     "kind": "make-recipe",
-    "line": 480,
+    "line": 489,
     "name": "census-workstation",
     "path": "Makefile",
     "shape": "script"
@@ -222,7 +238,7 @@
    {
     "command": "$MAKEVAR build --arch $MAKEVAR --jobs $MAKEVAR --package linux-hwsim --package wpa_supplicant-ap",
     "kind": "make-recipe",
-    "line": 487,
+    "line": 496,
     "name": "wifi-workstation",
     "path": "Makefile",
     "shape": "script"
@@ -230,7 +246,7 @@
    {
     "command": "$MAKEVAR build --arch $MAKEVAR --jobs $MAKEVAR --package mandoc",
     "kind": "make-recipe",
-    "line": 494,
+    "line": 503,
     "name": "terminal-workstation",
     "path": "Makefile",
     "shape": "script"
@@ -238,7 +254,7 @@
    {
     "command": "mkdir -p target/coverage/pm-native",
     "kind": "make-recipe",
-    "line": 537,
+    "line": 546,
     "name": "test-pm-native",
     "path": "Makefile",
     "shape": "script"
@@ -246,7 +262,7 @@
    {
     "command": "$MAKEVAR build -j $MAKEVAR --manifest-path \"$MAKEVAR/Cargo.toml\" -p xsh -p xsht --bin xsh --bin xsht",
     "kind": "make-recipe",
-    "line": 547,
+    "line": 556,
     "name": "xsh-native",
     "path": "Makefile",
     "shape": "script"
@@ -254,7 +270,7 @@
    {
     "command": "printf '%s\\n' $MAKEVAR | xargs -n 1 -P $MAKEVAR sh -c 'pkg=\"$$1\"; name=\"$$MAKEVAR\"; XSH_MODULE_PATH=...",
     "kind": "make-recipe",
-    "line": 555,
+    "line": 564,
     "name": "update-checksums",
     "path": "Makefile",
     "shape": "script"
@@ -262,7 +278,7 @@
    {
     "command": "cd $MAKEVAR && $MAKEVAR build -j $MAKEVAR --locked",
     "kind": "make-recipe",
-    "line": 589,
+    "line": 598,
     "name": "mirror-build",
     "path": "Makefile",
     "shape": "script"
@@ -270,7 +286,7 @@
    {
     "command": "mkdir -p \"$MAKEVAR\" \"$MAKEVAR/sha256\"",
     "kind": "make-recipe",
-    "line": 597,
+    "line": 606,
     "name": "mirror",
     "path": "Makefile",
     "shape": "script"
@@ -278,7 +294,7 @@
    {
     "command": "sh infra/mirror/test.sh",
     "kind": "make-recipe",
-    "line": 604,
+    "line": 613,
     "name": "mirror-test",
     "path": "Makefile",
     "shape": "script"
@@ -286,7 +302,7 @@
    {
     "command": "sh infra/mirror/test.sh",
     "kind": "make-recipe",
-    "line": 604,
+    "line": 613,
     "name": "mirror-test",
     "path": "Makefile",
     "shape": "script"
@@ -294,7 +310,7 @@
    {
     "command": "mkdir -p $MAKEVAR/target/docker-output",
     "kind": "make-recipe",
-    "line": 617,
+    "line": 626,
     "name": "mirror-build-x86_64-musl",
     "path": "Makefile",
     "shape": "script"
@@ -302,7 +318,7 @@
    {
     "command": "$MAKEVAR $MAKEVAR infra/mirror/fetch_pnpm.xsh -- infra/mirror/pnpm.lock \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 625,
+    "line": 634,
     "name": "mirror-frontend",
     "path": "Makefile",
     "shape": "script"
@@ -310,7 +326,7 @@
    {
     "command": "cd $MAKEVAR && $MAKEVAR run -j $MAKEVAR --example demo",
     "kind": "make-recipe",
-    "line": 631,
+    "line": 640,
     "name": "mirror-demo",
     "path": "Makefile",
     "shape": "script"
@@ -318,7 +334,7 @@
    {
     "command": "./infra/mirror/deploy.sh --preflight",
     "kind": "make-recipe",
-    "line": 634,
+    "line": 643,
     "name": "preflight-mirror",
     "path": "Makefile",
     "shape": "legacy"
@@ -326,7 +342,7 @@
    {
     "command": "./infra/mirror/deploy.sh --preflight",
     "kind": "make-recipe",
-    "line": 639,
+    "line": 648,
     "name": "deploy-mirror",
     "path": "Makefile",
     "shape": "script"
@@ -334,7 +350,7 @@
    {
     "command": "./infra/mirror/deploy.sh --preflight",
     "kind": "make-recipe",
-    "line": 646,
+    "line": 655,
     "name": "deploy-mirror-fresh",
     "path": "Makefile",
     "shape": "script"
@@ -342,7 +358,7 @@
    {
     "command": "for directory in ./mirror ./mirror/target ./mirror/target/docker-output ./mirror/static ./mirror/sta...",
     "kind": "make-recipe",
-    "line": 651,
+    "line": 660,
     "name": "mirror-clean",
     "path": "Makefile",
     "shape": "script"
@@ -350,7 +366,7 @@
    {
     "command": "test -x \"$MAKEVAR\" || { printf '%s\\n' \"preflight: missing verification xsh $MAKEVAR; set XSH_ROOT= t...",
     "kind": "make-recipe",
-    "line": 673,
+    "line": 682,
     "name": "bench",
     "path": "Makefile",
     "shape": "script"
@@ -358,7 +374,7 @@
    {
     "command": "test -x \"$MAKEVAR\" || { printf '%s\\n' \"preflight: missing verification xsh $MAKEVAR; set XSH_ROOT= t...",
     "kind": "make-recipe",
-    "line": 676,
+    "line": 685,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "script"
@@ -366,7 +382,7 @@
    {
     "command": "test -x \"$MAKEVAR\" || { printf '%s\\n' \"preflight: missing verification xsh $MAKEVAR; set XSH_ROOT= t...",
     "kind": "make-recipe",
-    "line": 679,
+    "line": 688,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "script"
@@ -594,7 +610,7 @@
    "application": 3
   },
   "xsh": {
-   "application": 1038,
+   "application": 1041,
    "orchestration": 11
   }
  },
@@ -829,7 +845,8 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 2,
+   "make": 1,
+   "script": 2,
    "xsh": 1
   },
   "make_recipes": {
@@ -850,7 +867,7 @@
   "by_language": {
    "shell": 32
   },
-  "ci_runs": 0,
+  "ci_runs": 2,
   "eligible_files": 32,
   "executables": 21,
   "interpreters": [

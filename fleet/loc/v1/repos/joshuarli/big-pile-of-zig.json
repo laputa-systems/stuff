@@ -1,18 +1,18 @@
 {
- "commit": "d7ec881bae3736a024a436bac720cf3befc22349",
+ "commit": "b7cef9ea165b071caf7bf935dc94ce0de4ccafa7",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 52986265,
-    "file_count": 2786,
+    "bytes": 53246506,
+    "file_count": 2804,
     "lines": {
-     "blank": 105725,
-     "code": 980598,
-     "comment": 140995,
+     "blank": 106080,
+     "code": 985354,
+     "comment": 141358,
      "shebang": 0,
-     "total": 1227318
+     "total": 1232792
     },
     "name": "Zig"
    },
@@ -41,7 +41,7 @@
     "name": "JSON"
    },
    {
-    "bytes": 9758859,
+    "bytes": 9761651,
     "embedded": [
      {
       "lines": {
@@ -166,11 +166,11 @@
     ],
     "file_count": 794,
     "lines": {
-     "blank": 25148,
-     "code": 128573,
+     "blank": 25152,
+     "code": 128610,
      "comment": 643,
      "shebang": 0,
-     "total": 154364
+     "total": 154405
     },
     "name": "Markdown"
    },
@@ -187,14 +187,14 @@
     "name": "C++"
    },
    {
-    "bytes": 1828208,
-    "file_count": 5947,
+    "bytes": 1833203,
+    "file_count": 5958,
     "lines": {
-     "blank": 1014,
-     "code": 50887,
-     "comment": 951,
+     "blank": 1018,
+     "code": 50991,
+     "comment": 959,
      "shebang": 0,
-     "total": 52852
+     "total": 52968
     },
     "name": "XSH"
    },
@@ -478,14 +478,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 123343042,
-   "file_count": 12343,
+   "bytes": 123611070,
+   "file_count": 12372,
    "lines": {
-    "blank": 172988,
-    "code": 1770121,
-    "comment": 259548,
+    "blank": 173351,
+    "code": 1775018,
+    "comment": 259919,
     "shebang": 253,
-    "total": 2202910
+    "total": 2208541
    }
   }
  },

@@ -3098,7 +3098,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.3",
+   "constraint": "0.4",
    "evidence": [
     {
      "locator": "dependencies.blocking",
@@ -3113,10 +3113,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.3.0",
+   "resolved_version": "0.4.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/laputa-blocking@0.3.0#"
+   "to": "pkg:cargo/laputa-blocking@0.4.0#"
   },
   {
    "condition": null,
@@ -5753,10 +5753,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.15.0",
+   "resolved_version": "1.16.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/cc@1.15.0#"
+   "to": "pkg:cargo/cc@1.16.0#"
   },
   {
    "condition": null,
@@ -6105,11 +6105,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=cc,version=1.15.0].dependencies[0]",
+     "locator": "package[name=cc,version=1.16.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/cc@1.15.0#",
+   "from": "pkg:cargo/cc@1.16.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -6123,11 +6123,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=cc,version=1.15.0].dependencies[1]",
+     "locator": "package[name=cc,version=1.16.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/cc@1.15.0#",
+   "from": "pkg:cargo/cc@1.16.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9165,6 +9165,96 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-blocking@0.4.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.34",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/futures-io@0.3.34#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-blocking@0.4.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-async-channel@0.4.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-blocking@0.4.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-async-task@0.4.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-blocking@0.4.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-futures-lite@0.4.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-blocking@0.4.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-piper@0.4.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=laputa-concurrent-queue,version=0.3.0].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -9422,6 +9512,42 @@
     }
    ],
    "from": "pkg:cargo/laputa-futures-lite@0.3.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.19",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/pin-project-lite@0.2.19#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-futures-lite@0.4.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.34",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/futures-core@0.3.34#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-futures-lite@0.4.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9969,6 +10095,60 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/laputa-fastrand@0.3.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-piper@0.4.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.34",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/futures-io@0.3.34#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-piper@0.4.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-atomic-waker@0.4.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-piper@0.4.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-fastrand@0.4.0#"
   },
   {
    "condition": null,
@@ -11009,10 +11189,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.15.0",
+   "resolved_version": "1.16.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/cc@1.15.0#"
+   "to": "pkg:cargo/cc@1.16.0#"
   },
   {
    "condition": null,
@@ -12359,10 +12539,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.15.0",
+   "resolved_version": "1.16.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/cc@1.15.0#"
+   "to": "pkg:cargo/cc@1.16.0#"
   },
   {
    "condition": null,
@@ -18573,11 +18753,11 @@
    "path": ".node-version"
   },
   {
-   "blob": "54d60a58974a57acec4e6f941d63cdc24cf11f93",
+   "blob": "6005efcd11229defbab8a66d1d130572a0bc63f9",
    "path": "Cargo.lock"
   },
   {
-   "blob": "c98e8a4cb357e2a1d390aa7260c5c1977383abb2",
+   "blob": "5f5d127b330ad1ebb6b39d1290c69869439e18e3",
    "path": "Cargo.toml"
   },
   {
@@ -18713,7 +18893,7 @@
    "path": "vendor/tantivy/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "dd4575493fb095cb5df30cac376758f3449af303f8740a8ddd92a20fcc93e4a5",
+ "inputs_fingerprint": "2412513bcdab0ed1a3b3ce88734263d88517a83d91ca95c6d740eb88e0f4ee3a",
  "instances": [
   {
    "commit": null,
@@ -19175,13 +19355,13 @@
    "component": "pkg:cargo/cc",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/cc@1.15.0#",
-   "purl": "pkg:cargo/cc@1.15.0",
+   "id": "pkg:cargo/cc@1.16.0#",
+   "purl": "pkg:cargo/cc@1.16.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.15.0"
+   "version": "1.16.0"
   },
   {
    "commit": null,
@@ -20251,6 +20431,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/laputa-async-task",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-async-task@0.4.0#",
+   "purl": "pkg:cargo/laputa-async-task@0.4.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/laputa-atomic-waker",
    "context": "",
    "first_party": false,
@@ -20264,6 +20457,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/laputa-atomic-waker",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-atomic-waker@0.4.0#",
+   "purl": "pkg:cargo/laputa-atomic-waker@0.4.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/laputa-blocking",
    "context": "",
    "first_party": false,
@@ -20274,6 +20480,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.3.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/laputa-blocking",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-blocking@0.4.0#",
+   "purl": "pkg:cargo/laputa-blocking@0.4.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.0"
   },
   {
    "commit": null,
@@ -20394,6 +20613,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/laputa-futures-lite",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-futures-lite@0.4.0#",
+   "purl": "pkg:cargo/laputa-futures-lite@0.4.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/laputa-h2-futures-lite",
    "context": "",
    "first_party": false,
@@ -20456,6 +20688,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.3.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/laputa-piper",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-piper@0.4.0#",
+   "purl": "pkg:cargo/laputa-piper@0.4.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.0"
   },
   {
    "commit": null,

@@ -1,5 +1,5 @@
 {
- "commit": "b341493c4a6fd6dfaeb7fc439b28173500429a05",
+ "commit": "99f8ce86a4dc624284400dd39efa9d8c49d1efe8",
  "error": null,
  "loc": {
   "hidden_languages": 0,
@@ -17,31 +17,31 @@
     "name": "JSON"
    },
    {
-    "bytes": 5307089,
-    "file_count": 642,
+    "bytes": 5396843,
+    "file_count": 655,
     "lines": {
-     "blank": 7226,
-     "code": 84472,
-     "comment": 452,
+     "blank": 7349,
+     "code": 85844,
+     "comment": 509,
      "shebang": 0,
-     "total": 92150
+     "total": 93702
     },
     "name": "TypeScript"
    },
    {
-    "bytes": 2780432,
+    "bytes": 2781521,
     "file_count": 85,
     "lines": {
      "blank": 303,
-     "code": 35486,
+     "code": 35493,
      "comment": 5767,
      "shebang": 10,
-     "total": 41566
+     "total": 41573
     },
     "name": "JavaScript"
    },
    {
-    "bytes": 1052310,
+    "bytes": 1057315,
     "embedded": [
      {
       "lines": {
@@ -106,35 +106,35 @@
     ],
     "file_count": 72,
     "lines": {
-     "blank": 2397,
-     "code": 12814,
+     "blank": 2401,
+     "code": 12860,
      "comment": 4,
      "shebang": 0,
-     "total": 15215
+     "total": 15265
     },
     "name": "Markdown"
    },
    {
-    "bytes": 395951,
-    "file_count": 34,
+    "bytes": 415916,
+    "file_count": 36,
     "lines": {
-     "blank": 854,
-     "code": 8796,
-     "comment": 32,
+     "blank": 886,
+     "code": 9158,
+     "comment": 53,
      "shebang": 0,
-     "total": 9682
+     "total": 10097
     },
     "name": "Rust"
    },
    {
-    "bytes": 121363,
+    "bytes": 123440,
     "file_count": 38,
     "lines": {
-     "blank": 257,
-     "code": 2473,
-     "comment": 92,
+     "blank": 262,
+     "code": 2539,
+     "comment": 97,
      "shebang": 38,
-     "total": 2860
+     "total": 2936
     },
     "name": "Bash"
    },
@@ -151,14 +151,14 @@
     "name": "XSH"
    },
    {
-    "bytes": 99938,
-    "file_count": 28,
+    "bytes": 102684,
+    "file_count": 32,
     "lines": {
-     "blank": 82,
-     "code": 1021,
+     "blank": 80,
+     "code": 1071,
      "comment": 0,
      "shebang": 0,
-     "total": 1103
+     "total": 1151
     },
     "name": "CSS"
    },
@@ -300,14 +300,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 35657409,
-   "file_count": 1432,
+   "bytes": 35778045,
+   "file_count": 1451,
    "lines": {
-    "blank": 11470,
-    "code": 521792,
-    "comment": 6460,
+    "blank": 11632,
+    "code": 523695,
+    "comment": 6543,
     "shebang": 48,
-    "total": 539770
+    "total": 541918
    }
   }
  },

@@ -1,23 +1,35 @@
 {
- "commit": "9b8e8ee4d7fc6816c630ae30198cd173ffd94748",
+ "commit": "c5e2cf50a14303f11969285238213a7147fea472",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 501678,
+    "bytes": 510223,
     "file_count": 50,
     "lines": {
-     "blank": 1921,
-     "code": 11230,
-     "comment": 2716,
+     "blank": 1932,
+     "code": 11384,
+     "comment": 2723,
      "shebang": 0,
-     "total": 15867
+     "total": 16039
     },
     "name": "Rust"
    },
    {
-    "bytes": 31075,
+    "bytes": 31443,
+    "file_count": 4,
+    "lines": {
+     "blank": 66,
+     "code": 693,
+     "comment": 39,
+     "shebang": 4,
+     "total": 802
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 33029,
     "embedded": [
      {
       "lines": {
@@ -52,25 +64,13 @@
     ],
     "file_count": 10,
     "lines": {
-     "blank": 137,
-     "code": 491,
+     "blank": 140,
+     "code": 528,
      "comment": 0,
      "shebang": 0,
-     "total": 628
+     "total": 668
     },
     "name": "Markdown"
-   },
-   {
-    "bytes": 22678,
-    "file_count": 3,
-    "lines": {
-     "blank": 56,
-     "code": 530,
-     "comment": 23,
-     "shebang": 3,
-     "total": 612
-    },
-    "name": "Bash"
    },
    {
     "bytes": 11502,
@@ -138,14 +138,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 579785,
-   "file_count": 74,
+   "bytes": 599049,
+   "file_count": 75,
    "lines": {
-    "blank": 2164,
-    "code": 12597,
-    "comment": 2751,
-    "shebang": 4,
-    "total": 17516
+    "blank": 2188,
+    "code": 12951,
+    "comment": 2774,
+    "shebang": 5,
+    "total": 17918
    }
   }
  },

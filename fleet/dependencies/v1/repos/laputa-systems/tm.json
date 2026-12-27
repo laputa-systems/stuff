@@ -2471,7 +2471,7 @@
    "path": "Cargo.lock"
   },
   {
-   "blob": "88b3bfa80df90fb89e99c9d8b7a8e7134c53cde9",
+   "blob": "c4e7b99bc1eb1600be6e65b2301135775d3009b6",
    "path": "Cargo.toml"
   },
   {
@@ -2499,7 +2499,7 @@
    "path": "vendor/vte/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "fca2e4a97e22ab23a7b320e95413ced7b829ed8ef959385c61221dcfedc532de",
+ "inputs_fingerprint": "80adeeacf4c818a40a0de182bd09911cd4d47d8d2728fe0e5b988bfd64746bf3",
  "instances": [
   {
    "commit": null,

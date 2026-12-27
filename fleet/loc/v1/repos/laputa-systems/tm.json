@@ -1,23 +1,23 @@
 {
- "commit": "b16858eb92b672d93402dcf238d66229d296a729",
+ "commit": "526c55a2842069eb81ee14415326065fc1e44286",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 2533666,
+    "bytes": 2548220,
     "file_count": 97,
     "lines": {
-     "blank": 4165,
-     "code": 64880,
-     "comment": 1831,
+     "blank": 4178,
+     "code": 65134,
+     "comment": 1846,
      "shebang": 0,
-     "total": 70876
+     "total": 71158
     },
     "name": "Rust"
    },
    {
-    "bytes": 326738,
+    "bytes": 324883,
     "embedded": [
      {
       "lines": {
@@ -42,11 +42,11 @@
     ],
     "file_count": 17,
     "lines": {
-     "blank": 640,
-     "code": 3113,
+     "blank": 636,
+     "code": 3099,
      "comment": 0,
      "shebang": 0,
-     "total": 3753
+     "total": 3735
     },
     "name": "Markdown"
    },
@@ -75,7 +75,7 @@
     "name": "Dockerfile"
    },
    {
-    "bytes": 2045,
+    "bytes": 2062,
     "file_count": 2,
     "lines": {
      "blank": 18,
@@ -116,14 +116,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 2903429,
+   "bytes": 2916145,
    "file_count": 122,
    "lines": {
-    "blank": 4907,
-    "code": 68872,
-    "comment": 1854,
+    "blank": 4916,
+    "code": 69112,
+    "comment": 1869,
     "shebang": 1,
-    "total": 75634
+    "total": 75898
    }
   }
  },

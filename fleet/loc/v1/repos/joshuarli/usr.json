@@ -1,43 +1,43 @@
 {
- "commit": "bff82d9dc6a69e8bfcc9a76ae844849f4bf63582",
+ "commit": "0b76e9fdc450376f1f9c1d41ab8eb5242b417c55",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 19775722,
-    "file_count": 566,
+    "bytes": 19828565,
+    "file_count": 579,
     "lines": {
      "blank": 0,
-     "code": 387524,
+     "code": 389089,
      "comment": 0,
      "shebang": 0,
-     "total": 387524
+     "total": 389089
     },
     "name": "JSON"
    },
    {
-    "bytes": 10104041,
-    "file_count": 612,
+    "bytes": 10544641,
+    "file_count": 619,
     "lines": {
-     "blank": 16870,
-     "code": 192479,
-     "comment": 5574,
+     "blank": 17334,
+     "code": 200084,
+     "comment": 5701,
      "shebang": 0,
-     "total": 214923
+     "total": 223119
     },
     "name": "XSH"
    },
    {
-    "bytes": 1602823,
+    "bytes": 1714266,
     "embedded": [
      {
       "lines": {
        "blank": 0,
-       "code": 507,
+       "code": 511,
        "comment": 17,
        "shebang": 0,
-       "total": 524
+       "total": 528
       },
       "name": "Bash"
      },
@@ -74,23 +74,23 @@
     ],
     "file_count": 87,
     "lines": {
-     "blank": 3015,
-     "code": 11244,
+     "blank": 3065,
+     "code": 11589,
      "comment": 40,
      "shebang": 0,
-     "total": 14299
+     "total": 14694
     },
     "name": "Markdown"
    },
    {
-    "bytes": 480386,
-    "file_count": 161,
+    "bytes": 488892,
+    "file_count": 163,
     "lines": {
-     "blank": 699,
-     "code": 10717,
-     "comment": 419,
-     "shebang": 158,
-     "total": 11993
+     "blank": 705,
+     "code": 10904,
+     "comment": 426,
+     "shebang": 160,
+     "total": 12195
     },
     "name": "Bash"
    },
@@ -119,14 +119,14 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 7158,
+    "bytes": 7873,
     "file_count": 2,
     "lines": {
-     "blank": 36,
-     "code": 181,
-     "comment": 3,
+     "blank": 38,
+     "code": 191,
+     "comment": 10,
      "shebang": 0,
-     "total": 220
+     "total": 239
     },
     "name": "C"
    },
@@ -208,14 +208,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 32456617,
-   "file_count": 1505,
+   "bytes": 33070724,
+   "file_count": 1527,
    "lines": {
-    "blank": 21396,
-    "code": 612135,
-    "comment": 6807,
-    "shebang": 158,
-    "total": 640496
+    "blank": 21918,
+    "code": 621847,
+    "comment": 6948,
+    "shebang": 160,
+    "total": 650873
    }
   }
  },

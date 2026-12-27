@@ -34611,7 +34611,7 @@
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "43e2baa68092d6f15e2cee080f99505d02b52f3f",
+   "blob": "be2b89efbe4cf148d4d8da7d5825d395db0d9975",
    "path": ".github/workflows/repomod-mutation-trial.yml"
   },
   {
@@ -34663,7 +34663,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "49ad6510fa267f6cea9931c49f9f5f0902388b18",
+   "blob": "7414d2bea8429ab877478e1fa5e6dbcfb0247e3b",
    "path": "Makefile"
   },
   {
@@ -35291,7 +35291,7 @@
    "path": "tools/dashboard-layout-check.sh"
   },
   {
-   "blob": "6b09229b8fa96b8b1e307bd73892dced669e6ccc",
+   "blob": "48129618fb700fc263d822374bcbfbfc63785631",
    "path": "tools/ts-assets/package.json"
   },
   {
@@ -35311,7 +35311,7 @@
    "path": "xsh/work-pilot/verify_linux.sh"
   }
  ],
- "inputs_fingerprint": "aaa7e62f0ea19ca32ad5e6cf2b5943adce68cf1e1d344cdd088b884d79d3d035",
+ "inputs_fingerprint": "736c12a60dc0406a198acf503738d9f7f9475fc357854c1188c95198ace1bae0",
  "instances": [
   {
    "commit": null,
@@ -40636,19 +40636,6 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/node#dockerfile",
-   "purl": "pkg:command/node",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/node",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/node#makefile",
    "purl": "pkg:command/node",
    "registry_url": null,
    "repository_url": null,

@@ -1495,6 +1495,24 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.convert.steps[0].uses",
+     "path": ".github/workflows/alpine-vm.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.changes.steps[0].uses",
      "path": ".github/workflows/ci.yml"
     }
@@ -2673,10 +2691,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a",
+   "resolved_version": "release-55d4e866e9694c196ecca29c220e81324f32c540",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A73df17dcfca92c41abe46810e2ec2b489bc4cc184eb901a949efebe6d7a7edd8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a%2Fgluon-aarch64-apple-darwin.tar.xz#tool"
+   "to": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3Acaa779114da11b6ab2d2f27876aa8c4d534ad1389482c9bc4b02cb8803edbb6b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-55d4e866e9694c196ecca29c220e81324f32c540%2Fgluon-aarch64-apple-darwin.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-unknown-linux-musl",
@@ -2691,10 +2709,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a",
+   "resolved_version": "release-55d4e866e9694c196ecca29c220e81324f32c540",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Acf96a0ffa6b4134c845b2f4fd488d891dd55344c2185311bbd6ada46b9ca14f3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aed034f63652f6cf4458f865d2d620dd239d83eb1b324e8b077ed88ca9515058f&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-55d4e866e9694c196ecca29c220e81324f32c540%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": "target == x86_64-unknown-linux-musl",
@@ -2709,10 +2727,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a",
+   "resolved_version": "release-55d4e866e9694c196ecca29c220e81324f32c540",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ae6d72a5286ed5bcee42e652b1b910a832a82a283b77d8fb7671d6dd804cb0f04&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Acbe2484c780bebf6e7d97a47e9e4b1ebefddf95f491b245dac8dfd356a0524e9&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-55d4e866e9694c196ecca29c220e81324f32c540%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -3113,7 +3131,7 @@
    "path": ".github/scripts/usr-hook-build-macos.sh"
   },
   {
-   "blob": "faf830f95270d2060a82344fb1da971d0297d75a",
+   "blob": "42e2f440e42d38e591fab5faf7dc74edd630f612",
    "path": ".github/workflows/alpine-vm.yml"
   },
   {
@@ -3241,7 +3259,7 @@
    "path": "dotfiles/base/.config/sh/config.sh"
   },
   {
-   "blob": "aadabf4f4721a6bf1c65ab3abe8a1596069007d0",
+   "blob": "b5e03197c5965b5fb602b495c5f68a0f57643e76",
    "path": "dotfiles/base/.local/bin/agent-admit"
   },
   {
@@ -3329,7 +3347,7 @@
    "path": "dotfiles/base/.local/bin/docker-killall"
   },
   {
-   "blob": "757e3e59f568b1cc5436de89abbdf630442f9f66",
+   "blob": "2425aea66a3c2b73a60a1ff96f19751ca0515acd",
    "path": "dotfiles/base/.local/bin/drive-artifacts"
   },
   {
@@ -3469,7 +3487,7 @@
    "path": "dotfiles/base/.local/bin/setup-git-client.sh"
   },
   {
-   "blob": "fa4fbd65e116018bb264d4c7290e773463fff62a",
+   "blob": "457b6dd6c37faac6f0d76da6d43407bb8c7db294",
    "path": "dotfiles/base/.local/bin/setup-kache"
   },
   {
@@ -3509,7 +3527,7 @@
    "path": "dotfiles/base/.local/bin/todo"
   },
   {
-   "blob": "b0f2e9922df226b11da392c5afa9f4065d6a98fa",
+   "blob": "789efcbc3046fc4f5df7a4fea5dea067380e61b9",
    "path": "dotfiles/base/.local/bin/usage"
   },
   {
@@ -3641,7 +3659,7 @@
    "path": "dotfiles/darwin/.local/bin/zsh"
   },
   {
-   "blob": "4ef4b4c9c8072bc622595a6431721011b5582293",
+   "blob": "e2da097e1ab3720cbc944ef4ba0bfb5b42f9c125",
    "path": "dotfiles/drive-artifacts-test.sh"
   },
   {
@@ -3961,7 +3979,7 @@
    "path": "tools/code-mode/probe"
   },
   {
-   "blob": "c4d4c5ab7078e42c9af87c57af79c157b198bbe2",
+   "blob": "573acef0fa0d5b110258c9353335f5638cb110b1",
    "path": "tools/code-mode/tests/test.sh"
   },
   {
@@ -4177,7 +4195,7 @@
    "path": "tools/sync/run-xsh.sh"
   },
   {
-   "blob": "3f88e3a09c4beacdb309ca8bb036fa291fb97e2d",
+   "blob": "69c636130839ea8f41a765b1b897e32a7aa2d340",
    "path": "tools/sync/tools.lock.json"
   },
   {
@@ -4273,7 +4291,7 @@
    "path": "wifi/bin/wifi-bench.sh"
   }
  ],
- "inputs_fingerprint": "de9fea03d0141682e22d8c4a86b8314e0a5edae3e42b94af2a05d422d26b0dfa",
+ "inputs_fingerprint": "71b9eafd49a29b535abca00554e7fc01ddff360d4643c212c9647dcc52497158",
  "instances": [
   {
    "commit": "ece6c9546dd52b2644d217c66bf107c08b83b87f",
@@ -4471,43 +4489,43 @@
    "version": "2.56.0"
   },
   {
-   "commit": "8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a",
+   "commit": "55d4e866e9694c196ecca29c220e81324f32c540",
    "component": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz",
    "context": "role=tool;product=gluon;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A73df17dcfca92c41abe46810e2ec2b489bc4cc184eb901a949efebe6d7a7edd8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a%2Fgluon-aarch64-apple-darwin.tar.xz#tool",
-   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A73df17dcfca92c41abe46810e2ec2b489bc4cc184eb901a949efebe6d7a7edd8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a%2Fgluon-aarch64-apple-darwin.tar.xz",
+   "id": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3Acaa779114da11b6ab2d2f27876aa8c4d534ad1389482c9bc4b02cb8803edbb6b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-55d4e866e9694c196ecca29c220e81324f32c540%2Fgluon-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3Acaa779114da11b6ab2d2f27876aa8c4d534ad1389482c9bc4b02cb8803edbb6b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-55d4e866e9694c196ecca29c220e81324f32c540%2Fgluon-aarch64-apple-darwin.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/gluon",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a"
+   "version": "release-55d4e866e9694c196ecca29c220e81324f32c540"
   },
   {
-   "commit": "8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a",
+   "commit": "55d4e866e9694c196ecca29c220e81324f32c540",
    "component": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=gluon;target=aarch64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Acf96a0ffa6b4134c845b2f4fd488d891dd55344c2185311bbd6ada46b9ca14f3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Acf96a0ffa6b4134c845b2f4fd488d891dd55344c2185311bbd6ada46b9ca14f3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a%2Fgluon-aarch64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aed034f63652f6cf4458f865d2d620dd239d83eb1b324e8b077ed88ca9515058f&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-55d4e866e9694c196ecca29c220e81324f32c540%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aed034f63652f6cf4458f865d2d620dd239d83eb1b324e8b077ed88ca9515058f&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-55d4e866e9694c196ecca29c220e81324f32c540%2Fgluon-aarch64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/gluon",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a"
+   "version": "release-55d4e866e9694c196ecca29c220e81324f32c540"
   },
   {
-   "commit": "8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a",
+   "commit": "55d4e866e9694c196ecca29c220e81324f32c540",
    "component": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=gluon;target=x86_64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ae6d72a5286ed5bcee42e652b1b910a832a82a283b77d8fb7671d6dd804cb0f04&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ae6d72a5286ed5bcee42e652b1b910a832a82a283b77d8fb7671d6dd804cb0f04&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a%2Fgluon-x86_64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Acbe2484c780bebf6e7d97a47e9e4b1ebefddf95f491b245dac8dfd356a0524e9&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-55d4e866e9694c196ecca29c220e81324f32c540%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Acbe2484c780bebf6e7d97a47e9e4b1ebefddf95f491b245dac8dfd356a0524e9&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-55d4e866e9694c196ecca29c220e81324f32c540%2Fgluon-x86_64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/gluon",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-8378d2eb23fbc6d796e94a4fd07e6cad199c2e4a"
+   "version": "release-55d4e866e9694c196ecca29c220e81324f32c540"
   },
   {
    "commit": "477b0407d558e61531336f9ac5040d200cf5d728",

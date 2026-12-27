@@ -1,5 +1,5 @@
 {
- "commit": "cda863cff6f3787147dd925bb63285e3f36df684",
+ "commit": "77538e6509d23126e946586c6599d70d61f5bca9",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -20,9 +20,17 @@
     "shape": "legacy"
    },
    {
+    "command": "shellcheck -s sh scripts/setup-dev scripts/prepare-network-stdlib scripts/check scripts/native scrip...",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
     "command": "sh scripts/native $@",
     "kind": "make-recipe",
-    "line": 23,
+    "line": 24,
     "name": "native",
     "path": "Makefile",
     "shape": "legacy"
@@ -30,15 +38,23 @@
    {
     "command": "sh oracle/harness/wpt/linux/compare.sh $@",
     "kind": "make-recipe",
-    "line": 27,
+    "line": 28,
     "name": "native-contracts",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh oracle/harness/wpt/linux/qualify.sh",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "native-qualify-web",
     "path": "Makefile",
     "shape": "legacy"
    },
    {
     "command": "cargo test --locked -p cert-verify -p tls-client",
     "kind": "make-recipe",
-    "line": 34,
+    "line": 39,
     "name": "test-ci",
     "path": "Makefile",
     "shape": "script"
@@ -46,7 +62,7 @@
    {
     "command": "command -v openssl >/dev/null || { echo \"openssl-reference needs an explicitly installed openssl\" >&...",
     "kind": "make-recipe",
-    "line": 39,
+    "line": 44,
     "name": "openssl-reference",
     "path": "Makefile",
     "shape": "script"
@@ -54,7 +70,7 @@
    {
     "command": "python3 -B oracle/harness/https/suites_openssl_reference.py",
     "kind": "make-recipe",
-    "line": 45,
+    "line": 50,
     "name": "https-suites-openssl-reference",
     "path": "Makefile",
     "shape": "legacy"
@@ -62,7 +78,7 @@
    {
     "command": "sh scripts/artifact-selftest",
     "kind": "make-recipe",
-    "line": 49,
+    "line": 54,
     "name": "artifact-selftest",
     "path": "Makefile",
     "shape": "legacy"
@@ -70,7 +86,7 @@
    {
     "command": "python3 -B oracle/launch/launch.py --arch $MAKEVAR --mode $MAKEVAR",
     "kind": "make-recipe",
-    "line": 53,
+    "line": 58,
     "name": "oracle-launch",
     "path": "Makefile",
     "shape": "legacy"
@@ -78,7 +94,7 @@
    {
     "command": "sh oracle/source-oracle image ensure-source gate-a",
     "kind": "make-recipe",
-    "line": 57,
+    "line": 62,
     "name": "oracle-gate-a",
     "path": "Makefile",
     "shape": "legacy"
@@ -86,7 +102,7 @@
    {
     "command": "python3 -B oracle/launch/contract/contract.py --archive '$MAKEVAR' --clauses '$MAKEVAR'",
     "kind": "make-recipe",
-    "line": 61,
+    "line": 66,
     "name": "contract",
     "path": "Makefile",
     "shape": "legacy"
@@ -94,7 +110,7 @@
    {
     "command": "python3 -B oracle/launch/contract/selftest.py",
     "kind": "make-recipe",
-    "line": 65,
+    "line": 70,
     "name": "contract-selftest",
     "path": "Makefile",
     "shape": "legacy"
@@ -102,7 +118,7 @@
    {
     "command": "python3 -B oracle/probes/census/census.py",
     "kind": "make-recipe",
-    "line": 69,
+    "line": 74,
     "name": "census",
     "path": "Makefile",
     "shape": "legacy"
@@ -110,7 +126,7 @@
    {
     "command": "sh scripts/box \"$MAKEVAR\" \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 73,
+    "line": 78,
     "name": "box",
     "path": "Makefile",
     "shape": "legacy"
@@ -118,7 +134,7 @@
    {
     "command": "sh scripts/accept \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 77,
+    "line": 82,
     "name": "accept",
     "path": "Makefile",
     "shape": "legacy"
@@ -126,7 +142,7 @@
    {
     "command": "SEED=\"$MAKEVAR\" CASES=\"$MAKEVAR\" INJECT=\"$MAKEVAR\" sh scripts/box \"$MAKEVAR\" fuzz",
     "kind": "make-recipe",
-    "line": 81,
+    "line": 86,
     "name": "box-fuzz",
     "path": "Makefile",
     "shape": "legacy"
@@ -134,7 +150,7 @@
    {
     "command": "sh scripts/assembly \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 85,
+    "line": 90,
     "name": "assembly",
     "path": "Makefile",
     "shape": "legacy"
@@ -142,7 +158,7 @@
    {
     "command": "sh scripts/assembly \"$MAKEVAR\" abi-check",
     "kind": "make-recipe",
-    "line": 89,
+    "line": 94,
     "name": "abi-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -150,7 +166,7 @@
    {
     "command": "python3 -B oracle/probes/capability/run.py $MAKEVAR",
     "kind": "make-recipe",
-    "line": 93,
+    "line": 98,
     "name": "capability-probes",
     "path": "Makefile",
     "shape": "legacy"
@@ -158,7 +174,7 @@
    {
     "command": "python3 -B oracle/probes/persona/run.py $MAKEVAR",
     "kind": "make-recipe",
-    "line": 97,
+    "line": 102,
     "name": "persona-inventory",
     "path": "Makefile",
     "shape": "legacy"
@@ -166,7 +182,7 @@
    {
     "command": "python3 -B oracle/probes/equivalence/run.py --rebuild '$MAKEVAR' $MAKEVAR",
     "kind": "make-recipe",
-    "line": 101,
+    "line": 106,
     "name": "oracle-equivalence",
     "path": "Makefile",
     "shape": "legacy"
@@ -174,7 +190,7 @@
    {
     "command": "mkdir -p .work/tmp/zlib",
     "kind": "make-recipe",
-    "line": 105,
+    "line": 110,
     "name": "zlib-harness",
     "path": "Makefile",
     "shape": "script"
@@ -182,7 +198,7 @@
    {
     "command": "mkdir -p .work/tmp/numerics",
     "kind": "make-recipe",
-    "line": 110,
+    "line": 115,
     "name": "numerics-harness",
     "path": "Makefile",
     "shape": "script"
@@ -190,7 +206,7 @@
    {
     "command": "mkdir -p .work/tmp/url",
     "kind": "make-recipe",
-    "line": 116,
+    "line": 121,
     "name": "url-harness",
     "path": "Makefile",
     "shape": "script"
@@ -198,7 +214,7 @@
    {
     "command": "mkdir -p .work/tmp/checksums",
     "kind": "make-recipe",
-    "line": 121,
+    "line": 126,
     "name": "checksums-harness",
     "path": "Makefile",
     "shape": "script"
@@ -206,7 +222,7 @@
    {
     "command": "mkdir -p .work/tmp/runtime",
     "kind": "make-recipe",
-    "line": 125,
+    "line": 130,
     "name": "runtime-harness",
     "path": "Makefile",
     "shape": "script"
@@ -214,7 +230,7 @@
    {
     "command": "mkdir -p .work/tmp/zstd",
     "kind": "make-recipe",
-    "line": 129,
+    "line": 134,
     "name": "zstd-harness",
     "path": "Makefile",
     "shape": "script"
@@ -222,7 +238,7 @@
    {
     "command": "mkdir -p .work/tmp/png",
     "kind": "make-recipe",
-    "line": 134,
+    "line": 139,
     "name": "png-harness",
     "path": "Makefile",
     "shape": "script"
@@ -230,7 +246,7 @@
    {
     "command": "python3 -B oracle/harness/png/anchor.py",
     "kind": "make-recipe",
-    "line": 139,
+    "line": 144,
     "name": "png-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -238,7 +254,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/zlib python3 -B oracle/harness/zlib/anchor.py",
     "kind": "make-recipe",
-    "line": 143,
+    "line": 148,
     "name": "zlib-anchor",
     "path": "Makefile",
     "shape": "script"
@@ -246,7 +262,7 @@
    {
     "command": "python3 -B oracle/probes/abi/census.py",
     "kind": "make-recipe",
-    "line": 147,
+    "line": 152,
     "name": "abi-census",
     "path": "Makefile",
     "shape": "legacy"
@@ -254,7 +270,7 @@
    {
     "command": "python3 -B oracle/probes/cdp/run.py",
     "kind": "make-recipe",
-    "line": 150,
+    "line": 155,
     "name": "cdp-trace",
     "path": "Makefile",
     "shape": "legacy"
@@ -262,7 +278,7 @@
    {
     "command": "python3 -B oracle/harness/devtools-endpoint/daemon.py",
     "kind": "make-recipe",
-    "line": 154,
+    "line": 159,
     "name": "devtools-endpoint-oracle",
     "path": "Makefile",
     "shape": "legacy"
@@ -270,7 +286,7 @@
    {
     "command": "CARGO_TARGET_DIR=$MAKEVAR/.work/tmp/target RUSTC_WRAPPER=kache cargo build --locked --offline --targ...",
     "kind": "make-recipe",
-    "line": 158,
+    "line": 163,
     "name": "devtools-endpoint-record",
     "path": "Makefile",
     "shape": "script"
@@ -278,7 +294,7 @@
    {
     "command": "mkdir -p .work/tmp/brotli",
     "kind": "make-recipe",
-    "line": 163,
+    "line": 168,
     "name": "brotli-harness",
     "path": "Makefile",
     "shape": "script"
@@ -286,7 +302,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/brotli python3 -B oracle/harness/brotli/anchor.py",
     "kind": "make-recipe",
-    "line": 168,
+    "line": 173,
     "name": "brotli-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -294,7 +310,7 @@
    {
     "command": "mkdir -p .work/tmp/leveldb",
     "kind": "make-recipe",
-    "line": 172,
+    "line": 177,
     "name": "leveldb-harness",
     "path": "Makefile",
     "shape": "script"
@@ -302,7 +318,7 @@
    {
     "command": "python3 -B oracle/harness/leveldb/record.py",
     "kind": "make-recipe",
-    "line": 177,
+    "line": 182,
     "name": "leveldb-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -310,7 +326,7 @@
    {
     "command": "python3 -B oracle/harness/leveldb/anchor.py",
     "kind": "make-recipe",
-    "line": 181,
+    "line": 186,
     "name": "leveldb-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -318,7 +334,7 @@
    {
     "command": "mkdir -p .work/tmp/encoding",
     "kind": "make-recipe",
-    "line": 185,
+    "line": 190,
     "name": "encoding-harness",
     "path": "Makefile",
     "shape": "script"
@@ -326,7 +342,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/zstd python3 -B oracle/harness/zstd/anchor.py",
     "kind": "make-recipe",
-    "line": 190,
+    "line": 195,
     "name": "zstd-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -334,7 +350,7 @@
    {
     "command": "mkdir -p .work/tmp/compression-misc",
     "kind": "make-recipe",
-    "line": 194,
+    "line": 199,
     "name": "compression-misc-harness",
     "path": "Makefile",
     "shape": "script"
@@ -342,7 +358,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/compression-misc python3 -B oracle/harness/compression-misc/record.py",
     "kind": "make-recipe",
-    "line": 199,
+    "line": 204,
     "name": "compression-misc-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -350,7 +366,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/compression-misc python3 -B oracle/harness/compression-misc/anchor.py",
     "kind": "make-recipe",
-    "line": 203,
+    "line": 208,
     "name": "compression-misc-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -358,7 +374,7 @@
    {
     "command": "mkdir -p .work/tmp/protobuf",
     "kind": "make-recipe",
-    "line": 207,
+    "line": 212,
     "name": "protobuf-harness",
     "path": "Makefile",
     "shape": "script"
@@ -366,7 +382,7 @@
    {
     "command": "mkdir -p .work/tmp/http1",
     "kind": "make-recipe",
-    "line": 212,
+    "line": 217,
     "name": "http1-harness",
     "path": "Makefile",
     "shape": "script"
@@ -374,7 +390,7 @@
    {
     "command": "python3 -B oracle/harness/http1/record.py",
     "kind": "make-recipe",
-    "line": 217,
+    "line": 222,
     "name": "http1-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -382,7 +398,7 @@
    {
     "command": "mkdir -p .work/tmp/socks-egress",
     "kind": "make-recipe",
-    "line": 221,
+    "line": 226,
     "name": "socks-egress-harness",
     "path": "Makefile",
     "shape": "script"
@@ -390,7 +406,7 @@
    {
     "command": "python3 -B oracle/harness/socks-egress/record.py",
     "kind": "make-recipe",
-    "line": 226,
+    "line": 231,
     "name": "socks-egress-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -398,7 +414,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/http1 python3 -B oracle/harness/http1/anchor.py",
     "kind": "make-recipe",
-    "line": 230,
+    "line": 235,
     "name": "http1-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -406,7 +422,7 @@
    {
     "command": "python3 -B oracle/harness/http1/netlog.py",
     "kind": "make-recipe",
-    "line": 234,
+    "line": 239,
     "name": "http1-netlog",
     "path": "Makefile",
     "shape": "legacy"
@@ -414,7 +430,7 @@
    {
     "command": "python3 -B oracle/harness/http1/netlog-browser.py",
     "kind": "make-recipe",
-    "line": 238,
+    "line": 243,
     "name": "http1-netlog-browser",
     "path": "Makefile",
     "shape": "legacy"
@@ -422,7 +438,7 @@
    {
     "command": "mkdir -p .work/tmp/http2",
     "kind": "make-recipe",
-    "line": 242,
+    "line": 247,
     "name": "http2-harness",
     "path": "Makefile",
     "shape": "script"
@@ -430,7 +446,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/http2 python3 -B oracle/harness/http2/record.py",
     "kind": "make-recipe",
-    "line": 247,
+    "line": 252,
     "name": "http2-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -438,7 +454,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/http2 python3 -B oracle/harness/http2/anchor.py",
     "kind": "make-recipe",
-    "line": 251,
+    "line": 256,
     "name": "http2-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -446,7 +462,7 @@
    {
     "command": "python3 -B oracle/harness/http2/netlog.py",
     "kind": "make-recipe",
-    "line": 255,
+    "line": 260,
     "name": "http2-netlog",
     "path": "Makefile",
     "shape": "legacy"
@@ -454,7 +470,7 @@
    {
     "command": "mkdir -p .work/tmp/websocket",
     "kind": "make-recipe",
-    "line": 259,
+    "line": 264,
     "name": "websocket-harness",
     "path": "Makefile",
     "shape": "script"
@@ -462,7 +478,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/websocket python3 -B oracle/harness/websocket/record.py",
     "kind": "make-recipe",
-    "line": 264,
+    "line": 269,
     "name": "websocket-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -470,7 +486,7 @@
    {
     "command": "python3 -B oracle/harness/websocket/live.py",
     "kind": "make-recipe",
-    "line": 268,
+    "line": 273,
     "name": "websocket-live",
     "path": "Makefile",
     "shape": "legacy"
@@ -478,7 +494,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/websocket python3 -B oracle/harness/websocket/anchor.py",
     "kind": "make-recipe",
-    "line": 272,
+    "line": 277,
     "name": "websocket-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -486,7 +502,7 @@
    {
     "command": "mkdir -p .work/tmp/cookies",
     "kind": "make-recipe",
-    "line": 276,
+    "line": 281,
     "name": "cookies-harness",
     "path": "Makefile",
     "shape": "script"
@@ -494,7 +510,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/cookies python3 -B oracle/harness/cookies/record.py",
     "kind": "make-recipe",
-    "line": 281,
+    "line": 286,
     "name": "cookies-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -502,7 +518,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/cookies python3 -B oracle/harness/cookies/anchor.py",
     "kind": "make-recipe",
-    "line": 285,
+    "line": 290,
     "name": "cookies-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -510,7 +526,7 @@
    {
     "command": "mkdir -p .work/tmp/http-cache",
     "kind": "make-recipe",
-    "line": 289,
+    "line": 294,
     "name": "http-cache-harness",
     "path": "Makefile",
     "shape": "script"
@@ -518,7 +534,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/http-cache python3 -B oracle/harness/http-cache/record.py",
     "kind": "make-recipe",
-    "line": 294,
+    "line": 299,
     "name": "http-cache-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -526,7 +542,7 @@
    {
     "command": "mkdir -p .work/tmp/fetch",
     "kind": "make-recipe",
-    "line": 298,
+    "line": 303,
     "name": "fetch-harness",
     "path": "Makefile",
     "shape": "script"
@@ -534,7 +550,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/fetch python3 -B oracle/harness/fetch/record.py",
     "kind": "make-recipe",
-    "line": 303,
+    "line": 308,
     "name": "fetch-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -542,7 +558,7 @@
    {
     "command": "mkdir -p .work/tmp/net-policy",
     "kind": "make-recipe",
-    "line": 307,
+    "line": 312,
     "name": "net-policy-harness",
     "path": "Makefile",
     "shape": "script"
@@ -550,7 +566,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/net-policy python3 -B oracle/harness/net-policy/record.py",
     "kind": "make-recipe",
-    "line": 312,
+    "line": 317,
     "name": "net-policy-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -558,7 +574,7 @@
    {
     "command": "mkdir -p .work/tmp/media-demux",
     "kind": "make-recipe",
-    "line": 316,
+    "line": 321,
     "name": "media-demux-harness",
     "path": "Makefile",
     "shape": "script"
@@ -566,7 +582,7 @@
    {
     "command": "python3 -B oracle/harness/media-demux/record.py",
     "kind": "make-recipe",
-    "line": 321,
+    "line": 326,
     "name": "media-demux-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -574,7 +590,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/media-demux python3 -B oracle/harness/media-demux/anchor.py",
     "kind": "make-recipe",
-    "line": 325,
+    "line": 330,
     "name": "media-demux-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -582,7 +598,7 @@
    {
     "command": "mkdir -p .work/tmp/cert-verify",
     "kind": "make-recipe",
-    "line": 329,
+    "line": 334,
     "name": "cert-verify-harness",
     "path": "Makefile",
     "shape": "script"
@@ -590,7 +606,7 @@
    {
     "command": "mkdir -p .work/tmp/cert-verify",
     "kind": "make-recipe",
-    "line": 334,
+    "line": 339,
     "name": "cert-verify-record",
     "path": "Makefile",
     "shape": "script"
@@ -598,7 +614,7 @@
    {
     "command": ".work/tmp/cert-verify/oracle --dump-trust-data > crates/cert-verify/data/trust-data.txt.tmp",
     "kind": "make-recipe",
-    "line": 340,
+    "line": 345,
     "name": "cert-verify-trust-data",
     "path": "Makefile",
     "shape": "script"
@@ -606,7 +622,7 @@
    {
     "command": "python3 -B oracle/harness/cert-verify/anchor.py",
     "kind": "make-recipe",
-    "line": 345,
+    "line": 350,
     "name": "cert-verify-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -614,7 +630,7 @@
    {
     "command": "mkdir -p .work/tmp/tls-handshake",
     "kind": "make-recipe",
-    "line": 349,
+    "line": 354,
     "name": "tls-handshake-harness",
     "path": "Makefile",
     "shape": "script"
@@ -622,7 +638,7 @@
    {
     "command": "python3 -B oracle/harness/tls-handshake/record.py",
     "kind": "make-recipe",
-    "line": 354,
+    "line": 359,
     "name": "tls-handshake-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -630,7 +646,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/tls-handshake python3 -B oracle/harness/tls-handshake/anchor.py",
     "kind": "make-recipe",
-    "line": 358,
+    "line": 363,
     "name": "tls-handshake-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -638,7 +654,7 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "make-recipe",
-    "line": 362,
+    "line": 367,
     "name": "tls-handshake-ml-dsa-anchor",
     "path": "Makefile",
     "shape": "script"
@@ -646,7 +662,7 @@
    {
     "command": "python3 -B oracle/harness/https/fixture.py build",
     "kind": "make-recipe",
-    "line": 368,
+    "line": 373,
     "name": "https-fixture",
     "path": "Makefile",
     "shape": "legacy"
@@ -654,7 +670,7 @@
    {
     "command": "python3 -B oracle/harness/https/fixture.py inspect",
     "kind": "make-recipe",
-    "line": 372,
+    "line": 377,
     "name": "https-fixture-inspect",
     "path": "Makefile",
     "shape": "legacy"
@@ -662,7 +678,7 @@
    {
     "command": "python3 -B oracle/harness/https/witness.py",
     "kind": "make-recipe",
-    "line": 376,
+    "line": 381,
     "name": "https-fixture-witness",
     "path": "Makefile",
     "shape": "legacy"
@@ -670,7 +686,7 @@
    {
     "command": "python3 -B oracle/harness/https/netlog.py",
     "kind": "make-recipe",
-    "line": 380,
+    "line": 385,
     "name": "https-netlog",
     "path": "Makefile",
     "shape": "legacy"
@@ -678,7 +694,7 @@
    {
     "command": "python3 -B oracle/harness/https/netlog_failures.py",
     "kind": "make-recipe",
-    "line": 384,
+    "line": 389,
     "name": "https-netlog-failures",
     "path": "Makefile",
     "shape": "legacy"
@@ -686,7 +702,7 @@
    {
     "command": "python3 -B oracle/harness/https/network.py",
     "kind": "make-recipe",
-    "line": 388,
+    "line": 393,
     "name": "https-network",
     "path": "Makefile",
     "shape": "legacy"
@@ -694,7 +710,7 @@
    {
     "command": "python3 -B oracle/harness/https/page_navigate.py",
     "kind": "make-recipe",
-    "line": 392,
+    "line": 397,
     "name": "https-page-navigate",
     "path": "Makefile",
     "shape": "legacy"
@@ -702,7 +718,7 @@
    {
     "command": "python3 -B oracle/harness/https/document_service.py",
     "kind": "make-recipe",
-    "line": 396,
+    "line": 401,
     "name": "https-document-service",
     "path": "Makefile",
     "shape": "legacy"
@@ -710,7 +726,7 @@
    {
     "command": "python3 -B oracle/harness/https/document_service.py --idle",
     "kind": "make-recipe",
-    "line": 400,
+    "line": 405,
     "name": "https-document-service-idle",
     "path": "Makefile",
     "shape": "legacy"
@@ -718,7 +734,7 @@
    {
     "command": "python3 -B oracle/harness/https/document_service.py --cookies",
     "kind": "make-recipe",
-    "line": 404,
+    "line": 409,
     "name": "https-document-service-cookies",
     "path": "Makefile",
     "shape": "legacy"
@@ -726,7 +742,7 @@
    {
     "command": "python3 -B oracle/harness/https/document_service.py --bodies",
     "kind": "make-recipe",
-    "line": 408,
+    "line": 413,
     "name": "https-document-service-bodies",
     "path": "Makefile",
     "shape": "legacy"
@@ -734,7 +750,7 @@
    {
     "command": "python3 -B oracle/harness/https/document_redirects.py",
     "kind": "make-recipe",
-    "line": 412,
+    "line": 417,
     "name": "https-document-redirects",
     "path": "Makefile",
     "shape": "legacy"
@@ -742,7 +758,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_navigation.py",
     "kind": "make-recipe",
-    "line": 416,
+    "line": 421,
     "name": "https-h2-navigation",
     "path": "Makefile",
     "shape": "legacy"
@@ -750,7 +766,7 @@
    {
     "command": "python3 -B oracle/harness/https/misdirected_h2.py",
     "kind": "make-recipe",
-    "line": 420,
+    "line": 425,
     "name": "https-misdirected-h2",
     "path": "Makefile",
     "shape": "legacy"
@@ -758,7 +774,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_idle.py",
     "kind": "make-recipe",
-    "line": 424,
+    "line": 429,
     "name": "https-h2-idle",
     "path": "Makefile",
     "shape": "legacy"
@@ -766,7 +782,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_errors.py",
     "kind": "make-recipe",
-    "line": 428,
+    "line": 433,
     "name": "https-h2-errors",
     "path": "Makefile",
     "shape": "legacy"
@@ -774,7 +790,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_body_errors.py",
     "kind": "make-recipe",
-    "line": 432,
+    "line": 437,
     "name": "https-h2-body-errors",
     "path": "Makefile",
     "shape": "legacy"
@@ -782,7 +798,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_transfer.py",
     "kind": "make-recipe",
-    "line": 436,
+    "line": 441,
     "name": "https-h2-transfer",
     "path": "Makefile",
     "shape": "legacy"
@@ -790,7 +806,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_upload.py",
     "kind": "make-recipe",
-    "line": 440,
+    "line": 445,
     "name": "https-h2-upload",
     "path": "Makefile",
     "shape": "legacy"
@@ -798,7 +814,7 @@
    {
     "command": "python3 -B oracle/harness/https/same_origin_form.py",
     "kind": "make-recipe",
-    "line": 444,
+    "line": 449,
     "name": "https-same-origin-form",
     "path": "Makefile",
     "shape": "legacy"
@@ -806,7 +822,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_refused.py",
     "kind": "make-recipe",
-    "line": 448,
+    "line": 453,
     "name": "https-h2-refused",
     "path": "Makefile",
     "shape": "legacy"
@@ -814,7 +830,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_http1_required.py",
     "kind": "make-recipe",
-    "line": 452,
+    "line": 457,
     "name": "https-h2-http1-required",
     "path": "Makefile",
     "shape": "legacy"
@@ -822,7 +838,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_goaway.py",
     "kind": "make-recipe",
-    "line": 456,
+    "line": 461,
     "name": "https-h2-goaway",
     "path": "Makefile",
     "shape": "legacy"
@@ -830,7 +846,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_upload_replay.py",
     "kind": "make-recipe",
-    "line": 460,
+    "line": 465,
     "name": "https-h2-upload-replay",
     "path": "Makefile",
     "shape": "legacy"
@@ -838,7 +854,7 @@
    {
     "command": "python3 -B oracle/harness/https/h2_stream_upload.py",
     "kind": "make-recipe",
-    "line": 464,
+    "line": 469,
     "name": "https-h2-stream-upload",
     "path": "Makefile",
     "shape": "legacy"
@@ -846,7 +862,7 @@
    {
     "command": "mkdir -p .work/tmp/jpeg-decode",
     "kind": "make-recipe",
-    "line": 468,
+    "line": 473,
     "name": "jpeg-decode-harness",
     "path": "Makefile",
     "shape": "script"
@@ -854,7 +870,7 @@
    {
     "command": "mkdir -p .work/tmp/shaping",
     "kind": "make-recipe",
-    "line": 473,
+    "line": 478,
     "name": "shaping-harness",
     "path": "Makefile",
     "shape": "script"
@@ -862,7 +878,7 @@
    {
     "command": "PYTHONPATH=oracle/harness python3 -B oracle/harness/shaping/record.py",
     "kind": "make-recipe",
-    "line": 478,
+    "line": 483,
     "name": "shaping-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -870,7 +886,7 @@
    {
     "command": "PYTHONPATH=oracle/harness python3 -B oracle/harness/shaping/anchor.py",
     "kind": "make-recipe",
-    "line": 482,
+    "line": 487,
     "name": "shaping-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -878,7 +894,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/jpeg-decode python3 -B oracle/harness/jpeg-decode/anchor.py",
     "kind": "make-recipe",
-    "line": 486,
+    "line": 491,
     "name": "jpeg-decode-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -886,7 +902,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/jpeg-decode python3 -B oracle/harness/jpeg-decode/record.py",
     "kind": "make-recipe",
-    "line": 490,
+    "line": 495,
     "name": "jpeg-decode-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -894,7 +910,7 @@
    {
     "command": "mkdir -p .work/tmp/jpeg-encode",
     "kind": "make-recipe",
-    "line": 494,
+    "line": 499,
     "name": "jpeg-encode-harness",
     "path": "Makefile",
     "shape": "script"
@@ -902,7 +918,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/jpeg-encode python3 -B oracle/harness/jpeg-encode/anchor.py",
     "kind": "make-recipe",
-    "line": 499,
+    "line": 504,
     "name": "jpeg-encode-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -910,7 +926,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/jpeg-encode python3 -B oracle/harness/jpeg-encode/record.py",
     "kind": "make-recipe",
-    "line": 503,
+    "line": 508,
     "name": "jpeg-encode-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -918,7 +934,7 @@
    {
     "command": "mkdir -p .work/tmp/regex",
     "kind": "make-recipe",
-    "line": 507,
+    "line": 512,
     "name": "regex-harness",
     "path": "Makefile",
     "shape": "script"
@@ -926,7 +942,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/regex python3 -B oracle/harness/regex/record.py",
     "kind": "make-recipe",
-    "line": 512,
+    "line": 517,
     "name": "regex-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -934,7 +950,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/regex python3 -B oracle/harness/regex/anchor.py",
     "kind": "make-recipe",
-    "line": 516,
+    "line": 521,
     "name": "regex-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -942,7 +958,7 @@
    {
     "command": "mkdir -p .work/tmp/webp",
     "kind": "make-recipe",
-    "line": 519,
+    "line": 524,
     "name": "webp-harness",
     "path": "Makefile",
     "shape": "script"
@@ -950,7 +966,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/webp python3 -B oracle/harness/webp/record.py",
     "kind": "make-recipe",
-    "line": 524,
+    "line": 529,
     "name": "webp-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -958,7 +974,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/webp python3 -B oracle/harness/webp/anchor.py",
     "kind": "make-recipe",
-    "line": 528,
+    "line": 533,
     "name": "webp-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -966,7 +982,7 @@
    {
     "command": "mkdir -p .work/tmp/zip",
     "kind": "make-recipe",
-    "line": 531,
+    "line": 536,
     "name": "zip-harness",
     "path": "Makefile",
     "shape": "script"
@@ -974,7 +990,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/zip python3 -B oracle/harness/zip/record.py",
     "kind": "make-recipe",
-    "line": 536,
+    "line": 541,
     "name": "zip-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -982,7 +998,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/zip python3 -B oracle/harness/zip/anchor.py",
     "kind": "make-recipe",
-    "line": 540,
+    "line": 545,
     "name": "zip-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -990,7 +1006,7 @@
    {
     "command": "mkdir -p .work/tmp/structured-data",
     "kind": "make-recipe",
-    "line": 544,
+    "line": 549,
     "name": "structured-data-harness",
     "path": "Makefile",
     "shape": "script"
@@ -998,7 +1014,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/structured-data python3 -B oracle/harness/structured-data/record.py",
     "kind": "make-recipe",
-    "line": 549,
+    "line": 554,
     "name": "structured-data-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1006,7 +1022,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/structured-data python3 -B oracle/harness/structured-data/anchor.py",
     "kind": "make-recipe",
-    "line": 553,
+    "line": 558,
     "name": "structured-data-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1014,7 +1030,7 @@
    {
     "command": "mkdir -p .work/tmp/gif",
     "kind": "make-recipe",
-    "line": 557,
+    "line": 562,
     "name": "gif-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1022,7 +1038,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/gif python3 -B oracle/harness/gif/record.py",
     "kind": "make-recipe",
-    "line": 562,
+    "line": 567,
     "name": "gif-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1030,7 +1046,7 @@
    {
     "command": "PYTHONPATH=oracle/harness/gif python3 -B oracle/harness/gif/anchor.py",
     "kind": "make-recipe",
-    "line": 566,
+    "line": 571,
     "name": "gif-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1038,7 +1054,7 @@
    {
     "command": "mkdir -p .work/tmp/sqlite",
     "kind": "make-recipe",
-    "line": 569,
+    "line": 574,
     "name": "sqlite-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1046,7 +1062,7 @@
    {
     "command": "python3 -B oracle/harness/sqlite/record.py",
     "kind": "make-recipe",
-    "line": 574,
+    "line": 579,
     "name": "sqlite-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1054,7 +1070,7 @@
    {
     "command": "python3 -B oracle/harness/sqlite/anchor.py",
     "kind": "make-recipe",
-    "line": 578,
+    "line": 583,
     "name": "sqlite-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1062,7 +1078,7 @@
    {
     "command": "for artifact in ./target; do  if test -L \"$$artifact\" || { test -e \"$$artifact\" && ! test -d \"$$arti...",
     "kind": "make-recipe",
-    "line": 582,
+    "line": 587,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -1070,7 +1086,7 @@
    {
     "command": "python3 -B oracle/harness/sandbox/record.py",
     "kind": "make-recipe",
-    "line": 591,
+    "line": 596,
     "name": "sandbox-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1078,7 +1094,7 @@
    {
     "command": "python3 -B oracle/harness/sandbox/anchor.py",
     "kind": "make-recipe",
-    "line": 594,
+    "line": 599,
     "name": "sandbox-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1086,7 +1102,7 @@
    {
     "command": "mkdir -p .work/tmp/sandbox",
     "kind": "make-recipe",
-    "line": 597,
+    "line": 602,
     "name": "sandbox-rules",
     "path": "Makefile",
     "shape": "script"
@@ -1094,7 +1110,7 @@
    {
     "command": "mkdir -p .work/tmp/sandbox",
     "kind": "make-recipe",
-    "line": 602,
+    "line": 607,
     "name": "sandbox-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1102,7 +1118,7 @@
    {
     "command": "mkdir -p .work/tmp/glyph-outlines",
     "kind": "make-recipe",
-    "line": 607,
+    "line": 612,
     "name": "glyph-outlines-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1110,7 +1126,7 @@
    {
     "command": "python3 -B oracle/harness/glyph-outlines/record.py",
     "kind": "make-recipe",
-    "line": 611,
+    "line": 616,
     "name": "glyph-outlines-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1118,7 +1134,7 @@
    {
     "command": "python3 -B oracle/harness/glyph-outlines/anchor.py",
     "kind": "make-recipe",
-    "line": 614,
+    "line": 619,
     "name": "glyph-outlines-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1126,7 +1142,7 @@
    {
     "command": "mkdir -p .work/tmp/color",
     "kind": "make-recipe",
-    "line": 618,
+    "line": 623,
     "name": "color-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1134,7 +1150,7 @@
    {
     "command": "python3 -B oracle/harness/color/record.py",
     "kind": "make-recipe",
-    "line": 622,
+    "line": 627,
     "name": "color-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1142,7 +1158,7 @@
    {
     "command": "python3 -B oracle/harness/color/anchor.py",
     "kind": "make-recipe",
-    "line": 625,
+    "line": 630,
     "name": "color-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1150,7 +1166,7 @@
    {
     "command": "mkdir -p .work/tmp/bmp-ico",
     "kind": "make-recipe",
-    "line": 628,
+    "line": 633,
     "name": "bmp-ico-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1158,7 +1174,7 @@
    {
     "command": "python3 -B oracle/harness/bmp-ico/record.py",
     "kind": "make-recipe",
-    "line": 632,
+    "line": 637,
     "name": "bmp-ico-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1166,7 +1182,7 @@
    {
     "command": "python3 -B oracle/harness/bmp-ico/anchor.py",
     "kind": "make-recipe",
-    "line": 635,
+    "line": 640,
     "name": "bmp-ico-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1174,7 +1190,7 @@
    {
     "command": "mkdir -p .work/tmp/font-match",
     "kind": "make-recipe",
-    "line": 638,
+    "line": 643,
     "name": "font-match-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1182,7 +1198,7 @@
    {
     "command": "python3 -B oracle/harness/font-match/record.py",
     "kind": "make-recipe",
-    "line": 643,
+    "line": 648,
     "name": "font-match-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1190,7 +1206,7 @@
    {
     "command": "python3 -B oracle/harness/font-match/anchor.py",
     "kind": "make-recipe",
-    "line": 646,
+    "line": 651,
     "name": "font-match-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1198,7 +1214,7 @@
    {
     "command": "mkdir -p .work/tmp/glyph-masks",
     "kind": "make-recipe",
-    "line": 653,
+    "line": 658,
     "name": "glyph-masks-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1206,7 +1222,7 @@
    {
     "command": "python3 -B oracle/harness/glyph-masks/record.py",
     "kind": "make-recipe",
-    "line": 657,
+    "line": 662,
     "name": "glyph-masks-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1214,7 +1230,7 @@
    {
     "command": "python3 -B oracle/harness/glyph-masks/anchor.py",
     "kind": "make-recipe",
-    "line": 660,
+    "line": 665,
     "name": "glyph-masks-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1222,7 +1238,7 @@
    {
     "command": "mkdir -p .work/tmp/font-subset",
     "kind": "make-recipe",
-    "line": 664,
+    "line": 669,
     "name": "font-subset-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1230,7 +1246,7 @@
    {
     "command": "python3 -B oracle/harness/font-subset/record_goldens.py",
     "kind": "make-recipe",
-    "line": 668,
+    "line": 673,
     "name": "font-subset-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1238,7 +1254,7 @@
    {
     "command": "python3 -B oracle/harness/font-subset/anchor.py",
     "kind": "make-recipe",
-    "line": 671,
+    "line": 676,
     "name": "font-subset-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1246,7 +1262,7 @@
    {
     "command": "mkdir -p .work/tmp/yuv",
     "kind": "make-recipe",
-    "line": 675,
+    "line": 680,
     "name": "yuv-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1254,7 +1270,7 @@
    {
     "command": "python3 -B oracle/harness/yuv/record.py",
     "kind": "make-recipe",
-    "line": 679,
+    "line": 684,
     "name": "yuv-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1262,7 +1278,7 @@
    {
     "command": "python3 -B oracle/harness/yuv/anchor.py",
     "kind": "make-recipe",
-    "line": 682,
+    "line": 687,
     "name": "yuv-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1270,7 +1286,7 @@
    {
     "command": "mkdir -p .work/tmp/font-sanitize",
     "kind": "make-recipe",
-    "line": 685,
+    "line": 690,
     "name": "font-sanitize-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1278,7 +1294,7 @@
    {
     "command": "python3 -B oracle/harness/font-sanitize/record.py",
     "kind": "make-recipe",
-    "line": 689,
+    "line": 694,
     "name": "font-sanitize-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1286,7 +1302,7 @@
    {
     "command": "python3 -B oracle/harness/font-sanitize/anchor.py",
     "kind": "make-recipe",
-    "line": 692,
+    "line": 697,
     "name": "font-sanitize-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1294,7 +1310,7 @@
    {
     "command": "mkdir -p .work/tmp/audio-dsp",
     "kind": "make-recipe",
-    "line": 696,
+    "line": 701,
     "name": "audio-dsp-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1302,7 +1318,7 @@
    {
     "command": "python3 -B oracle/harness/audio-dsp/record.py",
     "kind": "make-recipe",
-    "line": 700,
+    "line": 705,
     "name": "audio-dsp-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1310,7 +1326,7 @@
    {
     "command": "python3 -B oracle/harness/audio-dsp/anchor.py",
     "kind": "make-recipe",
-    "line": 703,
+    "line": 708,
     "name": "audio-dsp-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1318,7 +1334,7 @@
    {
     "command": "mkdir -p .work/tmp/audio-decode",
     "kind": "make-recipe",
-    "line": 707,
+    "line": 712,
     "name": "audio-decode-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1326,7 +1342,7 @@
    {
     "command": "python3 -B oracle/harness/audio-decode/record.py",
     "kind": "make-recipe",
-    "line": 711,
+    "line": 716,
     "name": "audio-decode-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1334,7 +1350,7 @@
    {
     "command": "python3 -B oracle/harness/audio-decode/anchor.py",
     "kind": "make-recipe",
-    "line": 714,
+    "line": 719,
     "name": "audio-decode-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1342,7 +1358,7 @@
    {
     "command": "python3 -B oracle/harness/audio-decode/anchor.py --ordinary",
     "kind": "make-recipe",
-    "line": 717,
+    "line": 722,
     "name": "audio-decode-pcm-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1350,7 +1366,7 @@
    {
     "command": "mkdir -p .work/tmp/video",
     "kind": "make-recipe",
-    "line": 720,
+    "line": 725,
     "name": "video-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1358,7 +1374,7 @@
    {
     "command": "python3 -B oracle/harness/video/browser.py",
     "kind": "make-recipe",
-    "line": 725,
+    "line": 730,
     "name": "video-record",
     "path": "Makefile",
     "shape": "script"
@@ -1366,7 +1382,7 @@
    {
     "command": "python3 -B oracle/harness/video/anchor.py $MAKEVAR",
     "kind": "make-recipe",
-    "line": 729,
+    "line": 734,
     "name": "video-av1-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1374,7 +1390,7 @@
    {
     "command": "python3 -B oracle/harness/video/static.py",
     "kind": "make-recipe",
-    "line": 733,
+    "line": 738,
     "name": "video-static",
     "path": "Makefile",
     "shape": "legacy"
@@ -1382,7 +1398,7 @@
    {
     "command": "mkdir -p .work/tmp/mojo",
     "kind": "make-recipe",
-    "line": 736,
+    "line": 741,
     "name": "mojo-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1390,7 +1406,7 @@
    {
     "command": "python3 -B oracle/harness/mojo/record.py",
     "kind": "make-recipe",
-    "line": 743,
+    "line": 748,
     "name": "mojo-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1398,7 +1414,7 @@
    {
     "command": "python3 -B oracle/harness/mojo/anchor.py",
     "kind": "make-recipe",
-    "line": 746,
+    "line": 751,
     "name": "mojo-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1406,7 +1422,7 @@
    {
     "command": "sh oracle/harness/compositor/build",
     "kind": "make-recipe",
-    "line": 750,
+    "line": 755,
     "name": "compositor-harness",
     "path": "Makefile",
     "shape": "legacy"
@@ -1414,7 +1430,7 @@
    {
     "command": "python3 -B oracle/harness/compositor/record.py",
     "kind": "make-recipe",
-    "line": 753,
+    "line": 758,
     "name": "compositor-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1422,7 +1438,7 @@
    {
     "command": "python3 -B oracle/harness/compositor/anchor.py",
     "kind": "make-recipe",
-    "line": 756,
+    "line": 761,
     "name": "compositor-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1430,7 +1446,7 @@
    {
     "command": "sh oracle/harness/svg/build",
     "kind": "make-recipe",
-    "line": 760,
+    "line": 765,
     "name": "svg-harness",
     "path": "Makefile",
     "shape": "legacy"
@@ -1438,7 +1454,7 @@
    {
     "command": "python3 -B oracle/harness/svg/record.py",
     "kind": "make-recipe",
-    "line": 763,
+    "line": 768,
     "name": "svg-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1446,7 +1462,7 @@
    {
     "command": "python3 -B oracle/harness/svg/anchor.py",
     "kind": "make-recipe",
-    "line": 766,
+    "line": 771,
     "name": "svg-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1454,7 +1470,7 @@
    {
     "command": "mkdir -p .work/tmp/jxl",
     "kind": "make-recipe",
-    "line": 770,
+    "line": 775,
     "name": "jxl-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1462,7 +1478,7 @@
    {
     "command": "python3 -B oracle/harness/jxl/fixtures.py",
     "kind": "make-recipe",
-    "line": 774,
+    "line": 779,
     "name": "jxl-record",
     "path": "Makefile",
     "shape": "script"
@@ -1470,7 +1486,7 @@
    {
     "command": "python3 -B oracle/harness/jxl/anchor.py",
     "kind": "make-recipe",
-    "line": 778,
+    "line": 783,
     "name": "jxl-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1478,7 +1494,7 @@
    {
     "command": "mkdir -p .work/tmp/webgl",
     "kind": "make-recipe",
-    "line": 782,
+    "line": 787,
     "name": "webgl-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1486,7 +1502,7 @@
    {
     "command": "python3 -B oracle/harness/webgl/browser.py python3 -B oracle/harness/webgl/record.py",
     "kind": "make-recipe",
-    "line": 786,
+    "line": 791,
     "name": "webgl-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1494,7 +1510,7 @@
    {
     "command": "python3 -B oracle/harness/webgl/browser.py python3 -B oracle/harness/webgl/anchor.py",
     "kind": "make-recipe",
-    "line": 789,
+    "line": 794,
     "name": "webgl-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1502,7 +1518,7 @@
    {
     "command": "mkdir -p .work/tmp/webgl2",
     "kind": "make-recipe",
-    "line": 793,
+    "line": 798,
     "name": "webgl2-harness",
     "path": "Makefile",
     "shape": "script"
@@ -1510,7 +1526,7 @@
    {
     "command": "python3 -B oracle/harness/webgl2/browser.py python3 -B oracle/harness/webgl2/record.py",
     "kind": "make-recipe",
-    "line": 797,
+    "line": 802,
     "name": "webgl2-record",
     "path": "Makefile",
     "shape": "legacy"
@@ -1518,7 +1534,7 @@
    {
     "command": "python3 -B oracle/harness/webgl2/browser.py python3 -B oracle/harness/webgl2/anchor.py",
     "kind": "make-recipe",
-    "line": 800,
+    "line": 805,
     "name": "webgl2-anchor",
     "path": "Makefile",
     "shape": "legacy"
@@ -1629,10 +1645,10 @@
   },
   "python": {
    "application": 1,
-   "oracle": 647
+   "oracle": 649
   },
   "shell": {
-   "oracle": 38,
+   "oracle": 41,
    "orchestration": 15,
    "vendored": 2
   }
@@ -1752,9 +1768,9 @@
    "make": 2
   },
   "make_recipes": {
-   "legacy": 143,
-   "script": 69,
-   "tool": 21
+   "legacy": 144,
+   "script": 70,
+   "tool": 20
   }
  },
  "state": "complete",
@@ -1776,6 +1792,6 @@
   "legacy_runtimes": [
    "python"
   ],
-  "make_recipes": 190
+  "make_recipes": 192
  }
 }

@@ -259,10 +259,22 @@
    "purl": "pkg:command/basename"
   },
   {
+   "display_name": "bash",
+   "ecosystem": "command",
+   "name": "bash",
+   "purl": "pkg:command/bash"
+  },
+  {
    "display_name": "brew",
    "ecosystem": "command",
    "name": "brew",
    "purl": "pkg:command/brew"
+  },
+  {
+   "display_name": "build_linux_profile",
+   "ecosystem": "command",
+   "name": "build_linux_profile",
+   "purl": "pkg:command/build_linux_profile"
   },
   {
    "display_name": "bytes_at",
@@ -433,6 +445,12 @@
    "purl": "pkg:command/linux-fixtures.sh"
   },
   {
+   "display_name": "linux-qualify.sh",
+   "ecosystem": "command",
+   "name": "linux-qualify.sh",
+   "purl": "pkg:command/linux-qualify.sh"
+  },
+  {
    "display_name": "ln",
    "ecosystem": "command",
    "name": "ln",
@@ -581,6 +599,12 @@
    "ecosystem": "command",
    "name": "test",
    "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "timeout",
+   "ecosystem": "command",
+   "name": "timeout",
+   "purl": "pkg:command/timeout"
   },
   {
    "display_name": "tools-workflows.sh",
@@ -961,6 +985,24 @@
    "constraint": "v6.1.0",
    "evidence": [
     {
+     "locator": "jobs.play-sdk.steps[1].uses",
+     "path": ".github/workflows/linux-build.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
      "locator": "jobs.build.steps[4].uses",
      "path": ".github/workflows/release.yml"
     }
@@ -1017,6 +1059,42 @@
     {
      "locator": "jobs.lint.steps[0].uses",
      "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.sdk-fixtures.steps[0].uses",
+     "path": ".github/workflows/linux-build.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.play-sdk.steps[0].uses",
+     "path": ".github/workflows/linux-build.yml"
     }
    ],
    "from": ".:repo",
@@ -1207,6 +1285,42 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/actions/download-artifact@v8.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.sdk-fixtures.steps[2].uses",
+     "path": ".github/workflows/linux-build.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.play-sdk.steps[6].uses",
+     "path": ".github/workflows/linux-build.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
@@ -1447,7 +1561,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1465,7 +1579,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L33",
+     "locator": "L34",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1483,7 +1597,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L37",
+     "locator": "L38",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1501,7 +1615,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1519,7 +1633,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1537,7 +1651,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1555,7 +1669,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1573,7 +1687,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L33",
+     "locator": "L34",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1591,7 +1705,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L37",
+     "locator": "L38",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1609,7 +1723,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1627,7 +1741,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1645,7 +1759,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L33",
+     "locator": "L34",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1663,7 +1777,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L37",
+     "locator": "L38",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1681,7 +1795,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1699,7 +1813,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1717,7 +1831,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L40",
+     "locator": "L41",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1735,7 +1849,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1753,7 +1867,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1771,7 +1885,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1789,7 +1903,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1807,7 +1921,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1825,7 +1939,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "docker/Dockerfile"
     }
    ],
@@ -1903,6 +2017,18 @@
    "path": ".github/scripts/assemble_release_lib.xsh"
   },
   {
+   "blob": "1c6608e7295326f2c19a054e6e36d7c1ff75f381",
+   "path": ".github/scripts/sdk-fixture-cache.sh"
+  },
+  {
+   "blob": "fb2c31788e8bce8b3317fb713c15fb80ef04c486",
+   "path": ".github/scripts/sdk_fixtures.xsh"
+  },
+  {
+   "blob": "e17ba67386bb0b63a393b9f46eb34d08026562ac",
+   "path": ".github/scripts/sdk_fixtures_lib.xsh"
+  },
+  {
    "blob": "261770c31d261e49cecaf1db4d4577474f366a70",
    "path": ".github/tools.lock.json"
   },
@@ -1913,6 +2039,10 @@
   {
    "blob": "7f4e2ee6b4d5b289c2bfe8c69074a3d0ff534b71",
    "path": ".github/workflows/lint.yml"
+  },
+  {
+   "blob": "231e0ceb1838cd8237ace04ee3b68b51ea0131e2",
+   "path": ".github/workflows/linux-build.yml"
   },
   {
    "blob": "8d49eb503ee264ff5823c68e248ef66628bd3b10",
@@ -1935,7 +2065,7 @@
    "path": "bootstrap/xsht"
   },
   {
-   "blob": "78d34d7c7d0a20da844ef4fb456eaa321d3c5192",
+   "blob": "f6093b363cc4372055391eb9275195fa5ec9149c",
    "path": "docker/Dockerfile"
   },
   {
@@ -1951,11 +2081,11 @@
    "path": "scripts/common.xsh"
   },
   {
-   "blob": "f762da4f3ea8d8724e5a6cb620b0cc30daa8fa1b",
+   "blob": "95f21801ad6d08308d9fc2dda3114c2d010f75d5",
    "path": "scripts/linux-build.sh"
   },
   {
-   "blob": "9992c7b442c393e7e0bdc57af5067635ee9d8e9a",
+   "blob": "46391cc85d67af4e2b31a9d5147a7a5eb5cf6f32",
    "path": "scripts/linux-container.sh"
   },
   {
@@ -1963,7 +2093,7 @@
    "path": "scripts/linux-fixtures.sh"
   },
   {
-   "blob": "f26c1d5223f08e688b6a0fbff28d145f2c04102d",
+   "blob": "0c042cf86dcb62086b597451425b6c5a33f691e9",
    "path": "scripts/linux-qualify.sh"
   },
   {
@@ -1975,7 +2105,7 @@
    "path": "scripts/process_lib.xsh"
   },
   {
-   "blob": "eaaccbc64337f2ed85cf79b93c55a72eee3de7f2",
+   "blob": "70a5e6c7967491f7615f2db866562dc7cd73f118",
    "path": "scripts/qualify_lib.xsh"
   },
   {
@@ -2027,7 +2157,7 @@
    "path": "tests/tools-workflows.sh"
   }
  ],
- "inputs_fingerprint": "d8cb78b066370f30cb6cd4f862747a6525a69613b28dd02a0087fb6b7ca39f42",
+ "inputs_fingerprint": "e747425375c6338d0f9e9f81d34f6e6177b772c8ab8130d99818b5255e0f16c0",
  "instances": [
   {
    "commit": null,
@@ -2590,11 +2720,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/bash",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/bash#workflow",
+   "purl": "pkg:command/bash",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/brew",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/brew#workflow",
    "purl": "pkg:command/brew",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/build_linux_profile",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/build_linux_profile#shell",
+   "purl": "pkg:command/build_linux_profile",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2967,6 +3123,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/jq",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/jq#workflow",
+   "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/kill",
    "context": "shell",
    "first_party": false,
@@ -2985,6 +3154,19 @@
    "first_party": false,
    "id": "pkg:command/linux-fixtures.sh#workflow",
    "purl": "pkg:command/linux-fixtures.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/linux-qualify.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/linux-qualify.sh#workflow",
+   "purl": "pkg:command/linux-qualify.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -3306,6 +3488,19 @@
   {
    "commit": null,
    "component": "pkg:command/sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sh#shell",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/sh#workflow",
@@ -3461,6 +3656,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/timeout#workflow",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tools-workflows.sh",
    "context": "workflow",
    "first_party": false,
@@ -3491,6 +3712,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/uname#workflow",
    "purl": "pkg:command/uname",
    "registry_url": null,
    "repository_url": null,
@@ -3670,13 +3904,13 @@
   },
   {
    "kind": "dynamic_value",
-   "locator": "L32",
+   "locator": "L33",
    "message": "FROM image 'alpine-${TARGETARCH}' is not literal",
    "path": "docker/Dockerfile"
   },
   {
    "kind": "dynamic_value",
-   "locator": "L36",
+   "locator": "L37",
    "message": "FROM image 'alpine-${TARGETARCH}' is not literal",
    "path": "docker/Dockerfile"
   }

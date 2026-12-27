@@ -2761,6 +2761,10 @@
    "path": "tests/benchmarks/run.sh"
   },
   {
+   "blob": "95b5fd17401bb4637e65aeabc1f33d8fd45d416f",
+   "path": "tests/consumers/overlay/spirv-cross/meson.build"
+  },
+  {
    "blob": "00e91706ddee2f4791600e786529cab96744dd47",
    "path": "tests/differential/references.sh"
   },
@@ -2809,7 +2813,7 @@
    "path": "tests/upstream/musl.sh"
   }
  ],
- "inputs_fingerprint": "b30081fb3676374cafcf18d9db1c05755d40c2b2cf613d5bbc821230d788794e",
+ "inputs_fingerprint": "9dd13e88f0ca09817f434f24df86f17e67a67f2a11008663a43975be11afb2a2",
  "instances": [
   {
    "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",
@@ -4670,6 +4674,12 @@
    "locator": "dependencies.rustix",
    "message": "named registry 'mycrates' cannot be resolved statically",
    "path": "crates/ninja/Cargo.toml"
+  },
+  {
+   "kind": "unsupported_format",
+   "locator": null,
+   "message": "no parser for meson.build",
+   "path": "tests/consumers/overlay/spirv-cross/meson.build"
   },
   {
    "kind": "unsupported_format",

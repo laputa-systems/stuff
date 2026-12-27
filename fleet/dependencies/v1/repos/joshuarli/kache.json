@@ -1759,6 +1759,12 @@
    "purl": "pkg:local/kache"
   },
   {
+   "display_name": "kache-build",
+   "ecosystem": "local",
+   "name": "kache-build",
+   "purl": "pkg:local/kache-build"
+  },
+  {
    "display_name": "kache-client",
    "ecosystem": "local",
    "name": "kache-client",
@@ -2233,7 +2239,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[22]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[23]",
      "path": "Cargo.lock"
     }
    ],
@@ -2255,7 +2261,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[23]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[24]",
      "path": "Cargo.lock"
     }
    ],
@@ -2277,7 +2283,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[24]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[25]",
      "path": "Cargo.lock"
     }
    ],
@@ -2299,7 +2305,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[25]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[26]",
      "path": "Cargo.lock"
     }
    ],
@@ -2321,7 +2327,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[26]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[27]",
      "path": "Cargo.lock"
     }
    ],
@@ -2343,7 +2349,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[27]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[28]",
      "path": "Cargo.lock"
     }
    ],
@@ -2365,7 +2371,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[28]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[29]",
      "path": "Cargo.lock"
     }
    ],
@@ -2387,7 +2393,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[29]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[30]",
      "path": "Cargo.lock"
     }
    ],
@@ -2409,7 +2415,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[30]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[31]",
      "path": "Cargo.lock"
     }
    ],
@@ -2431,7 +2437,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[31]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[32]",
      "path": "Cargo.lock"
     }
    ],
@@ -2453,7 +2459,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[32]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[33]",
      "path": "Cargo.lock"
     }
    ],
@@ -2475,7 +2481,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[33]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[34]",
      "path": "Cargo.lock"
     }
    ],
@@ -2493,11 +2499,33 @@
    "constraint": "2.0.0-rc.2",
    "evidence": [
     {
-     "locator": "dependencies.kache-client",
+     "locator": "dependencies.kache-build",
      "path": "Cargo.toml"
     },
     {
      "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[11]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": ".:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.0.0-rc.2",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/kache-build@2.0.0-rc.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "2.0.0-rc.2",
+   "evidence": [
+    {
+     "locator": "dependencies.kache-client",
+     "path": "Cargo.toml"
+    },
+    {
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -2519,7 +2547,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[12]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -2541,7 +2569,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[12]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -2563,7 +2591,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[13]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -2585,7 +2613,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[13]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -2607,7 +2635,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[14]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -2629,7 +2657,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[15]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -2651,7 +2679,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[16]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -2673,7 +2701,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[16]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -2695,7 +2723,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[17]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[18]",
      "path": "Cargo.lock"
     }
    ],
@@ -2717,7 +2745,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[18]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[19]",
      "path": "Cargo.lock"
     }
    ],
@@ -2739,7 +2767,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[19]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[20]",
      "path": "Cargo.lock"
     }
    ],
@@ -2761,7 +2789,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[19]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[20]",
      "path": "Cargo.lock"
     }
    ],
@@ -2783,7 +2811,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[20]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[21]",
      "path": "Cargo.lock"
     }
    ],
@@ -2805,7 +2833,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[21]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[22]",
      "path": "Cargo.lock"
     }
    ],
@@ -2827,7 +2855,7 @@
      "path": "Cargo.toml"
     },
     {
-     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[21]",
+     "locator": "package[name=kache,version=2.0.0-rc.2].dependencies[22]",
      "path": "Cargo.lock"
     }
    ],
@@ -13243,11 +13271,11 @@
    "path": ".niceforge/toolchain"
   },
   {
-   "blob": "4b50dd122848c2b5fa139ed032f24d58949506e9",
+   "blob": "74dedf82cfbf527df176c2ea8307f4daf0621be1",
    "path": "Cargo.lock"
   },
   {
-   "blob": "21b745366e7b29ee4b51bb25c2c1014bf4d771e5",
+   "blob": "fe079b743bd2019ed25a0a3c3716d11659995c1c",
    "path": "Cargo.toml"
   },
   {
@@ -13281,6 +13309,10 @@
   {
    "blob": "59b24d234f749ea17425ee920f7dec111efd567b",
    "path": "campaigns/mbx/run-remaining-lanes.sh"
+  },
+  {
+   "blob": "0d934c434a8f6a1ecf276448b3d0205689acd1bc",
+   "path": "crates/kache-build/Cargo.toml"
   },
   {
    "blob": "5a66060bba3f0085d0a16d69ac8ee166a5de00c3",
@@ -14023,7 +14055,7 @@
    "path": "test-projects/stale-check/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "61d51f39cc4ad33f315c0265154cf38461c995072d7e277d27d82091e807bfc6",
+ "inputs_fingerprint": "7c5987a69c18b31e321e2c846b2f71361a6737bd60519b29bfdbe74c71151f3b",
  "instances": [
   {
    "commit": null,
@@ -18629,6 +18661,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/kache-build",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/kache-build@2.0.0-rc.2#",
+   "purl": "pkg:local/kache-build@2.0.0-rc.2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "2.0.0-rc.2"
+  },
+  {
+   "commit": null,
    "component": "pkg:local/kache-client",
    "context": "",
    "first_party": true,
@@ -19162,6 +19207,11 @@
    "directory": ".github",
    "ecosystem": "generic",
    "id": ".github:repo"
+  },
+  {
+   "directory": "crates/kache-build",
+   "ecosystem": "cargo",
+   "id": "crates/kache-build:cargo"
   },
   {
    "directory": "crates/kache-client",

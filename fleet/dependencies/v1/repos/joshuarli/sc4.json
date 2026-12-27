@@ -151,6 +151,12 @@
    "purl": "pkg:command/grep"
   },
   {
+   "display_name": "jaq",
+   "ecosystem": "command",
+   "name": "jaq",
+   "purl": "pkg:command/jaq"
+  },
+  {
    "display_name": "kill",
    "ecosystem": "command",
    "name": "kill",
@@ -193,12 +199,6 @@
    "purl": "pkg:command/printf"
   },
   {
-   "display_name": "python3",
-   "ecosystem": "command",
-   "name": "python3",
-   "purl": "pkg:command/python3"
-  },
-  {
    "display_name": "rm",
    "ecosystem": "command",
    "name": "rm",
@@ -209,12 +209,6 @@
    "ecosystem": "command",
    "name": "rustup",
    "purl": "pkg:command/rustup"
-  },
-  {
-   "display_name": "sandbox-exec",
-   "ecosystem": "command",
-   "name": "sandbox-exec",
-   "purl": "pkg:command/sandbox-exec"
   },
   {
    "display_name": "sed",
@@ -743,6 +737,28 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "dependencies.sc4-planet",
+     "path": "engine/economy/Cargo.toml"
+    },
+    {
+     "locator": "package[name=sc4-economy,version=0.1.0].dependencies[0]",
+     "path": "engine/Cargo.lock"
+    }
+   ],
+   "from": "engine/economy:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/sc4-planet@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "dependencies.fc4-core",
      "path": "engine/formats/Cargo.toml"
     },
@@ -843,7 +859,7 @@
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "2468aa4d08e5b78260e050c41777f174ecd9b1e4",
+   "blob": "113f554ce47da82535255dcfd40b9f92127a083a",
    "path": "Makefile"
   },
   {
@@ -855,7 +871,7 @@
    "path": "bootstrap/python.lock"
   },
   {
-   "blob": "5cd86c709f45952b01c6ff48d5e31d0109da022d",
+   "blob": "bb36215371ea7ceba03ceb46a7645b9be8a846ca",
    "path": "engine/Cargo.lock"
   },
   {
@@ -875,7 +891,7 @@
    "path": "engine/core/Cargo.toml"
   },
   {
-   "blob": "b0f4a3e375c619fc8ee66707a64ac2d5579b64d7",
+   "blob": "259c9d220faf1ba29ef1d6cbf3c7698e43558910",
    "path": "engine/economy/Cargo.toml"
   },
   {
@@ -891,12 +907,24 @@
    "path": "rust-toolchain.toml"
   },
   {
+   "blob": "68c1021f1c9cbc7c0f48e77b28f8022b00fba064",
+   "path": "scripts/assessment_coverage.py"
+  },
+  {
+   "blob": "047f13878e35fc5bb813517b2a0d26408457832f",
+   "path": "scripts/biscay.py"
+  },
+  {
    "blob": "d2c66a25b06e38dbeeaaa13804b3bc1a4f00e5a3",
    "path": "scripts/credit-conditions"
   },
   {
    "blob": "81bf3dade8a11feb00996dbe0b54cad93fc53433",
    "path": "scripts/credit-judge.py"
+  },
+  {
+   "blob": "4ea1600d80b87978e490e105c9a2ce2566d9e9d7",
+   "path": "scripts/crossref_records.py"
   },
   {
    "blob": "9ec690aa270310c8413733146b4cb9a15f5d3a41",
@@ -939,8 +967,12 @@
    "path": "scripts/economy-trade.jl"
   },
   {
-   "blob": "bb696f3d3e62b086da1bb18f97b8a5663de282e6",
+   "blob": "532efbc36572878cec2b4d185add36e1a5170685",
    "path": "scripts/history-facts.py"
+  },
+  {
+   "blob": "884403819f1b531c79cb6662e35c33917d400ee7",
+   "path": "scripts/jayles.jaq"
   },
   {
    "blob": "bd321b4f8da1a7668217fef3aaadb164f6c2e84e",
@@ -965,6 +997,10 @@
   {
    "blob": "3fd532247383625bb8b774bc0c47aa3106c17744",
    "path": "scripts/oracle_run_test.py"
+  },
+  {
+   "blob": "938346bcf25f20d0cce8e27d587c453ccd51a5cd",
+   "path": "scripts/pelagic.py"
   },
   {
    "blob": "81565759ab5b0f79afc57325f4f5878ad4fb6f4b",
@@ -1003,12 +1039,40 @@
    "path": "scripts/planet-regions.py"
   },
   {
+   "blob": "0c3fe0dda92bc29935a3b807c2fcf0348f3e32b3",
+   "path": "scripts/power_shock.py"
+  },
+  {
+   "blob": "c0e8bb78d4449202f7607b8a88cc955ae3dc01a6",
+   "path": "scripts/research.py"
+  },
+  {
+   "blob": "dac38baf52f6971a7e37f7dbf9cdf552fd1349e3",
+   "path": "scripts/research_coast.py"
+  },
+  {
+   "blob": "4858cd118324e996c8d50caf4972b28ed73ff24c",
+   "path": "scripts/research_xml.py"
+  },
+  {
    "blob": "065ef04135881b5a188b1ebbaba4fcf3306bf49f",
    "path": "scripts/setup-game-wine"
   },
   {
    "blob": "317b02aeb4b1e859a23a279b5a087e22910e4a9b",
    "path": "scripts/setup-game-wine.py"
+  },
+  {
+   "blob": "4c6b087d0736d66eb1f5dd98cd1ff2d6cbbfbc64",
+   "path": "scripts/society_panel.py"
+  },
+  {
+   "blob": "f0d03cd701e328465a8c91104ea81f474ec9ae25",
+   "path": "scripts/solar_months.py"
+  },
+  {
+   "blob": "0f88daf61d267cef3cd91ce2871851fb4b6264f3",
+   "path": "scripts/test_biscay.py"
   },
   {
    "blob": "38919c28355ca868a30ed246dbe14a10a199be86",
@@ -1027,8 +1091,12 @@
    "path": "scripts/test_economy_judge.py"
   },
   {
-   "blob": "5c32295bc65a0acbe2ee0d296918c47d75934042",
+   "blob": "0d84f3aa4024e5396c215022f587bb25c49da43e",
    "path": "scripts/test_history_facts.py"
+  },
+  {
+   "blob": "b801968e3de98bebb8a09c732a1d393e60b1e749",
+   "path": "scripts/test_pelagic.py"
   },
   {
    "blob": "82863b654838ac5372062143b93c905105bc626e",
@@ -1055,19 +1123,43 @@
    "path": "scripts/test_planet_regions.py"
   },
   {
+   "blob": "ffcc0f0859487a0cf30ca16a652c431f23d53b4e",
+   "path": "scripts/test_power_shock.py"
+  },
+  {
+   "blob": "6dd80c2a98150b80f2c3143ab381dabb69521d60",
+   "path": "scripts/test_research.py"
+  },
+  {
+   "blob": "061a11dd64e09328f84f8a8b3f219d3b436e6625",
+   "path": "scripts/test_society_panel.py"
+  },
+  {
+   "blob": "7214dc48ebbe94466a1982d3e02410cfa4a19ee7",
+   "path": "scripts/test_solar_months.py"
+  },
+  {
    "blob": "37314f343ecbd21fb593540e5bfcb7a78edab60c",
    "path": "scripts/test_trade_judge.py"
+  },
+  {
+   "blob": "2c2a69805615aab1a4b8543fb368ef4d5376448e",
+   "path": "scripts/test_world_power.py"
   },
   {
    "blob": "6bddf5f6eefac3cdccd5cc5e681a81d81d3a8613",
    "path": "scripts/trade-judge.py"
   },
   {
+   "blob": "21b6a720875e6e546489e80332c101576e1b9b5b",
+   "path": "scripts/world_power.py"
+  },
+  {
    "blob": "2cf5a0a5d87e59bb6a88ed70ea0259fd6aab7f38",
    "path": "sources.lock.json"
   }
  ],
- "inputs_fingerprint": "3348a65a7c81c07e1b36e8e1ef44bf59bdda353534efc2dfa83b713650773206",
+ "inputs_fingerprint": "8c3ae030ec08936db89f15e11da94601ff965198bf60e91b8be5ef25c8f76e45",
  "instances": [
   {
    "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
@@ -1396,6 +1488,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/jaq",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/jaq#makefile",
+   "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/kill",
    "context": "shell",
    "first_party": false,
@@ -1487,19 +1592,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/python3",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/python3#makefile",
-   "purl": "pkg:command/python3",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/rm",
    "context": "shell",
    "first_party": false,
@@ -1518,19 +1610,6 @@
    "first_party": false,
    "id": "pkg:command/rustup#workflow",
    "purl": "pkg:command/rustup",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/sandbox-exec",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/sandbox-exec#makefile",
-   "purl": "pkg:command/sandbox-exec",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1687,6 +1766,19 @@
    "first_party": false,
    "id": "pkg:command/unzip#shell",
    "purl": "pkg:command/unzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uv",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/uv#makefile",
+   "purl": "pkg:command/uv",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
