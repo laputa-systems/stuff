@@ -84,13 +84,12 @@ pub(crate) fn run(request: &Restore, environment: &Environment) -> Result<Restor
         held: held.map(|directory| directory.join("blobs")).to_vec(),
         target: site_dir.join("blobs"),
         hash: HashAlg::Sha256,
-        extension: "crate",
     };
     let (mut restored, mut missing) = (Versions::default(), Versions::default());
     let (mut native, mut upstream) = (Vec::new(), Vec::new());
     for record in index.native {
         let id = label(&record.entry.name, &record.entry.vers);
-        if archives.bring(&record.entry.cksum)? {
+        if archives.bring(&format!("{}.crate", record.entry.cksum), &record.entry.cksum)? {
             restored.native.push(id);
             native.push(record);
         } else {
@@ -99,7 +98,7 @@ pub(crate) fn run(request: &Restore, environment: &Environment) -> Result<Restor
     }
     for record in index.upstream {
         let id = label(&record.name, &record.vers);
-        if archives.bring(&record.checksum)? {
+        if archives.bring(&format!("{}.crate", record.checksum), &record.checksum)? {
             restored.upstream.push(id);
             upstream.push(record);
         } else {

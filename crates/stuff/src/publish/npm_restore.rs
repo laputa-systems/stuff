@@ -81,12 +81,11 @@ pub(crate) fn run(request: &Restore, environment: &Environment) -> Result<Restor
         held: vec![objects, site.join("tarballs"), downloads.join("tarballs")],
         target: mirror.join("tarballs"),
         hash: HashAlg::Sha512,
-        extension: "tgz",
     };
     let (mut restored, mut missing) = (Versions::default(), Versions::default());
     let mut generation = Generation { artifacts: Vec::new(), metadata_only: served.metadata_only };
     for record in served.artifacts {
-        let found = archives.bring(&record.artifact.sha512)?;
+        let found = archives.bring(&format!("{}.tgz", record.artifact.sha512), &record.artifact.sha512)?;
         let versions = if found { &mut restored } else { &mut missing };
         let list = if record.artifact.first_party { &mut versions.native } else { &mut versions.upstream };
         list.push(label(&record.name, &record.version));

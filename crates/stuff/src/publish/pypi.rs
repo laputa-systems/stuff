@@ -13,6 +13,7 @@ use stuff_store::{HashAlg, stream_file_hash};
 
 use crate::publish::config::Config;
 use crate::publish::paths::Paths;
+use crate::publish::pypi_restore::{keep, kept_wheels};
 use crate::publish::r2::client::{Credentials, R2Client};
 use crate::publish::r2::credentials;
 use crate::publish::r2::parallel::{map_bounded, REQUEST_CONCURRENCY};
@@ -123,6 +124,7 @@ fn publish_internal(
     let staging = Staging::create(cache_dir, "pypi-site")?;
     let site = staging.path().join("site");
     let selection = staging.path().join("selection");
+    let dry_run = options.dry_run;
     let transaction_state = if options.dry_run {
         staging.join("transaction")
     } else {
@@ -165,6 +167,9 @@ fn publish_internal(
             platforms: &platforms,
         })
         .map_err(map_mypypi)?;
+        if !dry_run {
+            keep(&site, state_dir)?;
+        }
         Ok(Staged::new(site.clone()))
     })?;
     let mut outcome = report.outcome();
@@ -632,12 +637,11 @@ pub(crate) fn pull_live(
     }
     let published = published_filenames(&generation_dir)?;
     map_bounded(&published, REQUEST_CONCURRENCY, |(filename, sha256)| {
-        let local = state_dir.join("wheels").join(filename);
-        let matches = local.is_file()
-            && stream_file_hash(&local, HashAlg::Sha256)
-                .map(|actual| &actual == sha256)
-                .unwrap_or(false);
-        if matches {
+        let local = [state_dir.join("wheels"), kept_wheels(state_dir)]
+            .map(|directory| directory.join(filename))
+            .into_iter()
+            .find(|local| local.is_file() && stream_file_hash(local, HashAlg::Sha256).is_ok_and(|actual| &actual == sha256));
+        if let Some(local) = local {
             link_or_copy(&local, &wheels.join(filename))?;
         } else {
             let key = format!("wheels/{filename}");

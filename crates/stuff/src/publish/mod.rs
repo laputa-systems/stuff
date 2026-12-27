@@ -17,6 +17,7 @@ pub mod paths;
 pub mod preflight;
 pub mod pypi;
 pub mod pypi_first_party;
+mod pypi_restore;
 pub mod r2;
 pub mod repair;
 pub mod republish;
@@ -419,7 +420,7 @@ pub fn help_text(command: &str) -> Option<String> {
             "Usage:\n",
             "  stuff republish cargo|npm|pypi|oci|mirror [--allow-drops]\n",
             "    [--dry-run] [--json] [--verbose]\n",
-            "  stuff republish cargo|npm --from-local-state [--confirm GENERATION] [--json] [--verbose]\n",
+            "  stuff republish cargo|npm|pypi --from-local-state [--confirm GENERATION] [--json] [--verbose]\n",
             "    shows what this machine can bring back of a registry that lost its live generation\n",
             "    --confirm publishes the plan that named GENERATION\n\n",
         ),

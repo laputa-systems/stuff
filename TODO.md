@@ -335,12 +335,12 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
-### STUF-279 · P3 · No command rebuilds a lost PyPI or OCI registry from this machine's state
+### STUF-279 · P3 · No command rebuilds a lost OCI registry from this machine's state
 
 - **Area:** Publishing / recovery
-- **Where:** crates/stuff/src/publish/restore.rs (what the registries share), cargo/restore.rs and npm_restore.rs beside it; crates/stuff/src/publish/transaction.rs (`refuse_a_lost_registry`, `require_a_lost_registry`); docs/PUBLISHING.md#rebuild-a-lost-cargo-or-npm-registry
-- **Problem:** A publish refuses when the registry has no live generation although this machine promoted one, and it names the `stuff rollback` that brings the generation back. That helps only while the store still has the generation. `stuff republish cargo|npm --from-local-state` rebuilds a registry whose store lost everything. PyPI and OCI have no such command, and their local state holds less.
-- **Recommendation:** Extend `--from-local-state` to PyPI and OCI, with the same plan, the same `--confirm GENERATION` and the same refusal while the registry has a live generation. Find out first what each machine keeps: the index of the last promoted generation decides which versions were served, and the local site or download cache has to hold it.
+- **Where:** crates/stuff/src/publish/restore.rs (what the registries share), cargo/restore.rs, npm_restore.rs and pypi_restore.rs beside it; crates/stuff/src/publish/transaction.rs (`refuse_a_lost_registry`, `require_a_lost_registry`); docs/PUBLISHING.md#rebuild-a-lost-cargo-npm-or-pypi-registry
+- **Problem:** A publish refuses when the registry has no live generation although this machine promoted one, and it names the `stuff rollback` that brings the generation back. That helps only while the store still has the generation. `stuff republish cargo|npm|pypi --from-local-state` rebuilds a registry whose store lost everything. OCI has no such command, and its local state holds less.
+- **Recommendation:** Extend `--from-local-state` to OCI, with the same plan, the same `--confirm GENERATION` and the same refusal while the registry has a live generation. Find out first what each machine keeps: the index of the last promoted generation decides which versions were served, and the local site or download cache has to hold it.
 - **Acceptance:** For each registry, against a fake store that lost every object, the command brings back each version this machine promoted with its original checksum, names the ones it can't restore, and leaves out a version that a stopped run packed.
 - **Fix with:** durable-state
 - **Effort:** M

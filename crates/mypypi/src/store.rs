@@ -474,30 +474,7 @@ fn current_items(site: &Site) -> Result<Vec<IndexArtifact>> {
         if crate::lower_hex(mh.finalize()) != row.metadata_sha256 {
             return Err(pub_error(Kind::Integrity, format!("published metadata changed: {}", row.filename), Some(&manifest_path), None));
         }
-        if row.targets.is_empty() {
-            return Err(pub_error(Kind::Integrity, "invalid validation targets", Some(&manifest_path), None));
-        }
-        {
-            let mut seen_targets = FxHashSet::default();
-            for t in &row.targets {
-                if !seen_targets.insert(t.clone()) {
-                    return Err(pub_error(Kind::Integrity, "invalid validation targets", Some(&manifest_path), None));
-                }
-            }
-        }
-        let mut targets = Vec::new();
-        for value in &row.targets {
-            let Some((py_text, platform)) = value.split_once(':') else {
-                return Err(pub_error(Kind::Integrity, "invalid validation target", Some(&manifest_path), None));
-            };
-            if platform.is_empty() {
-                return Err(pub_error(Kind::Integrity, "invalid validation target", Some(&manifest_path), None));
-            }
-            let python_version: pep440_rs::Version = py_text.parse().map_err(|_| {
-                pub_error(Kind::Integrity, "invalid validation target", Some(&manifest_path), None)
-            })?;
-            targets.push(Target { python_version, platform: platform.to_string() });
-        }
+        let targets = row_targets(&row, &manifest_path)?;
         let artifact = ValidatedArtifact::new(
             identity,
             wheel.clone(),
@@ -518,6 +495,56 @@ fn current_items(site: &Site) -> Result<Vec<IndexArtifact>> {
         artifacts.push(item);
     }
     Ok(artifacts)
+}
+
+fn row_targets(row: &ManifestRow, manifest_path: &Path) -> Result<Vec<Target>> {
+    let fail = |detail: &str| pub_error(Kind::Integrity, detail, Some(manifest_path), None);
+    if row.targets.is_empty() {
+        return Err(fail("invalid validation targets"));
+    }
+    let mut targets = Vec::new();
+    for value in &row.targets {
+        let (python, platform) = value.split_once(':').ok_or_else(|| fail("invalid validation target"))?;
+        if platform.is_empty() {
+            return Err(fail("invalid validation target"));
+        }
+        let python_version = python.parse().map_err(|_| fail("invalid validation target"))?;
+        let target = Target { python_version, platform: platform.to_string() };
+        if targets.contains(&target) {
+            return Err(fail("invalid validation targets"));
+        }
+        targets.push(target);
+    }
+    Ok(targets)
+}
+
+/// One wheel of a published generation, as its manifest records it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PublishedWheel {
+    pub wheel: WheelIdentity,
+    pub sha256: String,
+    pub targets: Vec<Target>,
+    pub yanked: Option<String>,
+    pub first_party: bool,
+}
+
+/// Reads the manifest of a generation without its wheels.
+pub fn read_manifest(path: &Path) -> Result<Vec<PublishedWheel>> {
+    let fail = |detail: String| pub_error(Kind::Integrity, detail, Some(path), None);
+    let text = std::fs::read_to_string(path).map_err(|error| fail(format!("could not read a publication manifest: {error}")))?;
+    let mut wheels = Vec::new();
+    for row in parse_manifest(&text, path)? {
+        let wheel = WheelIdentity::parse(&row.filename).map_err(|error| fail(format!("invalid published artifact: {}", error.detail)))?;
+        if row.name != wheel.package.name || row.version != wheel.package.version.to_string() {
+            return Err(fail("manifest identity differs from wheel filename".to_string()));
+        }
+        if !is_lower_hex64(&row.sha256) {
+            return Err(fail("invalid wheel hash".to_string()));
+        }
+        let targets = row_targets(&row, path)?;
+        wheels.push(PublishedWheel { wheel, sha256: row.sha256, targets, yanked: row.yanked, first_party: row.first_party });
+    }
+    Ok(wheels)
 }
 
 fn is_lower_hex64(s: &str) -> bool {

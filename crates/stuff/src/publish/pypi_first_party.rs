@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use crate::publish::config::Config;
 use crate::publish::paths::Paths;
 use crate::publish::pypi::{map_mypypi, project_settings, pull_live, remove_dir_if_present};
+use crate::publish::pypi_restore::keep;
 use crate::publish::r2::credentials;
 use crate::publish::staging::Staging;
 use crate::publish::transaction::{Staged, Transaction, TransactionOptions};
@@ -66,6 +67,9 @@ pub fn publish(
             artifacts: &artifacts,
         })
         .map_err(map_mypypi)?;
+        if !options.dry_run {
+            keep(&site, &state_dir)?;
+        }
         Ok(Staged::new(site.clone()))
     })?;
     let mut outcome = report.outcome();
