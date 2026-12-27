@@ -963,21 +963,24 @@ interval when the stored cursor's scope differs, pass `--since` no later than th
 
 Each read costs one batched GraphQL state query per 20 selected repositories (head, latest 10
 releases, and issues and pull requests labeled `claimed` with their first 100 claim comments),
-one search per owner and kind (paginated by 100 up to GitHub's 1000-result cap; `total_count > items` or
-`incomplete_results` is an owner error), one batched GraphQL ready-timeline query per 20 pull
+one search per owner and kind (paginated by 100; GitHub returns the first 1000 results of a search, so
+a larger one continues with another search from the oldest update returned; fewer results than GitHub
+counts, or `incomplete_results`, is an owner error), one batched GraphQL ready-timeline query per 20 pull
 request search matches, and one REST compare call only for repositories whose default-branch head
 differs from the cursor's stored head. A measured pass over 98 repositories took 13 API calls and about 7.5 seconds. The common path batches claim comments. An item with more than 100 comments or a malformed
 claim marker is read through paginated REST. Baselining a repository with no stored head makes
-no compare call. A compare covering 300 or more files is an error for that repository and produces
-no partial event; commit totals come from `total_commits`, so a long range whose returned commit
+no compare call. A compare names only the first 300 files, so for a longer one the coordination files
+come from the trees of both commits (at most four more REST reads); a tree that can't be read whole is
+an error for that repository and produces no partial event. Commit totals come from `total_commits`, so a long range whose returned commit
 list is capped is still reported with its full count and timestamped at the read's `as_of`
 rather than the last returned commit. A non-`ahead` compare is reported as
-`default_branch_rewritten`, not an error. The 10 newest releases by creation time are filtered
-by publication time. GitHub orders releases by creation time, which follows the tag commit
+`default_branch_rewritten`, not an error. The newest releases by creation time are filtered
+by publication time. When the 10 newest don't reach back to the start of the window, the older ones are
+read too, 100 to a query. GitHub orders releases by creation time, which follows the tag commit
 rather than publish time; the feed assumes releases are published in creation order and can
-miss a release created for an older commit that is published inside the window. If GitHub
-reports more releases and the oldest returned release's publish time is not before the window,
-releases for that repository are an error rather than a silent truncation.
+miss a release created for an older commit that is published inside the window. If the older
+releases can't be read, releases for that repository are an error rather than a silent truncation.
+A busy window can use up GitHub's 30 searches a minute; the read then waits for the next minute.
 
 Claim events come from claim comments on labeled items. `claim_acquired` and
 `claim_taken_over` use the comment's `created_at`; a takeover is inferred when the baseline or a

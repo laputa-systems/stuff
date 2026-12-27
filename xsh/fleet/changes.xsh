@@ -19,11 +19,12 @@ export const default_window = 86400
 export const settling_margin = 120
 
 const compare_file_limit = 300
+const release_pages = 100
+const release_fields = "pageInfo { hasNextPage endCursor } nodes { tagName name url publishedAt }"
 const claim_comment_fields = "comments(first: 100) { pageInfo { hasNextPage } "
   + "nodes { databaseId body createdAt updatedAt authorAssociation author { login } } }"
 const state_fields = "defaultBranchRef { target { ... on Commit { oid } } } "
-  + "releases(first: 10, orderBy: {field: CREATED_AT, direction: DESC}) { pageInfo { hasNextPage } "
-  + "nodes { tagName name url publishedAt } } "
+  + "releases(first: 10, orderBy: {field: CREATED_AT, direction: DESC}) { " + release_fields + " } "
   + "issues(labels: [\"claimed\"], first: 100) { pageInfo { hasNextPage } nodes { number " + claim_comment_fields
   + " } } "
   + "pullRequests(labels: [\"claimed\"], first: 100) { pageInfo { hasNextPage } nodes { number "
@@ -85,11 +86,12 @@ export type ReleaseItem = {tag: Str, name: Str, url: Str, published_at: Str?}
 export type ClaimItem = claims.Tip
 
 ## One repository's state read from GitHub, or the problem that prevented reading it.
+## `releases` holds the newest ones; the older ones follow `releases_after`.
 export type StateRead = {
   repository: Str,
   head: Str,
   releases: List[ReleaseItem],
-  releases_more: Bool,
+  releases_after: Str?,
   claims: List[ClaimItem],
   error: Str?,
 }
@@ -423,28 +425,36 @@ proc claim_connection(
   Ok(found)
 }
 
-proc parse_state(connection: github.Client, repository: Str, node: intent.Object, viewer: Str) -> Result[StateRead] {
-  let branch = pulls.child(node, "defaultBranchRef")
-  let head = pulls.text(pulls.child(branch, "target"), "oid") ?? ""
-  fail "GitHub did not report a default branch head" when head == ""
-  var releases: List[ReleaseItem] = []
-  let release_connection = pulls.child(node, "releases")
-  let releases_more = intent.field(pulls.child(release_connection, "pageInfo"), "hasNextPage") is true
-  let release_nodes = intent.field(release_connection, "nodes").require(List[intent.Object]) ?? []
-  for row in release_nodes {
+type ReleasePage = {items: List[ReleaseItem], after: Str?}
+
+pure release_page(repository: Str, found: intent.Object) -> Result[ReleasePage] {
+  var items: List[ReleaseItem] = []
+  for row in intent.field(found, "nodes").require(List[intent.Object]) ?? [] {
     let tag = pulls.text(row, "tagName") ?? ""
     fail "GitHub returned a release without a tag" when tag == ""
     let name = pulls.text(row, "name") ?? tag
     let url = pulls.text(row, "url") ?? f"https://github.com/{repository}/releases/tag/{tag}"
-    releases = [
-      @releases,
+    items = [
+      @items,
       ReleaseItem(tag:, name: if name == "" { tag } else { name }, url:, published_at: pulls.text(row, "publishedAt")),
     ]
   }
 
+  let page = pulls.child(found, "pageInfo")
+  return Ok(ReleasePage(items:, after: null)) unless intent.field(page, "hasNextPage") is true
+  let after = pulls.text(page, "endCursor") ?? ""
+  fail "GitHub did not say where the next releases start" when after == ""
+  Ok(ReleasePage(items:, after:))
+}
+
+proc parse_state(connection: github.Client, repository: Str, node: intent.Object, viewer: Str) -> Result[StateRead] {
+  let branch = pulls.child(node, "defaultBranchRef")
+  let head = pulls.text(pulls.child(branch, "target"), "oid") ?? ""
+  fail "GitHub did not report a default branch head" when head == ""
+  let {items: releases, after: releases_after, ..} = release_page(repository, pulls.child(node, "releases"))?
   let issues = claim_connection(connection, pulls.child(node, "issues"), repository, .Issue, viewer)?
   let pull_requests = claim_connection(connection, pulls.child(node, "pullRequests"), repository, .Pull, viewer)?
-  Ok(StateRead(repository:, head:, releases:, releases_more:, claims: issues + pull_requests, error: null))
+  Ok(StateRead(repository:, head:, releases:, releases_after:, claims: issues + pull_requests, error: null))
 }
 
 pure earliest(left: Int?, right: Int?) -> Int? {
@@ -493,7 +503,7 @@ export proc repository_states(connection: github.Client, names: List[Str]) -> Re
       if refused != null {
         reads = [
           @reads,
-          StateRead(repository: name, head: "", releases: [], releases_more: false, claims: [], error: refused),
+          StateRead(repository: name, head: "", releases: [], releases_after: null, claims: [], error: refused),
         ]
         continue
       }
@@ -511,7 +521,7 @@ export proc repository_states(connection: github.Client, names: List[Str]) -> Re
               repository: name,
               head: "",
               releases: [],
-              releases_more: false,
+              releases_after: null,
               claims: [],
               error: problem.message,
             ),
@@ -524,7 +534,7 @@ export proc repository_states(connection: github.Client, names: List[Str]) -> Re
             repository: name,
             head: "",
             releases: [],
-            releases_more: false,
+            releases_after: null,
             claims: [],
             error: github.inaccessible,
           ),
@@ -669,6 +679,72 @@ proc ready_events(
   Ok(Timed(events:, errors:))
 }
 
+type Search = {items: List[intent.Object], error: Str?}
+
+# Every issue or pull request updated since a time. GitHub returns the first 1000 results of a
+# search, so the next search ends at the oldest update that the one before it returned. An item
+# updated in the meantime moves to the front of the list, so the front is then read again.
+proc search_updated(connection: github.Client, filter: Str, since: Int) -> Result[Search] {
+  var from = claims.stamp(since)?
+  var end = null
+  var newest = null
+  var moved = false
+  var found: Map[Str, intent.Object] = {}
+  loop {
+    let updated = if let oldest = end { f"{from}..{oldest}" } else { f">={from}" }
+    let search = query_escape(f"{filter} updated:{updated}")
+    let route = f"search/issues?q={search}&per_page=100&sort=updated&order=desc"
+    let reply = github.fetch_search(connection, route, respect_limits: true)?
+    if let problem = reply.problem {
+      return Ok(Search(found.values(), problem))
+    }
+
+    guard let document = reply.value.require(intent.Object) else {
+      return Ok(Search(found.values(), "GitHub returned an invalid search response"))
+    }
+    guard let items = intent.field(document, "items").require(List[intent.Object]) else {
+      return Ok(Search(found.values(), "GitHub returned an invalid search response"))
+    }
+    let known = found.len()
+    var urls: Set[Str] = set.empty()
+    for item in items {
+      let url = pulls.text(item, "html_url") ?? ""
+      urls = urls.add(url)
+      if url not in found {
+        found = found.set(url, item)
+      }
+    }
+
+    if intent.field(document, "incomplete_results") is true {
+      return Ok(Search(found.values(), "GitHub search results were incomplete"))
+    }
+
+    if newest == null and ! items.is_empty() {
+      newest = pulls.text(items[0], "updated_at")
+    }
+
+    moved = moved or urls.len() < items.len()
+    let total = intent.field(document, "total_count").require(Int) ?? items.len()
+    if items.len() >= total {
+      let front = newest
+      return Ok(Search(found.values(), null)) when ! moved or front == null
+      from = front ?? from
+      end = null
+      newest = null
+      moved = false
+      continue
+    }
+
+    let oldest = if items.is_empty() { null } else { pulls.text(items[-1], "updated_at") }
+    if oldest == null or found.len() == known {
+      return Ok(Search(found.values(), f"GitHub search returned {urls.len()} of {total} results"))
+    }
+
+    end = oldest
+    moved = true
+  }
+}
+
 proc owner_search(
   connection: github.Client,
   owner: Str,
@@ -677,34 +753,51 @@ proc owner_search(
   since: Int,
   as_of: Int,
 ) -> Result[OwnerSearch, Error] {
-  let query = f"user:{owner} updated:>={claims.stamp(since)?} {kind}"
-  let route = f"search/issues?q={query_escape(query)}&per_page=100&sort=updated&order=desc"
-  let reply = github.fetch_search(connection, route)?
-  if reply.problem != null {
-    return Ok(OwnerSearch(events: [], candidates: [], error: reply.problem))
-  }
-
-  guard let document = reply.value.require(intent.Object) else {
-    return Ok(OwnerSearch(events: [], candidates: [], error: "GitHub returned an invalid search response"))
-  }
-  guard let items = intent.field(document, "items").require(List[intent.Object]) else {
-    return Ok(OwnerSearch(events: [], candidates: [], error: "GitHub returned an invalid search response"))
-  }
-  let total = intent.field(document, "total_count").require(Int) ?? items.len()
-  var failure = null
-  if intent.field(document, "incomplete_results") is true {
-    failure = "GitHub search results were incomplete"
-  } else if total > items.len() {
-    failure = f"GitHub search returned {items.len()} of {total} results"
-  }
-
-  let classified = classify_search(items, names, since, as_of)?
-  let {events: matched, candidates: pending, ..} = classified
-  Ok(OwnerSearch(events: matched, candidates: pending, error: failure))
+  let {items, error, ..} = search_updated(connection, f"user:{owner} {kind}", since)?
+  let {events, candidates, ..} = classify_search(items, names, since, as_of)?
+  Ok(OwnerSearch(events:, candidates:, error:))
 }
 
 pure compare_url(repository: Str, before: Str, after: Str) -> Str {
   f"https://github.com/{repository}/compare/{before}...{after}"
+}
+
+proc tree(connection: github.Client, repository: Str, spec: Str) -> Result[Map[Str, Str]] {
+  let reply = github.fetch(connection, [f"repos/{repository}/git/trees/{spec}"], 10485760)?[0]
+  if let problem = reply.problem {
+    fail problem
+  }
+
+  let document = reply.value.require(intent.Object)?
+  fail "GitHub returned a truncated tree" when intent.field(document, "truncated") is true
+  var entries: Map[Str, Str] = {}
+  for row in intent.field(document, "tree").require(List[intent.Object])? {
+    let object = f"{pulls.text(row, "type") ?? ""} {pulls.text(row, "sha") ?? ""}"
+    entries = entries.set(pulls.text(row, "path") ?? "", object)
+  }
+
+  Ok(entries)
+}
+
+proc coordination_objects(connection: github.Client, repository: Str, commit: Str) -> Result[Map[Str, Str]] {
+  var files = tree(connection, repository, commit)?
+  let docs = files.get("docs") ?? ""
+  if docs.starts_with("tree ") {
+    for entry in tree(connection, repository, f"{docs["tree ".count_chars()..]}?recursive=1")? {
+      files = files.set(f"docs/{entry.key}", entry.value)
+    }
+  }
+
+  Ok(files)
+}
+
+# The coordination files that differ between two commits, from their trees: a comparison names no
+# more than the first 300 files.
+proc changed_coordination(connection: github.Client, job: CompareJob) -> Result[List[Str]] {
+  let before = coordination_objects(connection, job.repository, job.before)?
+  let after = coordination_objects(connection, job.repository, job.after)?
+  let names = before.keys() + [name for name in after.keys() if name not in before]
+  Ok([name for name in names if coordination(name) and before.get(name) != after.get(name)] |> sort |> collect())
 }
 
 proc compare_events(
@@ -748,21 +841,25 @@ proc compare_events(
     let commits = intent.field(document, "commits").require(List[intent.Object]) ?? []
     let total = intent.field(document, "total_commits").require(Int) ?? commits.len()
     let files = intent.field(document, "files").require(List[intent.Object]) ?? []
-    if files.len() >= compare_file_limit {
-      errors = add_error(errors, job.repository, f"compare truncated: {files.len()} files returned")
-      continue
-    }
-
     var touched = []
-    for file in files {
-      let name = pulls.text(file, "filename") ?? ""
-      let previous = pulls.text(file, "previous_filename")
-      if name != "" and coordination(name) and ! (name in touched) {
-        touched = [@touched, name]
+    if files.len() >= compare_file_limit {
+      let read = changed_coordination(connection, job)
+      guard let names = read else { |problem|
+        errors = add_error(errors, job.repository, f"compare truncated and trees unread: {problem.message}")
+        continue
       }
+      touched = names
+    } else {
+      for file in files {
+        let name = pulls.text(file, "filename") ?? ""
+        let previous = pulls.text(file, "previous_filename")
+        if name != "" and coordination(name) and ! (name in touched) {
+          touched = [@touched, name]
+        }
 
-      if previous != null and coordination(previous) and ! (previous in touched) {
-        touched = [@touched, previous]
+        if previous != null and coordination(previous) and ! (previous in touched) {
+          touched = [@touched, previous]
+        }
       }
     }
 
@@ -994,30 +1091,62 @@ pure owner_groups(names: List[Str]) -> Map[Str, List[Str]] {
   groups
 }
 
-proc release_events(states: List[StateRead], since: Int, as_of: Int) -> Result[Timed] {
+proc reaches(releases: List[ReleaseItem], since: Int) -> Result[Bool] {
+  return Ok(false) when releases.is_empty()
+  guard let published = releases[-1].published_at else { return Ok(false) }
+  Ok(parse_stamp(published)? <= since)
+}
+
+# The releases of a repository, newest first, back to one that was published before the window.
+proc releases_since(connection: github.Client, state: StateRead, since: Int) -> Result[List[ReleaseItem]] {
+  var releases = state.releases
+  var after = state.releases_after
+  let parts = state.repository.split("/")
+  let owner = codec.encode("json", parts[0])?
+  let name = codec.encode("json", parts[1])?
+  for _ in range(release_pages) {
+    guard let cursor = after else { return Ok(releases) }
+    return Ok(releases) when reaches(releases, since)
+    let query = "query { r0: repository(owner: " + owner + ", name: " + name + ") { releases(first: 100, after: "
+      + codec.encode("json", cursor)? + ", orderBy: {field: CREATED_AT, direction: DESC}) { " + release_fields + " } } }"
+    let answer = github.exchange(connection, [github.Call(path: "graphql", query:)])?[0]
+    if let problem = answer.error {
+      fail problem
+    }
+
+    let response = answer.value.require(intent.Object)?
+    let found = pulls.child(pulls.child(response, "data"), "r0")
+    if found.is_empty() {
+      let reported = intent.field(response, "errors").require(List[intent.Object]) ?? []
+      fail if reported.is_empty() { github.inaccessible } else { pulls.text(reported[0], "message") ?? github.inaccessible }
+    }
+
+    let page = release_page(state.repository, pulls.child(found, "releases"))?
+    fail "GitHub returned an empty page of releases" when page.items.is_empty()
+    releases = releases + page.items
+    after = page.after
+  }
+
+  fail f"more than {release_pages} pages of releases"
+}
+
+proc release_events(
+  connection: github.Client,
+  states: List[StateRead],
+  since: Int,
+  as_of: Int,
+) -> Result[Timed] {
   var events: List[Event] = []
   var errors: Map[Str, Str] = {}
   for state in states {
     continue when state.error != null
-    if state.releases_more {
-      var covered = false
-      if ! state.releases.is_empty() {
-        let oldest = state.releases[-1]
-        if oldest.published_at != null {
-          let parsed = parse_stamp(oldest.published_at)
-          if let Ok(at) = parsed {
-            covered = at <= since
-          }
-        }
-      }
-
-      if ! covered {
-        errors = add_error(errors, state.repository, "releases are partial (first 10)")
-        continue
-      }
+    let read = releases_since(connection, state, since)
+    guard let releases = read else { |problem|
+      errors = add_error(errors, state.repository, f"releases are partial: {problem.message}")
+      continue
     }
 
-    for item in state.releases {
+    for item in releases {
       let published = item.published_at
       let moment = at_window(published, since, as_of)
       if let Err(problem) = moment {
@@ -1099,7 +1228,7 @@ export proc report(
     errors = add_error(errors, item.key, item.value)
   }
 
-  let released = release_events(states_ok, since, as_of)?
+  let released = release_events(connection, states_ok, since, as_of)?
   events = events + released.events
   for item in released.errors {
     errors = add_error(errors, item.key, item.value)
