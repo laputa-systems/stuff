@@ -150,7 +150,11 @@ fn count(number: usize, thing: &str) -> String {
 /// The versions published here by name. The copies of an upstream registry are many, and a lockfile brings
 /// them back, so they are only counted unless `all` is set.
 fn listed(registry: Registry, versions: &Versions, all: bool) -> String {
-    let upstream = if registry == Registry::Npm { "registry.npmjs.org" } else { "crates.io" };
+    let upstream = match registry {
+        Registry::Npm => "registry.npmjs.org",
+        Registry::Pypi => "pypi.org",
+        _ => "crates.io",
+    };
     let mut out: String = versions.native.iter().map(|version| format!("\n  {version}")).collect();
     if all {
         out.extend(versions.upstream.iter().map(|version| format!("\n  {version} (from {upstream})")));

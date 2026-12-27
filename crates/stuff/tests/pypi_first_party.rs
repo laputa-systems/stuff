@@ -276,11 +276,14 @@ fn a_first_party_wheel_is_served_with_its_hash_and_core_metadata() {
     let metadata = work.object(&format!("wheels/{FIRST_PARTY_WHEEL}.metadata"));
     assert!(String::from_utf8(metadata).unwrap().contains("Name: first-party-demo"));
 
+    let kept = work.state_dir().join("served/wheels").join(FIRST_PARTY_WHEEL);
     let wheels_in_state: Vec<PathBuf> = tree_files(&work.root.path().join("state"))
         .into_iter()
         .filter(|path| path.extension().is_some_and(|extension| extension == "whl"))
         .collect();
-    assert!(wheels_in_state.is_empty(), "first-party publication left wheel state: {wheels_in_state:?}");
+    assert_eq!(wheels_in_state, [kept.clone()], "only the copy for a rebuild may stay");
+    fs::write(&wheel, b"a later build into the same file").unwrap();
+    assert_eq!(sha256_of(&kept), sha256, "a later build changed the kept copy");
 }
 
 #[test]
@@ -655,6 +658,154 @@ fn uv_installs_the_first_party_wheel_from_the_generated_site() {
         String::from_utf8_lossy(&output.stderr)
     );
     assert_eq!(fs::read_to_string(target.join("first_party_demo/__init__.py")).unwrap(), "A = 1\n");
+}
+
+const FROM_LOCAL_STATE: [&str; 3] = ["republish", "pypi", "--from-local-state"];
+
+impl Workspace {
+    /// Shows the plan as text and gives the generation that its last line names.
+    fn rebuild_plan(&self) -> (String, String) {
+        let output = self.run(&FROM_LOCAL_STATE);
+        assert_success(&output);
+        let text = String::from_utf8(output.stdout).unwrap();
+        let last = text.lines().last().unwrap_or_default().trim();
+        let generation = last
+            .strip_prefix("stuff republish pypi --from-local-state --confirm ")
+            .unwrap_or_else(|| panic!("the plan doesn't end with the command that publishes it:\n{text}"));
+        (text.clone(), generation.to_string())
+    }
+
+    fn rebuild(&self, generation: &str) -> Output {
+        self.run(&[FROM_LOCAL_STATE.as_slice(), &["--confirm", generation]].concat())
+    }
+
+    fn served(&self) -> Vec<(String, Vec<u8>)> {
+        let generation = format!("generations/{}/", self.current());
+        let mut objects: Vec<_> = self
+            .fake
+            .state()
+            .into_iter()
+            .filter(|object| object.key.starts_with(&generation) || object.key.starts_with("wheels/"))
+            .map(|object| (object.key, object.body))
+            .collect();
+        objects.sort();
+        objects
+    }
+
+    /// The registry as another machine left it, with the given wheels. The rows with a reason are yanked, and
+    /// the bool tells ours from mirrored ones.
+    fn seed_registry(&self, wheels: &[(&Path, bool, Option<&str>)], public_base_url: &str) {
+        let site = self.root.path().join("seeded");
+        let mut yanked = rustc_hash::FxHashMap::default();
+        let artifacts: Vec<_> = wheels
+            .iter()
+            .map(|(path, first_party, reason)| {
+                let name = path.file_name().unwrap().to_str().unwrap();
+                if let Some(reason) = reason {
+                    yanked.insert(name.to_string(), Some(reason.to_string()));
+                }
+                let targets = vec![Target::new("3.15", "macos-arm64").unwrap()];
+                let artifact =
+                    ValidatedArtifact::new(WheelIdentity::parse(name).unwrap(), path.to_path_buf(), sha256_of(path), targets).unwrap();
+                if *first_party { artifact.into_first_party() } else { artifact }
+            })
+            .collect();
+        let (_, activation) = mypypi::store::publish(&artifacts, &site, &yanked, public_base_url).unwrap();
+        for file in tree_files(&site) {
+            let key = file.strip_prefix(&site).unwrap().to_str().unwrap().to_string();
+            if !key.starts_with("current") && !key.starts_with('.') && !key.contains("/wheels/") {
+                self.fake.seed(BUCKET, &key, &fs::read(&file).unwrap(), "application/octet-stream");
+            }
+        }
+        self.fake.seed(BUCKET, "current", activation.generation_id.as_bytes(), "text/plain");
+    }
+}
+
+#[test]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
+fn a_registry_that_lost_every_object_comes_back_from_the_local_state() {
+    let mut work = Workspace::new();
+    work.fake = FakeS3::start_retry();
+    let live = work.wheel("live_demo-1.0-py3-none-any.whl", "live-demo", "1.0", "A = 1\n");
+    work.seed_registry(&[(&live, false, Some("it was broken"))], "https://pypi.live.test");
+    let first = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");
+    assert_success(&work.publish_wheels(&[&first], &[]));
+    let (promoted, served) = (work.current(), work.served());
+    // A run that keeps its wheel here and stops before the promotion.
+    let second = work.wheel("other_demo-0.1.0-py3-none-any.whl", "other-demo", "0.1.0", "A = 1\n");
+    work.fake.reject_current(4, None);
+    assert!(!work.publish_wheels(&[&second], &[]).status.success(), "the promotion is refused");
+
+    work.fake = FakeS3::start_retry();
+    assert_exit(&work.publish_wheels(&[&second], &[]), 3, "stuff republish pypi --from-local-state");
+    let state_before: Vec<_> = tree_files(&work.state_dir()).iter().map(|path| (path.clone(), fs::read(path).unwrap())).collect();
+    let (text, generation) = work.rebuild_plan();
+    assert_eq!(generation, promoted);
+    let left_out = text.split("Leaves out 1 version").nth(1).expect("the plan names what it leaves out");
+    assert!(left_out.contains("\n  other-demo==0.1.0\n"), "{text}");
+    assert!(text.contains("\n  first-party-demo==0.1.0\n  and 1 mirrored version from pypi.org\n"), "{text}");
+    assert_exit(&work.rebuild(&"0".repeat(64)), 3, "Nothing was published");
+    assert_eq!(work.requests_mutating(0), 0, "nothing may go out before the plan is confirmed");
+    let state: Vec<_> = tree_files(&work.state_dir()).iter().map(|path| (path.clone(), fs::read(path).unwrap())).collect();
+    assert!(state == state_before, "a plan or a refusal changed the local state");
+
+    work.fake.reject_current(1, None);
+    assert!(!work.rebuild(&generation).status.success(), "the promotion is refused");
+    assert_success(&work.rebuild(&generation));
+    assert_eq!(work.current(), promoted);
+    assert!(work.served() == served, "the registry came back changed");
+    assert_exit(&work.rebuild(&generation), 3, &promoted);
+    assert_success(&work.publish_wheels(&[&first], &[]));
+    assert_eq!(work.current(), promoted, "the next publish changed something");
+}
+
+/// A second loss right after a rebuild must not be worse than the first one.
+#[test]
+fn a_rebuilt_registry_names_what_is_missing_and_can_be_rebuilt_again() {
+    let mut work = Workspace::new();
+    let whole = work.wheel("whole_demo-1.0-py3-none-any.whl", "whole-demo", "1.0", "A = 1\n");
+    let own = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");
+    let platforms: Vec<_> = FLOOR_WHEELS.iter().map(|name| work.wheel(name, "plat-demo", "1.0", "A = 1\n")).collect();
+    let mut wheels: Vec<(&Path, bool, Option<&str>)> = vec![(&whole, false, Some("it was broken")), (&own, true, None)];
+    wheels.extend(platforms.iter().map(|path| (path.as_path(), true, None)));
+    work.seed_registry(&wheels, "https://pypi.live.test");
+    assert_exit(&work.run(&FROM_LOCAL_STATE), 3, "live generation");
+    assert_success(&work.run(&["republish", "pypi"]));
+    let promoted = work.current();
+
+    // One wheel of a version with three is damaged, and another version keeps only the copy in the cache.
+    let kept = work.state_dir().join("served/wheels");
+    fs::write(kept.join(FLOOR_WHEELS[1]), b"cut").unwrap();
+    let cache = work.state_dir().join("wheels");
+    fs::create_dir_all(&cache).unwrap();
+    fs::rename(kept.join("whole_demo-1.0-py3-none-any.whl"), cache.join("whole_demo-1.0-py3-none-any.whl")).unwrap();
+    work.fake = FakeS3::start_verified();
+    let (text, generation) = work.rebuild_plan();
+    assert_ne!(generation, promoted);
+    assert!(text.starts_with(&format!("pypi has no live generation. This machine promoted {promoted} last")), "{text}");
+    let missing = text.split("Can't bring back 1 version").nth(1).expect("the plan names the missing version");
+    assert!(missing.contains("\n  plat-demo==1.0\n"), "{text}");
+    assert_eq!(work.requests_mutating(0), 0, "a plan wrote to the store");
+
+    assert_success(&work.rebuild(&generation));
+    assert_eq!(work.current(), generation);
+    let rows = vec![(FIRST_PARTY_WHEEL.to_string(), true), ("whole_demo-1.0-py3-none-any.whl".to_string(), false)];
+    assert_eq!(work.manifest(), rows);
+    let page = String::from_utf8(work.object(&format!("generations/{generation}/simple/whole-demo/index.html"))).unwrap();
+    assert!(page.contains("data-yanked=\"it was broken\""), "{page}");
+    let served = work.served();
+
+    fs::remove_dir_all(&cache).unwrap();
+    work.fake = FakeS3::start_verified();
+    let (text, again) = work.rebuild_plan();
+    assert_eq!(again, generation, "{text}");
+    assert_success(&work.rebuild(&again));
+    assert!(work.served() == served, "the registry came back changed");
+
+    let manifest = work.state_dir().join("served/manifests").join(format!("{generation}.json"));
+    fs::remove_file(manifest).unwrap();
+    work.fake = FakeS3::start_verified();
+    assert_exit(&work.run(&FROM_LOCAL_STATE), 4, "has no copy of its manifest");
 }
 
 #[test]

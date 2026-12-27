@@ -1717,6 +1717,33 @@ fn a_rebuilt_registry_names_what_is_missing_and_can_be_rebuilt_again() {
 }
 
 #[test]
+fn a_rebuilt_package_whose_newest_version_is_gone_has_a_latest_version() {
+    let work = tempfile::tempdir().unwrap();
+    let lost = FakeS3::start_verified();
+    let path = std::env::var("PATH").unwrap();
+    let (old, _) = pack(work.path(), "ui-1", FIRST_PARTY, "0.1.0", b"export {};");
+    let (new, new_bytes) = pack(work.path(), "ui-2", FIRST_PARTY, "0.2.0", b"export default 2;");
+    stuff::publish::run(tarball_request(&[&old, &new], false), &environment(work.path(), &lost, &path)).unwrap();
+    for directory in ["stuff-state/npm/objects/sha512", "stuff-cache/npm/site/mirror/tarballs"] {
+        fs::remove_file(work.path().join(directory).join(format!("{}.tgz", sha512(&new_bytes)))).unwrap();
+    }
+
+    let store = FakeS3::start_verified();
+    let environment = environment(work.path(), &store, &path);
+    let latest = || {
+        let packument = packument(&store, FIRST_PARTY);
+        let tags = packument.as_map().unwrap().get("dist-tags").unwrap().as_map().unwrap().clone();
+        tags.get("latest").and_then(|tag| tag.as_str()).map(str::to_string)
+    };
+    let plan = restore_npm(&environment, None).expect("show the plan");
+    assert_eq!(plan.missing.native, ["@scope/ui@0.2.0"]);
+    restore_npm(&environment, Some(&plan.generation)).expect("publish the plan");
+    assert_eq!(latest().as_deref(), Some("0.1.0"));
+    stuff::publish::run(tarball_request(&[&new], false), &environment).expect("publish the lost version again");
+    assert_eq!(latest().as_deref(), Some("0.2.0"));
+}
+
+#[test]
 fn a_rebuild_refuses_a_manifest_that_does_not_match_its_generation() {
     let work = tempfile::tempdir().unwrap();
     let lost = FakeS3::start_verified();

@@ -353,7 +353,7 @@ fn pypi(
     let transaction_state = if options.dry_run {
         staging.join("transaction")
     } else {
-        state_dir
+        state_dir.clone()
     };
     let pending = Transaction::begin(
         credentials,
@@ -370,6 +370,9 @@ fn pypi(
         public_url: &config.pypi.public_base_url,
     })
     .map_err(map_mypypi)?;
+    if !options.dry_run {
+        crate::publish::pypi_restore::keep(&site, &state_dir)?;
+    }
     let transaction = pending.stage_complete(site)?;
     Ok(transaction.run()?.outcome())
 }

@@ -63,14 +63,15 @@ pub struct RestoreOutcome {
 
 /// Whether `stuff republish REGISTRY --from-local-state` exists.
 pub fn covers(registry: Registry) -> bool {
-    matches!(registry, Registry::Cargo | Registry::Npm)
+    matches!(registry, Registry::Cargo | Registry::Npm | Registry::Pypi)
 }
 
 pub fn run(registry: Registry, request: &Restore, environment: &Environment) -> Result<RestoreOutcome, PublishError> {
     match registry {
         Registry::Cargo => crate::publish::cargo::restore::run(request, environment),
         Registry::Npm => crate::publish::npm_restore::run(request, environment),
-        Registry::Pypi | Registry::Oci | Registry::Mirror => Err(PublishError::Usage(format!(
+        Registry::Pypi => crate::publish::pypi_restore::run(request, environment),
+        Registry::Oci | Registry::Mirror => Err(PublishError::Usage(format!(
             "the {} registry can't be rebuilt from the local state yet",
             registry.as_str()
         ))),
@@ -99,29 +100,27 @@ pub(crate) fn shared_store(snapshot: &Snapshot) -> Result<&SharedStore, PublishE
     })
 }
 
-/// The places that may still hold an archive. All of them name it `<checksum>.<extension>`.
+/// The places that may still hold an archive. All of them, the store included, give it the same name.
 pub(crate) struct Archives<'a> {
     pub snapshot: &'a Snapshot,
     pub shared: &'a SharedStore,
     pub held: Vec<PathBuf>,
     pub target: PathBuf,
     pub hash: HashAlg,
-    pub extension: &'static str,
 }
 
 impl Archives<'_> {
-    /// Puts the archive with this checksum into the staged site, or says that no whole copy is left. A
+    /// Puts the archive with this name and checksum into the staged site, or says that no whole copy is left. A
     /// damaged copy counts as none, since the next place may hold a good one.
-    pub fn bring(&self, checksum: &str) -> Result<bool, PublishError> {
-        let name = format!("{checksum}.{}", self.extension);
-        let target = self.target.join(&name);
+    pub fn bring(&self, name: &str, checksum: &str) -> Result<bool, PublishError> {
+        let target = self.target.join(name);
         if target.is_file() {
             return Ok(true);
         }
         let failed = |error: String| PublishError::Config(format!("could not write {}: {error}", target.display()));
         let is_whole = |path: &PathBuf| stream_file_hash(path, self.hash).is_ok_and(|actual| actual == checksum);
         fs::create_dir_all(&self.target).map_err(|error| failed(error.to_string()))?;
-        for path in self.held.iter().map(|directory| directory.join(&name)) {
+        for path in self.held.iter().map(|directory| directory.join(name)) {
             if path.is_file() && is_whole(&path) {
                 sync_immutable_file(&path, &target, checksum, self.hash).map_err(|error| failed(error.to_string()))?;
                 return Ok(true);
