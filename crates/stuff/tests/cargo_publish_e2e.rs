@@ -1241,7 +1241,8 @@ fn crates_released_together_pack_a_lock_that_names_crates_io_not_the_loopback_in
 }
 
 /// Stops a publish of the dependent while its build script runs, as Ctrl-C (`group`) or `kill` does.
-fn stopped_publish(signal: rustix::process::Signal, group: bool) {
+/// `ignored` signals are sent first, to a publish that was started with them ignored.
+fn stopped_publish(ignored: &[(&str, rustix::process::Signal)], signals: &[rustix::process::Signal], group: bool) {
     use std::os::unix::process::{CommandExt, ExitStatusExt};
 
     let work = scratch_root();
@@ -1266,9 +1267,11 @@ fn stopped_publish(signal: rustix::process::Signal, group: bool) {
     let committed = "version = 4\n";
     fs::write(&lockfile, committed).expect("write lockfile");
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_stuff"))
+    let traps: String = ignored.iter().map(|(name, _)| format!("trap '' {name}; ")).collect();
+    let mut child = Command::new("/bin/sh")
         .env_clear()
         .envs(environment.variables())
+        .args(["-c", &format!("{traps}exec \"$0\" \"$@\""), env!("CARGO_BIN_EXE_stuff")])
         .args(["publish", "cargo", "--registry", REGISTRY, "-p", "stuff-cargo-publish-dependent", "--manifest-path"])
         .arg(&manifest)
         .stdout(Stdio::null())
@@ -1283,14 +1286,21 @@ fn stopped_publish(signal: rustix::process::Signal, group: bool) {
     }
     assert_ne!(fs::read_to_string(&lockfile).expect("read lockfile"), committed, "cargo left the lockfile alone");
     let pid = rustix::process::Pid::from_child(&child);
-    if group {
-        rustix::process::kill_process_group(pid, signal).expect("signal the group");
-    } else {
-        rustix::process::kill_process(pid, signal).expect("signal the publish");
+    let send = |signal| {
+        if group { rustix::process::kill_process_group(pid, signal) } else { rustix::process::kill_process(pid, signal) }
+            .expect("signal the publish");
+    };
+    for (_, signal) in ignored {
+        send(*signal);
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(child.try_wait().expect("look at the publish").is_none(), "an ignored signal ended the publish");
+    }
+    for signal in signals {
+        send(*signal);
     }
     let status = child.wait().expect("wait for the publish");
     assert_eq!(fs::read_to_string(&lockfile).expect("read lockfile"), committed);
-    assert_eq!(status.signal(), Some(signal.as_raw()), "{status:?}");
+    assert_eq!(status.signal(), Some(signals[0].as_raw()), "{status:?}");
     let script = fs::read_to_string(&running).expect("read the build script's pid");
     let gone = std::time::Instant::now() + Duration::from_secs(10);
     while Path::new("/proc").join(&script).join("stat").exists() {
@@ -1301,10 +1311,28 @@ fn stopped_publish(signal: rustix::process::Signal, group: bool) {
 
 #[test]
 fn ctrl_c_during_a_publish_puts_the_lockfile_back() {
-    stopped_publish(rustix::process::Signal::INT, true);
+    stopped_publish(&[], &[rustix::process::Signal::INT], true);
 }
 
 #[test]
 fn a_terminated_publish_puts_the_lockfile_back_and_stops_cargo() {
-    stopped_publish(rustix::process::Signal::TERM, false);
+    stopped_publish(&[], &[rustix::process::Signal::TERM], false);
+}
+
+#[test]
+fn a_closed_terminal_puts_the_lockfile_back_even_when_it_hangs_up_twice() {
+    use rustix::process::Signal;
+    stopped_publish(&[], &[Signal::HUP, Signal::HUP], true);
+}
+
+#[test]
+fn a_publish_under_nohup_outlives_its_terminal() {
+    use rustix::process::Signal;
+    stopped_publish(&[("HUP", Signal::HUP)], &[Signal::TERM], true);
+}
+
+#[test]
+fn a_publish_in_the_background_of_a_script_keeps_ignoring_ctrl_c() {
+    use rustix::process::Signal;
+    stopped_publish(&[("INT", Signal::INT)], &[Signal::TERM], true);
 }

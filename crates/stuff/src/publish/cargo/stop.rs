@@ -1,20 +1,22 @@
 use std::io::Read;
 use std::os::unix::process::CommandExt;
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use rustix::process::{Pid, Signal, kill_process_group};
-use signal_hook::consts::{SIGINT, SIGTERM};
+use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
 
 use crate::publish::PublishError;
 
 const POLL: Duration = Duration::from_millis(20);
 
-/// Holds back the first Ctrl-C or termination while Cargo runs. Cargo has then rewritten the
+/// Holds back the first Ctrl-C, termination or hangup while Cargo runs. Cargo has then rewritten the
 /// workspace's `Cargo.lock` for the loopback index, and the publication puts it back before it ends.
-/// A second signal, or one after [`Stop::finish`], ends the process as usual.
+/// A second Ctrl-C or termination, or any signal after [`Stop::finish`], ends the process as usual. A
+/// closed terminal can send its hangup twice, from the kernel and from the shell, so that one never
+/// counts as second. A signal that was ignored at the start, as `nohup` does, stays ignored.
 pub(super) struct Stop {
     received: Arc<AtomicUsize>,
     passes: Arc<AtomicBool>,
@@ -23,10 +25,16 @@ pub(super) struct Stop {
 impl Stop {
     pub(super) fn install() -> Result<Self, PublishError> {
         let stop = Self { received: Arc::default(), passes: Arc::default() };
-        for signal in [SIGINT, SIGTERM] {
+        for (name, signal) in [("INT", SIGINT), ("TERM", SIGTERM), ("HUP", SIGHUP)] {
+            if is_ignored(name) {
+                continue;
+            }
             signal_hook::flag::register_conditional_default(signal, Arc::clone(&stop.passes))
                 .and_then(|_| signal_hook::flag::register_usize(signal, Arc::clone(&stop.received), signal as usize))
-                .and_then(|_| signal_hook::flag::register(signal, Arc::clone(&stop.passes)))
+                .and_then(|id| match signal {
+                    SIGHUP => Ok(id),
+                    _ => signal_hook::flag::register(signal, Arc::clone(&stop.passes)),
+                })
                 .map_err(|error| PublishError::Config(format!("could not install the signal handler: {error}")))?;
         }
         Ok(stop)
@@ -71,6 +79,18 @@ impl Drop for Stop {
     fn drop(&mut self) {
         self.passes.store(true, Ordering::SeqCst);
     }
+}
+
+/// Whether this process ignores a signal that it has not registered yet. A child inherits that, and a
+/// shell that sends itself the signal then lives on. Reading it directly takes unsafe code.
+fn is_ignored(signal: &str) -> bool {
+    Command::new("/bin/sh")
+        .args(["-c", &format!("kill -{signal} $$; exit 0")])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|status| status.success())
 }
 
 fn read_all<R: Read + Send + 'static>(pipe: Option<R>) -> std::thread::JoinHandle<Vec<u8>> {
