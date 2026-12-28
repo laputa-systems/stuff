@@ -2754,9 +2754,10 @@ Do these after Step 3's rollout is under way; each is independent.
 - **CI7, flake classification**, in `xsh/repomod/ci.xsh`.
   - A commit is flaky when one workflow on it has a failed attempt and a later attempt on the same SHA that succeeded. The collector's run records carry `attempt`; check that every attempt is kept before relying on it.
   - Count flaky commits per repository, show a flake rate column in `ci rank`, and add `flaky` to the snapshot under `default_branch`. Bump the snapshot schema to 3 with a breaking-change footer.
-- **CI5, regression gate.** Add `repomod ci check --baseline fleet/ci/v1/index.json`.
+- **CI5, regression gate.** Compare `fleet/ci/v1/index.json` to the accepted
+  `fleet/ci/v1/baseline.json` with [repomod ci check](fleet.md#ci-timings).
   - It fails when a sufficient repository's default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes, and it is not explained by flakes (CI7).
-  - The owner approved this threshold on 2026-11-30. Wire the gate into Stuff CI after CI7 supplies flake evidence.
+  - The owner approved this threshold on 2026-11-30. Report regressions on every observation and block baseline promotion while any remain.
 
 ## Campaign: Owned stack integration
 

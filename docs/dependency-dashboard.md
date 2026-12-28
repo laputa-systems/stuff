@@ -81,7 +81,7 @@ something only when it tells you what to change or decide.
 | Relationships between repositories | the graph `repomod upgrades` builds from the inventory and `fleet/upgrades.toml` |
 | Replacements, approved releases, exceptions | `owned-substitutes.toml`, `tools-lock.toml` and `upgrades.toml` |
 | Languages, entry points, interpreters | `fleet/languages/v1` and `language-policy.toml` |
-| CI latency and compute | `fleet/ci/v1` |
+| CI latency and compute | Latest complete observation in `fleet/ci/v1/index.json`. [Baseline promotion](fleet.md#ci-timings) is separate. |
 | Progress | Git history of the catalog and the tracked snapshots; the daily histories in `fleet/loc/v1` for code size |
 
 The documents are read by table heading. A renamed heading or column fails the render and names the

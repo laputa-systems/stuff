@@ -834,6 +834,20 @@ pure verdict(row: CheckRow) -> Result[Str, Error] {
 ## Rendered check output and exit status.
 export type CheckOutput = {stdout: Str, stderr: Str, status: Int}
 
+## Compare the observation to the previous accepted bytes. Only that observation may be promoted.
+export proc snapshot_gate(previous: Path, baseline: Path, observed: Path) -> Result[CheckOutput, Error] {
+  let accepted = previous.read_text()?
+  let proposed = baseline.read_text()?
+  let promoting = proposed != accepted
+  fail "CI baseline must match the observed snapshot" if promoting and proposed != observed.read_text()?
+  let before = load_snapshot(previous)?
+  let after = load_snapshot(observed)?
+  fail "CI observation has no public repositories" if after.is_empty()
+  let report = render_check(check_snapshots(before, after), false)?
+  return Ok(report) when promoting
+  Ok(CheckOutput(stdout: report.stdout, stderr: report.stderr + "CI baseline unchanged\n", status: 0))
+}
+
 ## Render threshold checks, including queueing acknowledgement diagnostics.
 export pure render_check(rows: List[CheckRow], acknowledge_queueing: Bool) -> Result[CheckOutput, Error] {
   var lines = ["repository                                baseline   current     delta  verdict"]

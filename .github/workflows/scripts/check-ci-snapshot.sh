@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-snapshot=fleet/ci/v1/index.json
+snapshot=fleet/ci/v1/baseline.json
 mkdir -p .work/tmp
 baseline=$(mktemp .work/tmp/ci-baseline.XXXXXX)
 cleanup() {
@@ -16,5 +16,6 @@ trap cleanup EXIT
 trap 'interrupted INT' INT
 trap 'interrupted TERM' TERM
 
-git show "HEAD^1:$snapshot" > "$baseline"
-sh fleet/repomod ci check --baseline "$baseline" --current-snapshot "$snapshot"
+parent=$(git ls-tree --name-only HEAD^1 -- "$snapshot")
+git show "HEAD^1:${parent:-fleet/ci/v1/index.json}" > "$baseline"
+sh fleet/xsh xsh/repomod/ci_gate.xsh -- "$baseline"

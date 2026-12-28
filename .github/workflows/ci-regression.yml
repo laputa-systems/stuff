@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - fleet/ci/v1/index.json
+      - fleet/ci/v1/baseline.json
+      - xsh/repomod/ci_gate.xsh
       - xsh/repomod/ci.xsh
       - xsh/repomod/cli.xsh
       - fleet/fleet
