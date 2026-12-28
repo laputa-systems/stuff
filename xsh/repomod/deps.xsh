@@ -4,10 +4,10 @@ use audit_publications
 use audit_registry
 use casefold
 use command_scan
+use compile_cache
 use dependency_analysis
 use dependency_command_policy
 use dependency_convergence as convergence
-use compile_cache
 use dependency_enrich
 use dependency_enrichment
 use dependency_graph

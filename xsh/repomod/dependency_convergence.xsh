@@ -1,10 +1,12 @@
 ##! Compare direct provider choices on matching visible cohorts, retaining declaration evidence.
+use compile_cache
 use dependency_model as model
 use dependency_roles as roles
-use compile_cache
+use dependency_store
 use finding
-use legacy_scripting
+use fleet.api
 use language_policy
+use legacy_scripting
 
 enum Ratchet: Str { Cache = "compile-cache", Scripting = "legacy-scripting" }
 type Enrollment = {repository: Str, rules: List[Ratchet]}
@@ -24,21 +26,24 @@ export pure checks(source: Str, repository: Str) -> Result[List[Ratchet], Error]
 ## Each check reads its own policy checkout and inspects the same two source trees.
 export proc source_regressions(repository: Str, previous: Path, current: Path) -> Result[List[finding.Finding], Error] {
   let catalog = p"fleet/catalog.toml"
+  dependency_store.refuse_symlinks(current / catalog)
+  let _candidate = api.load_catalog(current / catalog)?
   let rules = checks(p"fleet/policy/convergence.toml".read_text()?, repository)?
-  var violations: List[finding.Finding] = []
-  for check in rules {
-    match check {
-      Cache => {
-        let before = compile_cache.check(previous, repository)?
-        let after = compile_cache.check(current, repository)?
-        violations += [item for item in before if item.kind == "operational"]
-        violations += [item for item in after if item.kind == "operational" or item not in before]
-      }
-      Scripting => {
-        let file = language_policy.policy_file(catalog)
-        let policy = language_policy.load(file)?
-        fail f"{repository}: missing migrated surfaces" unless [s for s in policy.migrated if s.repository == repository].len() > 0
-        violations += legacy_scripting.check(current, repository, [], file, previous:)?
+  let violations: List[finding.Finding] = collect {
+    for check in rules {
+      match check {
+        Cache => {
+          let before = compile_cache.check(previous, repository)?
+          let after = compile_cache.check(current, repository)?
+          yield @[item for item in before if item.kind == "operational"]
+          yield @[item for item in after if item.kind == "operational" or item not in before]
+        }
+        Scripting => {
+          let file = language_policy.policy_file(catalog)
+          let policy = language_policy.load(file)?
+          fail f"{repository}: missing migrated surfaces" when [s for s in policy.migrated if s.repository == repository].is_empty()
+          yield @legacy_scripting.check(current, repository, [], file, previous:)?
+        }
       }
     }
   }

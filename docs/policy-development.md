@@ -370,9 +370,12 @@ even when the build filter excludes other jobs. Branch enforcement requires
 an independent server rule. Keep deployment and release gates in place.
 
 The [convergence policy](../fleet/policy/convergence.toml) selects source
-ratchets by existing rule ID. Run the [inventory comparison](dependency-dashboard.md#convergence)
+ratchets by existing rule ID. The candidate catalog must load before they run.
+This catches a campaign or policy naming an unregistered repository even
+when the dependency inventory has not changed. Run the [inventory comparison](dependency-dashboard.md#convergence)
 with `FLEET_POLICY_BASE_TREE` pointing to a clean checkout of the base and
-`GITHUB_REPOSITORY` set to the enrolled repository. The regular fleet sweep
+`GITHUB_REPOSITORY` set to the enrolled repository and `GITHUB_SHA` to the
+candidate commit. The regular fleet sweep
 still reports migration debt. Stale snapshots, unknown compiler use and
 incomplete coverage do not certify execution.
 

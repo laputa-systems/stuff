@@ -117,33 +117,48 @@ enum BranchRule: Str { Reviews = "pull_request", StatusChecks = "required_status
 
 pure effective_checks(raw: Any) -> Result[Effective, Error] {
   guard let rules = raw.require(List[Any]) else { fail "GitHub returned invalid effective branch rules" }
-  var contexts = []
   var count = 0
-  for raw_rule in rules {
-    guard let rule = raw_rule.require(Object) else { fail "GitHub returned invalid effective branch rule" }
-    guard let name = field(rule, "type").require(Str) else { fail "GitHub returned invalid effective branch rule type" }
-    fail "GitHub returned empty effective branch rule type" when name == ""
-    guard let kind = field(rule, "type").require(BranchRule) else { continue }
-    if kind == Reviews {
-      guard let parameters = field(rule, "parameters").require(Object) else { fail "GitHub returned invalid effective review rule" }
-      guard let required = field(parameters, "required_approving_review_count").require(Int) else { fail "GitHub returned invalid effective review count" }
-      fail "GitHub returned invalid effective review count" when required < 0
-      if required > count { count = required }
-      continue
-    }
-    continue unless kind == StatusChecks
-    guard let parameters = field(rule, "parameters").require(Object) else { fail "GitHub returned invalid effective status checks" }
-    guard let checks = field(parameters, "required_status_checks").require(List[Any]) else { fail "GitHub returned invalid effective status checks" }
-    for raw_check in checks {
-      guard let check = raw_check.require(Object) else { fail "GitHub returned invalid effective status check" }
-      guard let context = field(check, "context").require(Str) else { fail "GitHub returned invalid effective status check context" }
-      fail "GitHub returned invalid effective status check context" when context == ""
-      if "integration_id" in check {
-        let app = field(check, "integration_id")
-        fail "GitHub returned invalid effective status check integration" unless app == null or app is Int
-        continue unless app == null or app == 15368 or app == -1
+  let contexts = collect {
+    for raw_rule in rules {
+      guard let rule = raw_rule.require(Object) else { fail "GitHub returned invalid effective branch rule" }
+      guard let name = field(rule, "type").require(Str) else {
+        fail "GitHub returned invalid effective branch rule type"
       }
-      contexts += [context]
+      fail "GitHub returned empty effective branch rule type" when name == ""
+      guard let kind = field(rule, "type").require(BranchRule) else { continue }
+      if kind == Reviews {
+        guard let parameters = field(rule, "parameters").require(Object) else {
+          fail "GitHub returned invalid effective review rule"
+        }
+        guard let required = field(parameters, "required_approving_review_count").require(Int) else {
+          fail "GitHub returned invalid effective review count"
+        }
+        fail "GitHub returned invalid effective review count" when required < 0
+        if required > count { count = required }
+        continue
+      }
+
+      continue unless kind == StatusChecks
+      guard let parameters = field(rule, "parameters").require(Object) else {
+        fail "GitHub returned invalid effective status checks"
+      }
+      guard let checks = field(parameters, "required_status_checks").require(List[Any]) else {
+        fail "GitHub returned invalid effective status checks"
+      }
+      for raw_check in checks {
+        guard let check = raw_check.require(Object) else { fail "GitHub returned invalid effective status check" }
+        guard let context = field(check, "context").require(Str) else {
+          fail "GitHub returned invalid effective status check context"
+        }
+        fail "GitHub returned invalid effective status check context" when context == ""
+        if "integration_id" in check {
+          let app = field(check, "integration_id")
+          fail "GitHub returned invalid effective status check integration" unless app == null or app is Int
+          continue unless app == null or app == 15368 or app == -1
+        }
+
+        yield context
+      }
     }
   }
   Ok({contexts, count})
@@ -267,7 +282,7 @@ export proc protection_many(
   let rules = request(connection, [rule_endpoints.get(name)? for name in rule_names], concurrency, fixtures)?
   for index, name in rule_names {
     let previous = results.get(name)?
-    if previous.error != null { continue }
+    continue when previous.error != null
     let response = rules[index]
     if let problem = response.error {
       results = results.set(name, empty(name, f"cannot read effective branch rules: {problem}"))
@@ -341,22 +356,27 @@ export pure protection_findings(repository: Str, result: Protection?, produced: 
     return [finding.finding(repository, "github-protection", null, "cannot determine workflow check names", "operational")]
   }
 
-  var findings = []
-  if "fleet-policy" not in item.contexts {
-    let debt = finding.finding(repository, "github-protection", null, "default branch does not require fleet-policy; migration is pending")
-    findings += [{...debt, severity: "warning"}]
-  }
-  if produced != null {
-    let stale = [name for name in set.from(item.contexts) if name not in produced] |> sort |> collect()
-    if ! stale.is_empty() {
-      findings += [
-        finding.finding(
+  let findings = collect {
+    if "fleet-policy" not in item.contexts {
+      let debt = finding.finding(
+        repository,
+        "github-protection",
+        null,
+        "default branch does not require fleet-policy; migration is pending",
+      )
+      yield {...debt, severity: "warning"}
+    }
+
+    if produced != null {
+      let stale = [name for name in set.from(item.contexts) if name not in produced] |> sort |> collect()
+      if ! stale.is_empty() {
+        yield finding.finding(
           repository,
           "github-protection",
           null,
           "branch protection requires status checks no workflow produces: " + stale.join(", "),
-        ),
-      ]
+        )
+      }
     }
   }
 

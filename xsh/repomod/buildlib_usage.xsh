@@ -13,10 +13,6 @@ type Object = Map[Str, Any]
 type Native = {version: Str, revision: Str, archive: Str, sha256: Str, size: Int}
 enum LegacyFile { Project, Lock, Sources }
 
-pure legacy_file_name(file: LegacyFile) -> Str {
-  match file { Project => "pyproject.toml", Lock => "uv.lock", Sources => "sources.lock.json" }
-}
-
 type Policy = {
   native: Native,
   version: Str,
@@ -44,6 +40,10 @@ const sha = rx"^[0-9a-f]{64}$"
 const requirement = rx"(?i)^laputa-buildlib(?:\[[^\]]*\])?(?:[=<>!~@;\s]|$)"
 const json_token = rx"\x22(?:\\.|[^\x22\\])*\x22|[{}\[\],:]|[^\s{}\[\],:]+"
 const requirement_name = rx"(?i)^laputa-buildlib(?:\[[^\]]*\])?"
+
+pure legacy_file_name(file: LegacyFile) -> Str {
+  match file { Project => "pyproject.toml", Lock => "uv.lock", Sources => "sources.lock.json" }
+}
 
 pure field(row: Object, name: Str) -> Any { intent.field(row, name) }
 
@@ -664,7 +664,7 @@ proc reject_legacy(root: Path, repo: Str, native: Native) -> List[finding.Findin
   for selected in [Project, Lock, Sources] {
     let name = legacy_file_name(selected)
     let relative: RelPath = fp"{name}".require()?
-    continue unless confined.exists(relative, follow_symlinks: false)?
+    continue unless confined.exists(relative, follow_symlinks: false)
     let data = confined.read_regular(relative, max_bytes: 16777216) ?? { result += [operational(repo, name, .message)]; continue }
     let source = data.data.utf8() ?? { result += [operational(repo, name, .message)]; continue }
     let decoded = if selected == .Sources { json.decode(source) } else { toml.decode(source) }
@@ -679,9 +679,9 @@ proc reject_legacy(root: Path, repo: Str, native: Native) -> List[finding.Findin
     let found = if selected == .Project {
       ! [item for item in requirements(doc) if requirement.matches(item.trim())].is_empty()
     } else if selected == .Lock {
-      ! [item for item in (field(doc, "package").require(List[Any]) ?? []) if field(object(item) ?? {}, "name") is "laputa-buildlib"].is_empty()
+      ! [item for item in field(doc, "package").require(List[Any]) ?? [] if field(object(item) ?? {}, "name") is "laputa-buildlib"].is_empty()
     } else {
-      ! [item for item in (field(doc, "inputs").require(List[Any]) ?? []) if legacy_source(object(item) ?? {})].is_empty()
+      ! [item for item in field(doc, "inputs").require(List[Any]) ?? [] if legacy_source(object(item) ?? {})].is_empty()
     }
     if found { result += [violation(repo, name, f"{name} retains the legacy Python Buildlib wheel in a native tasks consumer")] }
     if selected == .Sources {

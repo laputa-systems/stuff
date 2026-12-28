@@ -8,6 +8,19 @@ use dependency_model as model
 use dependency_roles as roles
 use fleet.intent
 
+test candidate_policy_cannot_name_an_unregistered_repository [fs, process, env, error] {
+  let root = fs.tempdir()?.host_path()?
+  let catalog = root / "fleet/catalog.toml"
+  catalog.parent().mkdir()
+  let source = p"fleet/catalog.toml".read_text()?
+  catalog.write(source + "\n[policy.'acme/unregistered']\ntier = 2\nstanding = 'campaign-led'\n")
+  let checked = convergence.source_regressions("laputa-systems/stuff", p".", root)
+  match checked {
+    Err(problem) => { assert "unknown repository acme/unregistered" in problem.message, problem.message }
+    Ok(_) => { fail "unregistered policy accepted" }
+  }
+}
+
 test convergence_ratchets_are_closed_and_required [fs, error] {
   let source = p"fleet/policy/convergence.toml".read_text()?
   let repo = "laputa-systems/stuff"
