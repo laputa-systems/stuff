@@ -17,102 +17,87 @@ pure order(rows: List[evidence.Pipeline]) -> List[evidence.Pipeline] {
   rows |> sort-by { {a_spend: -((per_day(.) * 10.0).round() ?? 0), b_name: .name} } |> collect()
 }
 
-## Share of measured runner minutes, heaviest repositories first.
-export pure heaviest(rows: List[evidence.Pipeline], limit: Int) -> List[evidence.Pipeline] {
-  order(rows)[..if rows.len() < limit { rows.len() } else { limit }]
-}
-
-pure spend(data: fleet_data.Fleet, rows: List[evidence.Pipeline]) -> Str {
-  var total = 0.0
-  for row in rows { total += per_day(row) }
-  let bars = [
-    ui.Bar(
-      label: f"{markup.tier_badge(fleet_data.tier(data, row.name))} {markup.repository(data, row.name)}",
-      parts: [ui.Segment("Runner minutes per day", daily(row), .MarkAccent)],
-      note: f"{markup.share(daily(row), total.round() ?? 0)} of measured",
-      tip: "",
-      tail: "",
-      href: "",
-      value: markup.thousands(daily(row)),
-    )
-    for row in heaviest(rows, 10)
-    if daily(row) > 0
-  ]
-  return "<p class=\"zero\">No runner minutes were measured.</p>" when bars.is_empty()
-  ui.scope(ui.bar_list(bars, daily(heaviest(rows, 1)[0]), "Runner minutes per day"))
-}
-
-pure state(row: evidence.Pipeline) -> Str {
-  let success = row.success
-  if ! row.sufficient {
-    "<span class=\"unknown\">too few commits to judge</span>"
-  } else if success == null {
-    "<span class=\"unknown\">not measured</span>"
-  } else if success < 0.8 {
-    ui.state(rate(success), .ToneBad)
-  } else if success < 0.95 {
-    ui.state(rate(success), .ToneWarn)
-  } else {
-    ui.state(rate(success), .ToneOk)
+pure spend(rows: List[evidence.Pipeline]) -> Str {
+  let colors: List[ui.Mark] = [.MarkAccent, .MarkPypi, .MarkPurple, .MarkGo, .MarkSky]
+  var parts: List[ui.Segment] = []
+  var rest = 0
+  var total = 0
+  for row in rows {
+    let value = daily(row)
+    continue when value <= 0
+    total += value
+    if parts.len() < colors.len() {
+      parts += [ui.Segment(markup.short(row.name), value, colors[parts.len()])]
+    } else {
+      rest += value
+    }
   }
+  return "<p class=\"zero\">No runner minutes were measured.</p>" when total == 0
+  if rest > 0 { parts += [ui.Segment("Others", rest, .MarkGhost)] }
+  let legend = [ui.LegendItem(f"{part.label} {markup.share(part.value, total)}", part.mark) for part in parts]
+  ui.segments(parts, total) + ui.legend(legend)
+}
+
+pure metric(value: Int, scale: Int, mark: ui.Mark, text: Str) -> Str {
+  let width = if scale == 0 { "0%" } else { markup.share(value, scale) }
+  f"<span class=\"ci-metric mark-{ui.mark_name(mark)}\">{text}<span class=\"ci-track\"><span style=\"width:{width}\"></span></span></span>"
+}
+
+pure passing(row: evidence.Pipeline) -> Str {
+  return "<span class=\"cell-note\">Too few commits</span>" unless row.sufficient
+  guard let success = row.success else { return "<span class=\"cell-note\">Not measured</span>" }
+  let color: ui.Mark = if success < 0.8 { .MarkBad } else if success < 0.95 { .MarkWarn } else { .MarkOk }
+  metric((success * 100.0).round() ?? 0, 100, color, rate(success))
+}
+
+pure pipeline(data: fleet_data.Fleet, row: evidence.Pipeline, minutes: Int, seconds: Int) -> Str {
+  let tier = fleet_data.tier(data, row.name)
+  let runner = if row.minutes == null {
+    "<span class=\"cell-note\">Not measured</span>"
+  } else {
+    metric(daily(row), minutes, .MarkAccent, markup.thousands(daily(row)))
+  }
+  let latency = if let time = row.green_p90 {
+    metric(time.round() ?? 0, seconds, .MarkPurple, markup.duration(time))
+  } else {
+    "<span class=\"cell-note\">Not measured</span>"
+  }
+  let label = f"<span>{markup.tier_badge(tier)} {markup.repository(data, row.name)}</span>"
+  let detail = markup.facts([
+    markup.Fact(label: "Slowest job", value: ui.escape(row.job) + " · " + markup.duration(row.job_p90) + " p90"),
+    markup.Fact(label: "Median to green", value: markup.duration(row.green_p50)),
+    markup.Fact(label: "Queue p90", value: markup.duration(row.queue_p90)),
+    markup.Fact(label: "Flaky", value: rate(row.flakes)),
+    markup.Fact(label: "Window", value: f"{row.window_days} days"),
+  ])
+  f"<details class=\"ci-row\" data-item{markup.tier_attribute([tier])}><summary data-row class=\"ci-grid\">{label}{runner}{latency}{passing(row)}</summary>{detail}</details>"
 }
 
 ## Render the CI page.
 export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
-  let rows = data.evidence.pipelines
+  let rows = order(data.evidence.pipelines)
   if rows.is_empty() {
     return Ok(ui.page_header("CI") + ui.panel("CI", ui.empty_state("No CI aggregates for the visible repositories")))
   }
-  let table = markup.table(
-    [
-      markup.column("Repository"),
-      markup.column("Tier"),
-      markup.column("Slowest job"),
-      markup.numeric("Job p90"),
-      markup.numeric("Green p50"),
-      markup.numeric("Green p90"),
-      markup.column("Passing"),
-      markup.numeric("Flaky"),
-      markup.numeric("Queue p90"),
-      markup.numeric("Min/day"),
-      markup.numeric("Window"),
-    ],
-    [
-      markup.Row(
-        cells: [
-          markup.repository(data, row.name),
-          markup.tier_badge(fleet_data.tier(data, row.name)),
-          ui.escape(row.job),
-          markup.duration(row.job_p90),
-          markup.duration(row.green_p50),
-          markup.duration(row.green_p90),
-          state(row),
-          rate(row.flakes),
-          markup.duration(row.queue_p90),
-          markup.thousands(daily(row)),
-          f"{row.window_days} d",
-        ],
-        tiers: [fleet_data.tier(data, row.name)],
-        id: "",
-        href: if row.name in data.pages { f"repos/{row.name}/index.html" } else { "" },
-      )
-      for row in order(rows)
-    ],
-    "CI by repository",
-  )?
-  let judged = [row for row in rows if row.sufficient].len()
-  let subtitle = f"{data.evidence.ci_since} to {data.evidence.ci_until} · {markup.plural(rows.len(), "public repository", "public repositories")} measured, {judged} with enough commits · quiet repositories use a longer window"
-  Ok(
-    [
-      ui.page_header("CI", subtitle),
-      ui.panel("Heaviest use of runners", spend(data, rows), meta: "runner minutes per day", panel_id: "spend"),
-      ui.panel(
-        "By repository",
-        ui.scope(table, search: "Filter CI", limit: 30, total: rows.len()),
-        meta: "current runs are on each repository page",
-        panel_id: "pipelines",
-        flush: true,
-      ),
-    ].join("\n"),
-  )
+  var seconds = 0
+  var minutes = 0.0
+  for row in rows {
+    minutes += per_day(row)
+    let time = (row.green_p90 ?? 0.0).round() ?? 0
+    if time > seconds { seconds = time }
+  }
+  let header = "<div class=\"ci-grid ci-labels\"><span>Repository</span><span>Runner min/day</span><span>Time to green · p90</span><span>Passing</span></div>"
+  let items = [pipeline(data, row, daily(rows[0]), seconds) for row in rows]
+  let subtitle = f"{data.evidence.ci_since} to {data.evidence.ci_until} · {markup.plural(rows.len(), "repository", "repositories")} · quiet repositories use a longer window"
+  Ok([
+    ui.page_header("CI", subtitle),
+    ui.panel("Runner usage", spend(rows), meta: f"{markup.thousands(minutes.round() ?? 0)} minutes per day across all tiers", panel_id: "spend"),
+    ui.panel(
+      "By repository",
+      ui.scope("<div>" + header + items.join("") + "</div>", search: "Filter by repository or job", limit: 12, total: rows.len()),
+      meta: "Expand a row for job, queue and flake details",
+      panel_id: "pipelines",
+      flush: true,
+    ),
+  ].join("\n"))
 }

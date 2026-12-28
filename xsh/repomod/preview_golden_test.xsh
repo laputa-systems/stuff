@@ -66,6 +66,9 @@ test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
   assert ! ("anyhow" in needs)
   assert "ADDED · 1" in text.upper()
 
+  let ci = (output / "ci.html").read_text()?
+  assert "width:72%" in ci and "Too few commits" in ci
+  assert "test / linux · 31 min 40 s p90" in ci and "data-row class=\"ci-grid\"" in ci
   let lines = (output / "lines.html").read_text()?
   assert "data-closure=\"desktop\" aria-pressed=\"true\"" in lines
   assert "data-repo=\"laputa-systems/xsh\" data-profile=\"both\"" in lines

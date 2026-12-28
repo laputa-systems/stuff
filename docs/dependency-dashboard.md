@@ -116,7 +116,9 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   dependency. **Qualified** shows the parity and performance gates recorded in the evidence of campaigns that name the producer.
   The page also shows what still orchestrates the fleet in other languages: interpreted XSH, programs compiled natively, launchers that only fetch or start XSH, and the legacy runtimes orchestration still needs.
   Application code, vendored code, oracles and upstream forks are counted apart and are not migration work.
-- **CI** ranks runner use and gives each repository's slowest job, time to green and success rate, for repositories with a measured window.
+- **CI** shows the largest shares of daily runner use, then ranks repositories by runner minutes.
+  Compare minutes and p90 time to green against the largest values in their respective columns.
+  Passing uses a 100% scale. Expand a repository for its slowest job, median, queue, flakes and window.
 - **Progress** compares two snapshots over the same repositories measured the same way, and lists
   campaign changes by the commit that recorded them. A measure without a comparable earlier
   snapshot is listed with the reason. Code size compares the first day of each repository's line-count history with its
@@ -282,10 +284,16 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   selection. Tiers narrow the selection further. The current snapshot shows the exact total,
   leading languages and repository sizes. Forks have separate links and contribute no lines to that total.
 
-  The `profile` function in `xsh/repomod/dependency_loc_view.xsh` maps visible fleet repositories
-  to Laputa's `qemu-workstation` and `qemu-maintained` profiles. Update the mapping when their
-  package roots, runtime dependencies or release sources change. It includes the repositories
-  supplying the installed tools, including the workstation's developer tools. It counts entire
+  [Profile membership](../fleet/laputa-closures.json) comes from Laputa PM. The dashboard
+  links each profile at its recorded revision and flags a different line snapshot revision.
+  [The extractor](../tools/laputa-closures.xsh) resolves x86-64 runtime dependencies including
+  runtime-only edges and the kernel for `qemu-workstation` and `qemu-maintained`. It attributes
+  package sources to their GitHub repositories, the OS to Laputa and the seed runtime to XSH.
+  It excludes build-only dependencies and does not expand vendors inside release archives.
+  To refresh from a clean Laputa checkout with its pinned `vmlib` prepared, run
+  `XSH_MODULE_PATH="$PWD/../laputa" sh fleet/xsh tools/laputa-closures.xsh "$PWD/../laputa" > .work/tmp/closures.json && jaq . .work/tmp/closures.json > fleet/laputa-closures.json`.
+  Review the change alongside the profile edit. Rendering uses the checked-in data offline.
+  It counts entire
   repositories at snapshot time, including tests. It cannot tell which lines shipped in a binary
   or measure upstream packages outside the fleet. Experimental alternatives such as
   `big-pile-of-zig` appear only in **Full fleet**.
@@ -401,6 +409,14 @@ declarations count. `repomod deps report` lists the repositories that mix option
 
 ## Interaction
 
+- Dotted links on section headings are permalinks. Repository pages link to GitHub, issues,
+  pull requests and Actions. Hover or focus ⓘ for explanations. Click a campaign ID or package
+  link to preview the generated record in a dialog. Escape and outside clicks close it.
+  The dialog reads the corresponding static page on demand. Modified clicks and cross-page
+  links opened from the filesystem keep normal navigation.
+- Long lists show up to 12 matches initially. Search covers collapsed rows. **Show more** expands
+  the matches and **Show fewer** restores the compact view. Shaded integer cells compare counts
+  against the largest count in their column.
 - The tier buttons filter rows on every page that names repositories. The choice is in the URL
   (`?tier=1,2`), carries across links, and says how many rows match and how many name no
   repository. The Lines page recalculates its headline counts. Other pages keep totals across tiers.

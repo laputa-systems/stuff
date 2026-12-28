@@ -188,7 +188,7 @@
  "ci.html": {
   "headings": [
    "h1: CI",
-   "h2: Heaviest use of runners",
+   "h2: Runner usage",
    "h2: By repository"
   ],
   "nav": [

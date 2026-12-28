@@ -1,0 +1,86 @@
+{
+  "desktop": {
+    "joshuarli/gh": [
+      "gh"
+    ],
+    "joshuarli/ghostty": [
+      "ghostty-custom"
+    ],
+    "joshuarli/ish": [
+      "epsh"
+    ],
+    "joshuarli/play": [
+      "play"
+    ],
+    "laputa-systems/buildlib": [
+      "buildlib"
+    ],
+    "laputa-systems/chromium-build": [
+      "chromium"
+    ],
+    "laputa-systems/cmake-build": [
+      "cmake"
+    ],
+    "laputa-systems/doas-rs": [
+      "doas-rs"
+    ],
+    "laputa-systems/e": [
+      "e"
+    ],
+    "laputa-systems/fastermod": [
+      "fastermod"
+    ],
+    "laputa-systems/ffmpeg-build": [
+      "ffmpeg"
+    ],
+    "laputa-systems/fz": [
+      "fz"
+    ],
+    "laputa-systems/git-build": [
+      "git"
+    ],
+    "laputa-systems/jaq": [
+      "jaq"
+    ],
+    "laputa-systems/kbvm": [
+      "seatd-rs",
+      "tinyland",
+      "tinyland-launcher"
+    ],
+    "laputa-systems/laputa": [
+      "qemu-workstation"
+    ],
+    "laputa-systems/llvm-prebuilt-musl": [
+      "llvm-toolchain"
+    ],
+    "laputa-systems/rust-fontconfig": [
+      "rust-fontconfig"
+    ],
+    "laputa-systems/ssh-build": [
+      "oxish-client"
+    ],
+    "laputa-systems/tinyland": [
+      "seatd-rs",
+      "tinyland",
+      "tinyland-launcher"
+    ],
+    "laputa-systems/xsh": [
+      "xsh"
+    ]
+  },
+  "revision": "64cb803d538db786add962f7f629fa6a1b4f784d",
+  "server": {
+    "laputa-systems/crabtables": [
+      "crabtables"
+    ],
+    "laputa-systems/laputa": [
+      "qemu-maintained"
+    ],
+    "laputa-systems/ssh-build": [
+      "oxish"
+    ],
+    "laputa-systems/xsh": [
+      "xsh"
+    ]
+  }
+}
