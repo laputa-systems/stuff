@@ -23,7 +23,7 @@ export pure shell_quote(value: Str) -> Str {
 pure lossy(input: Bytes) -> Str { diagnostic.lossy(input).replace("\r\n", with: "\n").replace("\r", with: "\n") }
 
 ## Fetch the default tracking ref and report modified or untracked policy sources.
-export proc unpublished_policy(root: Path) [process, error] -> Result[PolicyStatus, Error] {
+export proc unpublished_policy(root: Path, pin_head = false) [process, error] -> Result[PolicyStatus, Error] {
   let default = checkout.git(root, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"], limit: 120s)?
   let name = default.stdout.trim()
   fail f"cannot resolve origin/HEAD in {root}; run git -C {shell_quote(f"{root}")} remote set-head origin --auto" unless default.ok and name.starts_with(
@@ -32,6 +32,9 @@ export proc unpublished_policy(root: Path) [process, error] -> Result[PolicyStat
   let branch = name[7..]
   let reference = f"refs/remotes/origin/{branch}"
   let _ = git.text(root, ["fetch", "--quiet", "--no-tags", "origin", f"+refs/heads/{branch}:{reference}"])?
+  if pin_head {
+    fail f"cannot pin Stuff HEAD until it matches {name}" unless git.commit_id(root, "HEAD")? == git.commit_id(root, reference)?
+  }
   let sources = [
     "repomod",
     "xsh/repomod",

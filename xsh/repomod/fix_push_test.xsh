@@ -121,6 +121,21 @@ test lease_replaces_only_observed_tip [fs, process, env, error] { |ctx|
   }
 }
 
+test policy_pins_require_the_published_commit_even_for_docs_only_changes [fs, process, env, error] { |ctx|
+  env ({GIT_ALLOW_PROTOCOL: "file"}) {
+    let f = fixture(ctx)?
+    assert fix_push.unpublished_policy(f.directory, pin_head: true)?.paths.is_empty()
+    (f.directory / "README").write("unpublished\n")
+    let _ = git(f.directory, ["commit", "-am", "docs only"])?
+    assert fix_push.unpublished_policy(f.directory)?.paths.is_empty()
+    if let Err(problem) = fix_push.unpublished_policy(f.directory, pin_head: true) {
+      assert "cannot pin Stuff HEAD" in problem.message
+    } else {
+      fail "unpublished commit accepted"
+    }
+  }
+}
+
 test policy_drift_includes_python_and_native_sources [fs, process, env, error] { |ctx|
   env ({GIT_ALLOW_PROTOCOL: "file"}) {
     let f = fixture(ctx)?
