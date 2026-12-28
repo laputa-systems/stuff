@@ -464,31 +464,31 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str], closures: Clos
   let excluded = set.from(forks + hidden)
   let visible = [item for item in data.repositories if item.name not in excluded and item.state == .Complete]
   let colors = palette(visible)
-  var bars: List[ui.Bar] = []
-  for repository in ranked_repositories(visible) {
-    let languages = code_languages(repository)
-    let size = code_lines(languages)
-    let name = ui.escape(repository.name)
-    let lines = ui.escape(ui.dump_js({item.name: item.code for item in languages})?)
-    let packages = (closures.desktop.get(repository.name) ?? []) + (closures.server.get(repository.name) ?? [])
-    let tip = if packages.is_empty() { "" } else { " · " + (set.from(packages).to_list() |> sort |> collect()).join(", ") }
-    let label = f"<span data-repo=\"{name}\" data-profile=\"{profile(closures, repository.name)}\" data-code=\"{lines}\" data-docs=\"{kinds(repository, .Docs)}\" data-config=\"{kinds(repository, .DataKind)}\">{name}</span>"
-    bars += [
-      make_bar(label, parts(languages, colors), mix(languages, size), f"{repository.name}: {count(size)} code lines{tip}", count(size), href: f"repos/{name}/index.html"),
-    ]
+  let bars: List[ui.Bar] = collect {
+    for repository in ranked_repositories(visible) {
+      let languages = code_languages(repository)
+      let size = code_lines(languages)
+      let name = ui.escape(repository.name)
+      let lines = ui.escape(ui.dump_js({item.name: item.code for item in languages})?)
+      let packages = (closures.desktop.get(repository.name) ?? []) + (closures.server.get(repository.name) ?? [])
+      let tip = if packages.is_empty() { "" } else { " · " + (set.from(packages).to_list() |> sort |> collect()).join(", ") }
+      let label = f"<span data-repo=\"{name}\" data-profile=\"{profile(closures, repository.name)}\" data-code=\"{lines}\" data-docs=\"{kinds(repository, .Docs)}\" data-config=\"{kinds(repository, .DataKind)}\">{name}</span>"
+      yield make_bar(label, parts(languages, colors), mix(languages, size), f"{repository.name}: {count(size)} code lines{tip}", count(size), href: f"repos/{name}/index.html")
+    }
   }
 
   let private = set.from(hidden)
   let upstream = set.from(forks)
-  var links = []
   var failed = 0
-  for item in data.repositories {
-    continue when item.name in private
-    if item.state != .Complete {
-      failed += 1
-    } else if item.name in upstream {
-      let name = ui.escape(item.name)
-      links += [f"<a data-repo=\"{name}\" data-profile=\"{profile(closures, item.name)}\" href=\"repos/{name}/index.html\">{name}</a>"]
+  let links: List[Str] = collect {
+    for item in data.repositories {
+      continue when item.name in private
+      if item.state != .Complete {
+        failed += 1
+      } else if item.name in upstream {
+        let name = ui.escape(item.name)
+        yield f"<a data-repo=\"{name}\" data-profile=\"{profile(closures, item.name)}\" href=\"repos/{name}/index.html\">{name}</a>"
+      }
     }
   }
   if visible.is_empty() and links.is_empty() {
