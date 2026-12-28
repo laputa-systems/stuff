@@ -15,19 +15,20 @@ test candidate_policy_cannot_name_an_unregistered_repository [fs, process, env, 
   let source = p"fleet/catalog.toml".read_text()?
   catalog.write(source + "\n[policy.'acme/unregistered']\ntier = 2\nstanding = 'campaign-led'\n")
   let checked = convergence.source_regressions("laputa-systems/stuff", p".", root)
-  match checked {
-    Err(problem) => { assert "unknown repository acme/unregistered" in problem.message, problem.message }
-    Ok(_) => { fail "unregistered policy accepted" }
+  if let Err(problem) = checked {
+    assert "unknown repository acme/unregistered" in problem.message, problem.message
+  } else {
+    fail "unregistered policy accepted"
   }
 }
 
 test convergence_ratchets_are_closed_and_required [fs, error] {
   let source = p"fleet/policy/convergence.toml".read_text()?
-  let repo = "laputa-systems/stuff"
-  assert convergence.checks(source, repo)?.len() == 2
+  let enrolled = "laputa-systems/stuff"
+  assert convergence.checks(source, enrolled)?.len() == 2
   assert convergence.checks(source, "other/repo") is Err(_)
   for bad in [source.replace("version = 1", with: "version = 2"), source.replace("compile-cache", with: "legacy-scripting"), source.replace("legacy-scripting", with: "shell-command")] {
-    assert convergence.checks(bad, repo) is Err(_)
+    assert convergence.checks(bad, enrolled) is Err(_)
   }
 }
 
