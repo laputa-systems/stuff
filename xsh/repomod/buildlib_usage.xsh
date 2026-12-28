@@ -11,6 +11,11 @@ use workflows
 
 type Object = Map[Str, Any]
 type Native = {version: Str, revision: Str, archive: Str, sha256: Str, size: Int}
+enum LegacyFile { Project, Lock, Sources }
+
+pure legacy_file_name(file: LegacyFile) -> Str {
+  match file { Project => "pyproject.toml", Lock => "uv.lock", Sources => "sources.lock.json" }
+}
 
 type Policy = {
   native: Native,
@@ -655,20 +660,14 @@ proc check_sources(root: Path, repo: Str, policy: Policy, policy_file: Path) -> 
 
 proc reject_legacy(root: Path, repo: Str, native: Native) -> List[finding.Finding] {
   var result: List[finding.Finding] = []
-  for name in ["pyproject.toml", "uv.lock", "sources.lock.json"] {
-    let file = root / name
-    let kind = file.kind()?
-    if kind == "symlink" {
-      result += [operational(repo, name, f"{name} is a symlink and was not inspected")]
-      continue
-    }
-    continue when kind == null
-    if kind != "file" {
-      result += [operational(repo, name, f"{name} is not a regular file")]
-      continue
-    }
-    let source = file.read_text() ?? { result += [operational(repo, name, .message)]; continue }
-    let decoded = if name == "sources.lock.json" { json.decode(source) } else { toml.decode(source) }
+  let confined = fs.open_root(root)?
+  for selected in [Project, Lock, Sources] {
+    let name = legacy_file_name(selected)
+    let relative: RelPath = fp"{name}".require()?
+    continue unless confined.exists(relative, follow_symlinks: false)?
+    let data = confined.read_regular(relative, max_bytes: 16777216) ?? { result += [operational(repo, name, .message)]; continue }
+    let source = data.data.utf8() ?? { result += [operational(repo, name, .message)]; continue }
+    let decoded = if selected == .Sources { json.decode(source) } else { toml.decode(source) }
     guard let raw = decoded else { |problem|
       result += [operational(repo, name, problem.message)]
       continue
@@ -677,15 +676,15 @@ proc reject_legacy(root: Path, repo: Str, native: Native) -> List[finding.Findin
       result += [operational(repo, name, f"{name} must be an object")]
       continue
     }
-    let found = if name == "pyproject.toml" {
+    let found = if selected == .Project {
       ! [item for item in requirements(doc) if requirement.matches(item.trim())].is_empty()
-    } else if name == "uv.lock" {
+    } else if selected == .Lock {
       ! [item for item in (field(doc, "package").require(List[Any]) ?? []) if field(object(item) ?? {}, "name") is "laputa-buildlib"].is_empty()
     } else {
       ! [item for item in (field(doc, "inputs").require(List[Any]) ?? []) if legacy_source(object(item) ?? {})].is_empty()
     }
     if found { result += [violation(repo, name, f"{name} retains the legacy Python Buildlib wheel in a native tasks consumer")] }
-    if name == "sources.lock.json" {
+    if selected == .Sources {
       for item in field(doc, "inputs").require(List[Any]) ?? [] {
         let row = object(item) ?? {}
         let files = [basename(text(field(row, "filename")) ?? ""), @[basename(url) for url in urls(row)]]

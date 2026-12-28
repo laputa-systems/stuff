@@ -138,6 +138,10 @@ test native_tasks_reject_the_legacy_wheel [fs, process, env, time, error] {
   assert check(base, policy)?.len() == 1
   write(base, "sources.lock.json", f"{{\"inputs\":[{{\"name\":\"laputa-buildlib\",\"url\":\"https://example.invalid/buildlib-xsh.zip\",\"sha256\":\"{digest}\",\"size\":123}}]}}")
   assert check(base, policy)?.is_empty()
+  (base / "sources.lock.json").remove()
+  (base / "sources.lock.json").symlink(to: policy)
+  let refused = check(base, policy)?
+  assert refused.len() == 1 and refused[0].kind == "operational"
 }
 
 test dispositions_and_policy_errors [fs, process, env, time, error] {
