@@ -218,16 +218,16 @@ blocker = "Move layout decisions to embedded XSH"
 [[review]]
 manifests = ["laputa-systems/xsh/crates/xsh-codec/Cargo.toml"]
 action = "retain"
-responsibility = "Serialization kernels"
-requirement = "Typed parsing of external data"
-blocker = "Keep schema transforms in XSH"
+responsibility = "Streaming compression and decompression for xsh-archive"
+requirement = "Bound output and workspace, check cancellation between reads and validate trailers at EOF"
+blocker = "xsh-archive reexports the native codec and resource budget API"
 
 [[review]]
 manifests = ["laputa-systems/xsh/crates/xsh-registry/Cargo.toml"]
-action = "split"
-responsibility = "Registry access"
-requirement = "Shared bootstrap and acquisition behavior"
-blocker = "Separate resolution policy from transport"
+action = "retain"
+responsibility = "Shared XSH language contracts and built-in symbols"
+requirement = "Keep signatures, types and runtime operations consistent across the compiler, runtime and xsht"
+blocker = "The build script needs native declarations before XSH exists to generate symbols without a Cargo dependency cycle"
 
 [[review]]
 manifests = ["laputa-systems/xsh/crates/xsh-root/Cargo.toml"]
