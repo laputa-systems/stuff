@@ -12,25 +12,36 @@ enum Ratchet: Str { Cache = "compile-cache", Scripting = "legacy-scripting" }
 type Enrollment = {repository: Str, rules: List[Ratchet]}
 type Checks = {version: Int, ratchets: List[Enrollment]}
 
-## Reject missing, duplicate and unknown bindings before running either source check.
-export pure checks(source: Str, repository: Str) -> Result[List[Ratchet], Error] {
+## Use the same validated enrollment for source checks and the remote protection audit.
+export pure enrollments(source: Str) -> Result[Map[Str, List[Ratchet]], Error] {
   let policy = toml.decode(source)?.require(Checks)?
   fail "unknown convergence policy version" unless policy.version == 1
-  let entries = [row for row in policy.ratchets if row.repository == repository]
-  fail f"{repository}: expected one ratchet enrollment" unless entries.len() == 1
-  let rules = entries[0].rules
-  fail f"{repository}: incomplete or duplicate ratchets" unless rules.len() == 2 and Cache in rules and Scripting in rules
-  Ok(rules)
+  fail "missing ratchet enrollments" when policy.ratchets.is_empty()
+  var result: Map[Str, List[Ratchet]] = {}
+  for row in policy.ratchets {
+    let {repository, rules} = row
+    fail f"{repository}: duplicate ratchet enrollment" when repository in result
+    fail f"{repository}: incomplete or duplicate ratchets" unless rules.len() == 2 and Cache in rules and Scripting in rules
+    result = result.set(repository, rules)
+  }
+  Ok(result)
 }
 
 ## Each check reads its own policy checkout and inspects the same two source trees.
 export proc source_regressions(repository: Str, previous: Path, current: Path) -> Result[List[finding.Finding], Error] {
   let catalog = p"fleet/catalog.toml"
+  let convergence = p"fleet/policy/convergence.toml"
   if repository == "laputa-systems/stuff" {
     dependency_store.refuse_symlinks(current / catalog)
     let _candidate = api.load_catalog(current / catalog)?
+    dependency_store.refuse_symlinks(current / convergence)
+    let before = enrollments((previous / convergence).read_text()?)?
+    let after = enrollments((current / convergence).read_text()?)?
+    for name in before.keys() {
+      fail f"{name}: lost fleet-policy enrollment" unless name in after
+    }
   }
-  let rules = checks(p"fleet/policy/convergence.toml".read_text()?, repository)?
+  let rules = enrollments(convergence.read_text()?)?.get(repository)?
   let violations: List[finding.Finding] = collect {
     for check in rules {
       match check {

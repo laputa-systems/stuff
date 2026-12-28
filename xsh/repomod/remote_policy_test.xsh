@@ -63,6 +63,44 @@ test effective_rule_detects_a_missing_workflow_job [fs, net, time, error] {
   assert policy.protection_findings("acme/demo", item, workflow_checks.produced_check_names(root)?).is_empty()
 }
 
+test enrolled_branches_require_one_complete_actions_rule [net, time, error] {
+  let bound = {context: "fleet-policy", integration_id: 15368}
+  let strict = {
+    strict_required_status_checks_policy: true,
+    do_not_enforce_on_create: false,
+    required_status_checks: [bound],
+  }
+  let valid = {type: "required_status_checks", parameters: strict}
+  let weak = {...valid, parameters: {...strict, strict_required_status_checks_policy: false}}
+  let other = {...valid, parameters: {...strict, required_status_checks: [{...bound, context: "other"}]}}
+  let cases: List[Any] = [
+    [valid],
+    [],
+    [weak, other],
+    [{...valid, parameters: {...strict, do_not_enforce_on_create: true}}],
+    [{...valid, parameters: {...strict, required_status_checks: [{context: "fleet-policy"}]}}],
+    [{...valid, parameters: {...strict, required_status_checks: [{...bound, integration_id: -1}]}}],
+    [{...valid, parameters: {...strict, required_status_checks: [{...bound, integration_id: 123}]}}],
+  ]
+  for index, rules in cases {
+    let fixtures: Map[Str, github.Response] = {
+      "repos/acme/demo": reply(200, repo()),
+      "repos/acme/demo/branches/main/protection/required_pull_request_reviews": reply(404, null, "not protected"),
+      "repos/acme/demo/branches/main/protection/required_status_checks": reply(404, null, "not protected"),
+      "repos/acme/demo/rules/branches/main?per_page=100": reply(200, rules),
+    }
+    let item = policy.protection_many(client(), ["acme/demo"], 1, fixtures)?[0]
+    let names = set.from(["fleet-policy", "other"])
+    let findings = policy.protection_findings("acme/demo", item, names, enrolled: true)
+    if index == 0 {
+      assert findings.is_empty()
+      assert policy.protection_findings("acme/demo", item, set.empty(), enrolled: true)[0].severity == "error"
+    } else {
+      assert findings.len() == 1 and findings[0].severity == "error" and "strict fleet-policy" in findings[0].message
+    }
+  }
+}
+
 test unreadable_effective_rules_do_not_pass [net, time, error] {
   let fixtures: Map[Str, github.Response] = {
     "repos/acme/demo": reply(200, repo()),
@@ -273,10 +311,10 @@ test findings_and_precedence {
   let findings = policy.topics_findings("acme/demo", topic)
   assert findings.len() == 1 and findings[0].message == "add build, rust; remove old" and ! findings[0].fixable
   assert policy.topics_findings("acme/demo", null)[0].kind == "operational"
-  let observation = policy.Protection(name: "acme/demo", protected: true, count: 1, contexts: ["missing"], error: null)
+  let observation = policy.Protection(name: "acme/demo", protected: true, count: 1, contexts: ["missing"], strict_policy: false, error: null)
   let blocked = policy.protection_findings("acme/demo", observation, set.empty())
   assert blocked[0].message == "branch protection requires 1 approving review(s); owner-only repositories must require none"
-  let stale = policy.Protection(name: "acme/demo", protected: true, count: 0, contexts: ["z", "a", "z"], error: null)
+  let stale = policy.Protection(name: "acme/demo", protected: true, count: 0, contexts: ["z", "a", "z"], strict_policy: false, error: null)
   assert policy.protection_findings("acme/demo", stale, null)[0].kind == "operational"
   assert policy.protection_findings("acme/demo", stale, set.from(["z"]))[1].message == "branch protection requires status checks no workflow produces: a"
   assert policy.protection_findings("acme/demo", null, null)[0].kind == "operational"

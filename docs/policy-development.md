@@ -1050,12 +1050,22 @@ stay advisory.
 Neither rule fixes Python or TypeScript repositories.
 
 `github-protection` combines effective branch rules with classic protection.
-Owner-only repositories require zero approving reviews. A missing `fleet-policy`
-context is migration debt. The rule reports required GitHub Actions checks that no workflow produces, expanding job
+Owner-only repositories require zero approving reviews. Each `[[ratchets]]`
+entry in [convergence.toml](../fleet/policy/convergence.toml) requires an
+effective strict `fleet-policy` rule bound to GitHub Actions (app 15368),
+including on branch creation. Losing an enrollment fails Stuff's source
+check. A missing check outside the enrolled set remains migration debt.
+The audit verifies the check name and app. Review the ruleset's bypass list
+and the workflow definition separately because a different Actions workflow
+can emit the same name.
+
+The rule reports required GitHub Actions checks that no workflow produces, expanding job
 `name:` templates over `strategy.matrix` (including `include` and `exclude`) and falling back to
-the job id; a workflow whose names cannot be determined statically (for example a matrix from
-`fromJSON`, or a reusable-workflow job) leaves required contexts unverified
-and raises an operational finding. Incomplete pagination also fails closed.
+the job id. Reusable workflow calls and expression-based matrices such as
+`fromJSON` contribute no verified names. If another
+job declares each required name directly, the audit can verify those names.
+Otherwise the call leaves unresolved names unverified and raises an operational
+finding. Malformed workflows and incomplete pagination also fail closed.
 GitHub applies each `include` to the original combinations without overwriting original values;
 a later include can overwrite values added by an earlier one, and an unmatched include becomes a
 separate combination that later includes do not match

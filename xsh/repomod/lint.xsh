@@ -2,6 +2,7 @@
 
 use audit_upgrades
 use conventional_commits
+use dependency_convergence
 use finding
 use fleet.checkout
 use fleet.github
@@ -150,13 +151,14 @@ proc remote_rows(
 
   let roots = {job.repo.name: job.root for job in participating(jobs, rules, "github-protection")}
   if ! roots.is_empty() {
+    let enrolled = dependency_convergence.enrollments(p"fleet/policy/convergence.toml".read_text()?)?
     for item in remote_policy.protection_many(client, intent.sorted(roots.keys()), workers)? {
       let produced = if item.error == null and item.count == 0 and ! item.contexts.is_empty() {
-        workflow_checks.produced_check_names(roots.get(item.name)?)?
+        workflow_checks.produced_check_names(roots.get(item.name)?, required: item.contexts)?
       } else {
         null
       }
-      rows += remote_policy.protection_findings(item.name, item, produced)
+      rows += remote_policy.protection_findings(item.name, item, produced, enrolled: item.name in enrolled)
     }
   }
 

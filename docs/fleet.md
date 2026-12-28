@@ -1865,8 +1865,13 @@ unless all of these hold:
 `--dry-run` applies the same checks, so "would merge" means the merge would be attempted now. The
 gate does not judge whether a repository's workflows test enough; `gha-test-workflow` covers that.
 For a private repository whose hosted CI cannot run, merge by hand with `gh pr merge` on
-[recorded local gates](#private-repositories-merge-without-hosted-ci). Required-check rulesets are not
-configured, because they would also block the direct pushes agents make to default branches.
+[recorded local gates](#private-repositories-merge-without-hosted-ci).
+
+[Stuff `main`](https://github.com/laputa-systems/stuff/rules/30736231) and
+[XSH `master`](https://github.com/laputa-systems/xsh/rules/30736236) require
+`fleet-policy` from GitHub Actions, including for direct pushes. Push a topic
+branch and open a pull request. Update it against the current base and wait
+for the [policy check](policy-development.md#fleet-policy) before merging.
 
 ```sh
 fleet/repomod merge --dry-run

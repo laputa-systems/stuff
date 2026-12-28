@@ -17,6 +17,33 @@ test no_workflows_and_static_jobs [fs, error] {
   assert workflow_checks.produced_check_names(root)? == set.from(["build", "Lint code", "deploy"])
 }
 
+test stuff_declares_its_required_policy_check [fs, error] {
+  let names = workflow_checks.produced_check_names(p".", required: ["fleet-policy"])?
+  assert names != null and "fleet-policy" in names
+}
+
+test dynamic_axes_leave_only_the_static_sibling_verified [fs, error] {
+  let root = fs.tempdir()?.host_path()?
+  let expression = r"'${{ fromJSON(inputs.os) }}'"
+  write(root, "ci.yml", "jobs: {fleet-policy: {}, build: {strategy: {matrix: {os: " + expression + "}}}}")
+  assert workflow_checks.produced_check_names(root)? == null
+  assert workflow_checks.produced_check_names(root, required: ["fleet-policy"])? == set.from(["fleet-policy"])
+  assert workflow_checks.produced_check_names(root, required: ["build"])? == null
+  write(root, "ci.yml", "jobs: {fleet-policy: {}, build: {strategy: {matrix: {os: linux}}}}")
+  assert workflow_checks.produced_check_names(root, required: ["fleet-policy"])? == null
+}
+
+test reusable_jobs_never_supply_a_required_name [fs, error] {
+  let root = fs.tempdir()?.host_path()?
+  write(root, "release.yml", "jobs: {release: {uses: ./.github/workflows/ci.yml}}")
+  write(root, "ci.yml", "jobs: {fleet-policy: {}}")
+  assert workflow_checks.produced_check_names(root)? == null
+  assert workflow_checks.produced_check_names(root, required: ["fleet-policy"])? == set.from(["fleet-policy"])
+  assert workflow_checks.produced_check_names(root, required: ["fleet-policy", "release"])? == null
+  write(root, "ci.yml", "jobs: {fleet-policy: {name: other}}")
+  assert workflow_checks.produced_check_names(root, required: ["fleet-policy"])? == null
+}
+
 test matrix_expansion_and_exclusion [fs, error] {
   let root = fs.tempdir()?.host_path()?
   write(

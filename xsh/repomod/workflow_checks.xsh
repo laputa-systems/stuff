@@ -307,12 +307,13 @@ pure python_float(number: Float) -> Str {
   if "." not in original { original + ".0" } else { original }
 }
 
-pure combinations(nodes: List[Node], job: Object, job_node: Int) -> Result[List[Combination], Error] {
+pure combinations(nodes: List[Node], job: Object, job_node: Int) -> Result[List[Combination]?, Error] {
   let strategy = field(job, "strategy")
   return Ok([]) when strategy == null
   guard let policy = obj(strategy) else { fail "strategy must be a mapping" }
   let raw = field(policy, "matrix")
   return Ok([]) when raw == null
+  return Ok(null) when raw is Str and r"${{" in raw
   guard let matrix = obj(raw) else { fail "matrix must be a mapping" }
   guard let strategy_node = child(nodes, job_node, "strategy") else { fail "strategy source missing" }
   guard let matrix_node = child(nodes, strategy_node, "matrix") else { fail "matrix source missing" }
@@ -322,7 +323,9 @@ pure combinations(nodes: List[Node], job: Object, job_node: Int) -> Result[List[
   if ! axes.is_empty() { combos = [{values: {}, order: []}] }
   for axis in axes {
     guard axis in matrix else { fail "matrix axis key is not a string" }
-    guard let values = field(matrix, axis).require(List[Any]) else { fail "matrix axis must be a sequence" }
+    let items = field(matrix, axis)
+    return Ok(null) when items is Str and r"${{" in items
+    guard let values = items.require(List[Any]) else { fail "matrix axis must be a sequence" }
     guard let axis_node = child(nodes, matrix_node, axis) else { fail "matrix axis source missing" }
     let node = nodes[resolved(nodes, axis_node)]
     fail "matrix axis must be a sequence" unless node.kind == "sequence" and node.items.len() == values.len()
@@ -471,7 +474,9 @@ pure sanitized(source: Str, nodes: List[Node]) -> Str {
   result
 }
 
-pure document(source: Str) -> Result[Set[Str], Error] {
+type JobNames = {names: Set[Str], dynamic: Bool}
+
+pure document(source: Str) -> Result[JobNames, Error] {
   let documents = yaml.source(source)?
   fail "workflow needs one document" unless documents.len() == 1 and ! documents[0].is_empty()
   let nodes = documents[0]
@@ -480,10 +485,14 @@ pure document(source: Str) -> Result[Set[Str], Error] {
   guard let jobs = obj(field(doc, "jobs")) else { fail "jobs is not a mapping" }
   guard let job_nodes = child(nodes, 0, "jobs") else { fail "jobs source missing" }
   var names: Set[Str] = set.from([])
+  var dynamic = false
   for id in keys(nodes, job_nodes)? {
     guard let job = obj(field(jobs, id)) else { fail "job is not a mapping" }
     guard let job_node = child(nodes, job_nodes, id) else { fail "job source missing" }
-    fail "reusable workflow names are dynamic" when "uses" in job
+    if "uses" in job {
+      dynamic = true
+      continue
+    }
     let raw_name = field(job, "name")
     if let name_node = child(nodes, job_node, "name") {
       let value = cell(nodes, name_node, raw_name)
@@ -491,7 +500,10 @@ pure document(source: Str) -> Result[Set[Str], Error] {
     }
 
     let name = if raw_name == null { null } else { raw_name.require(Str)? }
-    let combos = combinations(nodes, job, job_node)?
+    guard let combos = combinations(nodes, job, job_node)? else {
+      dynamic = true
+      continue
+    }
     if combos.is_empty() {
       let value = if let value = name { expand(value, {values: {}, order: []})? } else { id }
       names = names.add(value)
@@ -508,19 +520,25 @@ pure document(source: Str) -> Result[Set[Str], Error] {
     }
   }
 
-  Ok(names)
+  Ok({names, dynamic})
 }
 
-## Names produced by all static workflows, or null when they cannot be determined.
-export proc produced_check_names(root: Path) [fs, error] -> Result[Set[Str]?, Error] {
+## Return static names only when they resolve every required context or the inventory is complete.
+export proc produced_check_names(root: Path, required: List[Str] = []) [fs, error] -> Result[Set[Str]?, Error] {
   let listed = workflows.files(root, "", "", false)
   guard let files = listed else { return Ok(null) }
   return Ok(null) when ! files.problems.is_empty() or files.paths.is_empty()
   var result: Set[Str] = set.from([])
+  var dynamic = false
   for relative in files.paths {
     guard let source = (root / relative).read_text() else { return Ok(null) }
-    guard let names = document(source) else { return Ok(null) }
-    for name in names { result = result.add(name) }
+    guard let jobs = document(source) else { return Ok(null) }
+    dynamic = dynamic or jobs.dynamic
+    for name in jobs.names { result = result.add(name) }
+  }
+  if dynamic {
+    return Ok(null) when required.is_empty()
+    for name in required { return Ok(null) unless name in result }
   }
 
   Ok(result)
