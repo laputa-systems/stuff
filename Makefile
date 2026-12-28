@@ -52,6 +52,10 @@ RUNS ?= 3
 
 DEPS_SNAPSHOTS := fleet/dependencies/v1 fleet/loc/v1 fleet/languages/v1
 
+.PHONY: deps-rust
+deps-rust: ## Inspect Cargo package retirement candidates at the dependency and LOC pins
+	@sh fleet/xsh xsh/fleet/crate_census.xsh
+
 deps: ## Sync, snapshot, and serve the fleet dashboard ([PORT=8765] [PRIVATE=1])
 	@sh fleet/repomod sync || { [ $$? -eq 1 ] && echo "make deps: some checkouts did not sync; their pages show the last fetched commit" >&2; }
 	@sh fleet/repomod deps snapshot

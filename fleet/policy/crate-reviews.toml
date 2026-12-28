@@ -1,0 +1,287 @@
+["joshuarli/usr/tools/usr-hook/Cargo.toml"]
+action = "port"
+responsibility = "Agent hook decisions and event handling"
+requirement = "Preserve command outputs, event latency and persistent notice state"
+blocker = "Qualify disk, mail, standards and guard replays through the installed caller before deleting the binary"
+
+["joshuarli/usr/tools/debloat-mac/Cargo.toml"]
+action = "port"
+responsibility = "macOS maintenance policy"
+requirement = "Preserve idempotent changes and recovery"
+blocker = "Requires native macOS qualification"
+
+["joshuarli/stats/agent/Cargo.toml"]
+action = "port"
+responsibility = "Metrics agent and CLI"
+requirement = "Preserve counter ranges, wire bytes and restart behavior"
+blocker = "Finish STB2 and compare a live receiver with the Rust agent"
+
+["joshuarli/stats/packages/stats-producer/Cargo.toml"]
+action = "split"
+responsibility = "Shared metric producer"
+requirement = "Existing Rust clients depend on the public API"
+blocker = "Move application callers first and qualify the protocol across languages"
+
+["laputa-systems/stuff/crates/stuff/Cargo.toml"]
+action = "split"
+responsibility = "Registry command dispatch, inventory and publication"
+requirement = "Keep the existing publication transaction and recovery contract"
+blocker = "Move the read-only inventory command first and compare output and errors"
+
+["laputa-systems/stuff/crates/stuff-catalog/Cargo.toml"]
+action = "split"
+responsibility = "Catalog schema and presentation"
+requirement = "Preserve cross-registry schema compatibility"
+blocker = "Compare generated search and catalog pages before switching callers"
+
+["laputa-systems/stuff/crates/stuff-cargo-shard/Cargo.toml"]
+action = "port"
+responsibility = "Cargo shard path policy"
+requirement = "Keep Cargo index layout and input validation identical"
+blocker = "Migrate library callers before deleting the crate"
+
+["laputa-systems/stuff/crates/stuff-http/Cargo.toml"]
+action = "retain"
+responsibility = "HTTP serving policy and response handling"
+requirement = "Synchronous serving path has native clients"
+blocker = "Separate application policy from streaming before moving any caller"
+
+["laputa-systems/stuff/crates/stuff-store/Cargo.toml"]
+action = "retain"
+responsibility = "Shared generation storage"
+requirement = "Atomic activation, file ownership and crash recovery"
+blocker = "Preserve native transaction primitives"
+
+["laputa-systems/xsh/Cargo.toml"]
+action = "split"
+responsibility = "Language runtime and embedded library"
+requirement = "Keep the evaluator, verifier and resource ownership native"
+blocker = "Move composition through checked embedded XSH with differential tests"
+
+["laputa-systems/xsh/crates/xsh-allocator/Cargo.toml"]
+action = "retain"
+responsibility = "Runtime allocation"
+requirement = "Memory representation and allocation ABI"
+blocker = "Native runtime mechanism"
+
+["laputa-systems/xsh/crates/xsh-net/Cargo.toml"]
+action = "retain"
+responsibility = "Network transport"
+requirement = "Bounded I/O and connection ownership"
+blocker = "Move routing policy above the native transport"
+
+["laputa-systems/xsh/crates/xsh-fs/Cargo.toml"]
+action = "retain"
+responsibility = "Filesystem operations"
+requirement = "Preserve descriptor ownership and atomicity"
+blocker = "Keep filesystem mechanisms native"
+
+["laputa-systems/xsh/crates/xsht/Cargo.toml"]
+action = "split"
+responsibility = "Developer tooling"
+requirement = "Share compiler checking and syntax primitives"
+blocker = "Qualify XSH test discovery and reporting independently"
+
+["laputa-systems/xsh/crates/xshi/Cargo.toml"]
+action = "split"
+responsibility = "Interactive shell"
+requirement = "Keep terminal and editor primitives native"
+blocker = "Compare completions and history against real interactive sessions"
+
+["laputa-systems/stuff/crates/mymirror/Cargo.toml"]
+action = "split"
+responsibility = "Mirror catalog and acquisition"
+requirement = "Keep upstream identity and offline replay"
+blocker = "Prove acquisition decisions against frozen upstream responses"
+
+["laputa-systems/stuff/crates/mynpm/Cargo.toml"]
+action = "split"
+responsibility = "npm package selection and publication"
+requirement = "Keep lifecycle scripts disabled"
+blocker = "Compare staged catalogs and activation after failure"
+
+["laputa-systems/stuff/crates/myoci/Cargo.toml"]
+action = "split"
+responsibility = "OCI publication and retention"
+requirement = "Preserve digest integrity and registry scope"
+blocker = "Replay image publication and independent blob reads"
+
+["laputa-systems/stuff/crates/mypypi/Cargo.toml"]
+action = "split"
+responsibility = "Wheel selection and publication"
+requirement = "Keep native execution checks on target interpreters"
+blocker = "Prove wheel coverage and publication parity"
+
+["laputa-systems/stuff/crates/stuff-oci/Cargo.toml"]
+action = "retain"
+responsibility = "OCI protocol handling"
+requirement = "Serving clients require streaming and range handling"
+blocker = "Keep the serving API native while moving publication policy"
+
+["laputa-systems/stuff/crates/stuff-server/Cargo.toml"]
+action = "retain"
+responsibility = "HTTP server adapter"
+requirement = "Backpressure and streaming"
+blocker = "Retain transport mechanisms behind the application boundary"
+
+["laputa-systems/stuff/crates/stuff-url/Cargo.toml"]
+action = "split"
+responsibility = "Registry URL interpretation"
+requirement = "Share canonical path semantics with all adapters"
+blocker = "Migrate callers together and compare encoded paths"
+
+["laputa-systems/stuff/crates/stuff-worker/Cargo.toml"]
+action = "retain"
+responsibility = "Worker serving adapter"
+requirement = "Worker runtime ABI"
+blocker = "Requires a replacement deployable at the edge"
+
+["laputa-systems/stuff/docker/owned-tools/stack-smoke/Cargo.toml"]
+action = "exclude"
+responsibility = "Compiler smoke test"
+requirement = "Independent Rust build witness"
+blocker = "Keep while the toolchain is supported"
+
+["laputa-systems/tinyland/launcher/Cargo.toml"]
+action = "port"
+responsibility = "Launcher policy and UI"
+requirement = "Keyboard focus, process lifecycle and responsiveness"
+blocker = "Run headless input and pixel comparisons with the XSH replacement"
+
+["laputa-systems/tinyland/seatd/Cargo.toml"]
+action = "port"
+responsibility = "Seat service"
+requirement = "Device revocation and safe handoff"
+blocker = "Qualify the Laputa replacement under restart before removing the incumbent"
+
+["laputa-systems/tinyland/seatd-protocol/Cargo.toml"]
+action = "retain"
+responsibility = "Seat wire protocol"
+requirement = "Interoperability with existing native clients"
+blocker = "Keep until all native protocol callers retire"
+
+["laputa-systems/tinyland/tinyland/Cargo.toml"]
+action = "retain"
+responsibility = "Wayland compositor"
+requirement = "Display, buffer and input ownership"
+blocker = "Keep the compositor native and move UI policy separately"
+
+["laputa-systems/tinyland/remote-protocol/Cargo.toml"]
+action = "retain"
+responsibility = "Remote frame protocol"
+requirement = "Independent wire and damage oracle"
+blocker = "Retain compositor-side framing while XSH owns automation"
+
+["laputa-systems/tinyland/tinyland/harness/wlcs/adapter/Cargo.toml"]
+action = "exclude"
+responsibility = "WLCS test adapter"
+requirement = "Independent compositor conformance"
+blocker = "Required by the upstream oracle"
+
+["laputa-systems/xsh/crates/xsh-archive/Cargo.toml"]
+action = "retain"
+responsibility = "Archive operations"
+requirement = "Streaming extraction and safe traversal"
+blocker = "Move layout decisions to embedded XSH"
+
+["laputa-systems/xsh/crates/xsh-codec/Cargo.toml"]
+action = "retain"
+responsibility = "Serialization kernels"
+requirement = "Typed parsing of external data"
+blocker = "Keep schema transforms in XSH"
+
+["laputa-systems/xsh/crates/xsh-registry/Cargo.toml"]
+action = "split"
+responsibility = "Registry access"
+requirement = "Shared bootstrap and acquisition behavior"
+blocker = "Separate resolution policy from transport"
+
+["laputa-systems/xsh/crates/xsh-root/Cargo.toml"]
+action = "retain"
+responsibility = "Rooted filesystem access"
+requirement = "Descriptor-relative path handling"
+blocker = "Keep resource ownership native"
+
+["laputa-systems/xsh/crates/oxish-client/Cargo.toml"]
+action = "retain"
+responsibility = "SSH client"
+requirement = "Transport and session lifecycle"
+blocker = "Keep wire operations native"
+
+["laputa-systems/xsh/crates/graviola-cpu/Cargo.toml"]
+action = "retain"
+responsibility = "CPU feature detection"
+requirement = "Native target feature selection"
+blocker = "Architecture-specific primitive"
+
+["laputa-systems/xsh/formal/scripts/case-tables/Cargo.toml"]
+action = "port"
+responsibility = "Case table generator"
+requirement = "Deterministic generated data"
+blocker = "Compare regenerated files byte for byte"
+
+["laputa-systems/laputa/mirror/Cargo.toml"]
+action = "split"
+responsibility = "Mirror backend and application state"
+requirement = "Retain native serving and authentication mechanisms"
+blocker = "Prove API parity and session lifecycle before moving policy"
+
+["laputa-systems/tinyland/alsa-io/Cargo.toml"]
+action = "retain"
+responsibility = "ALSA PCM operations"
+requirement = "Kernel ABI and descriptor ownership"
+blocker = "Keep low-level device handling native"
+
+["laputa-systems/tinyland/dmabuf-io/Cargo.toml"]
+action = "retain"
+responsibility = "DMA buffer operations"
+requirement = "Kernel ABI and descriptor ownership"
+blocker = "Keep low-level device handling native"
+
+["laputa-systems/tinyland/evdev-io/Cargo.toml"]
+action = "retain"
+responsibility = "Input event operations"
+requirement = "Kernel ABI and descriptor ownership"
+blocker = "Keep low-level device handling native"
+
+["laputa-systems/xsh/crates/xsh-fuzz/Cargo.toml"]
+action = "exclude"
+responsibility = "Compiler test or verification target"
+requirement = "Independent validation"
+blocker = "Keep as an oracle for XSH changes"
+
+["laputa-systems/xsh/dev/verify/aeneas/slice/Cargo.toml"]
+action = "exclude"
+responsibility = "Compiler test or verification target"
+requirement = "Independent validation"
+blocker = "Keep as an oracle for XSH changes"
+
+["laputa-systems/xsh/dev/verify/binary/fuzz/Cargo.toml"]
+action = "exclude"
+responsibility = "Compiler test or verification target"
+requirement = "Independent validation"
+blocker = "Keep as an oracle for XSH changes"
+
+["laputa-systems/xsh/crates/oxish-client/vendor/graviola/Cargo.toml"]
+action = "exclude"
+responsibility = "Imported implementation"
+requirement = "Track dependency provenance"
+blocker = "Assess at the owning producer"
+
+["laputa-systems/xsh/crates/oxish-client/vendor/oxish-graviola/Cargo.toml"]
+action = "exclude"
+responsibility = "Imported implementation"
+requirement = "Track dependency provenance"
+blocker = "Assess at the owning producer"
+
+["laputa-systems/xsh/crates/oxish-client/vendor/oxish-proto/Cargo.toml"]
+action = "exclude"
+responsibility = "Imported implementation"
+requirement = "Track dependency provenance"
+blocker = "Assess at the owning producer"
+
+["laputa-systems/xsh/third_party/regex-lite/Cargo.toml"]
+action = "exclude"
+responsibility = "Imported implementation"
+requirement = "Track dependency provenance"
+blocker = "Assess at the owning producer"

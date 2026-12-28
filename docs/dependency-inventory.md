@@ -19,6 +19,38 @@ uncertainty becomes a coverage issue instead of an execution fallback or a guess
 
 ## Commands
 
+### Rust displacement
+
+Run `make deps-rust` after the dependency and LOC snapshots used by
+`make deps`. The command writes local JSON Lines to stdout. Keep the output
+private because it includes the full catalog, including private checkouts.
+It reads pinned Git objects offline and never runs Cargo or build scripts.
+Treat a nonzero exit as an incomplete report.
+
+Each package row identifies its repository, commit, manifest path, name,
+dependency coverage and review. Workspace roots with a package count once.
+Virtual manifests contribute no package. A missing object produces a
+`missing_blob` row with its identity and no package claim. When a reviewed
+manifest disappears, reconcile its review before accepting a new report.
+The scope is the Cargo manifests selected by dependency inventory v1.
+Vendored code and tests can appear alongside shipped packages.
+
+`repository_rust_lines` is the repository total repeated on its package
+rows. Use it once per repository. It is null for missing, incomplete or
+different-revision LOC data. A null review means the package still needs
+assessment. [Review decisions](../fleet/policy/crate-reviews.toml) record
+the responsibility, requirement and blocker for each assessed manifest.
+Port application crates, split policy from native mechanisms, retain
+load-bearing native code and exclude independent oracles and upstream copies.
+
+For a retirement, compare the same real consumer before and after switching
+its default caller. Record behavior, startup, memory and binary size, then
+verify deletion of the old source, build steps, shipped executable and
+exclusive dependencies. A missing manifest or an incomplete dependency
+snapshot cannot establish those outcomes by itself.
+
+### Inventory commands
+
 All commands accept `--repo` and `--tag` where noted. `--repo` and `--tag` select the same
 catalog entries as `lint` and `status`. Exit 0 means success; exit 1 means drift, strict coverage
 failure, or no `why` path. Operational errors exit 2. JSON modes write JSON to stdout and
