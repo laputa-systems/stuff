@@ -385,7 +385,8 @@ selection, then replace `--dry-run` with `--no-mirror --no-auto-merge` to
 open a reviewed change from the canonical checkout. The explicit fixer only
 creates the missing [workflow](../fleet/policy/fleet-policy.yml) in public
 consumers. Existing jobs need review. Stuff and XSH use integrated jobs.
-Use the approved inline checkout SHA so other workflows' locks stay intact.
+With an existing Actions lock, generate coverage for the new workflow
+and verify the resolved checkout commit. Otherwise use the approved inline SHA.
 
 Require a successful job on the proposed merge and default-branch revision.
 Verify the tree, check publisher and both workflow inputs before enabling

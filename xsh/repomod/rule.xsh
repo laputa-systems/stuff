@@ -162,7 +162,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
       fixer: true,
       validator: true,
       commit_message: "ci(policy): enforce the pinned fleet check on pull requests and pushes",
-      allowed_paths: [".github/workflows/fleet-policy.yml"],
+      allowed_paths: [".github/workflows/fleet-policy.yml", ".github/workflows/actions.lock"],
     ),
     Rule(
       id: "compile-cache",

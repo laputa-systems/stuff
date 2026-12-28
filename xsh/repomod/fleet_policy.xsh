@@ -1,15 +1,18 @@
 ##! Distribute a read-only, revision-bound policy check to enrolled consumers.
 
+use action_lock
 use actions_pins
 use ci_workflow
 use dependency_convergence
 use dependency_store
 use finding
 use stdlib.git
+use workflow_plan
 use workflows
 
 const id = "fleet-policy"
 const path = ".github/workflows/fleet-policy.yml"
+const lock = ".github/workflows/actions.lock"
 
 proc policy_root() [env] -> Path {
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
@@ -30,7 +33,8 @@ proc render(root: Path, revision: Str) -> Result[Str, Error] {
   fail "unsupported default branch" unless rx"^[A-Za-z0-9_][A-Za-z0-9_./-]*$".matches(branch)
   fail "expected an immutable Stuff revision" unless rx"^[0-9a-f]{40}$".matches(revision)
   let template = (policy / "fleet-policy.yml").read_text()?
-  Ok(template.replace("DEFAULT_BRANCH", with: branch).replace("STUFF_REVISION", with: revision).replace("CHECKOUT_REVISION", with: pins.get("actions/checkout")?.sha))
+  let checkout = actions_pins.action_ref("actions/checkout", pins.get("actions/checkout")?, (root / lock).kind()? != null)
+  Ok(template.replace("DEFAULT_BRANCH", with: branch).replace("STUFF_REVISION", with: revision).replace("actions/checkout@CHECKOUT_REVISION", with: checkout))
 }
 
 ## Require an exact workflow shape and a published policy ancestor. Never replace an existing job.
@@ -53,6 +57,14 @@ export proc check(root: Path, repository: Str, private: Bool) -> Result[List[fin
   let source = file.read_text()?
   let refs = rx"(?m)^          ref: ([0-9a-f]{40})$".captures(source)
   if refs.len() == 2 and source == render(root, refs[1])? {
+    if (root / lock).kind()? != null {
+      let approved = action_lock.read(root, policy_root() / "actions.toml")?
+      let pin = approved.pins.get("actions/checkout")?
+      let reference = action_lock.ActionRef(name: "actions/checkout", ref: pin.version, lockable: true)
+      if let issue = action_lock.issue(approved, reference, path) {
+        return Ok([finding.finding(repository, id, lock, issue.message)])
+      }
+    }
     let checkout = policy_root().parent().parent()
     let result = run.capture --text git -C $checkout merge-base --is-ancestor refs[1] HEAD
     if result.status.ok {
@@ -71,5 +83,6 @@ export proc plan(root: Path, repository: Str, private: Bool) -> Result[Map[Str, 
   fail "expected one missing fleet-policy workflow" unless rows.len() == 1 and rows[0].fixable
   let checkout = policy_root().parent().parent()
   let source = render(root, git.commit_id(checkout, "HEAD")?)?
-  Ok({".github/workflows/fleet-policy.yml": source})
+  let files: Map[Str, Str] = {".github/workflows/fleet-policy.yml": source}
+  if (root / lock).kind()? == null { Ok(files) } else { workflow_plan.lock(root, files) }
 }

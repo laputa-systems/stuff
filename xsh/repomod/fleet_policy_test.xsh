@@ -1,4 +1,5 @@
 ##! Verify the enrollment, generated workflow and event-base comparison on a consumer.
+use actions_pins
 use dependency_convergence
 use fleet_policy
 use stdlib.git
@@ -44,6 +45,25 @@ test install_one_pinned_check_and_detect_drift [fs, process, env, error] { |ctx|
     let found = fleet_policy.check(root, repo, false)?
     assert found.len() == 1 and ! found[0].fixable
     assert fleet_policy.plan(root, repo, false) is Err(_)
+  }
+}
+
+test locked_consumer_requires_coverage_and_the_approved_commit [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "consumer"
+  init(root)
+  let pin = actions_pins.parse(p"fleet/policy/actions.toml".read_text()?)?.get("actions/checkout")?
+  let source = fleet_policy.plan(root, repo, false)?.get(path)?.replace(pin.sha, with: pin.version)
+  let dir = (root / path).parent()
+  dir.mkdir()
+  (root / path).write(source)
+  let lock = dir / "actions.lock"
+  let key = f"actions/checkout@{pin.version}"
+  let data = f"version: v0.0.3\nworkflows:\n  {path}: ['{key}']\ndependencies:\n  '{key}':\n    commit: sha1-{pin.sha}\n"
+  lock.write(data)
+  assert fleet_policy.check(root, repo, false)?.is_empty()
+  for bad in [data.replace(path, with: ".github/workflows/ci.yml"), data.replace(pin.sha, with: "0000000000000000000000000000000000000000")] {
+    lock.write(bad)
+    assert fleet_policy.check(root, repo, false)?[0].file == ".github/workflows/actions.lock"
   }
 }
 
