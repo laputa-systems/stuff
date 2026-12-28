@@ -26,8 +26,10 @@ export pure checks(source: Str, repository: Str) -> Result[List[Ratchet], Error]
 ## Each check reads its own policy checkout and inspects the same two source trees.
 export proc source_regressions(repository: Str, previous: Path, current: Path) -> Result[List[finding.Finding], Error] {
   let catalog = p"fleet/catalog.toml"
-  dependency_store.refuse_symlinks(current / catalog)
-  let _candidate = api.load_catalog(current / catalog)?
+  if repository == "laputa-systems/stuff" {
+    dependency_store.refuse_symlinks(current / catalog)
+    let _candidate = api.load_catalog(current / catalog)?
+  }
   let rules = checks(p"fleet/policy/convergence.toml".read_text()?, repository)?
   let violations: List[finding.Finding] = collect {
     for check in rules {

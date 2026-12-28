@@ -379,6 +379,17 @@ candidate commit. The regular fleet sweep
 still reports migration debt. Stale snapshots, unknown compiler use and
 incomplete coverage do not certify execution.
 
+For an enrolled consumer, run a dedicated `fleet-policy` job with read-only
+contents permission on every pull request and default-branch push. Its only
+step uses [the shared action](../fleet-policy/action.yml) at a full Stuff
+commit SHA. The action checks out the event and its base separately, disables
+credential persistence, and runs the checker from the pinned action directory.
+The consumer supplies source files, never the rule definitions or runtime.
+Only Stuff validates its catalog and compares centralized inventory records.
+The consumer check rejects new source debt, including changes hidden behind
+a consumer-local copy of the policy. It cannot certify compiler execution
+or enforce its own presence on the server.
+
 ## Compile cache
 
 `compile-cache` reports Cargo jobs that lack buildlib's `kache-restore` before the first compile

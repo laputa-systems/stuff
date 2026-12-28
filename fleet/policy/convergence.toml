@@ -4,6 +4,10 @@ version = 1
 repository = "laputa-systems/stuff"
 rules = ["compile-cache", "legacy-scripting"]
 
+[[ratchets]]
+repository = "laputa-systems/xsh"
+rules = ["compile-cache", "legacy-scripting"]
+
 [[targets]]
 producer = "laputa-systems/xsh"
 consumers = ["laputa-systems/stuff", "joshuarli/usr", "joshuarli/ctrs", "laputa-systems/laputa", "laputa-systems/buildlib", "joshuarli/stats"]

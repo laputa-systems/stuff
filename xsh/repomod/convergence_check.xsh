@@ -14,6 +14,7 @@ cli main(base: Str, root = p".") [fs, process, env, time, error, io] {
     for item in violations { eprint f"{item.rule} {item.file ?? ""} {item.message}" }
     fail f"{violations.len()} source policy regressions" unless violations.is_empty()
     print f"Compared {repository} with the preceding source tree."
+    return when repository != "laputa-systems/stuff"
   }
   let policy_root = if e"FLEET_POLICY_BASE_TREE" is Ok(_) { p"." } else { root }
   let {missing, lost, added, unreviewed} = deps.convergence_regressions(root, base, policy_root)?

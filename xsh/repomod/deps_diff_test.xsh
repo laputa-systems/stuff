@@ -78,6 +78,38 @@ proc rows(row: intent.Object, field: Str) -> Result[List[intent.Object]] {
   intent.field(row, field).require()
 }
 
+test consumer_uses_pinned_policy_and_both_event_commits [fs, process, error] { |ctx|
+  let prior = ctx.temp_root / "previous"
+  let root = ctx.temp_root / "candidate"
+  prior.mkdir()
+  let _ = git(prior, ["init", "-q"])?
+  (prior / "old.py").write("print(1)\n")
+  let base = commit(prior)?
+  let _ = git(prior, ["clone", "-q", ".", f"{root}"])?
+  let cli = ctx.file.parent() / "convergence_check.xsh"
+  let vars = [f"FLEET_POLICY_BASE_TREE={prior}", "GITHUB_REPOSITORY=laputa-systems/xsh"]
+  let wrong = run.capture --text env @vars GITHUB_SHA=wrong ${ctx.xsh_bin} $cli $base --root $root
+  assert ! wrong.status.ok and "differs from the event" in wrong.stderr, wrong.stderr
+  let ok = run.capture --text env @vars GITHUB_SHA=$base ${ctx.xsh_bin} $cli $base --root $root
+  assert ok.status.ok, ok.stderr
+  (root / "new.py").write("print(2)\n")
+  let fake = root / "fleet/policy/convergence.toml"
+  fake.parent().mkdir()
+  fake.write("version = 1\nratchets = []\n")
+  let head = commit(root)?
+  let mismatch = run.capture --text env @vars GITHUB_SHA=$head ${ctx.xsh_bin} $cli $head --root $root
+  assert ! mismatch.status.ok and "differs from the base" in mismatch.stderr, mismatch.stderr
+  let added = run.capture --text env @vars GITHUB_SHA=$head ${ctx.xsh_bin} $cli $base --root $root
+  assert ! added.status.ok and "legacy-scripting new.py" in added.stderr, added.stderr
+  (root / "Cargo.toml").write("[workspace]\n")
+  let workflow = root / ".github/workflows/build.yml"
+  workflow.parent().mkdir()
+  workflow.write("on: pull_request\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: cargo build\n")
+  let uncached = commit(root)?
+  let cache = run.capture --text env @vars GITHUB_SHA=$uncached ${ctx.xsh_bin} $cli $base --root $root
+  assert ! cache.status.ok and "compile-cache .github/workflows/build.yml" in cache.stderr, cache.stderr
+}
+
 test convergence_check_reports_only_new_unapproved_providers_and_coverage_losses [fs, process, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
