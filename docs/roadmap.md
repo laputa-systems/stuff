@@ -47,7 +47,9 @@ Assign one owner per shared interface and run independent consumers in parallel.
 
 **Parallel P0 work.** Stuff owns [executable policy](policy-development.md#fleet-policy)
 and rollout through existing CI. Require the effective remote check separately
-from the workflow definition. Qualify on Tier 1 first. Inventory unresolved
+from the workflow definition. Roll out the qualified job across all tiers in
+bounded batches. Track missing jobs separately from missing server rules
+with `fleet-policy` and `github-protection`. Inventory unresolved
 advisories, ignored rules and missing execution evidence before expansion.
 usr owns [Git-native work tracking](work-tracking.md). Stuff consumes its
 verified projection. Cut over one checked batch at a time and retire each

@@ -75,6 +75,8 @@ test fix_refuses_read_only_rules {
 
 test publication_requires_clean_policy [error] {
   assert "compile-cache" not in fix.select_fixers([])?
+  assert "fleet-policy" not in fix.select_fixers([])?
+  assert fix.select_fixers(["fleet-policy"])? == ["fleet-policy"]
   assert fix.select_fixers(["compile-cache"])? == ["compile-cache"]
   assert fix.published(fix_push.PolicyStatus("origin/main", [])) is Ok(_)
   assert fix.published(fix_push.PolicyStatus("origin/main", ["xsh/repomod/rule.xsh"])) is Err(_)

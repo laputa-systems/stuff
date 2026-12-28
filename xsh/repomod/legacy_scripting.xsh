@@ -182,7 +182,11 @@ export proc check(
   guard let policy = language_policy.load(policy_file) else { |problem|
     return Ok([finding.finding(repository, rule_id, null, problem.message, "operational")])
   }
-  let surfaces = [item for item in policy.migrated if item.repository == repository]
+  let surfaces = if previous != null {
+    [language_policy.Surface(repository:, paths: ["*"], baseline: "", reason: "Compare enrolled source against the event base")]
+  } else {
+    [item for item in policy.migrated if item.repository == repository]
+  }
   return Ok([]) when surfaces.is_empty()
   let ctx = language_policy.context(policy, repository, tags)
   guard let current = working_tree(root, ctx) else { |problem|

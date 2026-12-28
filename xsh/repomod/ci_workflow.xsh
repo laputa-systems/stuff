@@ -86,7 +86,8 @@ export pure make_command(command: Str, targets: Set[Str]) -> Bool {
   count == 1
 }
 
-proc default_branch(root: Path) -> Result[Str?, Error] {
+## The symbolic remote HEAD is the branch the checkout tracks for policy fixes.
+export proc default_branch(root: Path) -> Result[Str?, Error] {
   let result = run.capture --text git -C $root symbolic-ref --quiet refs/remotes/origin/HEAD
   let status = result.status.exit_code()?
   # With --quiet, git exits 1 only when the ref is absent or not symbolic.

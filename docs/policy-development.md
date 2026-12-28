@@ -379,9 +379,25 @@ candidate commit. The regular fleet sweep
 still reports migration debt. Stale snapshots, unknown compiler use and
 incomplete coverage do not certify execution.
 
-For an enrolled consumer, run a dedicated `fleet-policy` job with read-only
-contents permission on every pull request and default-branch push. Use the
-consumer's locked checkout action for three sibling directories. Pin Stuff
+An enrollment is a required destination. Measure deployment separately. Run
+`fleet/repomod fix --rule fleet-policy --repo OWNER/REPO --dry-run` to check
+selection, then replace `--dry-run` with `--no-mirror --no-auto-merge` to
+open a reviewed change from the canonical checkout. The explicit fixer only
+creates the missing [workflow](../fleet/policy/fleet-policy.yml) in public
+consumers. Existing jobs need review. Stuff and XSH use integrated jobs.
+With an existing Actions lock, generate coverage for the new workflow
+and verify the resolved checkout commit. Otherwise use the approved inline SHA.
+
+Require a successful job on the proposed merge and default-branch revision.
+Verify the tree, check publisher and both workflow inputs before enabling
+the strict server rule. Audit with `fleet/repomod lint --repo OWNER/REPO
+--rule fleet-policy --rule github-protection --strict`. The check compares
+the entire tracked scripting surface to the event base even for a consumer
+without a historical migration baseline. The periodic inventory retains its
+separate fixed baselines.
+
+Run the dedicated `fleet-policy` job with read-only contents permission on
+every pull request and default-branch push. Use three sibling checkouts. Pin Stuff
 to a reviewed full commit SHA in `policy`, check out `github.sha` in
 `candidate`, and check out the pull request base or push `before` revision in
 `previous`. Disable credential persistence for all three. A composite loaded

@@ -1,0 +1,14 @@
+[
+  {
+    "repository": "laputa-systems/freight",
+    "rule": "fleet-policy",
+    "file": ".github/workflows/fleet-policy.yml",
+    "message": "missing the pinned fleet-policy workflow",
+    "severity": "error",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "column": null,
+    "code": null
+  }
+]

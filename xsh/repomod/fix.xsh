@@ -12,14 +12,14 @@ use rule
 use selection
 use sync
 
-## The compile-cache migration is opt-in even when applying every ordinary fixer.
+## Consumer migrations require explicit selection.
 export pure select_fixers(rules: List[Str]) -> Result[List[Str], Error] {
   lint.validate_rules(rules)
   let fixers = [
     entry.id
     for entry in rule.registry()
     if entry.fixer
-      and (entry.id in rules or (rules.is_empty() and entry.id != "compile-cache"))
+      and (entry.id in rules or (rules.is_empty() and entry.id not in ["compile-cache", "fleet-policy"]))
   ]
   fail "selected rules have no automatic fixer" when fixers.is_empty()
   Ok(fixers)
@@ -52,7 +52,7 @@ export proc repair(
 ) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
   fail "the pull request cap must be between 1 and 8" unless cap >= 1 and cap <= 8
   let root = process.script_path()?.resolve()?.parent().parent().parent()
-  published(fix_push.unpublished_policy(root)?)
+  published(fix_push.unpublished_policy(root, pin_head: "fleet-policy" in selected)?)
   let names = [repo.name for repo in repositories]
   let before = github.metadata(names, connection)?
   let targets = collect {
