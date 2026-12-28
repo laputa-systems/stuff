@@ -17,7 +17,7 @@ in sc4. Keep licensing report-only.
 | Owner | Next result | Promotion gate |
 | --- | --- | --- |
 | Stuff CI, STUF-225 (P0) | Refresh the fleet window, rank the three largest avoidable waits and cut the largest verified source. | Separate cancellations, queue time, execution and reuse. Match inputs, preserve coverage and measure production p90 and runner minutes. Coordinate with emulation and Niceforge. |
-| Laputa and Asterinas | The owner restarted [kernel development](https://github.com/laputa-systems/asterinas/commit/a3dee21d1160ec329ac2ef425d49b69055db2f28) on 2026-12-28. Develop disjoint kernel features and Linux witnesses in parallel. One coordinator owns shared interfaces, integration and the Laputa pin. | Qualify server, virtual desktop, physical desktop and xvmm host separately against Laputa workloads. Preserve independent upstream oracles and Linux recovery. XFS v5 is the sole persistent general-purpose target. Retire ext4 and remove temporary ext2 after XF-15. |
+| Laputa and Asterinas | The owner restarted [kernel development](https://github.com/laputa-systems/asterinas/commit/a3dee21d1160ec329ac2ef425d49b69055db2f28) on 2026-12-28. Develop disjoint kernel features and Linux witnesses in parallel. One coordinator owns shared interfaces, integration and the Laputa pin. | Qualify server, virtual desktop, physical desktop and xvmm host separately against Laputa workloads. Preserve independent upstream oracles and Linux recovery. XFS v5 is the sole persistent general-purpose target. The fork retired ext4. Remove temporary ext2 after XF-15. |
 | Laputa Workstation | Integrate [the six replacements](https://github.com/laputa-systems/laputa/tree/integrate/desktop-restart) on current master. U1 is complete. | Independent seat and privilege reviews, audio proof, LAP-164 install without test hooks, LAP-179 census, installed packages and idle PSS at most 155 MiB on one generation. Verify the six retired programs are absent. |
 | Laputa station | Continue [the event-driven client](https://github.com/laputa-systems/laputa/tree/feat/station-resume). The XSH pin lacks authenticated station support. | Simulated WPA2-PSK with the incumbent stopped, interruption and recovery before replacing it. |
 | Tinyland CU1 and Laputa DC | Drive a real Wayland client from XSH on a remote-only desktop. Qualify pinned cua-driver 0.87.0 independently for musl and Wayland. | Verify pixels, client state and teardown offline. Test revocation and isolation before broader access. Separate physical and model-driven evaluation. |
@@ -27,6 +27,21 @@ in sc4. Keep licensing report-only.
 | Deser, Stats, Tansu and Kache | Retire upstream Deser in the shared Stats producer and its consumers together. | Check resolved packages, crossing types and features. Exercise production paths. Adding a second family fails the retirement gate. |
 
 **What has run**
+
+- [Asterinas](https://github.com/laputa-systems/asterinas/commit/086230a851d561a68f418c3bb4f93128bc62b228)
+  now builds the default and XFS writer variants without ext4.
+  [Laputa recovery](https://github.com/laputa-systems/laputa/pull/284)
+  passed ten x86-64 rounds per backend at the earlier pin `680d844df`.
+  The [clock correction](https://github.com/laputa-systems/laputa/pull/283)
+  passed six cases per backend. Keep the native XSH corpus, writable XFS
+  and qualification of a new kernel pin open.
+- [Crabc #152](https://github.com/joshuarli/crabc/pull/152) qualified static
+  and dynamic sysroot packaging on x86-64 and ARM64. Release checksums and
+  generation-bound runtime and development packages still need adoption.
+- [arm64emu-user #55](https://github.com/laputa-systems/arm64emu-user/pull/55)
+  reduced the final comparison fetch to one second in the PR, against 15–20
+  seconds in four main runs. Preserve all six guest shards. Measure more
+  runs before drawing a conclusion about p90.
 
 - The [STUF-225 candidate](https://github.com/laputa-systems/stuff/commit/0e4bdaf628724ffe0ba17c81b73932569306017b)
   covers December 19–25 UTC, 119 repositories in aggregate and 110 public
@@ -55,7 +70,7 @@ in sc4. Keep licensing report-only.
   loader and consumers together. Keep PID 1, bootstrap, rescue and standalone
   releases static. The runtime switch still needs qualification.
 - [Laputa #277](https://github.com/laputa-systems/laputa/pull/277) restores
-  the Workstation queue. [Current integration](https://github.com/laputa-systems/laputa/commit/643c4adaf48ac5b9c29ebb5ddeaa7d36a22a0d68)
+  the Workstation queue. [Installed candidate](https://github.com/laputa-systems/laputa/commit/643c4adaf48ac5b9c29ebb5ddeaa7d36a22a0d68)
   includes master `64cb803d`, the unlock helper proof and seat revocation
   retries. On x86_64, build `cc588cd9e54b` (PM generation `dcddb084726c`)
   passed interactive firmware installation, initial lock, wrong-password
@@ -111,6 +126,12 @@ in sc4. Keep licensing report-only.
   passed. Keep registry patches local so standalone fixtures build offline.
 
 **Rust displacement**
+
+Use [the crate census](dependency-inventory.md#rust-displacement) to separate
+application ports from kernel, ABI and test obligations. The inventory pins
+can lag the default branches. Reconcile the retired ext4 manifest on the
+next Asterinas refresh. [usr hook replay](https://github.com/joshuarli/usr/pull/469)
+provides a comparison harness. The installed caller still uses Rust.
 
 Move application logic and orchestration into XSH behind typed interfaces.
 Start with usr hooks, the Stats agent and a Stuff inventory command. Inside
@@ -1434,11 +1455,11 @@ an existing future/active consumer path, not an already qualified replacement.
   demanded by substantially unmodified ctrs/bctl/Chromium/Laputa workloads.
   Don't remove ABI just because current traces miss it. Keep safe-kernel/
   OSTD unsafe boundary. No security policy or recovery weakening.
-- XFS writer remains experimental; ext4 is paused, not safe to erase.
-  Preserve ext4/reference/installer and rollback paths until XF-14,
-  writable XFS, crash replay, reflink and actual image migration are qualified.
-  Coordinate with Laputa's ext4 installer/repair assumptions. Never delete
-  a recovery route to force promotion.
+- The Asterinas fork retired its ext4 implementation. Its XFS writer remains
+  experimental. Keep ext2 as a temporary boot fixture through XF-15. Preserve
+  Linux reference kernels that mount that fixture through ext4, along with
+  installer, repair and rollback support for existing generations. Require
+  crash replay, reflink and image migration proof before retiring those paths.
 - Acceptance: existing kernel tests, Linux differential syscall/cgroup/
   namespace and isolation gates, native x86-64 boot and ARM64 when supported,
   storage fault/recovery, pinned Forge/Crabc XSH and isolated Laputa
