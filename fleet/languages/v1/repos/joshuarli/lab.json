@@ -1,5 +1,5 @@
 {
- "commit": "249456e6a28bed909cf921c06e9f9742ca54fee3",
+ "commit": "9f3e9e61504b35de3a91526635a1033b381eed9c",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -240,6 +240,24 @@
     "language": "shell",
     "lines": 32,
     "path": "bin/stop"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 35,
+    "path": "experiments/singularity/lab191-feedback-builder/run-max-distance.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 34,
+    "path": "experiments/singularity/lab191-feedback-builder/run-supplement.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 46,
+    "path": "experiments/singularity/lab191-feedback-builder/run.sh"
    },
    {
     "executable": true,
@@ -738,25 +756,25 @@
  "error": null,
  "files": {
   "javascript": {
-   "application": 102
+   "application": 124
   },
   "make": {
    "orchestration": 2
   },
   "python": {
-   "application": 259,
+   "application": 381,
    "orchestration": 21
   },
   "shell": {
-   "application": 6,
+   "application": 7,
    "bootstrap": 1,
-   "orchestration": 67
+   "orchestration": 70
   },
   "typescript": {
    "application": 1
   },
   "xsh": {
-   "application": 747,
+   "application": 842,
    "orchestration": 5
   }
  },
@@ -842,6 +860,27 @@
    "count": 2,
    "interpreter": "python",
    "path": "bin/status",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "experiments/singularity/lab191-feedback-builder/run-max-distance.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "experiments/singularity/lab191-feedback-builder/run-supplement.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "experiments/singularity/lab191-feedback-builder/run.sh",
    "role": "orchestration",
    "surface": "shell"
   },
@@ -963,10 +1002,10 @@
  "totals": {
   "by_language": {
    "python": 21,
-   "shell": 67
+   "shell": 70
   },
   "ci_runs": 0,
-  "eligible_files": 88,
+  "eligible_files": 91,
   "executables": 42,
   "interpreters": [
    "bash",

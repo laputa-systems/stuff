@@ -1,12 +1,20 @@
 {
- "commit": "f047c10115ab0e2c82c78703183ca5fcc14a0d43",
+ "commit": "26d12797863b52916a88d003473c7d3c34a93f7d",
  "compiled": [],
  "eligible": {
   "entries": [
    {
-    "command": "$MAKEVAR $MAKEVAR --all-targets",
+    "command": "python3 -B scripts/test_check_native.py",
     "kind": "make-recipe",
-    "line": 16,
+    "line": 15,
+    "name": "check-native",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR --all-targets",
+    "kind": "make-recipe",
+    "line": 19,
     "name": "test",
     "path": "Makefile",
     "shape": "script"
@@ -14,7 +22,7 @@
    {
     "command": "cd proofs/lean && PATH=\"$$HOME/.elan/bin:$$PATH\" lake build",
     "kind": "make-recipe",
-    "line": 26,
+    "line": 29,
     "name": "proof",
     "path": "Makefile",
     "shape": "script"
@@ -22,7 +30,7 @@
    {
     "command": "uv run --offline --script scripts/research.py check --json",
     "kind": "make-recipe",
-    "line": 29,
+    "line": 32,
     "name": "research-check",
     "path": "Makefile",
     "shape": "script"
@@ -30,23 +38,327 @@
    {
     "command": "uv run --offline --script scripts/research_xml.py doi:10.3390/s22176367",
     "kind": "make-recipe",
-    "line": 33,
+    "line": 38,
     "name": "research-verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check industry/zenodo-7369478.zip $(if $MAKEVAR,ship...",
+    "kind": "make-recipe",
+    "line": 117,
+    "name": "research-mines",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check industry/zenodo-7369478.zip $(if $MAKEVAR,ship...",
+    "kind": "make-recipe",
+    "line": 117,
+    "name": "research-mines",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check industry/zenodo-7369478.zip",
+    "kind": "make-recipe",
+    "line": 212,
+    "name": "research-composition",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check forest",
+    "kind": "make-recipe",
+    "line": 251,
+    "name": "research-forest",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check fuel/eurostat/oil-1996-2000.json",
+    "kind": "make-recipe",
+    "line": 289,
+    "name": "research-oil-observation",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/test_planet_grid.py",
+    "kind": "make-recipe",
+    "line": 313,
+    "name": "research-earth-2000",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check countries/cbsgebiedsindelingen1995_2015.zip cb...",
+    "kind": "make-recipe",
+    "line": 336,
+    "name": "research-cbs",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check countries/cbsgebiedsindelingen1995_2015.zip cb...",
+    "kind": "make-recipe",
+    "line": 358,
+    "name": "research-cbs-100m",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check cliopatria",
+    "kind": "make-recipe",
+    "line": 381,
+    "name": "research-cliopatria",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check cshapes",
+    "kind": "make-recipe",
+    "line": 409,
+    "name": "research-cshapes",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check fuel/eurostat",
+    "kind": "make-recipe",
+    "line": 430,
+    "name": "research-refinery",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check industry/zenodo-7369478.zip",
+    "kind": "make-recipe",
+    "line": 466,
+    "name": "research-iron",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check 'diet/FoodBalanceSheetsHistoric_E_All_Data_(No...",
+    "kind": "make-recipe",
+    "line": 508,
+    "name": "research-grain",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test --locked --offline --manifest-path $MAKEVAR -p sc4-economy --example pumps",
+    "kind": "make-recipe",
+    "line": 545,
+    "name": "research-pumps",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example wire_r...",
+    "kind": "make-recipe",
+    "line": 556,
+    "name": "research-wire",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4",
+    "kind": "make-recipe",
+    "line": 580,
+    "name": "research-rivers",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4",
+    "kind": "make-recipe",
+    "line": 580,
+    "name": "research-rivers",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4",
+    "kind": "make-recipe",
+    "line": 630,
+    "name": "research-care",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example indust...",
+    "kind": "make-recipe",
+    "line": 697,
+    "name": "research-industry",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --manifest-path $MAKEVAR -p sc4-economy --release --example canals",
+    "kind": "make-recipe",
+    "line": 755,
+    "name": "research-spares",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu; mkdir -p .work/tmp; w=$$MAKEVAR; test -n \"$$w\";  cleanup() { rm -f \"$$w/control\" \"$$w/in\" \"...",
+    "kind": "make-recipe",
+    "line": 787,
+    "name": "research-pipelines",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test --locked --offline --manifest-path $MAKEVAR -p sc4-economy --example gas_forecast",
+    "kind": "make-recipe",
+    "line": 888,
+    "name": "research-gas-fixtures",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --manifest-path $MAKEVAR -p sc4-economy --example gas_forecast",
+    "kind": "make-recipe",
+    "line": 919,
+    "name": "research-gas-forecast",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/data-store.py check fuel/sodir",
+    "kind": "make-recipe",
+    "line": 946,
+    "name": "research-rights",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "uv run --offline --script scripts/data-store.py check research/statcan-13100837.zip",
     "kind": "make-recipe",
-    "line": 68,
+    "line": 1035,
     "name": "research-survival",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example living",
+    "kind": "make-recipe",
+    "line": 1069,
+    "name": "research-survival-panel",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR -p sc4-economy --features compiled-farms --lib --test living",
+    "kind": "make-recipe",
+    "line": 1096,
+    "name": "research-compiled-farms",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1112,
+    "name": "research-network",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1144,
+    "name": "research-market",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1246,
+    "name": "research-fleet",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1287,
+    "name": "research-outage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1322,
+    "name": "research-trip-timing",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1355,
+    "name": "research-trip-forecast",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1384,
+    "name": "research-local-trips",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1411,
+    "name": "research-drivers",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1445,
+    "name": "research-milling",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1493,
+    "name": "research-buffer",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1516,
+    "name": "research-partners",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --release --manifest-path $MAKEVAR -p sc4-economy --example gas_ne...",
+    "kind": "make-recipe",
+    "line": 1544,
+    "name": "research-meals",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "uv run --offline --script scripts/data-store.py check research/statcan-13100392.zip",
     "kind": "make-recipe",
-    "line": 83,
+    "line": 1569,
     "name": "research-mortality",
     "path": "Makefile",
     "shape": "script"
@@ -54,7 +366,7 @@
    {
     "command": "$MAKEVAR build --locked --offline --manifest-path $MAKEVAR -p sc4-economy --example coast",
     "kind": "make-recipe",
-    "line": 105,
+    "line": 1591,
     "name": "research-coast",
     "path": "Makefile",
     "shape": "script"
@@ -78,6 +390,12 @@
     "language": "python",
     "lines": 86,
     "path": "scripts/biscay.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 81,
+    "path": "scripts/check_native.py"
    },
    {
     "executable": true,
@@ -106,14 +424,14 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 335,
+    "lines": 367,
     "path": "scripts/data-store.py"
    },
    {
-    "executable": true,
-    "language": "shell",
-    "lines": 72,
-    "path": "scripts/economy-build"
+    "executable": false,
+    "language": "python",
+    "lines": 825,
+    "path": "scripts/earth-2000.py"
    },
    {
     "executable": true,
@@ -134,28 +452,22 @@
     "path": "scripts/economy-reference.py"
    },
    {
+    "executable": true,
+    "language": "shell",
+    "lines": 77,
+    "path": "scripts/gas-switch"
+   },
+   {
     "executable": false,
     "language": "python",
     "lines": 445,
     "path": "scripts/history-facts.py"
    },
    {
-    "executable": true,
-    "language": "shell",
-    "lines": 5,
-    "path": "scripts/oracle-run"
-   },
-   {
     "executable": false,
     "language": "python",
-    "lines": 633,
-    "path": "scripts/oracle-run.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 131,
-    "path": "scripts/oracle_run_test.py"
+    "lines": 84,
+    "path": "scripts/mine-sites.py"
    },
    {
     "executable": false,
@@ -196,7 +508,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 639,
+    "lines": 683,
     "path": "scripts/planet-grid.py"
    },
    {
@@ -220,7 +532,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 348,
+    "lines": 434,
     "path": "scripts/research.py"
    },
    {
@@ -236,22 +548,22 @@
     "path": "scripts/research_xml.py"
    },
    {
-    "executable": true,
-    "language": "shell",
-    "lines": 16,
-    "path": "scripts/setup-game-wine"
-   },
-   {
     "executable": false,
     "language": "python",
-    "lines": 327,
-    "path": "scripts/setup-game-wine.py"
+    "lines": 157,
+    "path": "scripts/sea-path.py"
    },
    {
     "executable": false,
     "language": "python",
     "lines": 186,
     "path": "scripts/society_panel.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 29,
+    "path": "scripts/sodir-member.py"
    },
    {
     "executable": false,
@@ -268,13 +580,19 @@
    {
     "executable": false,
     "language": "python",
+    "lines": 44,
+    "path": "scripts/test_check_native.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
     "lines": 105,
     "path": "scripts/test_credit_judge.py"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 107,
+    "lines": 145,
     "path": "scripts/test_data_store.py"
    },
    {
@@ -310,7 +628,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 161,
+    "lines": 170,
     "path": "scripts/test_planet_fuel.py"
    },
    {
@@ -322,7 +640,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 214,
+    "lines": 691,
     "path": "scripts/test_planet_grid.py"
    },
    {
@@ -346,8 +664,14 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 322,
+    "lines": 454,
     "path": "scripts/test_research.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 81,
+    "path": "scripts/test_sea_path.py"
    },
    {
     "executable": false,
@@ -393,11 +717,10 @@
    "orchestration": 1
   },
   "python": {
-   "application": 19,
-   "orchestration": 48
+   "orchestration": 52
   },
   "shell": {
-   "orchestration": 6
+   "orchestration": 4
   }
  },
  "interpreters": [
@@ -409,18 +732,11 @@
    "surface": "exec"
   },
   {
-   "count": 1,
+   "count": 2,
    "interpreter": "python",
-   "path": "scripts/oracle-run",
+   "path": "Makefile",
    "role": "orchestration",
-   "surface": "exec"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "scripts/setup-game-wine",
-   "role": "orchestration",
-   "surface": "exec"
+   "surface": "makefile"
   }
  ],
  "problems": [],
@@ -432,7 +748,7 @@
    "tool": 2
   },
   "make_recipes": {
-   "script": 7,
+   "script": 46,
    "tool": 5
   }
  },
@@ -445,18 +761,18 @@
  ],
  "totals": {
   "by_language": {
-   "python": 48,
-   "shell": 6
+   "python": 52,
+   "shell": 4
   },
   "ci_runs": 0,
-  "eligible_files": 54,
-  "executables": 7,
+  "eligible_files": 56,
+  "executables": 5,
   "interpreters": [
    "python"
   ],
   "legacy_runtimes": [
    "python"
   ],
-  "make_recipes": 7
+  "make_recipes": 46
  }
 }

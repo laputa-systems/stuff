@@ -1,5 +1,5 @@
 {
- "commit": "1b506fd9b4c737e98f66e80b50a359ea932c97c3",
+ "commit": "31e59198392509062b42a9a7efaf37a7398b8cd9",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -28,25 +28,17 @@
     "shape": "script"
    },
    {
-    "command": "cd grab && uv sync --locked",
+    "command": "cargo build --locked --release -p grab --target-dir ./target",
     "kind": "make-recipe",
     "line": 22,
-    "name": "grab-deps",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "mkdir -p \"$MAKEVAR\"",
-    "kind": "make-recipe",
-    "line": 27,
-    "name": "install-shims",
+    "name": "install",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "if ! git diff --quiet -- ts/browser/generated; then  echo 'generated browser programs are stale; run...",
     "kind": "make-recipe",
-    "line": 38,
+    "line": 32,
     "name": "browser-generated-check",
     "path": "Makefile",
     "shape": "script"
@@ -54,7 +46,7 @@
    {
     "command": "cd py && uv sync --locked",
     "kind": "make-recipe",
-    "line": 47,
+    "line": 41,
     "name": "py-deps",
     "path": "Makefile",
     "shape": "script"
@@ -62,7 +54,7 @@
    {
     "command": "PATH=\"$MAKEVAR/py/.venv/bin:$$PATH\" cargo test --locked --workspace",
     "kind": "make-recipe",
-    "line": 50,
+    "line": 44,
     "name": "rust-test",
     "path": "Makefile",
     "shape": "script"
@@ -70,23 +62,23 @@
    {
     "command": "cd py && uv run --locked maturin develop && uv run --locked pytest tests",
     "kind": "make-recipe",
-    "line": 54,
+    "line": 48,
     "name": "py-test",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "cd grab && uv run --locked ruff check src tests tools",
+    "command": "test -n \"$MAKEVAR\" || { printf '%s\\n' 'set SHADOWDRIVER_CHROMIUM_BINARY to a Chromium executable' >&...",
     "kind": "make-recipe",
-    "line": 61,
-    "name": "grab-check",
+    "line": 54,
+    "name": "grab-browser-test",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "sh tools/test-parallel-test.sh",
     "kind": "make-recipe",
-    "line": 71,
+    "line": 66,
     "name": "test",
     "path": "Makefile",
     "shape": "script"
@@ -94,61 +86,21 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 85,
+    "line": 80,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "uv run python tools/stress_compare.py --fixture tests/fixtures/capture-concurrency",
-    "kind": "make-recipe",
-    "line": 36,
-    "name": "compare",
-    "path": "grab/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "uv run python tools/check_test_parity.py",
-    "kind": "make-recipe",
-    "line": 41,
-    "name": "parity",
-    "path": "grab/Makefile",
-    "shape": "legacy"
-   },
-   {
     "command": "test -n \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 52,
+    "line": 88,
     "name": "clean-browser",
-    "path": "grab/Makefile",
+    "path": "Makefile",
     "shape": "script"
    }
   ],
   "files": [
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 318,
-    "path": "grab/tools/check_test_parity.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 489,
-    "path": "grab/tools/compare_rust_python.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 96,
-    "path": "grab/tools/fixture_site.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 193,
-    "path": "grab/tools/stress_compare.py"
-   },
    {
     "executable": false,
     "language": "python",
@@ -176,7 +128,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 80,
+    "lines": 79,
     "path": "tools/test-parallel.sh"
    }
   ]
@@ -187,11 +139,11 @@
    "application": 20
   },
   "make": {
-   "orchestration": 2
+   "orchestration": 1
   },
   "python": {
-   "application": 107,
-   "orchestration": 6
+   "application": 14,
+   "orchestration": 2
   },
   "shell": {
    "bootstrap": 2,
@@ -217,9 +169,8 @@
    "tool": 1
   },
   "make_recipes": {
-   "legacy": 2,
-   "script": 11,
-   "tool": 15,
+   "script": 10,
+   "tool": 6,
    "xsh": 1
   }
  },
@@ -233,14 +184,14 @@
  ],
  "totals": {
   "by_language": {
-   "python": 6,
+   "python": 2,
    "shell": 3
   },
   "ci_runs": 2,
-  "eligible_files": 9,
+  "eligible_files": 5,
   "executables": 2,
   "interpreters": [],
   "legacy_runtimes": [],
-  "make_recipes": 13
+  "make_recipes": 10
  }
 }

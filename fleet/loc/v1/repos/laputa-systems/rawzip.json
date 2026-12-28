@@ -1,5 +1,5 @@
 {
- "commit": "a7a9f078edb37e9bada2e370e00a6b29dcfcfd6d",
+ "commit": "ba5cd20b1488e3446a005dcb398fe5502e7f40d3",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -21,32 +21,33 @@
    {"code":{"Makefile":11,"Markdown":846,"R":158,"Rust":12875,"TOML":104},"commit":"bda154776d612d4cc8f5cfb41d01b6657a37e54d","date":"2026-12-14","error":null,"tree":"1da33d041b940a2134f85f61afeaf0fba0f50f94"},
    {"code":{"Makefile":11,"Markdown":838,"R":158,"Rust":12875,"TOML":104},"commit":"63426cf9cc008cab6fd9dce459c96a6ab3a607d2","date":"2026-12-16","error":null,"tree":"38327fd8beaafd765b45656f4e6db11f765e3d9b"},
    {"code":{"Makefile":11,"Markdown":838,"R":158,"Rust":12875,"TOML":104},"commit":"2a1a73fc242f09d8b80d9f464440817fcb805b57","date":"2026-12-21","error":null,"tree":"817a644be749420488f69abee70d7bda5dec61a3"},
-   {"code":{"Makefile":11,"Markdown":858,"R":158,"Rust":14633,"TOML":104},"commit":"a7a9f078edb37e9bada2e370e00a6b29dcfcfd6d","date":"2026-12-27","error":null,"tree":"0c11c4d57b50d59b0b93dcfdcfaa86df1e64b31e"}
+   {"code":{"Makefile":11,"Markdown":858,"R":158,"Rust":14633,"TOML":104},"commit":"a7a9f078edb37e9bada2e370e00a6b29dcfcfd6d","date":"2026-12-27","error":null,"tree":"0c11c4d57b50d59b0b93dcfdcfaa86df1e64b31e"},
+   {"code":{"Makefile":11,"Markdown":860,"R":158,"Rust":14684,"TOML":104},"commit":"c930bb39a3656f5435e8452ecca59dba39320bd1","date":"2026-12-28","error":null,"tree":"b8e51a4afbe7c04e8ab37816e902eea07ec44f38"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 703984,
+    "bytes": 713728,
     "file_count": 48,
     "lines": {
-     "blank": 2241,
-     "code": 14633,
-     "comment": 2936,
+     "blank": 2275,
+     "code": 14848,
+     "comment": 2961,
      "shebang": 0,
-     "total": 19810
+     "total": 20084
     },
     "name": "Rust"
    },
    {
-    "bytes": 55606,
+    "bytes": 56767,
     "file_count": 9,
     "lines": {
-     "blank": 278,
-     "code": 858,
+     "blank": 283,
+     "code": 866,
      "comment": 41,
      "shebang": 0,
-     "total": 1177
+     "total": 1190
     },
     "name": "Markdown"
    },
@@ -91,14 +92,14 @@
    "laputa-systems/rawzip"
   ],
   "totals": {
-   "bytes": 768376,
+   "bytes": 779281,
    "file_count": 64,
    "lines": {
-    "blank": 2555,
-    "code": 15764,
-    "comment": 2983,
+    "blank": 2594,
+    "code": 15987,
+    "comment": 3008,
     "shebang": 0,
-    "total": 21302
+    "total": 21589
    }
   }
  },

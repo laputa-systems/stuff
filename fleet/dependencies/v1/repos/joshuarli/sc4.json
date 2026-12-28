@@ -19,18 +19,6 @@
    "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz"
   },
   {
-   "display_name": "innoextract-1.9-windows.zip",
-   "ecosystem": "artifact",
-   "name": "innoextract-1.9-windows.zip",
-   "purl": "pkg:artifact/innoextract-1.9-windows.zip"
-  },
-  {
-   "display_name": "wine-stable-11.0_1-macos-x64.tar.xz",
-   "ecosystem": "artifact",
-   "name": "wine-stable-11.0_1-macos-x64.tar.xz",
-   "purl": "pkg:artifact/wine-stable-11.0_1-macos-x64.tar.xz"
-  },
-  {
    "display_name": "libc",
    "ecosystem": "cargo",
    "name": "libc",
@@ -71,6 +59,18 @@
    "ecosystem": "command",
    "name": "1.lock",
    "purl": "pkg:command/1.lock"
+  },
+  {
+   "display_name": "accounts",
+   "ecosystem": "command",
+   "name": "accounts",
+   "purl": "pkg:command/accounts"
+  },
+  {
+   "display_name": "advance",
+   "ecosystem": "command",
+   "name": "advance",
+   "purl": "pkg:command/advance"
   },
   {
    "display_name": "append",
@@ -163,6 +163,12 @@
    "purl": "pkg:command/curl"
   },
   {
+   "display_name": "curve",
+   "ecosystem": "command",
+   "name": "curve",
+   "purl": "pkg:command/curve"
+  },
+  {
    "display_name": "cut",
    "ecosystem": "command",
    "name": "cut",
@@ -199,6 +205,18 @@
    "purl": "pkg:command/find"
   },
   {
+   "display_name": "found",
+   "ecosystem": "command",
+   "name": "found",
+   "purl": "pkg:command/found"
+  },
+  {
+   "display_name": "gap",
+   "ecosystem": "command",
+   "name": "gap",
+   "purl": "pkg:command/gap"
+  },
+  {
    "display_name": "gas-switch",
    "ecosystem": "command",
    "name": "gas-switch",
@@ -217,12 +235,6 @@
    "purl": "pkg:command/gas_network"
   },
   {
-   "display_name": "git",
-   "ecosystem": "command",
-   "name": "git",
-   "purl": "pkg:command/git"
-  },
-  {
    "display_name": "grep",
    "ecosystem": "command",
    "name": "grep",
@@ -239,6 +251,12 @@
    "ecosystem": "command",
    "name": "jaq",
    "purl": "pkg:command/jaq"
+  },
+  {
+   "display_name": "judge",
+   "ecosystem": "command",
+   "name": "judge",
+   "purl": "pkg:command/judge"
   },
   {
    "display_name": "kill",
@@ -283,6 +301,12 @@
    "purl": "pkg:command/mv"
   },
   {
+   "display_name": "negative",
+   "ecosystem": "command",
+   "name": "negative",
+   "purl": "pkg:command/negative"
+  },
+  {
    "display_name": "phase",
    "ecosystem": "command",
    "name": "phase",
@@ -293,6 +317,12 @@
    "ecosystem": "command",
    "name": "printf",
    "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "python3",
+   "ecosystem": "command",
+   "name": "python3",
+   "purl": "pkg:command/python3"
   },
   {
    "display_name": "reject",
@@ -451,24 +481,6 @@
    "purl": "pkg:github/actions/checkout"
   },
   {
-   "display_name": "fc4-conformance",
-   "ecosystem": "local",
-   "name": "fc4-conformance",
-   "purl": "pkg:local/fc4-conformance"
-  },
-  {
-   "display_name": "fc4-core",
-   "ecosystem": "local",
-   "name": "fc4-core",
-   "purl": "pkg:local/fc4-core"
-  },
-  {
-   "display_name": "fc4-formats",
-   "ecosystem": "local",
-   "name": "fc4-formats",
-   "purl": "pkg:local/fc4-formats"
-  },
-  {
    "display_name": "sc4",
    "ecosystem": "local",
    "name": "sc4",
@@ -500,42 +512,6 @@
   }
  ],
  "edges": [
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "inputs[1]",
-     "path": "sources.lock.json"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "1.9",
-   "scope": "toolchain",
-   "source_kind": "url",
-   "to": "pkg:artifact/innoextract-1.9-windows.zip?checksum=sha256%3A6989342c9b026a00a72a38f23b62a8e6a22cc5de69805cf47d68ac2fec993065&download_url=https%3A%2F%2Fgithub.com%2Fdscharrer%2Finnoextract%2Freleases%2Fdownload%2F1.9%2Finnoextract-1.9-windows.zip#tool"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "inputs[0]",
-     "path": "sources.lock.json"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "11.0_1",
-   "scope": "toolchain",
-   "source_kind": "url",
-   "to": "pkg:artifact/wine-stable-11.0_1-macos-x64.tar.xz?checksum=sha256%3Ab50dc50ec7f41d58b115a6b685d4d1315ba3c797bd3aa0f49213f2703cb82388&download_url=https%3A%2F%2Fgithub.com%2FGcenx%2FmacOS_Wine_builds%2Freleases%2Fdownload%2F11.0_1%2Fwine-stable-11.0_1-macos-x64.tar.xz#tool"
-  },
   {
    "condition": null,
    "constraint": "v7.0.1",
@@ -671,7 +647,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[2]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[0]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -693,7 +669,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[5]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[3]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -715,7 +691,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[6]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[4]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -737,7 +713,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[7]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[5]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -759,7 +735,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[8]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[6]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -773,50 +749,6 @@
    "to": "pkg:cargo/sim-replay@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#"
   },
   {
-   "condition": "feature:city-extraction",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "dependencies.fc4-core",
-     "path": "engine/cli/Cargo.toml"
-    },
-    {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[0]",
-     "path": "engine/Cargo.lock"
-    }
-   ],
-   "from": "engine/cli:cargo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": "0.1.0",
-   "scope": "runtime",
-   "source_kind": "workspace",
-   "to": "pkg:local/fc4-core@0.1.0#"
-  },
-  {
-   "condition": "feature:city-extraction",
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "dependencies.fc4-formats",
-     "path": "engine/cli/Cargo.toml"
-    },
-    {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[1]",
-     "path": "engine/Cargo.lock"
-    }
-   ],
-   "from": "engine/cli:cargo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": "0.1.0",
-   "scope": "runtime",
-   "source_kind": "workspace",
-   "to": "pkg:local/fc4-formats@0.1.0#"
-  },
-  {
    "condition": null,
    "constraint": null,
    "evidence": [
@@ -825,7 +757,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[3]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[1]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -847,7 +779,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[4]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[2]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -859,50 +791,6 @@
    "scope": "runtime",
    "source_kind": "workspace",
    "to": "pkg:local/sc4-planet@0.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "dependencies.fc4-core",
-     "path": "engine/conformance/Cargo.toml"
-    },
-    {
-     "locator": "package[name=fc4-conformance,version=0.1.0].dependencies[0]",
-     "path": "engine/Cargo.lock"
-    }
-   ],
-   "from": "engine/conformance:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.1.0",
-   "scope": "runtime",
-   "source_kind": "workspace",
-   "to": "pkg:local/fc4-core@0.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "dependencies.fc4-formats",
-     "path": "engine/conformance/Cargo.toml"
-    },
-    {
-     "locator": "package[name=fc4-conformance,version=0.1.0].dependencies[1]",
-     "path": "engine/Cargo.lock"
-    }
-   ],
-   "from": "engine/conformance:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.1.0",
-   "scope": "runtime",
-   "source_kind": "workspace",
-   "to": "pkg:local/fc4-formats@0.1.0#"
   },
   {
    "condition": null,
@@ -925,28 +813,6 @@
    "scope": "runtime",
    "source_kind": "workspace",
    "to": "pkg:local/sc4-planet@0.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "dependencies.fc4-core",
-     "path": "engine/formats/Cargo.toml"
-    },
-    {
-     "locator": "package[name=fc4-formats,version=0.1.0].dependencies[0]",
-     "path": "engine/Cargo.lock"
-    }
-   ],
-   "from": "engine/formats:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.1.0",
-   "scope": "runtime",
-   "source_kind": "workspace",
-   "to": "pkg:local/fc4-core@0.1.0#"
   },
   {
    "condition": null,
@@ -1027,11 +893,11 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "39efdd0a48bb074f60c9991ad3956d373a76991d",
+   "blob": "2f3f02476d2c80a77887fb429ed2f43aaebb04e3",
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "2331de608112e8484fd66674e48eb0248c7cc771",
+   "blob": "b65e0806c307fa886e44430448d3198c44155112",
    "path": "Makefile"
   },
   {
@@ -1043,32 +909,20 @@
    "path": "bootstrap/python.lock"
   },
   {
-   "blob": "91d95759553d6d6df2d2e7bc9a0cf97dcfd2a54a",
+   "blob": "92ccc906b3937a86d927951969d259405f203ba6",
    "path": "engine/Cargo.lock"
   },
   {
-   "blob": "c47cb049304f372d02f4cbb2bd9e9704327b40f8",
+   "blob": "a11aded5b482a746b6a700abb56f0c3252cdd6f2",
    "path": "engine/Cargo.toml"
   },
   {
-   "blob": "a8fb1c0f21083240d98067949139bdce9f6d0cb6",
+   "blob": "dcab87b79957dac31b0f1a26a01532f463c82c61",
    "path": "engine/cli/Cargo.toml"
-  },
-  {
-   "blob": "c216a9e764752032ad59c15757de76beef22195b",
-   "path": "engine/conformance/Cargo.toml"
-  },
-  {
-   "blob": "1d40aa9f584d7d836bde5699eef6c8b0e1e0742e",
-   "path": "engine/core/Cargo.toml"
   },
   {
    "blob": "88378157da0a12da84c5b17f0b7736217e63d82c",
    "path": "engine/economy/Cargo.toml"
-  },
-  {
-   "blob": "6c813eeb5ff4e1db3490ad357f23ad0cf7291a4c",
-   "path": "engine/formats/Cargo.toml"
   },
   {
    "blob": "97e4be15aebb52335a55920b0ec45bbf131222a2",
@@ -1095,15 +949,31 @@
    "path": "scripts/canals.jaq"
   },
   {
+   "blob": "a451f4752bca2b7645b589fe9648ddf0224b2881",
+   "path": "scripts/check_native.py"
+  },
+  {
+   "blob": "35dfe23bffa48262616e07c5ec510abecfa6311c",
+   "path": "scripts/concentrate-panel.jaq"
+  },
+  {
+   "blob": "d7d412039d096897f526708a285d7f3f27f8357b",
+   "path": "scripts/concentrate-reconcile.jaq"
+  },
+  {
+   "blob": "a55c325df2afb4087fd34b44ad0df1357b62793a",
+   "path": "scripts/concentrate-streams.jaq"
+  },
+  {
    "blob": "067485911d3c170fa71bbc363610f93b7385fd49",
    "path": "scripts/copper.jaq"
   },
   {
-   "blob": "d2c66a25b06e38dbeeaaa13804b3bc1a4f00e5a3",
+   "blob": "4897ccb59bdf10b6a703bbe8c53c572159663425",
    "path": "scripts/credit-conditions"
   },
   {
-   "blob": "81bf3dade8a11feb00996dbe0b54cad93fc53433",
+   "blob": "5a965f1e7e28e5e9e1472c1ebaacfc50abde3fe3",
    "path": "scripts/credit-judge.py"
   },
   {
@@ -1119,15 +989,15 @@
    "path": "scripts/data-backup"
   },
   {
-   "blob": "aee112cd1df2c0099e70577f8030d99dd375f9b1",
+   "blob": "2e108ec5158c8210543b861305b9a448dfa1a9aa",
    "path": "scripts/data-store.py"
   },
   {
-   "blob": "a111e7ca933f6a6e8c6413262cfc700d79907100",
-   "path": "scripts/economy-build"
+   "blob": "3b847dcd5fa4e1bb6b9f2d94facf5bb747c18d23",
+   "path": "scripts/earth-2000.py"
   },
   {
-   "blob": "f194e0786c2956d940b4505d196f534ad3350dce",
+   "blob": "bac665bef5b95c0c5b19532665009508ea8c335c",
    "path": "scripts/economy-calibration.jl"
   },
   {
@@ -1147,16 +1017,52 @@
    "path": "scripts/economy-reference.py"
   },
   {
-   "blob": "b6506311c8e5fa2bf827ce06f7c058def8c3f2b7",
+   "blob": "0ade5c6bff2b7b690732008450127b283c35d95a",
    "path": "scripts/economy-table.jl"
   },
   {
-   "blob": "b4f5c9e4d54b185e9cb8d0cdb1d3344b8f8b5a0f",
+   "blob": "177bcc04e87d249c1c2e5cacf8592fca0db427dd",
    "path": "scripts/economy-trade.jl"
   },
   {
    "blob": "cb53b20efc3028614f5235928de42493fef3c63d",
    "path": "scripts/enrollment.jaq"
+  },
+  {
+   "blob": "6b20ada7baaeff27cce29853928a88d2259f231a",
+   "path": "scripts/family-care.jaq"
+  },
+  {
+   "blob": "a79933efb7502802cf8aff3089d934aadc85fc97",
+   "path": "scripts/family-care.sha256"
+  },
+  {
+   "blob": "78144fbf70b74fea697c3bbc66be42a54d961915",
+   "path": "scripts/flock.jaq"
+  },
+  {
+   "blob": "622a89033933d9ce0400bf515354db52ca6a8211",
+   "path": "scripts/flock.sha256"
+  },
+  {
+   "blob": "658303348f418c31106407ab14bd80f4c5b82902",
+   "path": "scripts/forest-fault.jaq"
+  },
+  {
+   "blob": "46eeeec8c909dad56893992c4511ba3b9c462dad",
+   "path": "scripts/forest-input.jaq"
+  },
+  {
+   "blob": "caedb076f23829c00aad5356158b418793213d06",
+   "path": "scripts/forest-judge.jaq"
+  },
+  {
+   "blob": "aa88b7a6d8bb70c85e894966acbac6a93d04d61f",
+   "path": "scripts/forest-notes.jaq"
+  },
+  {
+   "blob": "14a24001b9c258546029ef4a5cbccd4874994432",
+   "path": "scripts/forest-rows.jaq"
   },
   {
    "blob": "fa32f6ee424a54b009a17c6cfa8d8768a4222d67",
@@ -1315,6 +1221,10 @@
    "path": "scripts/gas-trade.sha256"
   },
   {
+   "blob": "509b385ef8be45c2e6dc390fb2c60729bb9cf2f7",
+   "path": "scripts/grain.jaq"
+  },
+  {
    "blob": "6a0ad0ab0f1e010a7b54e193a0081e0db3368405",
    "path": "scripts/guests.jaq"
   },
@@ -1331,7 +1241,11 @@
    "path": "scripts/industry-century.sha256"
   },
   {
-   "blob": "d44799d0bdb6da052c386163f633d74b38a11aa3",
+   "blob": "1299b0e7affe00cbd1cbb807fb82b4b5929b96cb",
+   "path": "scripts/industry-placed.sha256"
+  },
+  {
+   "blob": "efb9c186fcd2cb99570c2422809c8bad36d26a87",
    "path": "scripts/industry-reconcile.jaq"
   },
   {
@@ -1383,30 +1297,6 @@
    "path": "scripts/mortality.jaq"
   },
   {
-   "blob": "bd321b4f8da1a7668217fef3aaadb164f6c2e84e",
-   "path": "scripts/oracle-ddraw.c"
-  },
-  {
-   "blob": "74051b71a9c9089a70a220bcf163efba778a4292",
-   "path": "scripts/oracle-ddraw.def"
-  },
-  {
-   "blob": "0ea2ed0e8e0a11fb20dd5d464708eb612179f3e8",
-   "path": "scripts/oracle-input.c"
-  },
-  {
-   "blob": "b9f248ca9536594b56932ee301a0bfef74139416",
-   "path": "scripts/oracle-run"
-  },
-  {
-   "blob": "a825c3c7e90c04f4d79f6b54b4ae143319199cb2",
-   "path": "scripts/oracle-run.py"
-  },
-  {
-   "blob": "3fd532247383625bb8b774bc0c47aa3106c17744",
-   "path": "scripts/oracle_run_test.py"
-  },
-  {
    "blob": "938346bcf25f20d0cce8e27d587c453ccd51a5cd",
    "path": "scripts/pelagic.py"
   },
@@ -1427,7 +1317,7 @@
    "path": "scripts/planet-fuel-judge.py"
   },
   {
-   "blob": "eb63679320b76a0568ecf8f0a7aa276061fcb2af",
+   "blob": "2beff9632e9c4ef5ca69968369dfc8a3f4189807",
    "path": "scripts/planet-fuel.py"
   },
   {
@@ -1435,7 +1325,7 @@
    "path": "scripts/planet-gate.py"
   },
   {
-   "blob": "0aa89b48b66921fa8a46bd625cda14ed3ea35d88",
+   "blob": "a522d7bce1d63765ddb4572eaa4118e326e0f892",
    "path": "scripts/planet-grid.py"
   },
   {
@@ -1447,11 +1337,27 @@
    "path": "scripts/planet-regions.py"
   },
   {
+   "blob": "f55c77a1f76ad7c9bdddeba79d7a1b1700ca6f84",
+   "path": "scripts/ports.jaq"
+  },
+  {
    "blob": "0c3fe0dda92bc29935a3b807c2fcf0348f3e32b3",
    "path": "scripts/power_shock.py"
   },
   {
-   "blob": "6c930d6a2e8abbc457a93c09cbb53035b1d7f871",
+   "blob": "f0023a51eb422fd1b8f2970a39f8e34e13bb2811",
+   "path": "scripts/refinery-judge.jaq"
+  },
+  {
+   "blob": "ac4b410dd20232244787e93dd587f35f73d9b9d8",
+   "path": "scripts/refinery-source.jaq"
+  },
+  {
+   "blob": "905024fd5df1694587f0b6914980294e599b8f3d",
+   "path": "scripts/refinery.jaq"
+  },
+  {
+   "blob": "8f9803aee3f8a67de84062e6bb2f90e5c1ffd6d9",
    "path": "scripts/research.py"
   },
   {
@@ -1475,19 +1381,23 @@
    "path": "scripts/return-signals.jaq"
   },
   {
+   "blob": "08c9ed413b3afe4f4ef9401dc6063f8b8f67a4bb",
+   "path": "scripts/river.jaq"
+  },
+  {
+   "blob": "dc3f8cc949e6ee37c546e00d9f9c96f907f0fd81",
+   "path": "scripts/river.sha256"
+  },
+  {
+   "blob": "a76b6e0cdee14364f80b4e0220958101bb7aa419",
+   "path": "scripts/sea-path.py"
+  },
+  {
    "blob": "ecf1b0dcea9955f3cd09aad03f6244880226bdd3",
    "path": "scripts/settlements.jaq"
   },
   {
-   "blob": "065ef04135881b5a188b1ebbaba4fcf3306bf49f",
-   "path": "scripts/setup-game-wine"
-  },
-  {
-   "blob": "317b02aeb4b1e859a23a279b5a087e22910e4a9b",
-   "path": "scripts/setup-game-wine.py"
-  },
-  {
-   "blob": "4c6b087d0736d66eb1f5dd98cd1ff2d6cbbfbc64",
+   "blob": "4a4ace674ab6ec1769f136229e0b1441b46f7003",
    "path": "scripts/society_panel.py"
   },
   {
@@ -1583,7 +1493,11 @@
    "path": "scripts/solar_months.py"
   },
   {
-   "blob": "b61bf472cfdc63d5a9e6c8aa07df1e40d8b0a316",
+   "blob": "066717072fe10d0d7aa98a2135281ad895fbcf41",
+   "path": "scripts/survival-panel.jaq"
+  },
+  {
+   "blob": "67d1f75054c0090f935084e3c05671ce56f96ab0",
    "path": "scripts/survival.jaq"
   },
   {
@@ -1591,11 +1505,15 @@
    "path": "scripts/test_biscay.py"
   },
   {
+   "blob": "81c220ae996bc29478b27cd3693f9ae92f7e35cf",
+   "path": "scripts/test_check_native.py"
+  },
+  {
    "blob": "38919c28355ca868a30ed246dbe14a10a199be86",
    "path": "scripts/test_credit_judge.py"
   },
   {
-   "blob": "36675e3b819556117b32e2f21565abbc77f4a42f",
+   "blob": "97aa1b0d7a11f218e4f3ffcef5a8396490222233",
    "path": "scripts/test_data_store.py"
   },
   {
@@ -1619,7 +1537,7 @@
    "path": "scripts/test_place_data.py"
   },
   {
-   "blob": "8cd28b349ec748ec971ccd1fd3b342bd842d4913",
+   "blob": "149a8ed9e608bdd8562c33d0165d809b9101402d",
    "path": "scripts/test_planet_fuel.py"
   },
   {
@@ -1627,7 +1545,7 @@
    "path": "scripts/test_planet_gate.py"
   },
   {
-   "blob": "227dac49d2501248ebdb3f4d82c3acd7d06dcde1",
+   "blob": "321b71856fe6b806e1efe9be10d587d8ea4d7375",
    "path": "scripts/test_planet_grid.py"
   },
   {
@@ -1643,8 +1561,12 @@
    "path": "scripts/test_power_shock.py"
   },
   {
-   "blob": "a38ed371b7450c2380bacf35ce64f7ea0c38ab4a",
+   "blob": "5867a42c49769f19841e5df8c968e8b294da8e25",
    "path": "scripts/test_research.py"
+  },
+  {
+   "blob": "9e6959e8b16dbf3f3747f4f0fe4261aa36c55304",
+   "path": "scripts/test_sea_path.py"
   },
   {
    "blob": "061a11dd64e09328f84f8a8b3f219d3b436e6625",
@@ -1677,13 +1599,9 @@
   {
    "blob": "21b6a720875e6e546489e80332c101576e1b9b5b",
    "path": "scripts/world_power.py"
-  },
-  {
-   "blob": "2cf5a0a5d87e59bb6a88ed70ea0259fd6aab7f38",
-   "path": "sources.lock.json"
   }
  ],
- "inputs_fingerprint": "c70eb5daccea91e20450c01bf19b2c76408c3535cd44957892ad27987777c061",
+ "inputs_fingerprint": "f741316944f840621797256a2aa7b32f4403326cc48fe2b1259e5ddb8bbe9bcd",
  "instances": [
   {
    "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
@@ -1723,32 +1641,6 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": "release-6f7c0d46e2eda7f66c705022f1950034045f74d0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/innoextract-1.9-windows.zip",
-   "context": "role=tool;product=innoextract",
-   "first_party": false,
-   "id": "pkg:artifact/innoextract-1.9-windows.zip?checksum=sha256%3A6989342c9b026a00a72a38f23b62a8e6a22cc5de69805cf47d68ac2fec993065&download_url=https%3A%2F%2Fgithub.com%2Fdscharrer%2Finnoextract%2Freleases%2Fdownload%2F1.9%2Finnoextract-1.9-windows.zip#tool",
-   "purl": "pkg:artifact/innoextract-1.9-windows.zip?checksum=sha256%3A6989342c9b026a00a72a38f23b62a8e6a22cc5de69805cf47d68ac2fec993065&download_url=https%3A%2F%2Fgithub.com%2Fdscharrer%2Finnoextract%2Freleases%2Fdownload%2F1.9%2Finnoextract-1.9-windows.zip",
-   "registry_url": null,
-   "repository_url": "https://github.com/dscharrer/innoextract",
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": "1.9"
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/wine-stable-11.0_1-macos-x64.tar.xz",
-   "context": "role=tool;product=wine-stable",
-   "first_party": false,
-   "id": "pkg:artifact/wine-stable-11.0_1-macos-x64.tar.xz?checksum=sha256%3Ab50dc50ec7f41d58b115a6b685d4d1315ba3c797bd3aa0f49213f2703cb82388&download_url=https%3A%2F%2Fgithub.com%2FGcenx%2FmacOS_Wine_builds%2Freleases%2Fdownload%2F11.0_1%2Fwine-stable-11.0_1-macos-x64.tar.xz#tool",
-   "purl": "pkg:artifact/wine-stable-11.0_1-macos-x64.tar.xz?checksum=sha256%3Ab50dc50ec7f41d58b115a6b685d4d1315ba3c797bd3aa0f49213f2703cb82388&download_url=https%3A%2F%2Fgithub.com%2FGcenx%2FmacOS_Wine_builds%2Freleases%2Fdownload%2F11.0_1%2Fwine-stable-11.0_1-macos-x64.tar.xz",
-   "registry_url": null,
-   "repository_url": "https://github.com/Gcenx/macOS_Wine_builds",
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": "11.0_1"
   },
   {
    "commit": null,
@@ -1835,6 +1727,32 @@
    "first_party": false,
    "id": "pkg:command/1.lock#shell",
    "purl": "pkg:command/1.lock",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/accounts",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/accounts#makefile",
+   "purl": "pkg:command/accounts",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/advance",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/advance#makefile",
+   "purl": "pkg:command/advance",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2051,11 +1969,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/cp",
+   "component": "pkg:command/curl",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/cp#shell",
-   "purl": "pkg:command/cp",
+   "id": "pkg:command/curl#shell",
+   "purl": "pkg:command/curl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2064,11 +1982,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/curl",
-   "context": "shell",
+   "component": "pkg:command/curve",
+   "context": "makefile",
    "first_party": false,
-   "id": "pkg:command/curl#shell",
-   "purl": "pkg:command/curl",
+   "id": "pkg:command/curve#makefile",
+   "purl": "pkg:command/curve",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2168,6 +2086,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/found",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/found#makefile",
+   "purl": "pkg:command/found",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gap",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/gap#makefile",
+   "purl": "pkg:command/gap",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/gas-switch",
    "context": "makefile",
    "first_party": false,
@@ -2199,19 +2143,6 @@
    "first_party": false,
    "id": "pkg:command/gas_network#makefile",
    "purl": "pkg:command/gas_network",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/git",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/git#shell",
-   "purl": "pkg:command/git",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2277,6 +2208,19 @@
    "first_party": false,
    "id": "pkg:command/jaq#shell",
    "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/judge",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/judge#makefile",
+   "purl": "pkg:command/judge",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2428,6 +2372,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/negative",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/negative#makefile",
+   "purl": "pkg:command/negative",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/phase",
    "context": "makefile",
    "first_party": false,
@@ -2459,6 +2416,19 @@
    "first_party": false,
    "id": "pkg:command/printf#shell",
    "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/python3#makefile",
+   "purl": "pkg:command/python3",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2831,19 +2801,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/unzip",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/unzip#shell",
-   "purl": "pkg:command/unzip",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/uv",
    "context": "makefile",
    "first_party": false,
@@ -2893,45 +2850,6 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
    "version": "v7.0.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:local/fc4-conformance",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/fc4-conformance@0.1.0#",
-   "purl": "pkg:local/fc4-conformance@0.1.0",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "workspace",
-   "vcs_url": null,
-   "version": "0.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:local/fc4-core",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/fc4-core@0.1.0#",
-   "purl": "pkg:local/fc4-core@0.1.0",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "workspace",
-   "vcs_url": null,
-   "version": "0.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:local/fc4-formats",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/fc4-formats@0.1.0#",
-   "purl": "pkg:local/fc4-formats@0.1.0",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "workspace",
-   "vcs_url": null,
-   "version": "0.1.0"
   },
   {
    "commit": null,
@@ -3017,24 +2935,9 @@
    "id": "engine/cli:cargo"
   },
   {
-   "directory": "engine/conformance",
-   "ecosystem": "cargo",
-   "id": "engine/conformance:cargo"
-  },
-  {
-   "directory": "engine/core",
-   "ecosystem": "cargo",
-   "id": "engine/core:cargo"
-  },
-  {
    "directory": "engine/economy",
    "ecosystem": "cargo",
    "id": "engine/economy:cargo"
-  },
-  {
-   "directory": "engine/formats",
-   "ecosystem": "cargo",
-   "id": "engine/formats:cargo"
   },
   {
    "directory": "engine/planet",

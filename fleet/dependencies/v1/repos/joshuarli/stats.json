@@ -97,22 +97,10 @@
    "purl": "pkg:cargo/android_system_properties"
   },
   {
-   "display_name": "arrayvec",
-   "ecosystem": "cargo",
-   "name": "arrayvec",
-   "purl": "pkg:cargo/arrayvec"
-  },
-  {
    "display_name": "assert_matches",
    "ecosystem": "cargo",
    "name": "assert_matches",
    "purl": "pkg:cargo/assert_matches"
-  },
-  {
-   "display_name": "autocfg",
-   "ecosystem": "cargo",
-   "name": "autocfg",
-   "purl": "pkg:cargo/autocfg"
   },
   {
    "display_name": "aya",
@@ -133,34 +121,10 @@
    "purl": "pkg:cargo/base64"
   },
   {
-   "display_name": "bigdecimal",
-   "ecosystem": "cargo",
-   "name": "bigdecimal",
-   "purl": "pkg:cargo/bigdecimal"
-  },
-  {
    "display_name": "bitflags",
    "ecosystem": "cargo",
    "name": "bitflags",
    "purl": "pkg:cargo/bitflags"
-  },
-  {
-   "display_name": "borsh",
-   "ecosystem": "cargo",
-   "name": "borsh",
-   "purl": "pkg:cargo/borsh"
-  },
-  {
-   "display_name": "borsh-derive",
-   "ecosystem": "cargo",
-   "name": "borsh-derive",
-   "purl": "pkg:cargo/borsh-derive"
-  },
-  {
-   "display_name": "bumpalo",
-   "ecosystem": "cargo",
-   "name": "bumpalo",
-   "purl": "pkg:cargo/bumpalo"
   },
   {
    "display_name": "bytes",
@@ -179,12 +143,6 @@
    "ecosystem": "cargo",
    "name": "cfg-if",
    "purl": "pkg:cargo/cfg-if"
-  },
-  {
-   "display_name": "cfg_aliases",
-   "ecosystem": "cargo",
-   "name": "cfg_aliases",
-   "purl": "pkg:cargo/cfg_aliases"
   },
   {
    "display_name": "combine",
@@ -209,54 +167,6 @@
    "ecosystem": "cargo",
    "name": "crc32fast",
    "purl": "pkg:cargo/crc32fast"
-  },
-  {
-   "display_name": "defmt",
-   "ecosystem": "cargo",
-   "name": "defmt",
-   "purl": "pkg:cargo/defmt"
-  },
-  {
-   "display_name": "defmt-macros",
-   "ecosystem": "cargo",
-   "name": "defmt-macros",
-   "purl": "pkg:cargo/defmt-macros"
-  },
-  {
-   "display_name": "defmt-parser",
-   "ecosystem": "cargo",
-   "name": "defmt-parser",
-   "purl": "pkg:cargo/defmt-parser"
-  },
-  {
-   "display_name": "deser",
-   "ecosystem": "cargo",
-   "name": "deser",
-   "purl": "pkg:cargo/deser"
-  },
-  {
-   "display_name": "deser-core",
-   "ecosystem": "cargo",
-   "name": "deser-core",
-   "purl": "pkg:cargo/deser-core"
-  },
-  {
-   "display_name": "deser-derive",
-   "ecosystem": "cargo",
-   "name": "deser-derive",
-   "purl": "pkg:cargo/deser-derive"
-  },
-  {
-   "display_name": "deser-json",
-   "ecosystem": "cargo",
-   "name": "deser-json",
-   "purl": "pkg:cargo/deser-json"
-  },
-  {
-   "display_name": "deser-value",
-   "ecosystem": "cargo",
-   "name": "deser-value",
-   "purl": "pkg:cargo/deser-value"
   },
   {
    "display_name": "equivalent",
@@ -331,24 +241,6 @@
    "purl": "pkg:cargo/itoa"
   },
   {
-   "display_name": "jiff",
-   "ecosystem": "cargo",
-   "name": "jiff",
-   "purl": "pkg:cargo/jiff"
-  },
-  {
-   "display_name": "jiff-core",
-   "ecosystem": "cargo",
-   "name": "jiff-core",
-   "purl": "pkg:cargo/jiff-core"
-  },
-  {
-   "display_name": "jiff-static",
-   "ecosystem": "cargo",
-   "name": "jiff-static",
-   "purl": "pkg:cargo/jiff-static"
-  },
-  {
    "display_name": "jni",
    "ecosystem": "cargo",
    "name": "jni",
@@ -373,6 +265,36 @@
    "purl": "pkg:cargo/jni-sys-macros"
   },
   {
+   "display_name": "laputa-deser-core",
+   "ecosystem": "cargo",
+   "name": "laputa-deser-core",
+   "purl": "pkg:cargo/laputa-deser-core?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F"
+  },
+  {
+   "display_name": "laputa-deser-derive",
+   "ecosystem": "cargo",
+   "name": "laputa-deser-derive",
+   "purl": "pkg:cargo/laputa-deser-derive?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F"
+  },
+  {
+   "display_name": "laputa-deser-json",
+   "ecosystem": "cargo",
+   "name": "laputa-deser-json",
+   "purl": "pkg:cargo/laputa-deser-json?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F"
+  },
+  {
+   "display_name": "laputa-deser-value",
+   "ecosystem": "cargo",
+   "name": "laputa-deser-value",
+   "purl": "pkg:cargo/laputa-deser-value?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F"
+  },
+  {
+   "display_name": "laputa-deser",
+   "ecosystem": "cargo",
+   "name": "laputa-deser",
+   "purl": "pkg:cargo/laputa-deser?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F"
+  },
+  {
    "display_name": "laputa-graviola",
    "ecosystem": "cargo",
    "name": "laputa-graviola",
@@ -389,12 +311,6 @@
    "ecosystem": "cargo",
    "name": "libc",
    "purl": "pkg:cargo/libc"
-  },
-  {
-   "display_name": "libm",
-   "ecosystem": "cargo",
-   "name": "libm",
-   "purl": "pkg:cargo/libm"
   },
   {
    "display_name": "linux-raw-sys",
@@ -415,24 +331,6 @@
    "purl": "pkg:cargo/memchr"
   },
   {
-   "display_name": "num-bigint",
-   "ecosystem": "cargo",
-   "name": "num-bigint",
-   "purl": "pkg:cargo/num-bigint"
-  },
-  {
-   "display_name": "num-integer",
-   "ecosystem": "cargo",
-   "name": "num-integer",
-   "purl": "pkg:cargo/num-integer"
-  },
-  {
-   "display_name": "num-traits",
-   "ecosystem": "cargo",
-   "name": "num-traits",
-   "purl": "pkg:cargo/num-traits"
-  },
-  {
    "display_name": "object",
    "ecosystem": "cargo",
    "name": "object",
@@ -449,30 +347,6 @@
    "ecosystem": "cargo",
    "name": "openssl-probe",
    "purl": "pkg:cargo/openssl-probe"
-  },
-  {
-   "display_name": "portable-atomic",
-   "ecosystem": "cargo",
-   "name": "portable-atomic",
-   "purl": "pkg:cargo/portable-atomic"
-  },
-  {
-   "display_name": "portable-atomic-util",
-   "ecosystem": "cargo",
-   "name": "portable-atomic-util",
-   "purl": "pkg:cargo/portable-atomic-util"
-  },
-  {
-   "display_name": "ppv-lite86",
-   "ecosystem": "cargo",
-   "name": "ppv-lite86",
-   "purl": "pkg:cargo/ppv-lite86"
-  },
-  {
-   "display_name": "proc-macro-crate",
-   "ecosystem": "cargo",
-   "name": "proc-macro-crate",
-   "purl": "pkg:cargo/proc-macro-crate"
   },
   {
    "display_name": "proc-macro2",
@@ -493,34 +367,10 @@
    "purl": "pkg:cargo/r-efi"
   },
   {
-   "display_name": "rand",
-   "ecosystem": "cargo",
-   "name": "rand",
-   "purl": "pkg:cargo/rand"
-  },
-  {
-   "display_name": "rand_chacha",
-   "ecosystem": "cargo",
-   "name": "rand_chacha",
-   "purl": "pkg:cargo/rand_chacha"
-  },
-  {
-   "display_name": "rand_core",
-   "ecosystem": "cargo",
-   "name": "rand_core",
-   "purl": "pkg:cargo/rand_core"
-  },
-  {
    "display_name": "ring",
    "ecosystem": "cargo",
    "name": "ring",
    "purl": "pkg:cargo/ring"
-  },
-  {
-   "display_name": "rust_decimal",
-   "ecosystem": "cargo",
-   "name": "rust_decimal",
-   "purl": "pkg:cargo/rust_decimal"
   },
   {
    "display_name": "rustc-hash",
@@ -577,12 +427,6 @@
    "purl": "pkg:cargo/rustls-webpki"
   },
   {
-   "display_name": "rustversion",
-   "ecosystem": "cargo",
-   "name": "rustversion",
-   "purl": "pkg:cargo/rustversion"
-  },
-  {
    "display_name": "same-file",
    "ecosystem": "cargo",
    "name": "same-file",
@@ -617,30 +461,6 @@
    "ecosystem": "cargo",
    "name": "semver",
    "purl": "pkg:cargo/semver"
-  },
-  {
-   "display_name": "serde",
-   "ecosystem": "cargo",
-   "name": "serde",
-   "purl": "pkg:cargo/serde"
-  },
-  {
-   "display_name": "serde_core",
-   "ecosystem": "cargo",
-   "name": "serde_core",
-   "purl": "pkg:cargo/serde_core"
-  },
-  {
-   "display_name": "serde_derive",
-   "ecosystem": "cargo",
-   "name": "serde_derive",
-   "purl": "pkg:cargo/serde_derive"
-  },
-  {
-   "display_name": "serde_json",
-   "ecosystem": "cargo",
-   "name": "serde_json",
-   "purl": "pkg:cargo/serde_json"
   },
   {
    "display_name": "shlex",
@@ -685,24 +505,6 @@
    "purl": "pkg:cargo/thiserror-impl"
   },
   {
-   "display_name": "toml_datetime",
-   "ecosystem": "cargo",
-   "name": "toml_datetime",
-   "purl": "pkg:cargo/toml_datetime"
-  },
-  {
-   "display_name": "toml_edit",
-   "ecosystem": "cargo",
-   "name": "toml_edit",
-   "purl": "pkg:cargo/toml_edit"
-  },
-  {
-   "display_name": "toml_parser",
-   "ecosystem": "cargo",
-   "name": "toml_parser",
-   "purl": "pkg:cargo/toml_parser"
-  },
-  {
    "display_name": "unicode-ident",
    "ecosystem": "cargo",
    "name": "unicode-ident",
@@ -725,36 +527,6 @@
    "ecosystem": "cargo",
    "name": "wasi",
    "purl": "pkg:cargo/wasi"
-  },
-  {
-   "display_name": "wasip2",
-   "ecosystem": "cargo",
-   "name": "wasip2",
-   "purl": "pkg:cargo/wasip2"
-  },
-  {
-   "display_name": "wasm-bindgen",
-   "ecosystem": "cargo",
-   "name": "wasm-bindgen",
-   "purl": "pkg:cargo/wasm-bindgen"
-  },
-  {
-   "display_name": "wasm-bindgen-macro",
-   "ecosystem": "cargo",
-   "name": "wasm-bindgen-macro",
-   "purl": "pkg:cargo/wasm-bindgen-macro"
-  },
-  {
-   "display_name": "wasm-bindgen-macro-support",
-   "ecosystem": "cargo",
-   "name": "wasm-bindgen-macro-support",
-   "purl": "pkg:cargo/wasm-bindgen-macro-support"
-  },
-  {
-   "display_name": "wasm-bindgen-shared",
-   "ecosystem": "cargo",
-   "name": "wasm-bindgen-shared",
-   "purl": "pkg:cargo/wasm-bindgen-shared"
   },
   {
    "display_name": "webpki-root-certs",
@@ -833,30 +605,6 @@
    "ecosystem": "cargo",
    "name": "windows_x86_64_msvc",
    "purl": "pkg:cargo/windows_x86_64_msvc"
-  },
-  {
-   "display_name": "winnow",
-   "ecosystem": "cargo",
-   "name": "winnow",
-   "purl": "pkg:cargo/winnow"
-  },
-  {
-   "display_name": "wit-bindgen",
-   "ecosystem": "cargo",
-   "name": "wit-bindgen",
-   "purl": "pkg:cargo/wit-bindgen"
-  },
-  {
-   "display_name": "zerocopy",
-   "ecosystem": "cargo",
-   "name": "zerocopy",
-   "purl": "pkg:cargo/zerocopy"
-  },
-  {
-   "display_name": "zerocopy-derive",
-   "ecosystem": "cargo",
-   "name": "zerocopy-derive",
-   "purl": "pkg:cargo/zerocopy-derive"
   },
   {
    "display_name": "zeroize",
@@ -5276,54 +5024,10 @@
   },
   {
    "condition": null,
-   "constraint": "0.10.2",
+   "constraint": "0.10.0",
    "evidence": [
     {
-     "locator": "dependencies.deser-json",
-     "path": "agent/Cargo.toml"
-    },
-    {
-     "locator": "package[name=stats,version=0.1.0].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "agent:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-json@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.10.2",
-   "evidence": [
-    {
-     "locator": "dev-dependencies.deser-value",
-     "path": "agent/Cargo.toml"
-    },
-    {
-     "locator": "package[name=stats,version=0.1.0].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "agent:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-value@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.10.2",
-   "evidence": [
-    {
-     "locator": "dependencies.deser",
+     "locator": "dependencies.h12tiny-client-sync",
      "path": "agent/Cargo.toml"
     },
     {
@@ -5335,17 +5039,39 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.2",
+   "resolved_version": "0.10.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/deser@0.10.2#"
+   "to": "pkg:cargo/h12tiny-client-sync@0.10.0?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "=0.10.3",
    "evidence": [
     {
-     "locator": "dependencies.h12tiny-client-sync",
+     "locator": "dependencies.deser-json",
+     "path": "agent/Cargo.toml"
+    },
+    {
+     "locator": "package[name=stats,version=0.1.0].dependencies[3]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "agent:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.10.3",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.deser-value",
      "path": "agent/Cargo.toml"
     },
     {
@@ -5357,10 +5083,32 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.10.3",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser-value@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.10.3",
+   "evidence": [
+    {
+     "locator": "dependencies.deser",
+     "path": "agent/Cargo.toml"
+    },
+    {
+     "locator": "package[name=stats,version=0.1.0].dependencies[2]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "agent:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/h12tiny-client-sync@0.10.0?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+   "to": "pkg:cargo/laputa-deser@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
   },
   {
    "condition": null,
@@ -5988,32 +5736,10 @@
   },
   {
    "condition": null,
-   "constraint": "0.10.2",
+   "constraint": "0.10.0",
    "evidence": [
     {
-     "locator": "dependencies.deser-json",
-     "path": "packages/stats-producer/Cargo.toml"
-    },
-    {
-     "locator": "package[name=stats-producer,version=0.4.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "packages/stats-producer:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-json@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.10.2",
-   "evidence": [
-    {
-     "locator": "dependencies.deser",
+     "locator": "dependencies.h12tiny-client-sync",
      "path": "packages/stats-producer/Cargo.toml"
     },
     {
@@ -6025,17 +5751,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.2",
+   "resolved_version": "0.10.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/deser@0.10.2#"
+   "to": "pkg:cargo/h12tiny-client-sync@0.10.0?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "=0.10.3",
    "evidence": [
     {
-     "locator": "dependencies.h12tiny-client-sync",
+     "locator": "dependencies.deser-json",
      "path": "packages/stats-producer/Cargo.toml"
     },
     {
@@ -6047,10 +5773,32 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.10.3",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/h12tiny-client-sync@0.10.0?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+   "to": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.10.3",
+   "evidence": [
+    {
+     "locator": "dependencies.deser",
+     "path": "packages/stats-producer/Cargo.toml"
+    },
+    {
+     "locator": "package[name=stats-producer,version=0.4.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "packages/stats-producer:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
   },
   {
    "condition": null,
@@ -6327,474 +6075,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.5.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/autocfg@1.5.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.5.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/autocfg@1.5.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.16",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libm@0.2.16#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.16",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libm@0.2.16#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-bigint@0.4.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-bigint@0.4.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-integer@0.1.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-integer@0.1.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-traits@0.2.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bigdecimal,version=0.4.11].dependencies[4]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bigdecimal@0.4.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-traits@0.2.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.8.1].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.8.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.21.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/once_cell@1.21.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.8.1].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.8.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.5.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro-crate@3.5.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.8.1].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.8.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.8.1].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.8.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.8.1].dependencies[4]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.8.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.9",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.9.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.21.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/once_cell@1.21.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.9.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.5.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro-crate@3.5.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.9.0].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.9.0].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh-derive,version=1.9.0].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh-derive@1.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.10",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.10#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh,version=1.8.1].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh@1.8.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.8.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/borsh-derive@1.8.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh,version=1.8.1].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh@1.8.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.12.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bytes@1.12.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh,version=1.8.1].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh@1.8.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cfg_aliases@0.2.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh,version=1.9.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh@1.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.9.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/borsh-derive@1.9.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh,version=1.9.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh@1.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.12.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bytes@1.12.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=borsh,version=1.9.0].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/borsh@1.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cfg_aliases@0.2.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=cc,version=1.10.0].dependencies[0]",
      "path": "agent/Cargo.lock"
     }
@@ -6993,672 +6273,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=defmt-macros,version=1.2.0].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt-macros@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/defmt-parser@1.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt-macros,version=1.2.0].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt-macros@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt-macros,version=1.2.0].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt-macros@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt-macros,version=1.2.0].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt-macros@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.9",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt-parser,version=1.1.0].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt-parser@1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.21",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/thiserror@2.0.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt,version=1.2.0].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.3.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bitflags@1.3.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt,version=1.2.0].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.2.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/defmt-macros@1.2.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.11",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bigdecimal@0.4.11#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.11",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bigdecimal@0.4.11#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.14.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/indexmap@2.14.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.15.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/indexmap@2.15.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.38",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff@0.2.38#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.46",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff@0.2.46#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-bigint@0.4.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-bigint@0.4.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.43.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rust_decimal@1.43.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-core,version=0.10.2].dependencies[4]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-core@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.43.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rust_decimal@1.43.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-derive,version=0.10.2].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-derive@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-derive,version=0.10.2].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-derive@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-derive,version=0.10.2].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-derive@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-derive,version=0.10.2].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-derive@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-derive,version=0.10.2].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-derive@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.10",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.10#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-derive,version=0.10.2].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-derive@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.9",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-json,version=0.10.2].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-json@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-core@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-json,version=0.10.2].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-json@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-core@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-json,version=0.10.2].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-json@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.18",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/itoa@1.0.18#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-json,version=0.10.2].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-json@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/itoa@1.0.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-json,version=0.10.2].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-json@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/simdutf8@0.1.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-json,version=0.10.2].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-json@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/simdutf8@0.1.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-json,version=0.10.2].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-json@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.23",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zmij@1.0.23#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-json,version=0.10.2].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-json@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.23",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zmij@1.0.23#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-value,version=0.10.2].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-value@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-core@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser-value,version=0.10.2].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser-value@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.14.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/indexmap@2.14.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser,version=0.10.2].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-core@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser,version=0.10.2].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-core@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser,version=0.10.2].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-derive@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deser,version=0.10.2].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deser@0.10.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.10.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/deser-derive@0.10.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=errno,version=0.3.15].dependencies[0]",
      "path": "agent/Cargo.lock"
     }
@@ -7797,150 +6411,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/wasi@0.11.1%2Bwasi-snapshot-preview1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=getrandom,version=0.3.4].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/getrandom@0.3.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cfg-if@1.0.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=getrandom,version=0.3.4].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/getrandom@0.3.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cfg-if@1.0.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=getrandom,version=0.3.4].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/getrandom@0.3.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.191",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=getrandom,version=0.3.4].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/getrandom@0.3.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.192",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.192#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=getrandom,version=0.3.4].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/getrandom@0.3.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "5.3.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/r-efi@5.3.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=getrandom,version=0.3.4].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/getrandom@0.3.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "5.3.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/r-efi@5.3.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=getrandom,version=0.3.4].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/getrandom@0.3.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.4+wasi-0.2.12",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasip2@1.0.4%2Bwasi-0.2.12#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=getrandom,version=0.3.4].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/getrandom@0.3.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.4+wasi-0.2.12",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasip2@1.0.4%2Bwasi-0.2.12#"
   },
   {
    "condition": null,
@@ -8739,474 +7209,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=indexmap,version=2.15.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/indexmap@2.15.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/equivalent@1.0.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=indexmap,version=2.15.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/indexmap@2.15.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.17.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/hashbrown@0.17.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-core,version=0.1.1].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-core@0.1.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.2.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/defmt@1.2.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-core,version=0.1.1].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-core@0.1.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.35",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log@0.4.35#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-core,version=0.1.8].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-core@0.1.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.35",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log@0.4.35#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.38].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff-core@0.1.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.38].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.38].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.38].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.119",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@2.0.119#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.46].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff-core@0.1.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.46].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.46].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.46].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.119",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@2.0.119#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.2.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/defmt@1.2.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff-core@0.1.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.38",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff-static@0.2.38#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.35",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log@0.4.35#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[5]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/portable-atomic-util@0.2.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[4]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.15.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/portable-atomic@1.15.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[6]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.229",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.229#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.46].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff-core@0.1.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.46].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.46",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff-static@0.2.46#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.46].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.35",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log@0.4.35#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.46].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/portable-atomic-util@0.2.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.46].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.15.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/portable-atomic@1.15.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.46].dependencies[5]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.46#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.230",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.230#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=jni-macros,version=0.22.4].dependencies[0]",
      "path": "agent/Cargo.lock"
     }
@@ -9801,6 +7803,366 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=laputa-deser-derive,version=0.10.3].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-derive,version=0.10.3].dependencies[0]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-derive,version=0.10.3].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-derive,version=0.10.3].dependencies[1]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-derive,version=0.10.3].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.10",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.10#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-derive,version=0.10.3].dependencies[2]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.9",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.9#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-json,version=0.10.3].dependencies[0]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.18",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/itoa@1.0.18#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-json,version=0.10.3].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.19",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/itoa@1.0.19#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-json,version=0.10.3].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser-core@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-json,version=0.10.3].dependencies[1]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser-core@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-json,version=0.10.3].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/simdutf8@0.1.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-json,version=0.10.3].dependencies[2]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/simdutf8@0.1.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-json,version=0.10.3].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.23",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zmij@1.0.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-json,version=0.10.3].dependencies[3]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.23",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zmij@1.0.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-value,version=0.10.3].dependencies[0]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-value@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.14.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/indexmap@2.14.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser-value,version=0.10.3].dependencies[1]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser-value@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser-core@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser,version=0.10.3].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser-core@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser,version=0.10.3].dependencies[0]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser-core@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser,version=0.10.3].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-deser,version=0.10.3].dependencies[1]",
+     "path": "agent/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-deser@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.10.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=laputa-graviola,version=0.4.5].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -9945,150 +8307,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=num-bigint,version=0.4.8].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/num-bigint@0.4.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-integer@0.1.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=num-bigint,version=0.4.8].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/num-bigint@0.4.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-integer@0.1.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=num-bigint,version=0.4.8].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/num-bigint@0.4.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-traits@0.2.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=num-bigint,version=0.4.8].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/num-bigint@0.4.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-traits@0.2.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=num-integer,version=0.1.47].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/num-integer@0.1.47#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-traits@0.2.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=num-integer,version=0.1.47].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/num-integer@0.1.47#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-traits@0.2.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=num-traits,version=0.2.19].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/num-traits@0.2.19#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.5.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/autocfg@1.5.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=num-traits,version=0.2.19].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/num-traits@0.2.19#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.5.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/autocfg@1.5.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=object,version=0.40.0].dependencies[0]",
      "path": "agent/Cargo.lock"
     }
@@ -10161,114 +8379,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=portable-atomic-util,version=0.2.8].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/portable-atomic-util@0.2.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.15.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/portable-atomic@1.15.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=portable-atomic-util,version=0.2.8].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/portable-atomic-util@0.2.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.15.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/portable-atomic@1.15.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=ppv-lite86,version=0.2.21].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/ppv-lite86@0.2.21#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.8.63",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zerocopy@0.8.63#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=ppv-lite86,version=0.2.21].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/ppv-lite86@0.2.21#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.8.66",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zerocopy@0.8.66#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=proc-macro-crate,version=3.5.0].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/proc-macro-crate@3.5.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.25.17+spec-1.1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/toml_edit@0.25.17%2Bspec-1.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=proc-macro-crate,version=3.5.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/proc-macro-crate@3.5.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.25.22+spec-1.1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/toml_edit@0.25.22%2Bspec-1.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=proc-macro2,version=1.0.107].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -10335,402 +8445,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.8.8].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.8.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.191",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.8.8].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.8.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.192",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.192#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.8.8].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.8.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.3.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_chacha@0.3.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.8.8].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.8.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.3.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_chacha@0.3.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.8.8].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.8.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.6.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_core@0.6.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.8.8].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.8.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.6.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_core@0.6.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.9.5].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.9.5#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.9.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_chacha@0.9.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.9.5].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.9.5#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.9.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_chacha@0.9.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.9.5].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.9.5#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.9.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_core@0.9.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand,version=0.9.5].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand@0.9.5#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.9.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_core@0.9.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_chacha,version=0.3.1].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_chacha@0.3.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.21",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/ppv-lite86@0.2.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_chacha,version=0.3.1].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_chacha@0.3.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.21",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/ppv-lite86@0.2.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_chacha,version=0.3.1].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_chacha@0.3.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.6.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_core@0.6.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_chacha,version=0.3.1].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_chacha@0.3.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.6.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_core@0.6.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_chacha,version=0.9.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_chacha@0.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.21",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/ppv-lite86@0.2.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_chacha,version=0.9.0].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_chacha@0.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.21",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/ppv-lite86@0.2.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_chacha,version=0.9.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_chacha@0.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.9.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_core@0.9.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_chacha,version=0.9.0].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_chacha@0.9.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.9.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand_core@0.9.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_core,version=0.6.4].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_core@0.6.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.17",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/getrandom@0.2.17#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_core,version=0.6.4].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_core@0.6.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.17",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/getrandom@0.2.17#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_core,version=0.9.5].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_core@0.9.5#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.3.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/getrandom@0.3.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rand_core,version=0.9.5].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rand_core@0.9.5#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.3.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/getrandom@0.3.4#"
   },
   {
    "condition": null,
@@ -10947,330 +8661,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/windows-sys@0.52.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.7.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/arrayvec@0.7.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.7.9",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/arrayvec@0.7.9#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.8.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/borsh@1.8.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.9.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/borsh@1.9.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.12.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bytes@1.12.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.12.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bytes@1.12.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-traits@0.2.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/num-traits@0.2.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.8.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand@0.8.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[4]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.8.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand@0.8.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[5]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.9.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand@0.9.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[5]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.9.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rand@0.9.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[6]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.229",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde@1.0.229#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[6]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.230",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde@1.0.230#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[7]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.154",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.154#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[7]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.157",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.157#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[8]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen@0.2.130#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rust_decimal,version=1.43.0].dependencies[8]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rust_decimal@1.43.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen@0.2.130#"
   },
   {
    "condition": null,
@@ -12627,366 +10017,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde,version=1.0.229].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde@1.0.229#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.229",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.229#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde,version=1.0.230].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde@1.0.230#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.230",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.230#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_core,version=1.0.229].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_core@1.0.229#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.229",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_derive@1.0.229#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_core,version=1.0.230].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_core@1.0.230#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.230",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_derive@1.0.230#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_derive,version=1.0.229].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_derive@1.0.229#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_derive,version=1.0.229].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_derive@1.0.229#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_derive,version=1.0.229].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_derive@1.0.229#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.9",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_derive,version=1.0.230].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_derive@1.0.230#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_derive,version=1.0.230].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_derive@1.0.230#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_derive,version=1.0.230].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_derive@1.0.230#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.10",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.10#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.18",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/itoa@1.0.18#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.8.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.8.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.229",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde@1.0.229#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.229",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.229#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[4]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.23",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zmij@1.0.23#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.157].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.157#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.19",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/itoa@1.0.19#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.157].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.157#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.8.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.8.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.157].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.157#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.230",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde@1.0.230#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.157].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.157#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.230",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.230#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.157].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.157#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.23",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zmij@1.0.23#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=simd_cesu8,version=1.2.0].dependencies[0]",
      "path": "agent/Cargo.lock"
     }
@@ -13401,222 +10431,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=toml_datetime,version=1.1.2+spec-1.1.0].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_datetime@1.1.2%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.229",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.229#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_datetime,version=1.1.3+spec-1.1.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_datetime@1.1.3%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.230",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.230#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_edit,version=0.25.17+spec-1.1.0].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_edit@0.25.17%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.14.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/indexmap@2.14.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_edit,version=0.25.17+spec-1.1.0].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_edit@0.25.17%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.1.2+spec-1.1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/toml_datetime@1.1.2%2Bspec-1.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_edit,version=0.25.17+spec-1.1.0].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_edit@0.25.17%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.1.5+spec-1.1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/toml_parser@1.1.5%2Bspec-1.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_edit,version=0.25.17+spec-1.1.0].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_edit@0.25.17%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/winnow@1.0.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_edit,version=0.25.22+spec-1.1.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_edit@0.25.22%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.15.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/indexmap@2.15.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_edit,version=0.25.22+spec-1.1.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_edit@0.25.22%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.1.3+spec-1.1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/toml_datetime@1.1.3%2Bspec-1.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_edit,version=0.25.22+spec-1.1.0].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_edit@0.25.22%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.1.7+spec-1.1.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/toml_parser@1.1.7%2Bspec-1.1.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_edit,version=0.25.22+spec-1.1.0].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_edit@0.25.22%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/winnow@1.0.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_parser,version=1.1.5+spec-1.1.0].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_parser@1.1.5%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/winnow@1.0.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=toml_parser,version=1.1.7+spec-1.1.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/toml_parser@1.1.7%2Bspec-1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/winnow@1.0.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=walkdir,version=2.5.0].dependencies[0]",
      "path": "agent/Cargo.lock"
     }
@@ -13647,474 +10461,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/winapi-util@0.1.11#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasip2,version=1.0.4+wasi-0.2.12].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasip2@1.0.4%2Bwasi-0.2.12#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.57.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wit-bindgen@0.57.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasip2,version=1.0.4+wasi-0.2.12].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasip2@1.0.4%2Bwasi-0.2.12#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.57.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wit-bindgen@0.57.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.20.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bumpalo@3.20.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.20.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bumpalo@3.20.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.10",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.10#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.9",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen-shared@0.2.130#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[4]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen-shared@0.2.130#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro,version=0.2.130].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro,version=0.2.130].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro,version=0.2.130].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-macro,version=0.2.130].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-macro@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-shared,version=0.2.130].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-shared@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.27",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/unicode-ident@1.0.27#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen-shared,version=0.2.130].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen-shared@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.27",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/unicode-ident@1.0.27#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cfg-if@1.0.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/cfg-if@1.0.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.23",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rustversion@1.0.23#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.23",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rustversion@1.0.23#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen-macro@0.2.130#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen-macro@0.2.130#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen-shared@0.2.130#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[3]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.130",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wasm-bindgen-shared@0.2.130#"
   },
   {
    "condition": null,
@@ -14529,186 +10875,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/windows_x86_64_msvc@0.52.6#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=winnow,version=1.0.4].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/winnow@1.0.4#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.8.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.8.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=winnow,version=1.0.5].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/winnow@1.0.5#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.8.4",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.8.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=zerocopy-derive,version=0.8.63].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/zerocopy-derive@0.8.63#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=zerocopy-derive,version=0.8.63].dependencies[1]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/zerocopy-derive@0.8.63#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=zerocopy-derive,version=0.8.63].dependencies[2]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/zerocopy-derive@0.8.63#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.119",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@2.0.119#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=zerocopy-derive,version=0.8.66].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/zerocopy-derive@0.8.66#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=zerocopy-derive,version=0.8.66].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/zerocopy-derive@0.8.66#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=zerocopy-derive,version=0.8.66].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/zerocopy-derive@0.8.66#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.119",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@2.0.119#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=zerocopy,version=0.8.63].dependencies[0]",
-     "path": "agent/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/zerocopy@0.8.63#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.8.63",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zerocopy-derive@0.8.63#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=zerocopy,version=0.8.66].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/zerocopy@0.8.66#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.8.66",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zerocopy-derive@0.8.66#"
   },
   {
    "condition": null,
@@ -30629,7 +26795,7 @@
    "path": ".node-version"
   },
   {
-   "blob": "0638bf9ce055f7bdb8093d0f25bcc4b6333e4292",
+   "blob": "7bf980d4383296f4a303af1c42448128318bdddd",
    "path": "Cargo.lock"
   },
   {
@@ -30641,11 +26807,11 @@
    "path": "Makefile"
   },
   {
-   "blob": "2b8bf054a58900867ea47f2d74088e6df176132e",
+   "blob": "e0de307f0c98ca02f47ac071d9f549bbbea93b4c",
    "path": "agent/Cargo.lock"
   },
   {
-   "blob": "1c0ed6af78af422c3f29e89c60cfefbf61aec920",
+   "blob": "e57956073add7050804dc1e8c75d378390c7fb12",
    "path": "agent/Cargo.toml"
   },
   {
@@ -31009,7 +27175,7 @@
    "path": "packages/producer/package.json"
   },
   {
-   "blob": "e54fb52677bf60a22c07a27224af60521b53093a",
+   "blob": "fe87c9e5c5044be98e7e40d7334d2d6bf333ae7f",
    "path": "packages/stats-producer/Cargo.toml"
   },
   {
@@ -31041,7 +27207,7 @@
    "path": "scripts/step.sh"
   }
  ],
- "inputs_fingerprint": "cbffb08aa8d374d14e07da89e551265a62def61200e46f4df6fcf9d1b2735daa",
+ "inputs_fingerprint": "315e23d32dc7c221e6e7e09fea645258e55bcc4133c6dd7704c973ead5a5cc2c",
  "instances": [
   {
    "commit": null,
@@ -31253,32 +27419,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/arrayvec",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/arrayvec@0.7.8#",
-   "purl": "pkg:cargo/arrayvec@0.7.8",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.7.8"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/arrayvec",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/arrayvec@0.7.9#",
-   "purl": "pkg:cargo/arrayvec@0.7.9",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.7.9"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/assert_matches",
    "context": "",
    "first_party": false,
@@ -31289,32 +27429,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.5.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/autocfg",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/autocfg@1.5.1#",
-   "purl": "pkg:cargo/autocfg@1.5.1",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.5.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/autocfg",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/autocfg@1.5.2#",
-   "purl": "pkg:cargo/autocfg@1.5.2",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.5.2"
   },
   {
    "commit": null,
@@ -31357,32 +27471,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/bigdecimal",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/bigdecimal@0.4.11#",
-   "purl": "pkg:cargo/bigdecimal@0.4.11",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.4.11"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/bitflags",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/bitflags@1.3.2#",
-   "purl": "pkg:cargo/bitflags@1.3.2",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.3.2"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/bitflags",
    "context": "",
    "first_party": false,
@@ -31393,84 +27481,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.13.2"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/borsh-derive",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/borsh-derive@1.8.1#",
-   "purl": "pkg:cargo/borsh-derive@1.8.1",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.8.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/borsh-derive",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/borsh-derive@1.9.0#",
-   "purl": "pkg:cargo/borsh-derive@1.9.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.9.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/borsh",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/borsh@1.8.1#",
-   "purl": "pkg:cargo/borsh@1.8.1",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.8.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/borsh",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/borsh@1.9.0#",
-   "purl": "pkg:cargo/borsh@1.9.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.9.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/bumpalo",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/bumpalo@3.20.3#",
-   "purl": "pkg:cargo/bumpalo@3.20.3",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "3.20.3"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/bumpalo",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/bumpalo@3.20.4#",
-   "purl": "pkg:cargo/bumpalo@3.20.4",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "3.20.4"
   },
   {
    "commit": null,
@@ -31539,19 +27549,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/cfg_aliases",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/cfg_aliases@0.2.2#",
-   "purl": "pkg:cargo/cfg_aliases@0.2.2",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.2"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/combine",
    "context": "",
    "first_party": false,
@@ -31601,110 +27598,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.5.5"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/defmt-macros",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/defmt-macros@1.2.0#",
-   "purl": "pkg:cargo/defmt-macros@1.2.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.2.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/defmt-parser",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/defmt-parser@1.1.0#",
-   "purl": "pkg:cargo/defmt-parser@1.1.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/defmt",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/defmt@1.2.0#",
-   "purl": "pkg:cargo/defmt@1.2.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.2.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/deser-core",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/deser-core@0.10.2#",
-   "purl": "pkg:cargo/deser-core@0.10.2",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.10.2"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/deser-derive",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/deser-derive@0.10.2#",
-   "purl": "pkg:cargo/deser-derive@0.10.2",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.10.2"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/deser-json",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/deser-json@0.10.2#",
-   "purl": "pkg:cargo/deser-json@0.10.2",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.10.2"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/deser-value",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/deser-value@0.10.2#",
-   "purl": "pkg:cargo/deser-value@0.10.2",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.10.2"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/deser",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/deser@0.10.2#",
-   "purl": "pkg:cargo/deser@0.10.2",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.10.2"
   },
   {
    "commit": null,
@@ -31789,19 +27682,6 @@
    "component": "pkg:cargo/getrandom",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/getrandom@0.3.4#",
-   "purl": "pkg:cargo/getrandom@0.3.4",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.3.4"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/getrandom",
-   "context": "",
-   "first_party": false,
    "id": "pkg:cargo/getrandom@0.4.3#",
    "purl": "pkg:cargo/getrandom@0.4.3",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
@@ -31877,19 +27757,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/hashbrown",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/hashbrown@0.17.2#",
-   "purl": "pkg:cargo/hashbrown@0.17.2",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.17.2"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/http",
    "context": "",
    "first_party": false,
@@ -31929,19 +27796,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/indexmap",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/indexmap@2.15.0#",
-   "purl": "pkg:cargo/indexmap@2.15.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.15.0"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/itoa",
    "context": "",
    "first_party": false,
@@ -31965,84 +27819,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.19"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/jiff-core",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/jiff-core@0.1.1#",
-   "purl": "pkg:cargo/jiff-core@0.1.1",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.1.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/jiff-core",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/jiff-core@0.1.8#",
-   "purl": "pkg:cargo/jiff-core@0.1.8",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.1.8"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/jiff-static",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/jiff-static@0.2.38#",
-   "purl": "pkg:cargo/jiff-static@0.2.38",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.38"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/jiff-static",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/jiff-static@0.2.46#",
-   "purl": "pkg:cargo/jiff-static@0.2.46",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.46"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/jiff",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/jiff@0.2.38#",
-   "purl": "pkg:cargo/jiff@0.2.38",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.38"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/jiff",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/jiff@0.2.46#",
-   "purl": "pkg:cargo/jiff@0.2.46",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.46"
   },
   {
    "commit": null,
@@ -32124,6 +27900,71 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/laputa-deser-core?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-deser-core@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "purl": "pkg:cargo/laputa-deser-core@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "registry_url": "https://crates.17166969.xyz/current/registry/",
+   "repository_url": "https://crates.17166969.xyz/current/registry/",
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.10.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/laputa-deser-derive?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "purl": "pkg:cargo/laputa-deser-derive@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "registry_url": "https://crates.17166969.xyz/current/registry/",
+   "repository_url": "https://crates.17166969.xyz/current/registry/",
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.10.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/laputa-deser-json?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "purl": "pkg:cargo/laputa-deser-json@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "registry_url": "https://crates.17166969.xyz/current/registry/",
+   "repository_url": "https://crates.17166969.xyz/current/registry/",
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.10.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/laputa-deser-value?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-deser-value@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "purl": "pkg:cargo/laputa-deser-value@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "registry_url": "https://crates.17166969.xyz/current/registry/",
+   "repository_url": "https://crates.17166969.xyz/current/registry/",
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.10.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/laputa-deser?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-deser@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "purl": "pkg:cargo/laputa-deser@0.10.3?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "registry_url": "https://crates.17166969.xyz/current/registry/",
+   "repository_url": "https://crates.17166969.xyz/current/registry/",
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.10.3"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/laputa-graviola",
    "context": "",
    "first_party": false,
@@ -32176,19 +28017,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/libm",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/libm@0.2.16#",
-   "purl": "pkg:cargo/libm@0.2.16",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.16"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/linux-raw-sys",
    "context": "",
    "first_party": false,
@@ -32225,58 +28053,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.8.3"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/memchr",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/memchr@2.8.4#",
-   "purl": "pkg:cargo/memchr@2.8.4",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.8.4"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/num-bigint",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/num-bigint@0.4.8#",
-   "purl": "pkg:cargo/num-bigint@0.4.8",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.4.8"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/num-integer",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/num-integer@0.1.47#",
-   "purl": "pkg:cargo/num-integer@0.1.47",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.1.47"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/num-traits",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/num-traits@0.2.19#",
-   "purl": "pkg:cargo/num-traits@0.2.19",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.19"
   },
   {
    "commit": null,
@@ -32319,58 +28095,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/portable-atomic-util",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/portable-atomic-util@0.2.8#",
-   "purl": "pkg:cargo/portable-atomic-util@0.2.8",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.8"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/portable-atomic",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/portable-atomic@1.15.0#",
-   "purl": "pkg:cargo/portable-atomic@1.15.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.15.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/ppv-lite86",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/ppv-lite86@0.2.21#",
-   "purl": "pkg:cargo/ppv-lite86@0.2.21",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.21"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/proc-macro-crate",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/proc-macro-crate@3.5.0#",
-   "purl": "pkg:cargo/proc-macro-crate@3.5.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "3.5.0"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/proc-macro2",
    "context": "",
    "first_party": false,
@@ -32400,19 +28124,6 @@
    "component": "pkg:cargo/r-efi",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/r-efi@5.3.0#",
-   "purl": "pkg:cargo/r-efi@5.3.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "5.3.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/r-efi",
-   "context": "",
-   "first_party": false,
    "id": "pkg:cargo/r-efi@6.0.0#",
    "purl": "pkg:cargo/r-efi@6.0.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
@@ -32436,84 +28147,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/rand",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/rand@0.8.8#",
-   "purl": "pkg:cargo/rand@0.8.8",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.8.8"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/rand",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/rand@0.9.5#",
-   "purl": "pkg:cargo/rand@0.9.5",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.9.5"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/rand_chacha",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/rand_chacha@0.3.1#",
-   "purl": "pkg:cargo/rand_chacha@0.3.1",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.3.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/rand_chacha",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/rand_chacha@0.9.0#",
-   "purl": "pkg:cargo/rand_chacha@0.9.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.9.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/rand_core",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/rand_core@0.6.4#",
-   "purl": "pkg:cargo/rand_core@0.6.4",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.6.4"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/rand_core",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/rand_core@0.9.5#",
-   "purl": "pkg:cargo/rand_core@0.9.5",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.9.5"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/ring",
    "context": "",
    "first_party": false,
@@ -32524,19 +28157,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.17.14"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/rust_decimal",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/rust_decimal@1.43.0#",
-   "purl": "pkg:cargo/rust_decimal@1.43.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.43.0"
   },
   {
    "commit": null,
@@ -32709,19 +28329,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/rustversion",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/rustversion@1.0.23#",
-   "purl": "pkg:cargo/rustversion@1.0.23",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.23"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/same-file",
    "context": "",
    "first_party": false,
@@ -32810,110 +28417,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.28"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/serde",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/serde@1.0.229#",
-   "purl": "pkg:cargo/serde@1.0.229",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.229"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/serde",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/serde@1.0.230#",
-   "purl": "pkg:cargo/serde@1.0.230",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.230"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/serde_core",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/serde_core@1.0.229#",
-   "purl": "pkg:cargo/serde_core@1.0.229",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.229"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/serde_core",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/serde_core@1.0.230#",
-   "purl": "pkg:cargo/serde_core@1.0.230",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.230"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/serde_derive",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/serde_derive@1.0.229#",
-   "purl": "pkg:cargo/serde_derive@1.0.229",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.229"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/serde_derive",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/serde_derive@1.0.230#",
-   "purl": "pkg:cargo/serde_derive@1.0.230",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.230"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/serde_json",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/serde_json@1.0.154#",
-   "purl": "pkg:cargo/serde_json@1.0.154",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.154"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/serde_json",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/serde_json@1.0.157#",
-   "purl": "pkg:cargo/serde_json@1.0.157",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.157"
   },
   {
    "commit": null,
@@ -33047,84 +28550,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/toml_datetime",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/toml_datetime@1.1.2%2Bspec-1.1.0#",
-   "purl": "pkg:cargo/toml_datetime@1.1.2%2Bspec-1.1.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.1.2+spec-1.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/toml_datetime",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/toml_datetime@1.1.3%2Bspec-1.1.0#",
-   "purl": "pkg:cargo/toml_datetime@1.1.3%2Bspec-1.1.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.1.3+spec-1.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/toml_edit",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/toml_edit@0.25.17%2Bspec-1.1.0#",
-   "purl": "pkg:cargo/toml_edit@0.25.17%2Bspec-1.1.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.25.17+spec-1.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/toml_edit",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/toml_edit@0.25.22%2Bspec-1.1.0#",
-   "purl": "pkg:cargo/toml_edit@0.25.22%2Bspec-1.1.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.25.22+spec-1.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/toml_parser",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/toml_parser@1.1.5%2Bspec-1.1.0#",
-   "purl": "pkg:cargo/toml_parser@1.1.5%2Bspec-1.1.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.1.5+spec-1.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/toml_parser",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/toml_parser@1.1.7%2Bspec-1.1.0#",
-   "purl": "pkg:cargo/toml_parser@1.1.7%2Bspec-1.1.0",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.1.7+spec-1.1.0"
-  },
-  {
-   "commit": null,
    "component": "pkg:cargo/unicode-ident",
    "context": "",
    "first_party": false,
@@ -33174,71 +28599,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.11.1+wasi-snapshot-preview1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/wasip2",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/wasip2@1.0.4%2Bwasi-0.2.12#",
-   "purl": "pkg:cargo/wasip2@1.0.4%2Bwasi-0.2.12",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.4+wasi-0.2.12"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/wasm-bindgen-macro-support",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
-   "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.130",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.130"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/wasm-bindgen-macro",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/wasm-bindgen-macro@0.2.130#",
-   "purl": "pkg:cargo/wasm-bindgen-macro@0.2.130",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.130"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/wasm-bindgen-shared",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/wasm-bindgen-shared@0.2.130#",
-   "purl": "pkg:cargo/wasm-bindgen-shared@0.2.130",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.130"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/wasm-bindgen",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/wasm-bindgen@0.2.130#",
-   "purl": "pkg:cargo/wasm-bindgen@0.2.130",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.130"
   },
   {
    "commit": null,
@@ -33447,97 +28807,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.52.6"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/winnow",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/winnow@1.0.4#",
-   "purl": "pkg:cargo/winnow@1.0.4",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.4"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/winnow",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/winnow@1.0.5#",
-   "purl": "pkg:cargo/winnow@1.0.5",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.5"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/wit-bindgen",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/wit-bindgen@0.57.1#",
-   "purl": "pkg:cargo/wit-bindgen@0.57.1",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.57.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/zerocopy-derive",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/zerocopy-derive@0.8.63#",
-   "purl": "pkg:cargo/zerocopy-derive@0.8.63",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.8.63"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/zerocopy-derive",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/zerocopy-derive@0.8.66#",
-   "purl": "pkg:cargo/zerocopy-derive@0.8.66",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.8.66"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/zerocopy",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/zerocopy@0.8.63#",
-   "purl": "pkg:cargo/zerocopy@0.8.63",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.8.63"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/zerocopy",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/zerocopy@0.8.66#",
-   "purl": "pkg:cargo/zerocopy@0.8.66",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.8.66"
   },
   {
    "commit": null,
@@ -43293,7 +38562,25 @@
  "issues": [
   {
    "kind": "dynamic_value",
+   "locator": "dependencies.deser",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "agent/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "dependencies.deser-json",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "agent/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
    "locator": "dependencies.h12tiny-client-sync",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "agent/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "dev-dependencies.deser-value",
    "message": "named registry 'mycrates' cannot be resolved statically",
    "path": "agent/Cargo.toml"
   },
@@ -43308,6 +38595,18 @@
    "locator": "L2",
    "message": "FROM image '${ALPINE_IMAGE}' is not literal",
    "path": "agent/build/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "dependencies.deser",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "packages/stats-producer/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "dependencies.deser-json",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "packages/stats-producer/Cargo.toml"
   },
   {
    "kind": "dynamic_value",

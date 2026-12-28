@@ -1,5 +1,5 @@
 {
- "commit": "249456e6a28bed909cf921c06e9f9742ca54fee3",
+ "commit": "3e8f7ed968aec387e2d2ac78fc9b783cc1b8d13d",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -17,73 +17,74 @@
    {"code":{"Bash":401,"Dockerfile":12,"INI":2,"JSON":9417,"Makefile":63,"Markdown":5419,"Python":15052,"TOML":70,"XSH":1364},"commit":"ece8c48db9efe33dda01ba224d6ff85ded621e34","date":"2026-12-24","error":null,"tree":"d0e4e5e4d86c4016d40287e998160ec50d80bf72"},
    {"code":{"Bash":532,"Dockerfile":17,"INI":2,"JSON":11465,"Makefile":65,"Markdown":7174,"Python":17226,"TOML":70,"XSH":1506},"commit":"664f89c5b2ca58db4031776bb1d4c686b1d67a96","date":"2026-12-25","error":null,"tree":"cf121ac398c2d926abd8eb63fb9b187982436883"},
    {"code":{"Bash":934,"C":90,"CMake":4,"Dockerfile":17,"INI":2,"JSON":12719,"Makefile":103,"Markdown":12201,"Python":24197,"Rust":2369,"TOML":82,"XSH":8104},"commit":"46809d7cf421716514337ed94328c90d1c2617e5","date":"2026-12-26","error":null,"tree":"ea8b2862b71b146e4afd443aae479c03e08d2609"},
-   {"code":{"Bash":2407,"C":90,"CMake":4,"Dockerfile":17,"INI":2,"JSON":20599,"Makefile":111,"Markdown":15187,"Python":29584,"Rust":2971,"TOML":82,"XSH":15040},"commit":"77754bc2e09e49223bea53694c745c3eac889ee2","date":"2026-12-27","error":null,"tree":"0835374c469ab40bce8c2cfc522cb46218d0d611"}
+   {"code":{"Bash":2407,"C":90,"CMake":4,"Dockerfile":17,"INI":2,"JSON":20599,"Makefile":111,"Markdown":15187,"Python":29584,"Rust":2971,"TOML":82,"XSH":15040},"commit":"77754bc2e09e49223bea53694c745c3eac889ee2","date":"2026-12-27","error":null,"tree":"0835374c469ab40bce8c2cfc522cb46218d0d611"},
+   {"code":{"AWK":157,"Assembly":30,"Bash":3438,"C":90,"CMake":4,"Dockerfile":17,"HTML":2,"INI":7,"JSON":159812,"JavaScript":16032,"Makefile":111,"Markdown":41998,"Perl":24,"Python":55772,"Rust":4693,"SQL":73,"TOML":90,"TypeScript":51,"XSH":79354},"commit":"09c011cef809e43739d7a92459378ae8fa6eed2e","date":"2026-12-28","error":null,"tree":"a7d95596ab4f63c82210c2dd294c3117e9640258"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 13099141,
-    "file_count": 751,
+    "bytes": 15393516,
+    "file_count": 856,
     "lines": {
      "blank": 0,
-     "code": 137555,
+     "code": 164940,
      "comment": 0,
      "shebang": 0,
-     "total": 137555
+     "total": 164940
     },
     "name": "JSON"
    },
    {
-    "bytes": 2894889,
-    "file_count": 752,
+    "bytes": 3154064,
+    "file_count": 846,
     "lines": {
-     "blank": 4951,
-     "code": 75501,
-     "comment": 1624,
-     "shebang": 0,
-     "total": 82076
+     "blank": 5580,
+     "code": 81135,
+     "comment": 1838,
+     "shebang": 5,
+     "total": 88558
     },
     "name": "XSH"
    },
    {
-    "bytes": 2797457,
-    "file_count": 281,
+    "bytes": 3313216,
+    "file_count": 403,
     "lines": {
-     "blank": 4486,
-     "code": 49497,
-     "comment": 1196,
-     "shebang": 85,
-     "total": 55264
+     "blank": 4679,
+     "code": 56626,
+     "comment": 1501,
+     "shebang": 133,
+     "total": 62939
     },
     "name": "Python"
    },
    {
-    "bytes": 3927752,
-    "file_count": 475,
+    "bytes": 4670930,
+    "file_count": 661,
     "lines": {
-     "blank": 7083,
-     "code": 35224,
-     "comment": 24,
+     "blank": 8326,
+     "code": 42337,
+     "comment": 25,
      "shebang": 0,
-     "total": 42331
+     "total": 50688
     },
     "name": "Markdown"
    },
    {
-    "bytes": 881607,
-    "file_count": 102,
+    "bytes": 1040053,
+    "file_count": 124,
     "lines": {
-     "blank": 68,
-     "code": 13463,
-     "comment": 198,
+     "blank": 78,
+     "code": 16032,
+     "comment": 249,
      "shebang": 0,
-     "total": 13729
+     "total": 16359
     },
     "name": "JavaScript"
    },
    {
-    "bytes": 218438,
+    "bytes": 218454,
     "file_count": 12,
     "lines": {
      "blank": 336,
@@ -95,14 +96,14 @@
     "name": "Rust"
    },
    {
-    "bytes": 162389,
-    "file_count": 73,
+    "bytes": 171019,
+    "file_count": 77,
     "lines": {
      "blank": 125,
-     "code": 3305,
-     "comment": 152,
-     "shebang": 73,
-     "total": 3655
+     "code": 3438,
+     "comment": 153,
+     "shebang": 77,
+     "total": 3793
     },
     "name": "Bash"
    },
@@ -215,6 +216,18 @@
     "name": "Dockerfile"
    },
    {
+    "bytes": 110,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 7,
+     "comment": 0,
+     "shebang": 0,
+     "total": 7
+    },
+    "name": "INI"
+   },
+   {
     "bytes": 176,
     "file_count": 1,
     "lines": {
@@ -237,32 +250,20 @@
      "total": 2
     },
     "name": "HTML"
-   },
-   {
-    "bytes": 54,
-    "file_count": 1,
-    "lines": {
-     "blank": 0,
-     "code": 2,
-     "comment": 0,
-     "shebang": 0,
-     "total": 2
-    },
-    "name": "INI"
    }
   ],
   "paths": [
    "joshuarli/lab"
   ],
   "totals": {
-   "bytes": 24013339,
-   "file_count": 2468,
+   "bytes": 27992974,
+   "file_count": 3002,
    "lines": {
-    "blank": 17125,
-    "code": 319889,
-    "comment": 3424,
-    "shebang": 158,
-    "total": 340596
+    "blank": 19200,
+    "code": 369857,
+    "comment": 3996,
+    "shebang": 215,
+    "total": 393268
    }
   }
  },

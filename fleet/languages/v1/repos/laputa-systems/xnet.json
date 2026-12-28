@@ -1,12 +1,363 @@
 {
- "commit": "39350d8fd2a63925d83b928bc671406194797371",
+ "commit": "7169cc9b12266da31936b8034e786813160db1af",
  "compiled": [],
  "eligible": {
   "entries": [],
-  "files": []
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 52,
+    "path": "dev/acquire"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 918,
+    "path": "dev/n1/inside.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "dev/n1/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 664,
+    "path": "dev/n2/controller/inside.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 54,
+    "path": "dev/n2/controller/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 628,
+    "path": "dev/n3/netns/adapter-receipt.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 440,
+    "path": "dev/n3/netns/inside.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "dev/n3/netns/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 304,
+    "path": "dev/n3/relay/inside.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "dev/n3/relay/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 1049,
+    "path": "dev/n4/synthetic/inside.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 128,
+    "path": "dev/n4/synthetic/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 52,
+    "path": "dev/n4/xd-pin-probe-bc72b4ba.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 55,
+    "path": "dev/n4/xsh-pin-probe-12ec.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "dev/n4/xsh-pin-probe.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 73,
+    "path": "dev/n4b/fingerprint.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 281,
+    "path": "dev/n4b/host-admission.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 1817,
+    "path": "dev/n4b/inside.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 252,
+    "path": "dev/n4b/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 97,
+    "path": "dev/n5/native/inside.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 424,
+    "path": "dev/n5/native/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 1013,
+    "path": "dev/native/adapter-selftest-inner.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 103,
+    "path": "dev/native/adapter-selftest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 398,
+    "path": "dev/native/keytool-checks.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 93,
+    "path": "dev/native/keytool-selftest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "dev/spike/build-boringtun.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "dev/spike/certs/gen.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 76,
+    "path": "dev/spike/linux/adapter_direct.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 95,
+    "path": "dev/spike/linux/adapter_relay.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 23,
+    "path": "dev/spike/linux/baseline.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 304,
+    "path": "dev/spike/linux/common.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "dev/spike/linux/inside.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 73,
+    "path": "dev/spike/linux/interop.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 123,
+    "path": "dev/spike/linux/path_change.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 109,
+    "path": "dev/spike/linux/relay_xsh.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 115,
+    "path": "dev/spike/linux/userspace.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 158,
+    "path": "dev/spike/linux/userspace_relay.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 52,
+    "path": "dev/spike/linux/xsh_adapter.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "dev/spike/repro-boringtun-inner.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 38,
+    "path": "dev/spike/repro-build-inner.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 141,
+    "path": "dev/spike/reproducible-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 44,
+    "path": "dev/spike/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 171,
+    "path": "dev/spike/summarize.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "native/adapter/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "native/keytool/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 117,
+    "path": "tests/netns/lib.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 1179,
+    "path": "tests/netns/n1.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 1452,
+    "path": "tests/netns/n2.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 2296,
+    "path": "tests/netns/n3.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 49,
+    "path": "tests/netns/run-host.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 91,
+    "path": "tests/netns/run-n1.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 95,
+    "path": "tests/netns/run-n2.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 102,
+    "path": "tests/netns/run-n3.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 286,
+    "path": "tests/netns/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 779,
+    "path": "tests/netns/tailscale_bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 182,
+    "path": "tests/netns/tailscale_bench_host.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 510,
+    "path": "tests/policy/receipt-firewall.sh"
+   }
+  ]
  },
  "error": null,
- "files": {},
+ "files": {
+  "shell": {
+   "bootstrap": 1,
+   "orchestration": 57
+  },
+  "xsh": {
+   "application": 150
+  }
+ },
  "interpreters": [],
  "problems": [],
  "repository": "laputa-systems/xnet",
@@ -22,10 +373,12 @@
   "xsh"
  ],
  "totals": {
-  "by_language": {},
+  "by_language": {
+   "shell": 57
+  },
   "ci_runs": 0,
-  "eligible_files": 0,
-  "executables": 0,
+  "eligible_files": 57,
+  "executables": 52,
   "interpreters": [],
   "legacy_runtimes": [],
   "make_recipes": 0

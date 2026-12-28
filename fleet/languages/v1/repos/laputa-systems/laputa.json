@@ -1,5 +1,5 @@
 {
- "commit": "a00ddbc9a7ab8cf8ee5f237e20baeec79b0f2ccb",
+ "commit": "64cb803d538db786add962f7f629fa6a1b4f784d",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -532,7 +532,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 149,
+    "lines": 151,
     "path": "tests/bench/support-test.sh"
    },
    {
@@ -610,8 +610,8 @@
    "application": 3
   },
   "xsh": {
-   "application": 1055,
-   "orchestration": 11
+   "application": 1066,
+   "orchestration": 13
   }
  },
  "interpreters": [

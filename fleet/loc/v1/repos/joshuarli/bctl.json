@@ -1,5 +1,5 @@
 {
- "commit": "cdbdac1aa1e6ac4e3e867bf37b37cfc13134dabb",
+ "commit": "8216b0d77ac556e7c567b6482cfa323c7e7968d5",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -41,7 +41,8 @@
    {"code":{"AWK":16,"Assembly":1680,"Bash":23384,"C":148386,"C++":1513,"CSS":28,"Dockerfile":279,"Go":819,"HTML":707,"JSON":1522423,"JavaScript":132,"Makefile":2776,"Markdown":28276,"Nix":79,"PHP":11,"PowerShell":180,"Python":32376,"Ruby":14,"Rust":462194,"Swift":1241,"TOML":1865,"TypeScript":1163,"XML":36,"YAML":20},"commit":"7f4a5e4c4c2c9821cdf50dc1db6d075e2418f03c","date":"2026-12-18","error":null,"tree":"539672acf349c4c24e9f628723a6021eadf3df94"},
    {"code":{"AWK":16,"Assembly":1680,"Bash":23384,"C":148386,"C++":1513,"CSS":28,"Dockerfile":279,"Go":819,"HTML":707,"JSON":1522423,"JavaScript":132,"Makefile":2776,"Markdown":28276,"Nix":79,"PHP":11,"PowerShell":180,"Python":32376,"Ruby":14,"Rust":462194,"Swift":1241,"TOML":1865,"TypeScript":1163,"XML":36,"YAML":20},"commit":"c446217bd20133ad88ab5d87ae09abb4efa94c2e","date":"2026-12-21","error":null,"tree":"4e531ae337670e7541c4b0b0e4909442e6c413f8"},
    {"code":{"AWK":16,"Assembly":1680,"Bash":23384,"C":148386,"C++":1513,"CSS":28,"Dockerfile":279,"Go":819,"HTML":707,"JSON":1522423,"JavaScript":132,"Makefile":2776,"Markdown":28282,"Nix":79,"PHP":11,"PowerShell":180,"Python":32376,"Ruby":14,"Rust":462194,"Swift":1241,"TOML":1865,"TypeScript":1163,"XML":36,"YAML":20},"commit":"8e720c669df2ea7c0ef452f1d126acc0a392ca15","date":"2026-12-23","error":null,"tree":"f229a2196a7f4d43074a5e36428905b3b5a6890c"},
-   {"code":{"AWK":16,"Assembly":1680,"Bash":23422,"C":149245,"C++":1515,"CSS":28,"Dockerfile":279,"Go":819,"HTML":707,"JSON":1522423,"JavaScript":132,"Makefile":2777,"Markdown":28366,"Nix":79,"PHP":11,"PowerShell":180,"Python":32376,"Ruby":14,"Rust":462517,"Swift":1241,"TOML":1865,"TypeScript":1163,"XML":36,"YAML":20},"commit":"cdbdac1aa1e6ac4e3e867bf37b37cfc13134dabb","date":"2026-12-24","error":null,"tree":"1e99940d19f4bc12bcf1351b1d2cf42fd1bb36ce"}
+   {"code":{"AWK":16,"Assembly":1680,"Bash":23422,"C":149245,"C++":1515,"CSS":28,"Dockerfile":279,"Go":819,"HTML":707,"JSON":1522423,"JavaScript":132,"Makefile":2777,"Markdown":28366,"Nix":79,"PHP":11,"PowerShell":180,"Python":32376,"Ruby":14,"Rust":462517,"Swift":1241,"TOML":1865,"TypeScript":1163,"XML":36,"YAML":20},"commit":"cdbdac1aa1e6ac4e3e867bf37b37cfc13134dabb","date":"2026-12-24","error":null,"tree":"1e99940d19f4bc12bcf1351b1d2cf42fd1bb36ce"},
+   {"code":{"AWK":16,"Assembly":1680,"Bash":23422,"C":149245,"C++":1515,"CSS":28,"Dockerfile":279,"Go":819,"HTML":707,"JSON":1522423,"JavaScript":89,"Makefile":2777,"Markdown":28381,"Nix":79,"PHP":11,"PowerShell":180,"Python":32359,"Ruby":14,"Rust":462688,"Swift":1241,"TOML":1865,"TypeScript":1163,"XML":36,"XSH":158,"YAML":20},"commit":"8216b0d77ac556e7c567b6482cfa323c7e7968d5","date":"2026-12-28","error":null,"tree":"96e8f21de0f211f580ef6941df88d6427af16e54"}
   ]
  },
  "loc": {
@@ -59,14 +60,14 @@
     "name": "JSON"
    },
    {
-    "bytes": 22947132,
-    "file_count": 1084,
+    "bytes": 22955505,
+    "file_count": 1086,
     "lines": {
-     "blank": 48946,
-     "code": 462517,
+     "blank": 48960,
+     "code": 462688,
      "comment": 81807,
      "shebang": 0,
-     "total": 593270
+     "total": 593455
     },
     "name": "Rust"
    },
@@ -83,26 +84,26 @@
     "name": "C"
    },
    {
-    "bytes": 1863526,
-    "file_count": 296,
+    "bytes": 1861207,
+    "file_count": 294,
     "lines": {
-     "blank": 3486,
-     "code": 32376,
+     "blank": 3482,
+     "code": 32359,
      "comment": 1074,
      "shebang": 49,
-     "total": 36985
+     "total": 36964
     },
     "name": "Python"
    },
    {
-    "bytes": 2321314,
+    "bytes": 2322500,
     "file_count": 207,
     "lines": {
-     "blank": 5744,
-     "code": 28366,
+     "blank": 5746,
+     "code": 28381,
      "comment": 69,
      "shebang": 0,
-     "total": 34179
+     "total": 34196
     },
     "name": "Markdown"
    },
@@ -239,16 +240,16 @@
     "name": "PowerShell"
    },
    {
-    "bytes": 7606,
-    "file_count": 5,
+    "bytes": 7909,
+    "file_count": 2,
     "lines": {
-     "blank": 1,
-     "code": 132,
+     "blank": 13,
+     "code": 158,
      "comment": 0,
      "shebang": 0,
-     "total": 133
+     "total": 171
     },
-    "name": "JavaScript"
+    "name": "XSH"
    },
    {
     "bytes": 2407,
@@ -261,6 +262,18 @@
      "total": 92
     },
     "name": "Nix"
+   },
+   {
+    "bytes": 5297,
+    "file_count": 4,
+    "lines": {
+     "blank": 0,
+     "code": 89,
+     "comment": 0,
+     "shebang": 0,
+     "total": 89
+    },
+    "name": "JavaScript"
    },
    {
     "bytes": 1087,
@@ -339,14 +352,14 @@
    "joshuarli/bctl"
   ],
   "totals": {
-   "bytes": 80041402,
-   "file_count": 3437,
+   "bytes": 80054242,
+   "file_count": 3438,
    "lines": {
-    "blank": 79182,
-    "code": 2230911,
+    "blank": 79206,
+    "code": 2231195,
     "comment": 94419,
     "shebang": 243,
-    "total": 2404755
+    "total": 2405063
    }
   }
  },

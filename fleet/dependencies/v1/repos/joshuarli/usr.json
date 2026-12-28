@@ -601,6 +601,12 @@
    "purl": "pkg:command/ffmpeg"
   },
   {
+   "display_name": "ffprobe",
+   "ecosystem": "command",
+   "name": "ffprobe",
+   "purl": "pkg:command/ffprobe"
+  },
+  {
    "display_name": "find",
    "ecosystem": "command",
    "name": "find",
@@ -1153,6 +1159,12 @@
    "purl": "pkg:command/sleep"
   },
   {
+   "display_name": "slow",
+   "ecosystem": "command",
+   "name": "slow",
+   "purl": "pkg:command/slow"
+  },
+  {
    "display_name": "sort",
    "ecosystem": "command",
    "name": "sort",
@@ -1427,6 +1439,12 @@
    "ecosystem": "command",
    "name": "xsh",
    "purl": "pkg:command/xsh"
+  },
+  {
+   "display_name": "yes",
+   "ecosystem": "command",
+   "name": "yes",
+   "purl": "pkg:command/yes"
   },
   {
    "display_name": "zip",
@@ -3147,7 +3165,7 @@
    "path": ".github/workflows/alpine-vm.yml"
   },
   {
-   "blob": "4a89c08f50f4f621396354b5f67390747a9b5459",
+   "blob": "0d712a786db6fa9bcc8913516571e45049ad9c4f",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -3191,11 +3209,11 @@
    "path": "bootstrap/xsh-library-run"
   },
   {
-   "blob": "f073a8ee5f644a14bb173139943d3dded6550397",
+   "blob": "efae438e7ff163427e23d7a4c11d0dd422d5cdff",
    "path": "bootstrap/xsh-run"
   },
   {
-   "blob": "3c9d361509e0c618aadaeb22b1f289a272b1cfd8",
+   "blob": "c02bcf1180837612921632c1e09642153b83c824",
    "path": "bootstrap/xsh-run-test.sh"
   },
   {
@@ -3281,6 +3299,10 @@
   {
    "blob": "1bbbf791261ccfbeace8d595c4cdedefaf4c2fd3",
    "path": "dotfiles/base/.local/bin/agent-disk-pressure"
+  },
+  {
+   "blob": "b4cdb892f8acb676c66e54985913ad63fac03055",
+   "path": "dotfiles/base/.local/bin/agent-goal"
   },
   {
    "blob": "e43e3c90e6cdf82602b5884a0777c90b0a75aba3",
@@ -3371,7 +3393,7 @@
    "path": "dotfiles/base/.local/bin/ecount"
   },
   {
-   "blob": "cc875d6fdfd58aa78e979461d8d3ff4a9d4699e8",
+   "blob": "811983dc95cf9e19fe1b15c11db6877f58a03da9",
    "path": "dotfiles/base/.local/bin/encode"
   },
   {
@@ -3379,7 +3401,7 @@
    "path": "dotfiles/base/.local/bin/experiment"
   },
   {
-   "blob": "6fafdc541e45f73f167062d00d7e74670a9324bd",
+   "blob": "6805aa418eb1bbf47bcc69258309087ebecee040",
    "path": "dotfiles/base/.local/bin/find"
   },
   {
@@ -3415,7 +3437,7 @@
    "path": "dotfiles/base/.local/bin/gr"
   },
   {
-   "blob": "adbbc1ab1f336eeef8163cdc3ad977db5e50d5a3",
+   "blob": "e3660b590ed748c354224b322f64ae1fd45d5fc8",
    "path": "dotfiles/base/.local/bin/grep"
   },
   {
@@ -3499,7 +3521,7 @@
    "path": "dotfiles/base/.local/bin/setup-git-client.sh"
   },
   {
-   "blob": "51a6aae2a680f33df9e8af759bb0a3f8fd2a4608",
+   "blob": "efe50dfb52f6acca6fbe666a437e5782f0000443",
    "path": "dotfiles/base/.local/bin/setup-kache"
   },
   {
@@ -3691,7 +3713,7 @@
    "path": "dotfiles/gpu-gate-ready-test.sh"
   },
   {
-   "blob": "6aa805dddd31d2c513cd9399699fdc5fe5fabc70",
+   "blob": "f57611d4bc3e3b438db97103242a2a40752d2c1b",
    "path": "dotfiles/grep-find-shims-test.sh"
   },
   {
@@ -3755,7 +3777,7 @@
    "path": "dotfiles/zshenv-test.sh"
   },
   {
-   "blob": "9448675238d167855057d2a61802fc2d0b739c2a",
+   "blob": "ddc5854ed695302d6d9d65e5b7acc99b2093c5de",
    "path": "host/alpine/build/dwl.sh"
   },
   {
@@ -3767,7 +3789,7 @@
    "path": "host/alpine/build/ghostty.sh"
   },
   {
-   "blob": "16dadf38a50c94baa42ba6d9ca4a556b0852ca12",
+   "blob": "3c9fc9c30e075a389b3ce441ffffe17e87beaf64",
    "path": "host/alpine/build/helium.sh"
   },
   {
@@ -3779,7 +3801,7 @@
    "path": "host/alpine/config/lid-close"
   },
   {
-   "blob": "7fe17f0652779b6e3982dc0071c3b418a90d54d7",
+   "blob": "a87c85383d216632f3cfee0a97d6b656a21c338e",
    "path": "host/alpine/config/profile-portable.sh"
   },
   {
@@ -3907,11 +3929,11 @@
    "path": "host/setup-linux-test.sh"
   },
   {
-   "blob": "293f7d39b0f3b52bf919b75ee7846aae766d8adf",
+   "blob": "dfc1caa7355dafd4b4c1b760ec48f0d01a542976",
    "path": "host/setup-test.sh"
   },
   {
-   "blob": "f34e39b08e50b761b5ccd411e1f90b062797ad2d",
+   "blob": "c22a181449d04dbcb0d047b2e745e33bdc724cc4",
    "path": "host/setup.sh"
   },
   {
@@ -3927,7 +3949,7 @@
    "path": "lint"
   },
   {
-   "blob": "54e5fa6c354034de4a38d7ffe11237f032760a1b",
+   "blob": "8f47bc554617514906d33be81946750c9c589e0e",
    "path": "sync"
   },
   {
@@ -4219,7 +4241,7 @@
    "path": "tools/sync/usr-hook-release.sh"
   },
   {
-   "blob": "84de90af031e587fc273fc0da7f7b80e2d982136",
+   "blob": "95d5967c6ca9bf10f3814e70bb9e98a4dec6102a",
    "path": "tools/sync/xsh-live"
   },
   {
@@ -4323,7 +4345,7 @@
    "path": "wifi/bin/wifi-bench.sh"
   }
  ],
- "inputs_fingerprint": "c54b036367cb7a35a8ee8b01926eb31638344600d21791f230cf443702e2f3c0",
+ "inputs_fingerprint": "c65480c1c84bb1e7b1126d5c9316a9f83874c4b852c67d3e69aa7eb67ffe8724",
  "instances": [
   {
    "commit": "ece6c9546dd52b2644d217c66bf107c08b83b87f",
@@ -5684,6 +5706,19 @@
    "first_party": false,
    "id": "pkg:command/ffmpeg#shell",
    "purl": "pkg:command/ffmpeg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ffprobe",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ffprobe#shell",
+   "purl": "pkg:command/ffprobe",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7057,6 +7092,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/slow",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/slow#shell",
+   "purl": "pkg:command/slow",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sort",
    "context": "makefile",
    "first_party": false,
@@ -7712,6 +7760,19 @@
    "first_party": false,
    "id": "pkg:command/xsh#shell",
    "purl": "pkg:command/xsh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/yes",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/yes#shell",
+   "purl": "pkg:command/yes",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

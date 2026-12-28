@@ -1,5 +1,5 @@
 {
- "commit": "cdbdac1aa1e6ac4e3e867bf37b37cfc13134dabb",
+ "commit": "8216b0d77ac556e7c567b6482cfa323c7e7968d5",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -1142,7 +1142,7 @@
  "error": null,
  "files": {
   "javascript": {
-   "application": 4,
+   "application": 3,
    "vendored": 1
   },
   "make": {
@@ -1151,7 +1151,7 @@
    "vendored": 5
   },
   "python": {
-   "application": 247,
+   "application": 245,
    "orchestration": 29,
    "vendored": 19
   },
@@ -1162,6 +1162,9 @@
   "typescript": {
    "application": 9,
    "config": 2
+  },
+  "xsh": {
+   "application": 2
   }
  },
  "interpreters": [

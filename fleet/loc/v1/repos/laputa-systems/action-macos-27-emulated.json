@@ -1,0 +1,166 @@
+{
+ "commit": "62f2643f9221fa03ceb2a89267270ee4f8efd099",
+ "counting": "revisions --no-config --output json-compact",
+ "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":99,"C":3059,"JSON":22187,"Makefile":50,"Markdown":3918,"Python":14447,"Swift":21,"XSH":154,"YAML":133},"commit":"e3627df08efdd4a11d8d87881f67949eb31d5cda","date":"2026-12-27","error":null,"tree":"22d78c5ae8d18661d6eb6c050101170da2e5200c"},
+   {"code":{"Bash":647,"C":8464,"JSON":87914,"Makefile":50,"Markdown":8167,"Python":18887,"Rust":47,"Swift":21,"TOML":16,"XSH":180,"YAML":133},"commit":"4b8429c37b89bff52751a399b18ae5e991dd340b","date":"2026-12-28","error":null,"tree":"7c557d33edb52b7fe5152101c1a0f740238363fd"}
+  ]
+ },
+ "loc": {
+  "languages": [
+   {
+    "bytes": 5915950,
+    "file_count": 214,
+    "lines": {
+     "blank": 0,
+     "code": 87914,
+     "comment": 0,
+     "shebang": 0,
+     "total": 87914
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 895149,
+    "file_count": 35,
+    "lines": {
+     "blank": 1623,
+     "code": 18887,
+     "comment": 185,
+     "shebang": 32,
+     "total": 20727
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 790245,
+    "file_count": 72,
+    "lines": {
+     "blank": 1603,
+     "code": 8282,
+     "comment": 72,
+     "shebang": 0,
+     "total": 9957
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 310871,
+    "file_count": 73,
+    "lines": {
+     "blank": 566,
+     "code": 8464,
+     "comment": 164,
+     "shebang": 0,
+     "total": 9194
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 32311,
+    "file_count": 19,
+    "lines": {
+     "blank": 27,
+     "code": 647,
+     "comment": 104,
+     "shebang": 19,
+     "total": 797
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 7948,
+    "file_count": 11,
+    "lines": {
+     "blank": 0,
+     "code": 180,
+     "comment": 0,
+     "shebang": 0,
+     "total": 180
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 5841,
+    "file_count": 1,
+    "lines": {
+     "blank": 8,
+     "code": 133,
+     "comment": 0,
+     "shebang": 0,
+     "total": 141
+    },
+    "name": "YAML"
+   },
+   {
+    "bytes": 2418,
+    "file_count": 1,
+    "lines": {
+     "blank": 12,
+     "code": 50,
+     "comment": 0,
+     "shebang": 0,
+     "total": 62
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 1814,
+    "file_count": 3,
+    "lines": {
+     "blank": 7,
+     "code": 47,
+     "comment": 0,
+     "shebang": 0,
+     "total": 54
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 997,
+    "file_count": 2,
+    "lines": {
+     "blank": 4,
+     "code": 21,
+     "comment": 0,
+     "shebang": 0,
+     "total": 25
+    },
+    "name": "Swift"
+   },
+   {
+    "bytes": 308,
+    "file_count": 2,
+    "lines": {
+     "blank": 3,
+     "code": 16,
+     "comment": 0,
+     "shebang": 0,
+     "total": 19
+    },
+    "name": "TOML"
+   }
+  ],
+  "paths": [
+   "laputa-systems/action-macos-27-emulated"
+  ],
+  "totals": {
+   "bytes": 7963852,
+   "file_count": 433,
+   "lines": {
+    "blank": 3853,
+    "code": 124641,
+    "comment": 525,
+    "shebang": 51,
+    "total": 129070
+   }
+  }
+ },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
+ "repository": "laputa-systems/action-macos-27-emulated",
+ "schema": 2,
+ "state": "complete"
+}

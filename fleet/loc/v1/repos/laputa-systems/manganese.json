@@ -1,5 +1,5 @@
 {
- "commit": "83f25c558624e7657807fd8d7dbc052907342bd1",
+ "commit": "3f992d54ac018455812535fa376b3f689c5d2e4c",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -23,20 +23,21 @@
    {"code":{"Assembly":35,"Bash":2840,"C":1962,"C++":13737,"Dockerfile":255,"GLSL":79,"HTML":292,"JSON":246497,"JavaScript":1725,"Makefile":800,"Markdown":15330,"Meson":221,"Python":77304,"Rust":737984,"TOML":4596,"XML":24454,"reStructuredText":478},"commit":"8b84d8e53793cc95aeb19816bfb5dfaeeb777f0e","date":"2026-12-17","error":null,"tree":"6fb12f408f94e92f4f81d955cfb275e3e717d9ab"},
    {"code":{"Assembly":35,"Bash":2840,"C":1962,"C++":13737,"Dockerfile":255,"GLSL":79,"HTML":292,"JSON":246497,"JavaScript":1725,"Makefile":800,"Markdown":15330,"Meson":221,"Python":77304,"Rust":737984,"TOML":4596,"XML":24454,"reStructuredText":478},"commit":"7d7186b95b6fd8b419f8f3068c7abbf3f69087dd","date":"2026-12-22","error":null,"tree":"76635e2e272bc79686b3d7e665479fd7ba456fb9"},
    {"code":{"Assembly":35,"Bash":2840,"C":1962,"C++":13737,"Dockerfile":255,"GLSL":79,"HTML":292,"JSON":246497,"JavaScript":1725,"Makefile":800,"Markdown":15343,"Meson":221,"Python":77304,"Rust":737984,"TOML":4596,"XML":24454,"reStructuredText":478},"commit":"1eb148ac4de3e665405e08cbb2945356dc6b4e9f","date":"2026-12-23","error":null,"tree":"9a0bc4c9f41759d2e7f6629827e1df2e1f8cb512"},
-   {"code":{"Assembly":35,"Bash":3118,"C":1962,"C++":13737,"Dockerfile":255,"GLSL":79,"HTML":292,"JSON":246574,"JavaScript":1725,"Makefile":806,"Markdown":16933,"Meson":221,"Python":78862,"Rust":749115,"TOML":4691,"XML":24454,"reStructuredText":478},"commit":"07b4bcf840c81f3c427838e98e1138290ad4246a","date":"2026-12-27","error":null,"tree":"14c872fc9658b0105ccee311fd966d5275688d91"}
+   {"code":{"Assembly":35,"Bash":3118,"C":1962,"C++":13737,"Dockerfile":255,"GLSL":79,"HTML":292,"JSON":246574,"JavaScript":1725,"Makefile":806,"Markdown":16933,"Meson":221,"Python":78862,"Rust":749115,"TOML":4691,"XML":24454,"reStructuredText":478},"commit":"07b4bcf840c81f3c427838e98e1138290ad4246a","date":"2026-12-27","error":null,"tree":"14c872fc9658b0105ccee311fd966d5275688d91"},
+   {"code":{"AWK":31,"Assembly":35,"Bash":5155,"C":1962,"C++":13807,"Dockerfile":258,"GLSL":79,"HTML":351,"JSON":246606,"JavaScript":1809,"Makefile":812,"Markdown":20097,"Meson":221,"Python":83177,"Rust":755193,"TOML":4707,"XML":24454,"XSH":434,"reStructuredText":478},"commit":"841b3d6369775860d34d934b483227a8d8e4fb67","date":"2026-12-28","error":null,"tree":"68e53b5deac5f137de0fc1dbf2a2a864c430b43c"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 36350665,
-    "file_count": 1890,
+    "bytes": 36496270,
+    "file_count": 1909,
     "lines": {
-     "blank": 78984,
-     "code": 752829,
-     "comment": 121582,
+     "blank": 79217,
+     "code": 755849,
+     "comment": 121688,
      "shebang": 0,
-     "total": 953395
+     "total": 956754
     },
     "name": "Rust"
    },
@@ -53,14 +54,14 @@
     "name": "JSON"
    },
    {
-    "bytes": 4392785,
-    "file_count": 657,
+    "bytes": 4613343,
+    "file_count": 669,
     "lines": {
-     "blank": 9976,
-     "code": 80570,
-     "comment": 721,
-     "shebang": 100,
-     "total": 91367
+     "blank": 10302,
+     "code": 84285,
+     "comment": 736,
+     "shebang": 101,
+     "total": 95424
     },
     "name": "Python"
    },
@@ -77,28 +78,40 @@
     "name": "XML"
    },
    {
-    "bytes": 1603903,
-    "file_count": 195,
+    "bytes": 1745018,
+    "file_count": 197,
     "lines": {
-     "blank": 4257,
-     "code": 18290,
+     "blank": 4550,
+     "code": 20453,
      "comment": 141,
      "shebang": 0,
-     "total": 22688
+     "total": 25144
     },
     "name": "Markdown"
    },
    {
-    "bytes": 579753,
-    "file_count": 56,
+    "bytes": 582509,
+    "file_count": 57,
     "lines": {
-     "blank": 944,
-     "code": 13737,
+     "blank": 950,
+     "code": 13807,
      "comment": 29,
      "shebang": 0,
-     "total": 14710
+     "total": 14786
     },
     "name": "C++"
+   },
+   {
+    "bytes": 256313,
+    "file_count": 83,
+    "lines": {
+     "blank": 239,
+     "code": 5198,
+     "comment": 121,
+     "shebang": 83,
+     "total": 5641
+    },
+    "name": "Bash"
    },
    {
     "bytes": 944618,
@@ -113,18 +126,6 @@
     "name": "TOML"
    },
    {
-    "bytes": 200606,
-    "file_count": 66,
-    "lines": {
-     "blank": 221,
-     "code": 4162,
-     "comment": 112,
-     "shebang": 66,
-     "total": 4561
-    },
-    "name": "Bash"
-   },
-   {
     "bytes": 81336,
     "file_count": 30,
     "lines": {
@@ -137,26 +138,26 @@
     "name": "C"
    },
    {
-    "bytes": 103314,
-    "file_count": 32,
+    "bytes": 106838,
+    "file_count": 34,
     "lines": {
-     "blank": 24,
-     "code": 1725,
+     "blank": 25,
+     "code": 1809,
      "comment": 1,
      "shebang": 0,
-     "total": 1750
+     "total": 1835
     },
     "name": "JavaScript"
    },
    {
-    "bytes": 42339,
+    "bytes": 42520,
     "file_count": 4,
     "lines": {
      "blank": 232,
-     "code": 811,
+     "code": 812,
      "comment": 9,
      "shebang": 0,
-     "total": 1052
+     "total": 1053
     },
     "name": "Makefile"
    },
@@ -173,26 +174,38 @@
     "name": "reStructuredText"
    },
    {
-    "bytes": 21310,
-    "file_count": 13,
+    "bytes": 20794,
+    "file_count": 5,
     "lines": {
-     "blank": 6,
-     "code": 292,
+     "blank": 38,
+     "code": 434,
+     "comment": 6,
+     "shebang": 0,
+     "total": 478
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 23903,
+    "file_count": 14,
+    "lines": {
+     "blank": 10,
+     "code": 351,
      "comment": 4,
      "shebang": 0,
-     "total": 302
+     "total": 365
     },
     "name": "HTML"
    },
    {
-    "bytes": 13559,
-    "file_count": 9,
+    "bytes": 13745,
+    "file_count": 10,
     "lines": {
      "blank": 12,
-     "code": 255,
+     "code": 258,
      "comment": 2,
      "shebang": 0,
-     "total": 269
+     "total": 272
     },
     "name": "Dockerfile"
    },
@@ -233,14 +246,14 @@
     "name": "Assembly"
    },
    {
-    "bytes": 448,
+    "bytes": 995,
     "file_count": 1,
     "lines": {
      "blank": 0,
-     "code": 13,
+     "code": 31,
      "comment": 0,
      "shebang": 0,
-     "total": 13
+     "total": 31
     },
     "name": "AWK"
    }
@@ -249,14 +262,14 @@
    "laputa-systems/manganese"
   ],
   "totals": {
-   "bytes": 53980772,
-   "file_count": 3405,
+   "bytes": 54574338,
+   "file_count": 3465,
    "lines": {
-    "blank": 100305,
-    "code": 1151226,
-    "comment": 122920,
-    "shebang": 166,
-    "total": 1374617
+    "blank": 101224,
+    "code": 1161829,
+    "comment": 123056,
+    "shebang": 184,
+    "total": 1386293
    }
   }
  },

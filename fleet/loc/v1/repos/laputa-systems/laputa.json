@@ -1,5 +1,5 @@
 {
- "commit": "a00ddbc9a7ab8cf8ee5f237e20baeec79b0f2ccb",
+ "commit": "64cb803d538db786add962f7f629fa6a1b4f784d",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -71,20 +71,21 @@
    {"code":{"Assembly":2977,"Bash":5136,"C":41763,"C++":27,"CSS":33,"Dockerfile":266,"Go":384,"HTML":63,"INI":81,"JSON":1866,"Makefile":418,"Markdown":16114,"Meson":393,"Python":83,"Rust":77846,"TOML":1097,"TeX/LaTeX":306,"TypeScript":178,"XML":6,"XSH":152829,"YAML":89},"commit":"7e005cc5fa00a02ef31260abbcbdf983b470e746","date":"2026-12-24","error":null,"tree":"a9d12fe8b60152cbf298bb72ffe22b3f28179367"},
    {"code":{"Assembly":2977,"Bash":5070,"C":41763,"C++":27,"CSS":33,"Dockerfile":266,"Go":384,"HTML":63,"INI":87,"JSON":1868,"Makefile":416,"Markdown":16416,"Meson":393,"Python":83,"Rust":77846,"TOML":1097,"TeX/LaTeX":306,"TypeScript":178,"XML":6,"XSH":158258,"YAML":89},"commit":"4c19df1ae674e16cead69ff5a3c9229b4e2e9b85","date":"2026-12-25","error":null,"tree":"b5cd0a2e04f4ba0d45eef975dadcb21521478017"},
    {"code":{"Assembly":2977,"Bash":5066,"C":41759,"C++":27,"CSS":33,"Dockerfile":266,"Go":384,"HTML":63,"INI":89,"JSON":1868,"Makefile":415,"Markdown":16446,"Meson":393,"Python":83,"Rust":77846,"TOML":1097,"TeX/LaTeX":306,"TypeScript":178,"XML":6,"XSH":160518,"YAML":89},"commit":"59d189115f5cd60ce710c2f9a492a5e991f49e53","date":"2026-12-26","error":null,"tree":"d77fb3b877348482c0fd465bcbe95ac207821a68"},
-   {"code":{"Assembly":2977,"Bash":5070,"C":41759,"C++":27,"CSS":33,"Dockerfile":266,"Go":384,"HTML":63,"INI":96,"JSON":1864,"Makefile":429,"Markdown":16763,"Meson":393,"Python":83,"Rust":77804,"TOML":1097,"TeX/LaTeX":306,"TypeScript":178,"XML":6,"XSH":165054,"YAML":89},"commit":"da9dfa7eb5267c2df7104d450a27c1223635f9b7","date":"2026-12-27","error":null,"tree":"83740d113949bec0d4bcfee029320f3331ada886"}
+   {"code":{"Assembly":2977,"Bash":5070,"C":41759,"C++":27,"CSS":33,"Dockerfile":266,"Go":384,"HTML":63,"INI":96,"JSON":1864,"Makefile":429,"Markdown":16763,"Meson":393,"Python":83,"Rust":77804,"TOML":1097,"TeX/LaTeX":306,"TypeScript":178,"XML":6,"XSH":165054,"YAML":89},"commit":"da9dfa7eb5267c2df7104d450a27c1223635f9b7","date":"2026-12-27","error":null,"tree":"83740d113949bec0d4bcfee029320f3331ada886"},
+   {"code":{"Assembly":2977,"Bash":5071,"C":41832,"C++":27,"CSS":33,"Dockerfile":266,"Go":384,"HTML":63,"INI":97,"JSON":1867,"Makefile":434,"Markdown":17196,"Meson":393,"Python":83,"Rust":77798,"TOML":1097,"TeX/LaTeX":306,"TypeScript":178,"XML":6,"XSH":168180,"YAML":89},"commit":"64cb803d538db786add962f7f629fa6a1b4f784d","date":"2026-12-28","error":null,"tree":"4b5afc72d6037da27ecc977729305e33b06f530e"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 7286965,
-    "file_count": 1076,
+    "bytes": 7344351,
+    "file_count": 1089,
     "lines": {
-     "blank": 21907,
-     "code": 167201,
-     "comment": 7576,
-     "shebang": 133,
-     "total": 196817
+     "blank": 21989,
+     "code": 168180,
+     "comment": 7653,
+     "shebang": 136,
+     "total": 197958
     },
     "name": "XSH"
    },
@@ -101,38 +102,38 @@
     "name": "Rust"
    },
    {
-    "bytes": 1566847,
-    "file_count": 130,
+    "bytes": 1569149,
+    "file_count": 131,
     "lines": {
-     "blank": 4979,
-     "code": 41764,
+     "blank": 4988,
+     "code": 41832,
      "comment": 4900,
      "shebang": 0,
-     "total": 51643
+     "total": 51720
     },
     "name": "C"
    },
    {
-    "bytes": 1237546,
+    "bytes": 1269786,
     "file_count": 102,
     "lines": {
-     "blank": 3264,
-     "code": 16863,
+     "blank": 3314,
+     "code": 17196,
      "comment": 65,
      "shebang": 0,
-     "total": 20192
+     "total": 20575
     },
     "name": "Markdown"
    },
    {
-    "bytes": 243597,
+    "bytes": 243753,
     "file_count": 56,
     "lines": {
      "blank": 368,
-     "code": 5070,
-     "comment": 163,
+     "code": 5071,
+     "comment": 164,
      "shebang": 51,
-     "total": 5652
+     "total": 5654
     },
     "name": "Bash"
    },
@@ -149,14 +150,14 @@
     "name": "Assembly"
    },
    {
-    "bytes": 154193,
-    "file_count": 28,
+    "bytes": 154327,
+    "file_count": 29,
     "lines": {
      "blank": 0,
-     "code": 1862,
+     "code": 1867,
      "comment": 0,
      "shebang": 0,
-     "total": 1862
+     "total": 1867
     },
     "name": "JSON"
    },
@@ -245,14 +246,14 @@
     "name": "TypeScript"
    },
    {
-    "bytes": 4023,
+    "bytes": 4065,
     "file_count": 10,
     "lines": {
      "blank": 8,
-     "code": 96,
+     "code": 97,
      "comment": 20,
      "shebang": 0,
-     "total": 124
+     "total": 125
     },
     "name": "INI"
    },
@@ -333,14 +334,14 @@
    "laputa-systems/laputa"
   ],
   "totals": {
-   "bytes": 13981041,
-   "file_count": 1827,
+   "bytes": 14073301,
+   "file_count": 1842,
    "lines": {
-    "blank": 39950,
-    "code": 316990,
-    "comment": 18810,
-    "shebang": 190,
-    "total": 375940
+    "blank": 40091,
+    "code": 318377,
+    "comment": 18888,
+    "shebang": 193,
+    "total": 377549
    }
   }
  },

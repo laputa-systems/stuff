@@ -1,5 +1,5 @@
 {
- "commit": "a42f775714d7c430e43141e0443920c278c0a154",
+ "commit": "ec2dbee3a0c438517c0aebface9178e75838ae38",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -115,202 +115,119 @@
    {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"29aa6810edae6940382e7377da66bfebcb913715","date":"2026-12-23","error":null,"tree":"50dc32ca5b67a716e25cf100fbf443c1a50d419f"},
    {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"3b9972e41e7644502d808d324c3ba61697d490cd","date":"2026-12-24","error":null,"tree":"dd3b4091c66f580f96fbb057327272c0a098e322"},
    {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"44d45fd828674ec65077366c9aa725a7e4741c71","date":"2026-12-25","error":null,"tree":"267229bf0182c061bd82881c6f32700bd2d333e8"},
-   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"f8d4d24f79e11739e5409c7d2633c6e6a9617c2a","date":"2026-12-27","error":null,"tree":"ebbff6eb5e4d49b7c766bd67dd6dbc49b7523c0e"}
+   {"code":{"Bash":1320,"C":29658,"C++":2265,"CMake":367,"CSS":2812,"Dockerfile":31,"Fish":118,"GLSL":585,"HTML":1345,"INI":9,"JSON":19345,"JavaScript":161,"Makefile":19,"Markdown":6293,"Nix":1780,"Objective-C":84,"Python":1252,"Swift":27522,"TOML":69,"XML":631,"YAML":321,"Zig":292565},"commit":"f8d4d24f79e11739e5409c7d2633c6e6a9617c2a","date":"2026-12-27","error":null,"tree":"ebbff6eb5e4d49b7c766bd67dd6dbc49b7523c0e"},
+   {"code":{"Bash":1087,"C":9987,"C++":973,"Fish":118,"GLSL":669,"JSON":473,"Makefile":44,"Markdown":1523,"Objective-C":84,"Python":1132,"Swift":26326,"TOML":61,"XML":135,"Zig":235218},"commit":"3f65e797d943928356bd744b21d29f387bab8dfc","date":"2026-12-28","error":null,"tree":"310166330e9620146a2c0262810cd3487e2de443"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 15309243,
-    "file_count": 887,
+    "bytes": 11989977,
+    "file_count": 670,
     "lines": {
-     "blank": 53846,
-     "code": 304866,
-     "comment": 68906,
+     "blank": 42132,
+     "code": 235218,
+     "comment": 56994,
      "shebang": 0,
-     "total": 427618
+     "total": 334344
     },
     "name": "Zig"
    },
    {
-    "bytes": 1895945,
-    "file_count": 101,
+    "bytes": 1429719,
+    "file_count": 197,
     "lines": {
-     "blank": 3824,
-     "code": 30632,
-     "comment": 14871,
+     "blank": 5487,
+     "code": 26326,
+     "comment": 5739,
      "shebang": 0,
-     "total": 49327
-    },
-    "name": "C"
-   },
-   {
-    "bytes": 1487137,
-    "file_count": 203,
-    "lines": {
-     "blank": 5717,
-     "code": 27523,
-     "comment": 5853,
-     "shebang": 0,
-     "total": 39093
+     "total": 37552
     },
     "name": "Swift"
    },
    {
-    "bytes": 439294,
-    "file_count": 32,
+    "bytes": 498073,
+    "file_count": 19,
     "lines": {
-     "blank": 0,
-     "code": 19345,
-     "comment": 0,
+     "blank": 1593,
+     "code": 9987,
+     "comment": 1852,
      "shebang": 0,
-     "total": 19345
+     "total": 13432
     },
-    "name": "JSON"
+    "name": "C"
    },
    {
-    "bytes": 422164,
-    "file_count": 103,
+    "bytes": 127527,
+    "file_count": 29,
     "lines": {
-     "blank": 2113,
-     "code": 6661,
-     "comment": 92,
+     "blank": 508,
+     "code": 1531,
+     "comment": 19,
      "shebang": 0,
-     "total": 8866
+     "total": 2058
     },
     "name": "Markdown"
    },
    {
-    "bytes": 73168,
-    "file_count": 3,
+    "bytes": 67360,
+    "file_count": 16,
     "lines": {
-     "blank": 485,
-     "code": 2812,
-     "comment": 188,
-     "shebang": 0,
-     "total": 3485
-    },
-    "name": "CSS"
-   },
-   {
-    "bytes": 108762,
-    "file_count": 13,
-    "lines": {
-     "blank": 599,
-     "code": 2265,
-     "comment": 405,
-     "shebang": 0,
-     "total": 3269
-    },
-    "name": "C++"
-   },
-   {
-    "bytes": 108236,
-    "file_count": 22,
-    "lines": {
-     "blank": 287,
-     "code": 1830,
-     "comment": 737,
-     "shebang": 20,
-     "total": 2874
+     "blank": 174,
+     "code": 1087,
+     "comment": 496,
+     "shebang": 14,
+     "total": 1771
     },
     "name": "Bash"
    },
    {
-    "bytes": 55185,
-    "file_count": 30,
+    "bytes": 59903,
+    "file_count": 5,
     "lines": {
-     "blank": 216,
-     "code": 1775,
-     "comment": 92,
-     "shebang": 0,
-     "total": 2083
-    },
-    "name": "Nix"
-   },
-   {
-    "bytes": 65910,
-    "file_count": 7,
-    "lines": {
-     "blank": 257,
-     "code": 1252,
-     "comment": 271,
-     "shebang": 3,
-     "total": 1783
+     "blank": 225,
+     "code": 1132,
+     "comment": 244,
+     "shebang": 2,
+     "total": 1603
     },
     "name": "Python"
    },
    {
-    "bytes": 69254,
-    "file_count": 5,
+    "bytes": 52793,
+    "file_count": 10,
     "lines": {
-     "blank": 186,
-     "code": 1345,
-     "comment": 105,
-     "shebang": 0,
-     "total": 1636
-    },
-    "name": "HTML"
-   },
-   {
-    "bytes": 31579,
-    "file_count": 16,
-    "lines": {
-     "blank": 170,
-     "code": 585,
+     "blank": 202,
+     "code": 973,
      "comment": 242,
      "shebang": 0,
-     "total": 997
+     "total": 1417
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 37696,
+    "file_count": 17,
+    "lines": {
+     "blank": 184,
+     "code": 669,
+     "comment": 273,
+     "shebang": 0,
+     "total": 1126
     },
     "name": "GLSL"
    },
    {
-    "bytes": 29252,
-    "file_count": 4,
+    "bytes": 8449,
+    "file_count": 24,
     "lines": {
-     "blank": 47,
-     "code": 631,
-     "comment": 9,
+     "blank": 0,
+     "code": 473,
+     "comment": 0,
      "shebang": 0,
-     "total": 687
+     "total": 473
     },
-    "name": "XML"
-   },
-   {
-    "bytes": 25158,
-    "file_count": 6,
-    "lines": {
-     "blank": 79,
-     "code": 367,
-     "comment": 210,
-     "shebang": 0,
-     "total": 656
-    },
-    "name": "CMake"
-   },
-   {
-    "bytes": 10087,
-    "file_count": 4,
-    "lines": {
-     "blank": 24,
-     "code": 321,
-     "comment": 24,
-     "shebang": 0,
-     "total": 369
-    },
-    "name": "YAML"
-   },
-   {
-    "bytes": 8171,
-    "file_count": 2,
-    "lines": {
-     "blank": 33,
-     "code": 161,
-     "comment": 38,
-     "shebang": 0,
-     "total": 232
-    },
-    "name": "JavaScript"
+    "name": "JSON"
    },
    {
     "bytes": 6886,
@@ -325,6 +242,18 @@
     "name": "Fish"
    },
    {
+    "bytes": 3377,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 135,
+     "comment": 0,
+     "shebang": 0,
+     "total": 135
+    },
+    "name": "XML"
+   },
+   {
     "bytes": 3523,
     "file_count": 5,
     "lines": {
@@ -337,19 +266,19 @@
     "name": "Objective-C"
    },
    {
-    "bytes": 2013,
+    "bytes": 1821,
     "file_count": 1,
     "lines": {
-     "blank": 4,
-     "code": 69,
+     "blank": 3,
+     "code": 61,
      "comment": 26,
      "shebang": 0,
-     "total": 99
+     "total": 90
     },
     "name": "TOML"
    },
    {
-    "bytes": 2203,
+    "bytes": 2188,
     "file_count": 1,
     "lines": {
      "blank": 9,
@@ -359,44 +288,20 @@
      "total": 59
     },
     "name": "Makefile"
-   },
-   {
-    "bytes": 1332,
-    "file_count": 1,
-    "lines": {
-     "blank": 9,
-     "code": 31,
-     "comment": 10,
-     "shebang": 0,
-     "total": 50
-    },
-    "name": "Dockerfile"
-   },
-   {
-    "bytes": 240,
-    "file_count": 1,
-    "lines": {
-     "blank": 1,
-     "code": 9,
-     "comment": 0,
-     "shebang": 0,
-     "total": 10
-    },
-    "name": "INI"
    }
   ],
   "paths": [
    "joshuarli/ghostty"
   ],
   "totals": {
-   "bytes": 20154742,
-   "file_count": 1448,
+   "bytes": 14289292,
+   "file_count": 997,
    "lines": {
-    "blank": 67953,
-    "code": 402726,
-    "comment": 92137,
-    "shebang": 23,
-    "total": 562839
+    "blank": 50564,
+    "code": 277838,
+    "comment": 65943,
+    "shebang": 16,
+    "total": 394361
    }
   }
  },

@@ -1,0 +1,316 @@
+{
+ "commit": "1fa97ca3dedac9dbb61be4bc59450fb5fc2f7f2b",
+ "counting": "revisions --no-config --output json-compact",
+ "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Assembly":14597,"Bash":824,"C":252692,"C++":54426,"CMake":17491,"Dockerfile":81,"Groovy":111,"Makefile":255,"Markdown":109,"Objective-C":238326,"Objective-C++":1057,"Python":1026,"R":293,"SQL":105,"Swift":88,"XML":10709,"YAML":11},"commit":"e058616871be64353829d917f956f7c187c0f02e","date":"2026-09-01","error":null,"tree":"b3561fb227bfcbe08aca6c22a9ffcc9bc8fb98e4"},
+   {"code":{"Assembly":14597,"Bash":824,"C":252693,"C++":54426,"CMake":17492,"Dockerfile":81,"Groovy":111,"Makefile":255,"Markdown":109,"Objective-C":238326,"Objective-C++":1057,"Python":1026,"R":293,"SQL":105,"Swift":88,"XML":10709,"YAML":11},"commit":"60ba801decee7a00782f74f6be4c8ffb013f79ff","date":"2026-09-07","error":null,"tree":"892f2e5d5c11fac1cec6d961e2aed0dd625694f8"},
+   {"code":{"Assembly":14597,"Bash":824,"C":252693,"C++":54426,"CMake":17496,"Dockerfile":81,"Groovy":111,"Makefile":255,"Markdown":109,"Objective-C":238326,"Objective-C++":1057,"Python":1026,"R":293,"SQL":105,"Swift":88,"XML":10709,"YAML":11},"commit":"3447ff5ab8e837ea54a13a506c60d34d77e2bd15","date":"2026-10-29","error":null,"tree":"cfa2352b7296ef5667a8f8c5a11a5718bb3453a0"},
+   {"code":{"Assembly":14597,"Bash":824,"C":252693,"C++":54426,"CMake":17502,"Dockerfile":81,"Groovy":111,"Makefile":255,"Markdown":109,"Objective-C":238326,"Objective-C++":1057,"Python":1026,"R":293,"SQL":105,"Swift":88,"XML":10709,"YAML":11},"commit":"148c4cee8f08de0be8435588dbcda667ec165050","date":"2026-11-03","error":null,"tree":"570c97a845660666362b0a4d324954a9af738f09"},
+   {"code":{"Assembly":14597,"Bash":824,"C":252724,"C++":54426,"CMake":17505,"Dockerfile":81,"Groovy":111,"Makefile":255,"Markdown":449,"Objective-C":238326,"Objective-C++":1057,"Python":1026,"R":293,"SQL":105,"Swift":88,"XML":10709,"YAML":11},"commit":"8ca2c84f33f918c70de127ef1fa54bf754375c7a","date":"2026-11-05","error":null,"tree":"8bb57614365c21b9b269ceb800e7b9d4b71dabd8"},
+   {"code":{"Assembly":14597,"Bash":875,"C":259187,"C++":58450,"CMake":17770,"Dockerfile":148,"Groovy":111,"Makefile":255,"Markdown":474,"Objective-C":239941,"Objective-C++":1153,"Python":1541,"R":293,"Ruby":185,"SQL":105,"Swift":88,"XML":10984,"YAML":11},"commit":"1b6b6da557230c61ad5a49aff755f974c91675e6","date":"2026-11-07","error":null,"tree":"d6c165b29d74e94ecb1cb4106f658668a59cb0cc"},
+   {"code":{"Assembly":14597,"Bash":875,"C":265424,"C++":58526,"CMake":17793,"Dockerfile":148,"Groovy":111,"Makefile":255,"Markdown":507,"Objective-C":241784,"Objective-C++":1650,"Python":2055,"R":293,"Ruby":859,"SQL":105,"Swift":88,"XML":10948,"YAML":11},"commit":"8cead6ab8db902d2cebbc476f40fd263ec1c46d7","date":"2026-11-08","error":null,"tree":"a8798f274927d131ecc67012e6e39fa9e1348542"},
+   {"code":{"Assembly":14597,"Bash":875,"C":272728,"C++":58526,"CMake":17896,"Dockerfile":148,"Groovy":111,"Makefile":255,"Markdown":507,"Objective-C":242748,"Objective-C++":1650,"Python":2055,"R":293,"Ruby":859,"SQL":105,"Swift":88,"XML":10994,"YAML":11},"commit":"7949337b409e8cabd2e8df567db57fb7731fbda9","date":"2026-11-09","error":null,"tree":"f61d628678bacf419f8ccf42340f6b5b11b62b42"},
+   {"code":{"Assembly":14597,"Bash":877,"C":275661,"C++":59089,"CMake":18055,"Dockerfile":148,"Groovy":111,"Makefile":255,"Markdown":522,"Objective-C":242748,"Objective-C++":1650,"Python":2399,"R":293,"Ruby":859,"SQL":105,"Swift":97,"XML":10994,"YAML":11},"commit":"b1d8361a21204c905adb8753a1293665c44b51c0","date":"2026-11-10","error":null,"tree":"236666cdeaaddaffb3d97d1b80ea0622810c9bf5"},
+   {"code":{"Assembly":14613,"Bash":1112,"C":289650,"C++":60090,"CMake":20233,"Dockerfile":148,"Groovy":111,"Makefile":255,"Markdown":522,"Objective-C":250168,"Objective-C++":1650,"Python":3120,"R":293,"Ruby":859,"SQL":105,"Swift":97,"XML":13145,"YAML":11},"commit":"f7fae379960fed66e33bab4a96b674652d8f4400","date":"2026-11-12","error":null,"tree":"31a39b44a9ab4787ec4a89f5f3631a8858233bd1"},
+   {"code":{"Assembly":14613,"Bash":1112,"C":295919,"C++":60256,"CMake":20283,"Dockerfile":148,"Groovy":111,"Makefile":257,"Markdown":522,"Objective-C":339437,"Objective-C++":1658,"Python":3216,"R":293,"Ruby":859,"SQL":105,"Swift":103,"XML":13160,"YAML":11},"commit":"b5e94cd7347616c015e327711028d48a1a459888","date":"2026-11-13","error":null,"tree":"dac113af07d0eabb240011701e742f73cf9f2981"},
+   {"code":{"Assembly":14613,"Bash":1191,"C":296108,"C++":60256,"CMake":20570,"Dockerfile":148,"Groovy":111,"JSON":8,"Makefile":257,"Markdown":522,"Objective-C":339437,"Objective-C++":1658,"Python":3301,"R":293,"Ruby":859,"SQL":105,"Swift":147,"XML":13160,"YAML":11},"commit":"36536a662356001194a7cfad2b42b509003d6bd8","date":"2026-11-14","error":null,"tree":"eb5d983a85fde9fb067032e8af4a069f9b5673d3"},
+   {"code":{"Assembly":14613,"Bash":1212,"C":303236,"C++":60572,"CMake":20858,"Dockerfile":148,"Groovy":111,"JSON":8,"Makefile":257,"Markdown":776,"Objective-C":345557,"Objective-C++":1658,"Python":3338,"R":293,"Ruby":859,"SQL":105,"Swift":292,"XML":13160,"YAML":11},"commit":"c8881689836465dd5cb22835e6e0a431fe0cfa1e","date":"2026-11-15","error":null,"tree":"fbe16161e7b1531762a7270f8b98f7ea195118a0"},
+   {"code":{"Assembly":14613,"Bash":1529,"C":310502,"C++":62511,"CMake":21051,"Dockerfile":148,"Groovy":111,"JSON":8,"Makefile":257,"Markdown":821,"Objective-C":352030,"Objective-C++":1658,"Python":4071,"R":293,"Ruby":859,"SQL":105,"Swift":1428,"XML":13196,"YAML":11},"commit":"3fcd2e1aa85079789d19d82415695bdecc512241","date":"2026-11-16","error":null,"tree":"adb20625ef37224b7fb18ec10b2faafe78edaa41"},
+   {"code":{"Assembly":14613,"Bash":1877,"C":316268,"C++":64191,"CMake":21167,"Dockerfile":149,"Groovy":111,"JSON":8,"Makefile":257,"Markdown":821,"Objective-C":368654,"Objective-C++":1674,"Python":4071,"R":293,"Ruby":859,"SQL":105,"Swift":1428,"XML":13215,"YAML":11},"commit":"8899247077d593396e898161d2027fe6b917bef2","date":"2026-11-17","error":null,"tree":"8760a8806d55748aafbdbc30b7769e4ee45038c3"},
+   {"code":{"Assembly":14613,"Bash":1966,"C":324786,"C++":64200,"CMake":21215,"Dockerfile":149,"Groovy":111,"JSON":8,"Makefile":257,"Markdown":823,"Objective-C":371340,"Objective-C++":1690,"Python":4364,"R":293,"Ruby":859,"SQL":105,"Swift":1428,"XML":13235,"YAML":11},"commit":"89db2a34ab7fa377b19eadfabed43be045a7620e","date":"2026-11-18","error":null,"tree":"10a874679db4c1f5565cb49a24fdb63f37a814cf"},
+   {"code":{"Assembly":14613,"Bash":1979,"C":327489,"C++":64455,"CMake":21242,"Dockerfile":149,"Groovy":111,"JSON":8,"Makefile":257,"Markdown":823,"Objective-C":372276,"Objective-C++":1690,"Python":4442,"R":293,"Ruby":859,"SQL":105,"Swift":1469,"XML":13235,"YAML":11},"commit":"003f0c0e95c560720d6102516aca64422fb7486e","date":"2026-11-19","error":null,"tree":"10c124ea79b5ca69dbcf1d77a8c77c8e30c59f67"},
+   {"code":{"Assembly":14613,"Bash":2010,"C":333699,"C++":65385,"CMake":21253,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":257,"Markdown":823,"Objective-C":379961,"Objective-C++":1692,"Python":4569,"R":293,"Ruby":859,"SQL":105,"Swift":1469,"XML":13258,"YAML":11},"commit":"fb6fd4e03f6ac81a92ed17cc57a6454b0989fe69","date":"2026-11-20","error":null,"tree":"6adff7d158f91eb855c297c773d8ef02239d3db0"},
+   {"code":{"Assembly":14613,"Bash":2143,"C":339657,"C++":67194,"CMake":21311,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":257,"Markdown":838,"Objective-C":382076,"Objective-C++":1692,"Python":4638,"R":293,"Ruby":859,"SQL":106,"Swift":1469,"XML":13319,"YAML":11},"commit":"3e6966c1f2607bf86085adfaa94d1e05e561ced1","date":"2026-11-21","error":null,"tree":"573a7d8d4b5bac04d0024203252bf433fd14eaa1"},
+   {"code":{"Assembly":14613,"Bash":2193,"C":350146,"C++":69014,"CMake":21721,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":270,"Markdown":838,"Objective-C":392914,"Objective-C++":1692,"Python":6171,"R":293,"Ruby":859,"SQL":106,"Swift":1469,"XML":13378,"YAML":11},"commit":"572cc025999b285123d8d7c545a5b851a673a320","date":"2026-11-22","error":null,"tree":"29105191feabafb293234292d2aaa63d8b35d4ed"},
+   {"code":{"Assembly":14613,"Bash":2267,"C":353271,"C++":69018,"CMake":21814,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":270,"Markdown":838,"Objective-C":395168,"Objective-C++":1692,"Python":6445,"R":293,"Ruby":859,"SQL":106,"Swift":1469,"XML":13378,"YAML":11},"commit":"0608297c1aa7c76e0c2406e02c0955aec67f6d4f","date":"2026-11-23","error":null,"tree":"5ba6333a1aa5e41cc1f4356e09801c9128d5bee1"},
+   {"code":{"Assembly":14613,"Bash":4232,"C":369133,"C++":70458,"CMake":22022,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":292,"Markdown":2083,"Objective-C":412341,"Objective-C++":1692,"Python":7518,"R":293,"Ruby":859,"SQL":114,"Swift":1469,"XML":13550,"YAML":11},"commit":"2d73150e01e05770e04ff344cad7ea18055d222c","date":"2026-11-24","error":null,"tree":"907452542cb8e6536ca04bb5cf737b6f41306244"},
+   {"code":{"Assembly":14613,"Bash":4232,"C":372598,"C++":70469,"CMake":22052,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":292,"Markdown":2089,"Objective-C":412777,"Objective-C++":1692,"Python":7876,"R":293,"Ruby":859,"SQL":114,"Swift":1507,"XML":13550,"YAML":11},"commit":"e8de6ebf4d201b94e6a6188a958ce4beccc90399","date":"2026-11-25","error":null,"tree":"8f0194bb3c95374c130c4c5570d6031ddf9caef0"},
+   {"code":{"Assembly":14613,"Bash":4458,"C":386582,"C++":70576,"CMake":22191,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":292,"Markdown":2089,"Objective-C":417728,"Objective-C++":1694,"Python":7876,"R":293,"Ruby":859,"SQL":114,"Swift":1507,"XML":13760,"YAML":11},"commit":"90af44da21d314b9acd24de1d1272e4aba8b9cc6","date":"2026-11-26","error":null,"tree":"0122161da25490957d5a4ea10f9459e068a8077d"},
+   {"code":{"Assembly":14613,"Bash":4683,"C":402736,"C++":72106,"CMake":22401,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":290,"Markdown":2093,"Objective-C":423786,"Objective-C++":1692,"Python":9102,"R":293,"Ruby":859,"SQL":114,"Swift":1548,"XML":13904,"YAML":11},"commit":"0a3588d2250313b6f4c472fd68bb64d5df78310a","date":"2026-11-27","error":null,"tree":"ffaae2ec985db2180ae05cfecbc32be8a8ec8fa6"},
+   {"code":{"Assembly":14613,"Bash":4787,"C":415364,"C++":74522,"CMake":22730,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":290,"Markdown":2269,"Objective-C":431290,"Objective-C++":3437,"Python":11095,"R":293,"Ruby":859,"SQL":114,"Swift":1591,"XML":13936,"YAML":11},"commit":"a64d4486317e4e74e164869bf40bed07a54a8d38","date":"2026-11-28","error":null,"tree":"da78f4e62151e2c588654a7aa9cddbc6a84de04a"},
+   {"code":{"Assembly":14613,"Bash":4947,"C":426238,"C++":74663,"CMake":22898,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":290,"Markdown":2321,"Objective-C":434401,"Objective-C++":3437,"Python":11808,"R":293,"Ruby":859,"SQL":114,"Swift":1765,"XML":13974,"YAML":11},"commit":"5fe1944f54556c20f60d373f976194c500e0aa53","date":"2026-11-29","error":null,"tree":"1cbbf0cd041c6367ef6fcf33ff82996ca2077899"},
+   {"code":{"Assembly":14613,"Bash":4983,"C":426389,"C++":74663,"CMake":22898,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":290,"Markdown":2323,"Objective-C":434620,"Objective-C++":3437,"Python":11808,"R":293,"Ruby":895,"SQL":114,"Swift":1765,"XML":13974,"YAML":11},"commit":"f38f92bf585316984f62e44c3dbea5ee49a275b5","date":"2026-11-30","error":null,"tree":"9280622566d67f88747e9a9a534a8a04b47ecd9e"},
+   {"code":{"Assembly":14613,"Bash":5006,"C":427502,"C++":74663,"CMake":22915,"Dockerfile":150,"Groovy":111,"JSON":8,"Makefile":290,"Markdown":2396,"Objective-C":441582,"Objective-C++":3437,"Python":11836,"R":293,"Ruby":895,"SQL":114,"Swift":1765,"XML":13974,"YAML":11},"commit":"a151f9f4c874fee980e85881209049c777cde0c1","date":"2026-12-01","error":null,"tree":"bb7748ac293a900afcde2b3dba83f17c3581345b"},
+   {"code":{"Assembly":14613,"Bash":5055,"C":430305,"C++":74682,"CMake":23319,"Dockerfile":151,"Groovy":111,"JSON":8,"Makefile":299,"Markdown":2406,"Objective-C":444921,"Objective-C++":3437,"Python":11832,"R":293,"Ruby":895,"SQL":114,"Swift":1765,"XML":13974,"YAML":11},"commit":"8947c0c7568fce965bd8edc19efc18c63872ce77","date":"2026-12-02","error":null,"tree":"b46f8ef170550717caecd092e450fa56f013217f"},
+   {"code":{"Assembly":14613,"Bash":5055,"C":462358,"C++":82055,"CMake":23400,"Dockerfile":151,"Groovy":111,"JSON":8,"Makefile":302,"Markdown":2432,"Objective-C":449308,"Objective-C++":3437,"Python":11885,"R":293,"Ruby":895,"SQL":114,"Swift":1901,"XML":14009,"YAML":11},"commit":"3d668adcc39181d2d3eda52acc630655e5eaed9e","date":"2026-12-03","error":null,"tree":"ed2acd6c3dcd5e0939da1bd714a1926ab2af79ce"},
+   {"code":{"Assembly":14613,"Bash":5062,"C":471688,"C++":82900,"CMake":23476,"Dockerfile":151,"Groovy":111,"JSON":8,"Makefile":302,"Markdown":2443,"Objective-C":449629,"Objective-C++":3437,"Python":12011,"R":293,"Ruby":895,"SQL":114,"Swift":1901,"XML":14009,"YAML":11},"commit":"1afb443bc60b6fdcc67ec8afbbdad891d7226462","date":"2026-12-04","error":null,"tree":"72a9ecb5ffd9e51ab81d0de050e545b151d22c25"},
+   {"code":{"Assembly":14619,"Bash":5171,"C":474104,"C++":83114,"CMake":24113,"Dockerfile":151,"Groovy":111,"JSON":8,"Makefile":302,"Markdown":2466,"Objective-C":450716,"Objective-C++":3437,"Python":12177,"R":293,"Ruby":895,"SQL":114,"Swift":1901,"XML":14051,"YAML":11},"commit":"57ba2a9be62e15e241233c1b78aac842edc3ea5c","date":"2026-12-05","error":null,"tree":"6be1206f17edaf4443198926befcd4b38f0993f3"},
+   {"code":{"Assembly":14670,"Bash":5597,"C":495417,"C++":85769,"CMake":24472,"Dockerfile":151,"Groovy":111,"JSON":8,"Makefile":308,"Markdown":2500,"Objective-C":451012,"Objective-C++":3437,"Python":12432,"R":293,"Ruby":895,"SQL":114,"Swift":1901,"XML":14051,"YAML":11},"commit":"7b98be06197ef829d014245fda38714ffc9983c1","date":"2026-12-06","error":null,"tree":"afec2816535cb6451dfef7225b8e518422cc8c4c"},
+   {"code":{"Assembly":15606,"Bash":5905,"C":518392,"C++":86212,"CMake":25196,"Dockerfile":151,"Groovy":111,"JSON":8,"Makefile":308,"Markdown":2536,"Objective-C":455649,"Objective-C++":3437,"Python":13371,"R":293,"Ruby":895,"SQL":114,"Swift":1901,"XML":14053,"YAML":11},"commit":"24865bfc2675469af58f894c72dc68db4a6c2bd1","date":"2026-12-07","error":null,"tree":"e4044427b578f47bd61c2456c90cff8588fcc2ef"},
+   {"code":{"Assembly":15767,"Bash":6986,"C":536581,"C++":87023,"CMake":26473,"Dockerfile":142,"Groovy":111,"JSON":1928,"Makefile":321,"Markdown":3241,"Objective-C":457668,"Objective-C++":3280,"Python":17800,"R":293,"Ruby":925,"SQL":114,"Swift":1901,"XML":14055,"YAML":11},"commit":"74a7da8ae0c80f89ffe984b719b5d16adc348135","date":"2026-12-08","error":null,"tree":"e579d4c949ee1e5b15bc0a40a8a00a32d4128fb5"},
+   {"code":{"Assembly":16410,"Bash":7211,"C":545961,"C++":88483,"CMake":27036,"Dockerfile":142,"Groovy":111,"JSON":1928,"Makefile":321,"Markdown":3461,"Objective-C":459331,"Objective-C++":3282,"Python":20273,"R":1063,"Ruby":925,"SQL":114,"Swift":1901,"XML":14055,"YAML":11},"commit":"5046fd474e6c261f7934eb14f2ae3da7a11ed28e","date":"2026-12-09","error":null,"tree":"79a2ad8f8fff00cfda9231f93327cf080a15434f"},
+   {"code":{"Assembly":18163,"Bash":8404,"C":575054,"C++":90206,"CMake":27457,"Dockerfile":142,"Groovy":111,"JSON":1928,"Makefile":321,"Markdown":3603,"Objective-C":460709,"Objective-C++":3282,"Python":21246,"R":1063,"Ruby":925,"SQL":114,"Swift":1901,"XML":14055,"YAML":11},"commit":"17199a80d8f22e14981698470e2a1e91dbb5ee15","date":"2026-12-10","error":null,"tree":"55dcf37e48d998e6b5e23a9db2e3f93404dc6398"},
+   {"code":{"Assembly":25423,"Bash":10112,"C":591876,"C++":92225,"CMake":27694,"Dockerfile":142,"Groovy":111,"JSON":1928,"Makefile":418,"Markdown":3759,"Objective-C":462393,"Objective-C++":3282,"Python":24531,"R":1224,"Ruby":925,"SQL":114,"Swift":1901,"XML":14055,"YAML":11},"commit":"956353e64d6ab0dd27b6797b51df2094c3f6f982","date":"2026-12-11","error":null,"tree":"c772f05938b688ac5b910b0301a6ea88a7a15d63"},
+   {"code":{"Assembly":27755,"Bash":11356,"C":606303,"C++":93445,"CMake":27820,"Dockerfile":142,"Groovy":111,"JSON":1928,"Makefile":418,"Markdown":4028,"Objective-C":463228,"Objective-C++":3282,"Python":25954,"R":1224,"Ruby":948,"SQL":114,"Swift":1901,"XML":14065,"YAML":11},"commit":"6776afab165038dc55b32990c13c8737a12721eb","date":"2026-12-12","error":null,"tree":"60060aec8b893c640b1a827ee64d9902f3d0587d"},
+   {"code":{"Assembly":32280,"Bash":12657,"C":615931,"C++":93700,"CMake":27967,"Dockerfile":142,"Groovy":111,"JSON":1928,"Makefile":418,"Markdown":4232,"Objective-C":464324,"Objective-C++":3282,"Python":27983,"R":1224,"Ruby":948,"SQL":114,"Swift":1901,"XML":14065,"YAML":11},"commit":"5c31a3cb667b8c49a40ecb8552b23d40c4edf610","date":"2026-12-13","error":null,"tree":"c1162af2415691726a063a60002ee3d986c8617e"},
+   {"code":{"Assembly":36464,"Bash":13600,"C":631624,"C++":94298,"CMake":28025,"Dockerfile":142,"Groovy":111,"JSON":1928,"Makefile":418,"Markdown":4254,"Objective-C":464367,"Objective-C++":3282,"Python":29528,"R":1335,"Ruby":948,"SQL":114,"Swift":1901,"XML":14065,"YAML":11},"commit":"f201526a8216152b275da7064a574232b8cad0b7","date":"2026-12-14","error":null,"tree":"8f0da0e245edacb47584b62941220311af51a151"},
+   {"code":{"Assembly":38406,"Bash":14008,"C":640300,"C++":94373,"CMake":28082,"Dockerfile":142,"Groovy":111,"JSON":1928,"Makefile":418,"Markdown":4272,"Objective-C":464916,"Objective-C++":3282,"Python":30745,"R":1360,"Ruby":948,"SQL":114,"Swift":1901,"XML":14065,"YAML":102},"commit":"fdb097292dcbbd89ac3bfc3816b2846006d3a406","date":"2026-12-15","error":null,"tree":"ea6724d07f475f39f4cd86682c9ecf8afc38734f"},
+   {"code":{"Assembly":40194,"Bash":14497,"C":644170,"C++":95053,"CMake":28088,"Dockerfile":142,"Groovy":111,"JSON":1928,"Makefile":418,"Markdown":4272,"Objective-C":464989,"Objective-C++":3282,"Python":31282,"R":1360,"Ruby":948,"SQL":114,"Swift":1901,"XML":14065,"YAML":102},"commit":"c3c9276ceab304559fd724440f9cd04a89b6b7d2","date":"2026-12-16","error":null,"tree":"c33069f7b9eddbca007b4746d2ed9a54e7a2cfa8"},
+   {"code":{"Assembly":40310,"Bash":15071,"C":664398,"C++":96185,"CMake":28609,"Dockerfile":143,"Groovy":111,"JSON":1933,"Makefile":418,"Markdown":4313,"Objective-C":476568,"Objective-C++":3282,"Python":31431,"R":1360,"Ruby":948,"SQL":114,"Swift":2424,"XML":14085,"YAML":102},"commit":"7ed20ecd91673a23e80653b93d38400266e9c6e1","date":"2026-12-17","error":null,"tree":"6b0ed7aff37cfc10770dd69b6e59fd01f26fe118"},
+   {"code":{"Assembly":41083,"Bash":15366,"C":671661,"C++":96615,"CMake":29256,"Dockerfile":143,"Groovy":111,"JSON":1949,"Makefile":418,"Markdown":4447,"Objective-C":486783,"Objective-C++":3282,"Python":32397,"R":1360,"Ruby":948,"SQL":114,"Swift":2424,"XML":14085,"YAML":102},"commit":"7c21824346c68f7e56371994de126ac560f731c5","date":"2026-12-18","error":null,"tree":"a1e447f9d8d23f85fa7c36b0461c8c17d005900e"},
+   {"code":{"Assembly":41083,"Bash":15438,"C":675454,"C++":96815,"CMake":29320,"Dockerfile":143,"Groovy":111,"JSON":1949,"Makefile":418,"Markdown":4447,"Objective-C":491056,"Objective-C++":3282,"Python":32397,"R":1360,"Ruby":948,"SQL":114,"Swift":2424,"XML":14289,"YAML":102},"commit":"9d3e7fc337a4533cb6337d222e682cbb32b81914","date":"2026-12-19","error":null,"tree":"db9cebc536d457f62c8b5757f4a944a274576013"},
+   {"code":{"Assembly":41931,"Bash":15782,"C":682718,"C++":96992,"CMake":29774,"Dockerfile":143,"Groovy":111,"JSON":1950,"Makefile":418,"Markdown":4487,"Objective-C":495344,"Objective-C++":3282,"Python":32724,"R":1360,"Ruby":948,"SQL":114,"Swift":2424,"XML":14313,"YAML":102},"commit":"1b3b60d0349626af96cb043318560a8157ee37bf","date":"2026-12-20","error":null,"tree":"95692bfb3e2ce182b13208d75346a3a54216f118"},
+   {"code":{"Assembly":42533,"Bash":15871,"C":685959,"C++":97171,"CMake":29920,"Dockerfile":143,"Groovy":111,"JSON":1950,"Makefile":419,"Markdown":4487,"Objective-C":495835,"Objective-C++":3282,"Python":32891,"R":1360,"Ruby":948,"SQL":114,"Swift":2424,"XML":14313,"YAML":112},"commit":"a187a99405c679b8991b847b78ac2d2811e7c081","date":"2026-12-21","error":null,"tree":"c34eb858ac6e59909715bd9abb78622b50d19573"},
+   {"code":{"Assembly":44083,"Bash":16412,"C":688324,"C++":97430,"CMake":29924,"Dockerfile":143,"Groovy":111,"JSON":1950,"Makefile":419,"Markdown":4494,"Objective-C":496428,"Objective-C++":3282,"Python":33632,"R":1360,"Ruby":948,"SQL":116,"Swift":2424,"XML":14313,"YAML":120},"commit":"b1e24a83636e2d8b206fb17b1f5e915f872d6422","date":"2026-12-22","error":null,"tree":"8e766957686a245b0820c8a5c390387a255917bd"},
+   {"code":{"Assembly":46137,"Bash":17768,"C":739832,"C++":100559,"CMake":30630,"Dockerfile":143,"Groovy":111,"JSON":1963,"Makefile":419,"Markdown":4690,"Objective-C":514150,"Objective-C++":3282,"Python":35637,"R":1400,"Ruby":979,"SQL":116,"Swift":2613,"XML":14844,"YAML":352},"commit":"c572b6cdbba43765a7e5154b0acc66a4191ad0e4","date":"2026-12-23","error":null,"tree":"591148c6309069c4ccbe9ec1029e46aa256804b9"},
+   {"code":{"Assembly":48632,"Bash":18552,"C":760648,"C++":101501,"CMake":31098,"Dockerfile":143,"Groovy":111,"JSON":1964,"Makefile":419,"Markdown":4767,"Objective-C":553581,"Objective-C++":3283,"Python":37110,"R":1400,"Ruby":979,"SQL":116,"Swift":2865,"XML":14898,"YAML":540},"commit":"fd1bc23b2e7218207e8cb8d79940c0910066afef","date":"2026-12-24","error":null,"tree":"e3b3c1e9be143b54723a039d822cf78d3d686306"},
+   {"code":{"Assembly":49423,"Bash":19071,"C":783146,"C++":103941,"CMake":32309,"Dockerfile":110,"Groovy":111,"JSON":1965,"Makefile":422,"Markdown":5047,"Objective-C":606599,"Objective-C++":3427,"Python":37583,"R":1400,"Ruby":979,"SQL":116,"Swift":6085,"XML":14942,"YAML":660},"commit":"e1d0936a73878764f0bf0b003fd619941212f012","date":"2026-12-25","error":null,"tree":"23a437c9944e1c4cb68f0a7092dc86b11e597cc1"},
+   {"code":{"Assembly":52210,"Bash":20548,"C":806021,"C++":106322,"CMake":34741,"Dockerfile":110,"Groovy":111,"JSON":1992,"Makefile":422,"Markdown":5509,"Objective-C":649850,"Objective-C++":3433,"Python":40574,"R":1400,"Ruby":979,"SQL":119,"Swift":8561,"XML":15050,"YAML":704},"commit":"13e576198c85741acd13cdecf9afa51ae61696b5","date":"2026-12-26","error":null,"tree":"3f5fe8f329bc383738536ec3470ac54a8f3ab278"},
+   {"code":{"Assembly":52536,"Bash":20797,"C":827262,"C++":106844,"CMake":39163,"Dockerfile":110,"Groovy":111,"JSON":2082,"Makefile":422,"Markdown":6575,"Objective-C":699771,"Objective-C++":3472,"Python":41069,"R":1400,"Ruby":979,"SQL":119,"Swift":13164,"XML":15234,"YAML":704},"commit":"adb2b703fdc2fb8c9ef8f2343abe644e69b52b20","date":"2026-12-27","error":null,"tree":"f8bf4caa3b91f6a77b5f5643c78e1004153532da"},
+   {"code":{"Assembly":53118,"Bash":21244,"C":838078,"C++":107819,"CMake":41991,"Dockerfile":110,"Groovy":111,"JSON":2145,"Makefile":422,"Markdown":7819,"Objective-C":758172,"Objective-C++":3604,"Python":41507,"R":1401,"Ruby":979,"SQL":120,"Swift":16382,"XML":15313,"YAML":704},"commit":"4b6e5818eb98233207b7d963d8fb7caef9f15ec4","date":"2026-12-28","error":null,"tree":"c21fe4a4b8a0a7d9d70ea0a547392219395e6c6b"}
+  ]
+ },
+ "loc": {
+  "languages": [
+   {
+    "bytes": 50479708,
+    "file_count": 24642,
+    "lines": {
+     "blank": 270473,
+     "code": 758172,
+     "comment": 356332,
+     "shebang": 0,
+     "total": 1384977
+    },
+    "name": "Objective-C"
+   },
+   {
+    "bytes": 40849274,
+    "file_count": 4303,
+    "lines": {
+     "blank": 119976,
+     "code": 838078,
+     "comment": 114696,
+     "shebang": 0,
+     "total": 1072750
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 5109119,
+    "file_count": 508,
+    "lines": {
+     "blank": 19821,
+     "code": 107819,
+     "comment": 21294,
+     "shebang": 0,
+     "total": 148934
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 1934705,
+    "file_count": 591,
+    "lines": {
+     "blank": 5234,
+     "code": 53118,
+     "comment": 3968,
+     "shebang": 0,
+     "total": 62320
+    },
+    "name": "Assembly"
+   },
+   {
+    "bytes": 2441749,
+    "file_count": 431,
+    "lines": {
+     "blank": 5541,
+     "code": 41507,
+     "comment": 4736,
+     "shebang": 414,
+     "total": 52198
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 1832469,
+    "file_count": 805,
+    "lines": {
+     "blank": 6252,
+     "code": 41991,
+     "comment": 3374,
+     "shebang": 0,
+     "total": 51617
+    },
+    "name": "CMake"
+   },
+   {
+    "bytes": 1550661,
+    "file_count": 679,
+    "lines": {
+     "blank": 1229,
+     "code": 21244,
+     "comment": 6809,
+     "shebang": 675,
+     "total": 29957
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 985114,
+    "file_count": 201,
+    "lines": {
+     "blank": 3013,
+     "code": 16382,
+     "comment": 2943,
+     "shebang": 1,
+     "total": 22339
+    },
+    "name": "Swift"
+   },
+   {
+    "bytes": 411139,
+    "file_count": 67,
+    "lines": {
+     "blank": 39,
+     "code": 15313,
+     "comment": 52,
+     "shebang": 0,
+     "total": 15404
+    },
+    "name": "XML"
+   },
+   {
+    "bytes": 983682,
+    "file_count": 205,
+    "lines": {
+     "blank": 1626,
+     "code": 7819,
+     "comment": 7,
+     "shebang": 0,
+     "total": 9452
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 143901,
+    "file_count": 9,
+    "lines": {
+     "blank": 520,
+     "code": 3604,
+     "comment": 204,
+     "shebang": 0,
+     "total": 4328
+    },
+    "name": "Objective-C++"
+   },
+   {
+    "bytes": 83192,
+    "file_count": 5,
+    "lines": {
+     "blank": 0,
+     "code": 2145,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2145
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 85043,
+    "file_count": 19,
+    "lines": {
+     "blank": 86,
+     "code": 1401,
+     "comment": 63,
+     "shebang": 0,
+     "total": 1550
+    },
+    "name": "R"
+   },
+   {
+    "bytes": 59257,
+    "file_count": 13,
+    "lines": {
+     "blank": 32,
+     "code": 979,
+     "comment": 77,
+     "shebang": 3,
+     "total": 1091
+    },
+    "name": "Ruby"
+   },
+   {
+    "bytes": 33600,
+    "file_count": 7,
+    "lines": {
+     "blank": 63,
+     "code": 704,
+     "comment": 42,
+     "shebang": 0,
+     "total": 809
+    },
+    "name": "YAML"
+   },
+   {
+    "bytes": 25155,
+    "file_count": 11,
+    "lines": {
+     "blank": 109,
+     "code": 422,
+     "comment": 148,
+     "shebang": 1,
+     "total": 680
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 7411,
+    "file_count": 5,
+    "lines": {
+     "blank": 21,
+     "code": 110,
+     "comment": 53,
+     "shebang": 0,
+     "total": 184
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 5886,
+    "file_count": 1,
+    "lines": {
+     "blank": 16,
+     "code": 120,
+     "comment": 11,
+     "shebang": 0,
+     "total": 147
+    },
+    "name": "SQL"
+   },
+   {
+    "bytes": 2827,
+    "file_count": 1,
+    "lines": {
+     "blank": 16,
+     "code": 111,
+     "comment": 1,
+     "shebang": 0,
+     "total": 128
+    },
+    "name": "Groovy"
+   }
+  ],
+  "paths": [
+   "laputa-systems/darling"
+  ],
+  "totals": {
+   "bytes": 107023892,
+   "file_count": 32503,
+   "lines": {
+    "blank": 434067,
+    "code": 1911039,
+    "comment": 514810,
+    "shebang": 1094,
+    "total": 2861010
+   }
+  }
+ },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
+ "repository": "laputa-systems/darling",
+ "schema": 2,
+ "state": "complete"
+}

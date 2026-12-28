@@ -1,5 +1,5 @@
 {
- "commit": "d097f264ae21143917526c667664b8f289b19bb4",
+ "commit": "e5cf0eae5a22092e9033cd3f337409a6ecf9b39c",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -34,32 +34,33 @@
    {"code":{"AWK":435,"Assembly":4297,"Bash":11183,"C":187081,"C++":43794,"CSS":269,"Dockerfile":103,"Fortran":1216,"Go":4233,"HTML":27579,"INI":19,"JSON":235839,"JSONC":318,"Java":310,"JavaScript":10447,"Makefile":13,"Markdown":123230,"Nix":2190,"Protocol Buffers":178,"Python":36038,"Rust":26051,"TOML":8173,"Terraform":856,"XML":9,"XSH":50147,"YAML":6050,"Zig":916975},"commit":"74888c8285d1ce3755d98e1b16963627732a7f30","date":"2026-12-24","error":null,"tree":"eeffff8b21e5f99f6afacdfb4ee9857d6c3cc097"},
    {"code":{"AWK":435,"Assembly":4297,"Bash":11183,"C":187081,"C++":43794,"CSS":269,"Dockerfile":103,"Fortran":1216,"Go":4233,"HTML":27579,"INI":19,"JSON":235839,"JSONC":318,"Java":310,"JavaScript":10447,"Makefile":13,"Markdown":123510,"Nix":2190,"Protocol Buffers":178,"Python":37859,"Rust":26051,"TOML":8173,"Terraform":856,"XML":9,"XSH":50736,"YAML":6050,"Zig":919341},"commit":"cf541ab5b97180ee1d6a7829dec8239f751fb1f5","date":"2026-12-25","error":null,"tree":"ffb542aeef147edd114d1fa6be6ae2cf8aa05808"},
    {"code":{"AWK":435,"Assembly":4297,"Bash":11227,"C":187081,"C++":43794,"CSS":269,"Dockerfile":103,"Fortran":1216,"Go":4233,"HTML":27579,"INI":19,"JSON":237003,"JSONC":318,"Java":310,"JavaScript":10453,"Makefile":13,"Markdown":128348,"Nix":2190,"Protocol Buffers":178,"Python":38234,"Rust":26051,"TOML":8173,"Terraform":856,"XML":9,"XSH":50773,"YAML":6050,"Zig":979190},"commit":"9c54bee0888d0d3020154be6ba48b0d075847ea0","date":"2026-12-26","error":null,"tree":"94f90e182577b2933454db1a69b47364cf6a4e60"},
-   {"code":{"AWK":435,"Assembly":4297,"Bash":11227,"C":187081,"C++":43794,"CSS":269,"Dockerfile":103,"Fortran":1216,"Go":4233,"HTML":27579,"INI":19,"JSON":237003,"JSONC":318,"Java":310,"JavaScript":10453,"Makefile":13,"Markdown":128586,"Nix":2190,"Protocol Buffers":178,"Python":38233,"Rust":26025,"TOML":8172,"Terraform":856,"XML":9,"XSH":50991,"YAML":6050,"Zig":984635},"commit":"d8756cd7ad0feae5b45365671894bf12f8e63e77","date":"2026-12-27","error":null,"tree":"5ddc29ee9ece313664dbd3e65ce6180ae051055d"}
+   {"code":{"AWK":435,"Assembly":4297,"Bash":11227,"C":187081,"C++":43794,"CSS":269,"Dockerfile":103,"Fortran":1216,"Go":4233,"HTML":27579,"INI":19,"JSON":237003,"JSONC":318,"Java":310,"JavaScript":10453,"Makefile":13,"Markdown":128586,"Nix":2190,"Protocol Buffers":178,"Python":38233,"Rust":26025,"TOML":8172,"Terraform":856,"XML":9,"XSH":50991,"YAML":6050,"Zig":984635},"commit":"d8756cd7ad0feae5b45365671894bf12f8e63e77","date":"2026-12-27","error":null,"tree":"5ddc29ee9ece313664dbd3e65ce6180ae051055d"},
+   {"code":{"AWK":435,"Assembly":4297,"Bash":11227,"C":187081,"C++":43794,"CSS":269,"Dockerfile":103,"Fortran":1216,"Go":4233,"HTML":27579,"INI":19,"JSON":237003,"JSONC":318,"Java":310,"JavaScript":10453,"Makefile":13,"Markdown":128701,"Nix":2190,"Protocol Buffers":178,"Python":38233,"Rust":26025,"TOML":8172,"Terraform":856,"XML":9,"XSH":50991,"YAML":6050,"Zig":986918},"commit":"571fd77a9d6e25eb8a8044de60928498feee8468","date":"2026-12-28","error":null,"tree":"46351aee1b310213cff1279fa81fa0bdc156f2fc"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 53327125,
+    "bytes": 53327901,
     "file_count": 2809,
     "lines": {
      "blank": 106223,
-     "code": 986918,
-     "comment": 141430,
+     "code": 986927,
+     "comment": 141427,
      "shebang": 0,
-     "total": 1234571
+     "total": 1234577
     },
     "name": "Zig"
    },
    {
-    "bytes": 10983821,
+    "bytes": 10984615,
     "file_count": 120,
     "lines": {
-     "blank": 18906,
-     "code": 187081,
-     "comment": 98507,
+     "blank": 18908,
+     "code": 187100,
+     "comment": 98511,
      "shebang": 0,
-     "total": 304494
+     "total": 304519
     },
     "name": "C"
    },
@@ -76,14 +77,14 @@
     "name": "JSON"
    },
    {
-    "bytes": 9765652,
+    "bytes": 9771425,
     "file_count": 795,
     "lines": {
-     "blank": 25166,
-     "code": 128671,
+     "blank": 25177,
+     "code": 128711,
      "comment": 643,
      "shebang": 0,
-     "total": 154480
+     "total": 154531
     },
     "name": "Markdown"
    },
@@ -368,14 +369,14 @@
    "joshuarli/big-pile-of-zig"
   ],
   "totals": {
-   "bytes": 123695690,
+   "bytes": 123703033,
    "file_count": 12378,
    "lines": {
-    "blank": 173508,
-    "code": 1776643,
-    "comment": 259991,
+    "blank": 173521,
+    "code": 1776711,
+    "comment": 259992,
     "shebang": 253,
-    "total": 2210395
+    "total": 2210477
    }
   }
  },

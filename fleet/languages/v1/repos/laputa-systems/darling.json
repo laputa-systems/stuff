@@ -1,0 +1,997 @@
+{
+ "commit": "1fa97ca3dedac9dbb61be4bc59450fb5fc2f7f2b",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "echo \"icu=$(git rev-parse HEAD:src/external/icu)\" >> \"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 58,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "git -C src/external/icu lfs pull",
+    "kind": "ci-run",
+    "line": 71,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install devscripts equivs debhelper ccache",
+    "kind": "ci-run",
+    "line": 76,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo tee /etc/ccache.conf > /dev/null <<EOF",
+    "kind": "ci-run",
+    "line": 99,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "ccache --zero-stats",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir dist && mv ../*.deb dist",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 tests/deb-file-overlaps.py dist/*.deb",
+    "kind": "ci-run",
+    "line": 153,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "echo \"icu=$(git rev-parse HEAD:src/external/icu)\" >> \"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 177,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "git -C src/external/icu lfs pull",
+    "kind": "ci-run",
+    "line": 190,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install devscripts equivs debhelper",
+    "kind": "ci-run",
+    "line": 195,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "./tools/debian/make-deb --dsc",
+    "kind": "ci-run",
+    "line": 199,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir source && mv ../*~$(lsb_release -cs)[-._]* source",
+    "kind": "ci-run",
+    "line": 203,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"icu=$(git rev-parse HEAD:src/external/icu)\" >> \"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 235,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "git -C src/external/icu lfs pull",
+    "kind": "ci-run",
+    "line": 249,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -v archive",
+    "kind": "ci-run",
+    "line": 254,
+    "name": "run",
+    "path": ".github/workflows/actions.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "hash=$(cat debian/control ci/Debian.Dockerfile | sha256sum | cut -c1-16)",
+    "kind": "ci-run",
+    "line": 43,
+    "name": "run",
+    "path": ".github/workflows/build-image.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if docker buildx imagetools inspect \"${{ steps.tag.outputs.tag }}\" > /dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 54,
+    "name": "run",
+    "path": ".github/workflows/build-image.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if docker buildx imagetools inspect \"${{ steps.tag.outputs.tag }}\" > /dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 85,
+    "name": "run",
+    "path": ".github/workflows/build-image.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "hash=$(cat debian/control ci/Debian.Dockerfile | sha256sum | cut -c1-16)",
+    "kind": "ci-run",
+    "line": 107,
+    "name": "run",
+    "path": ".github/workflows/build-image.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if docker buildx imagetools inspect \"${{ steps.tag.outputs.tag }}\" > /dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 116,
+    "name": "run",
+    "path": ".github/workflows/build-image.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if docker buildx imagetools inspect \"${{ steps.tag.outputs.tag }}\" > /dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 146,
+    "name": "run",
+    "path": ".github/workflows/build-image.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install --no-install-recommends -y clang libx11-dev libfmt-dev",
+    "kind": "ci-run",
+    "line": 140,
+    "name": "run",
+    "path": ".github/workflows/emu-unit-tests.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "tests/mldr/run-emu-unit-tests.sh",
+    "kind": "ci-run",
+    "line": 146,
+    "name": "run",
+    "path": ".github/workflows/emu-unit-tests.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sha=$(tr -d '[:space:]' < src/startup/mldr/emu/fex/FEX_VERSION)",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/fex-shim.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install --no-install-recommends -y clang lld cmake ninja-build p...",
+    "kind": "ci-run",
+    "line": 130,
+    "name": "run",
+    "path": ".github/workflows/fex-shim.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "tests/mldr/build-fex-for-shim.sh \"$FEX_SOURCE_DIR\" \"$FEX_BUILD_DIR\"",
+    "kind": "ci-run",
+    "line": 160,
+    "name": "run",
+    "path": ".github/workflows/fex-shim.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "export FEXCORE_SOURCE_DIR=$FEX_SOURCE_DIR FEXCORE_BUILD_DIR=$FEX_BUILD_DIR",
+    "kind": "ci-run",
+    "line": 171,
+    "name": "run",
+    "path": ".github/workflows/fex-shim.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "fmt_lib=$(find \"$FEX_BUILD_DIR/fmt-prefix\" -name 'libfmt.so*' -print -quit)",
+    "kind": "ci-run",
+    "line": 182,
+    "name": "run",
+    "path": ".github/workflows/fex-shim.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update -q",
+    "kind": "ci-run",
+    "line": 39,
+    "name": "run",
+    "path": ".github/workflows/laputa-macho.yml",
+    "shape": "script"
+   },
+   {
+    "command": "export KACHE_CACHE_DIR=\"$RUNNER_TEMP/darling-kache\"",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/laputa-macho.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ ! -f /swapfile ]; then",
+    "kind": "ci-run",
+    "line": 64,
+    "name": "run",
+    "path": ".github/workflows/laputa-macho.yml",
+    "shape": "script"
+   },
+   {
+    "command": "git remote set-url origin https://github.com/darlinghq/darling.git",
+    "kind": "ci-run",
+    "line": 75,
+    "name": "run",
+    "path": ".github/workflows/laputa-macho.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"icu=$(git rev-parse HEAD:src/external/icu)\" >> \"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 85,
+    "name": "run",
+    "path": ".github/workflows/laputa-macho.yml",
+    "shape": "script"
+   },
+   {
+    "command": "git -C src/external/icu lfs pull",
+    "kind": "ci-run",
+    "line": 97,
+    "name": "run",
+    "path": ".github/workflows/laputa-macho.yml",
+    "shape": "script"
+   },
+   {
+    "command": "prefix=\"${{ inputs.install_prefix }}\"",
+    "kind": "ci-run",
+    "line": 120,
+    "name": "run",
+    "path": ".github/workflows/laputa-macho.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if command -v kache >/dev/null; then kache daemon stop; fi",
+    "kind": "ci-run",
+    "line": 166,
+    "name": "run",
+    "path": ".github/workflows/laputa-macho.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update -q",
+    "kind": "ci-run",
+    "line": 31,
+    "name": "run",
+    "path": ".github/workflows/laputa-qualify.yml",
+    "shape": "script"
+   },
+   {
+    "command": "export KACHE_CACHE_DIR=\"$RUNNER_TEMP/darling-kache\"",
+    "kind": "ci-run",
+    "line": 37,
+    "name": "run",
+    "path": ".github/workflows/laputa-qualify.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$(uname -m)\" = aarch64",
+    "kind": "ci-run",
+    "line": 48,
+    "name": "run",
+    "path": ".github/workflows/laputa-qualify.yml",
+    "shape": "script"
+   },
+   {
+    "command": "git remote set-url origin https://github.com/darlinghq/darling.git",
+    "kind": "ci-run",
+    "line": 77,
+    "name": "run",
+    "path": ".github/workflows/laputa-qualify.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cmake -S . -B \"$RUNNER_TEMP/darling-native\"  -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_POSITION_INDEPENDEN...",
+    "kind": "ci-run",
+    "line": 86,
+    "name": "run",
+    "path": ".github/workflows/laputa-qualify.yml",
+    "shape": "script"
+   },
+   {
+    "command": "install=\"$RUNNER_TEMP/darling-native-install\"",
+    "kind": "ci-run",
+    "line": 103,
+    "name": "run",
+    "path": ".github/workflows/laputa-qualify.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if command -v kache >/dev/null; then kache daemon stop; fi",
+    "kind": "ci-run",
+    "line": 140,
+    "name": "run",
+    "path": ".github/workflows/laputa-qualify.yml",
+    "shape": "script"
+   },
+   {
+    "command": "git remote set-url origin https://github.com/darlinghq/darling.git",
+    "kind": "ci-run",
+    "line": 43,
+    "name": "run",
+    "path": ".github/workflows/nightly-native.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "cd \"$RUNNER_TEMP\"",
+    "kind": "ci-run",
+    "line": 56,
+    "name": "run",
+    "path": ".github/workflows/nightly-native.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"icu=$(git rev-parse HEAD:src/external/icu)\" >> \"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 73,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "git -C src/external/icu lfs pull",
+    "kind": "ci-run",
+    "line": 86,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 98,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "tests/mldr/hostlib-media.sh",
+    "kind": "ci-run",
+    "line": 105,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sdk=Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include",
+    "kind": "ci-run",
+    "line": 114,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$LOGS\"",
+    "kind": "ci-run",
+    "line": 146,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "tools/ppc-toolchain/smoke.sh",
+    "kind": "ci-run",
+    "line": 150,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "rm -rf \"$HOME/ppc-toolchain-work\"",
+    "kind": "ci-run",
+    "line": 163,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$LOGS\"",
+    "kind": "ci-run",
+    "line": 191,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "ccache --zero-stats && cmake --build build --target x86_64-apple-darwin20-ld 2>&1 | tee \"$LOGS/build...",
+    "kind": "ci-run",
+    "line": 198,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "cmake --build build --target ppc-slices LaunchCFMApp_ppc -- -k 0 2>&1 | tee \"$LOGS/build-ppc-slices....",
+    "kind": "ci-run",
+    "line": 201,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "cmake --build build --target mldr_ppc_backend_test mldr_ppc_align_test mldr_ppc_power_test mldr_ppc_...",
+    "kind": "ci-run",
+    "line": 204,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "out=$(ninja -C build ppc-slices LaunchCFMApp_ppc mldr_ppc_backend_test mldr_ppc_align_test mldr_ppc_...",
+    "kind": "ci-run",
+    "line": 209,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "ctest --test-dir build -R '^(ppc_slice_thin|ppc_slice_thin_fixture|ppc_aggregate_targets)$' --no-tes...",
+    "kind": "ci-run",
+    "line": 216,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "n=$(ctest --test-dir build -N -R mldr_ppc | sed -n 's/^Total Tests: //p')",
+    "kind": "ci-run",
+    "line": 223,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "ctest --test-dir build -R '^(mldr_m68k_engine|cfm_m68k_launch|cfm_m68k_call|cfm_m68k_imports|cfm_ppc...",
+    "kind": "ci-run",
+    "line": 233,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "manifest=build/ppc-slices.manifest",
+    "kind": "ci-run",
+    "line": 240,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "ccache --show-stats --verbose || true",
+    "kind": "ci-run",
+    "line": 326,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "objs=build/src/external/libc/ppc/system_c.objects",
+    "kind": "ci-run",
+    "line": 342,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$LOGS/failure\"",
+    "kind": "ci-run",
+    "line": 362,
+    "name": "run",
+    "path": ".github/workflows/ppc-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install --no-install-recommends -y clang cmake make bison flex p...",
+    "kind": "ci-run",
+    "line": 117,
+    "name": "run",
+    "path": ".github/workflows/ppc-interp.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "cmake --build build --parallel \"$(nproc)\" --target mldr_m68k_tests classic_host_tests test_classic_t...",
+    "kind": "ci-run",
+    "line": 135,
+    "name": "run",
+    "path": ".github/workflows/ppc-interp.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "cmake --build build --parallel \"$(nproc)\" --target macfork macfork_xattr_shim",
+    "kind": "ci-run",
+    "line": 149,
+    "name": "run",
+    "path": ".github/workflows/ppc-interp.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "cmake -S src/external/dolphin-ppc -B build-dolphin -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g...",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/ppc-interp.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "cmake -S src/libpef/tests -B build-pef-run -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=g+...",
+    "kind": "ci-run",
+    "line": 173,
+    "name": "run",
+    "path": ".github/workflows/ppc-interp.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "cmake -S . -B build-no-x86_64-guest -DDARLING_BUILD_MACHO=OFF -DDARLING_EMU_GUESTS=\"i386;ppc\"",
+    "kind": "ci-run",
+    "line": 193,
+    "name": "run",
+    "path": ".github/workflows/ppc-interp.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential clang libbsd-...",
+    "kind": "ci-run",
+    "line": 43,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "tools/ppc-toolchain/test-guards.sh",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "tools/ppc-toolchain/build.sh fetch cctools gcc-stage1",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "tools/ppc-toolchain/smoke.sh stage1",
+    "kind": "ci-run",
+    "line": 52,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": ": >\"$RUNNER_TEMP/submodules.done\"",
+    "kind": "ci-run",
+    "line": 69,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential clang libbsd-...",
+    "kind": "ci-run",
+    "line": 79,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "tools/ppc-toolchain/test-guards.sh",
+    "kind": "ci-run",
+    "line": 82,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "tools/ppc-toolchain/build.sh fetch cctools sysroot gcc-final normalise",
+    "kind": "ci-run",
+    "line": 85,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "tools/ppc-toolchain/smoke.sh",
+    "kind": "ci-run",
+    "line": 88,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p \"$RUNNER_TEMP/ppc-logs\"",
+    "kind": "ci-run",
+    "line": 93,
+    "name": "run",
+    "path": ".github/workflows/ppc-toolchain.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "cat /etc/os-release | head -3",
+    "kind": "ci-run",
+    "line": 24,
+    "name": "run",
+    "path": ".github/workflows/probe-libs.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -n \"$SUBMODULE_BASE\" ]; then",
+    "kind": "ci-run",
+    "line": 72,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "git -C src/external/icu lfs pull",
+    "kind": "ci-run",
+    "line": 90,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install -y devscripts equivs debhelper ccache ninja-build zstd j...",
+    "kind": "ci-run",
+    "line": 97,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$GITHUB_WORKSPACE/.ccache\"",
+    "kind": "ci-run",
+    "line": 112,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p built build",
+    "kind": "ci-run",
+    "line": 158,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "start=$(date +%s)",
+    "kind": "ci-run",
+    "line": 166,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if command -v ccache >/dev/null; then",
+    "kind": "ci-run",
+    "line": 176,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "for u in $(echo \"$UNITS\" | jq -r '.[]'); do",
+    "kind": "ci-run",
+    "line": 189,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 tools/ci/subrepo_ci.py publish --assets out/assets --plan plan/plan.json --store-repo \"${{ i...",
+    "kind": "ci-run",
+    "line": 206,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "legacy"
+   },
+   {
+    "command": "if command -v ccache >/dev/null; then",
+    "kind": "ci-run",
+    "line": 212,
+    "name": "run",
+    "path": ".github/workflows/subrepo-build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "store=\"${{ vars.SUBREPO_STORE_REPO || github.event.pull_request.base.repo.full_name || github.reposi...",
+    "kind": "ci-run",
+    "line": 71,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install -y devscripts equivs debhelper zstd jq",
+    "kind": "ci-run",
+    "line": 170,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p built",
+    "kind": "ci-run",
+    "line": 189,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p components/core_native",
+    "kind": "ci-run",
+    "line": 197,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install -y devscripts equivs debhelper zstd jq",
+    "kind": "ci-run",
+    "line": 226,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -n \"$SUBMODULE_BASE\" ]; then",
+    "kind": "ci-run",
+    "line": 253,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p built",
+    "kind": "ci-run",
+    "line": 262,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "chmod +x trees/toolchain/x86_64/misc/lipo",
+    "kind": "ci-run",
+    "line": 272,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 tests/debian-packaging.py",
+    "kind": "ci-run",
+    "line": 293,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 310,
+    "name": "run",
+    "path": ".github/workflows/subrepo-collect.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "git config --global url.\"https://github.com/darlinghq/\".insteadOf \"https://github.com/${{ github.rep...",
+    "kind": "ci-run",
+    "line": 68,
+    "name": "run",
+    "path": ".github/workflows/swiftui.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"icu=$(git rev-parse HEAD:src/external/icu)\" >> \"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 74,
+    "name": "run",
+    "path": ".github/workflows/swiftui.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "git -C src/external/icu lfs pull",
+    "kind": "ci-run",
+    "line": 87,
+    "name": "run",
+    "path": ".github/workflows/swiftui.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install devscripts equivs debhelper ninja-build",
+    "kind": "ci-run",
+    "line": 92,
+    "name": "run",
+    "path": ".github/workflows/swiftui.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "swiftc --version",
+    "kind": "ci-run",
+    "line": 99,
+    "name": "run",
+    "path": ".github/workflows/swiftui.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir dist",
+    "kind": "ci-run",
+    "line": 111,
+    "name": "run",
+    "path": ".github/workflows/swiftui.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "git config --global user.name \"github-actions[bot]\"",
+    "kind": "ci-run",
+    "line": 39,
+    "name": "run",
+    "path": ".github/workflows/update-submodules.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"icu=$(git rev-parse HEAD:src/external/icu)\" >> \"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 81,
+    "name": "run",
+    "path": ".github/workflows/webkit.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "git -C src/external/icu lfs pull",
+    "kind": "ci-run",
+    "line": 94,
+    "name": "run",
+    "path": ".github/workflows/webkit.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install devscripts equivs debhelper ccache",
+    "kind": "ci-run",
+    "line": 105,
+    "name": "run",
+    "path": ".github/workflows/webkit.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo tee /etc/ccache.conf > /dev/null <<EOF",
+    "kind": "ci-run",
+    "line": 126,
+    "name": "run",
+    "path": ".github/workflows/webkit.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "ccache --zero-stats",
+    "kind": "ci-run",
+    "line": 187,
+    "name": "run",
+    "path": ".github/workflows/webkit.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir dist",
+    "kind": "ci-run",
+    "line": 215,
+    "name": "run",
+    "path": ".github/workflows/webkit.yaml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 8
+  },
+  "python": {
+   "vendored": 422
+  },
+  "shell": {
+   "vendored": 652
+  },
+  "typescript": {
+   "vendored": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/actions.yaml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": ".github/workflows/subrepo-build.yaml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
+   "count": 7,
+   "interpreter": "python",
+   "path": ".github/workflows/subrepo-collect.yaml",
+   "role": "orchestration",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/darling",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 13,
+   "script": 102,
+   "tool": 29
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "c",
+  "fork",
+  "system"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 115,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

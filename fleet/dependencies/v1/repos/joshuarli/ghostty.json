@@ -7,18 +7,6 @@
    "purl": "pkg:artifact/aro?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Faro-d0c8c4d9c55daa7ef6e40cf0f630a5b5e900989b.tar.gz"
   },
   {
-   "display_name": "bindings",
-   "ecosystem": "artifact",
-   "name": "bindings",
-   "purl": "pkg:artifact/bindings?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FDearBindings_v0.17_ImGui_v1.92.5-docking.tar.gz"
-  },
-  {
-   "display_name": "breakpad",
-   "ecosystem": "artifact",
-   "name": "breakpad",
-   "purl": "pkg:artifact/breakpad?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fbreakpad-b99f444ba5f6b98cac261cbb391d8766b34a5918.tar.gz"
-  },
-  {
    "display_name": "cmake-4.4.5-aarch64-apple-darwin.tar.xz",
    "ecosystem": "artifact",
    "name": "cmake-4.4.5-aarch64-apple-darwin.tar.xz",
@@ -41,12 +29,6 @@
    "ecosystem": "artifact",
    "name": "esctest2",
    "purl": "pkg:artifact/esctest2?download_url=https%3A%2F%2Fgithub.com%2FThomasDickey%2Fesctest2%2Farchive%2F2798f12149a19c3295e9b4853ab2da4b2eff1b2b.tar.gz"
-  },
-  {
-   "display_name": "fontconfig",
-   "ecosystem": "artifact",
-   "name": "fontconfig",
-   "purl": "pkg:artifact/fontconfig?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAOgqbADacob-q2_DMQlmgaG4xKHRuW-6PJ4oJzMZ.tar.xz"
   },
   {
    "display_name": "freetype",
@@ -109,18 +91,6 @@
    "purl": "pkg:artifact/highway?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fhighway-66486a10623fa0d72fe91260f96c892e41aceb06.tar.gz"
   },
   {
-   "display_name": "imgui",
-   "ecosystem": "artifact",
-   "name": "imgui",
-   "purl": "pkg:artifact/imgui?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAEbOfQBnvcFcCX2W5z7tDaN8vaNZGamEQtNOe0UI.tar.gz"
-  },
-  {
-   "display_name": "iterm2_themes",
-   "ecosystem": "artifact",
-   "name": "iterm2_themes",
-   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz"
-  },
-  {
    "display_name": "jetbrains_mono",
    "ecosystem": "artifact",
    "name": "jetbrains_mono",
@@ -139,12 +109,6 @@
    "purl": "pkg:artifact/libxev?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Flibxev-819ffa180ca20e31c7eded74e2e1aceb1eab557f.tar.gz"
   },
   {
-   "display_name": "libxml2",
-   "ecosystem": "artifact",
-   "name": "libxml2",
-   "purl": "pkg:artifact/libxml2?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Flibxml2-2.11.5.tar.gz"
-  },
-  {
    "display_name": "nerd_fonts_symbols_only",
    "ecosystem": "artifact",
    "name": "nerd_fonts_symbols_only",
@@ -161,12 +125,6 @@
    "ecosystem": "artifact",
    "name": "pixels",
    "purl": "pkg:artifact/pixels?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fpixels-12207ff340169c7d40c570b4b6a97db614fe47e0d83b5801a932dcd44917424c8806.tar.gz"
-  },
-  {
-   "display_name": "sentry",
-   "ecosystem": "artifact",
-   "name": "sentry",
-   "purl": "pkg:artifact/sentry?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fsentry-1220446be831adcca918167647c06c7b825849fa3fba5f22da394667974537a9c77e.tar.gz"
   },
   {
    "display_name": "spirv_cross",
@@ -259,12 +217,6 @@
    "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz"
   },
   {
-   "display_name": "zig_js",
-   "ecosystem": "artifact",
-   "name": "zig_js",
-   "purl": "pkg:artifact/zig_js?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzig_js-3c23860e47fdcdc5af805efb7fd0bdac5fd3e9bc.tar.gz"
-  },
-  {
    "display_name": "zig_objc",
    "ecosystem": "artifact",
    "name": "zig_objc",
@@ -289,34 +241,16 @@
    "purl": "pkg:artifact/zlib?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzlib-1220fed0c74e1019b3ee29edae2051788b080cd96e90d56836eea857b0b966742efb.tar.gz"
   },
   {
-   "display_name": "Latest",
-   "ecosystem": "command",
-   "name": "Latest",
-   "purl": "pkg:command/Latest"
-  },
-  {
-   "display_name": "abidiff",
-   "ecosystem": "command",
-   "name": "abidiff",
-   "purl": "pkg:command/abidiff"
-  },
-  {
-   "display_name": "abidw",
-   "ecosystem": "command",
-   "name": "abidw",
-   "purl": "pkg:command/abidw"
-  },
-  {
    "display_name": "apk",
    "ecosystem": "command",
    "name": "apk",
    "purl": "pkg:command/apk"
   },
   {
-   "display_name": "apt-get",
+   "display_name": "ar",
    "ecosystem": "command",
-   "name": "apt-get",
-   "purl": "pkg:command/apt-get"
+   "name": "ar",
+   "purl": "pkg:command/ar"
   },
   {
    "display_name": "awk",
@@ -329,12 +263,6 @@
    "ecosystem": "command",
    "name": "basename",
    "purl": "pkg:command/basename"
-  },
-  {
-   "display_name": "cargo",
-   "ecosystem": "command",
-   "name": "cargo",
-   "purl": "pkg:command/cargo"
   },
   {
    "display_name": "cat",
@@ -367,12 +295,6 @@
    "purl": "pkg:command/codesign"
   },
   {
-   "display_name": "comm",
-   "ecosystem": "command",
-   "name": "comm",
-   "purl": "pkg:command/comm"
-  },
-  {
    "display_name": "cp",
    "ecosystem": "command",
    "name": "cp",
@@ -385,22 +307,10 @@
    "purl": "pkg:command/curl"
   },
   {
-   "display_name": "cut",
-   "ecosystem": "command",
-   "name": "cut",
-   "purl": "pkg:command/cut"
-  },
-  {
    "display_name": "date",
    "ecosystem": "command",
    "name": "date",
    "purl": "pkg:command/date"
-  },
-  {
-   "display_name": "diff",
-   "ecosystem": "command",
-   "name": "diff",
-   "purl": "pkg:command/diff"
   },
   {
    "display_name": "dirname",
@@ -419,12 +329,6 @@
    "ecosystem": "command",
    "name": "docker",
    "purl": "pkg:command/docker"
-  },
-  {
-   "display_name": "download-zig.sh",
-   "ecosystem": "command",
-   "name": "download-zig.sh",
-   "purl": "pkg:command/download-zig.sh"
   },
   {
    "display_name": "echo",
@@ -493,28 +397,10 @@
    "purl": "pkg:command/iconv"
   },
   {
-   "display_name": "image_arch-BASIC-CLOUDINIT-ufs.qcow2",
-   "ecosystem": "command",
-   "name": "image_arch-BASIC-CLOUDINIT-ufs.qcow2",
-   "purl": "pkg:command/image_arch-BASIC-CLOUDINIT-ufs.qcow2"
-  },
-  {
-   "display_name": "install",
-   "ecosystem": "command",
-   "name": "install",
-   "purl": "pkg:command/install"
-  },
-  {
    "display_name": "jaq",
    "ecosystem": "command",
    "name": "jaq",
    "purl": "pkg:command/jaq"
-  },
-  {
-   "display_name": "jq",
-   "ecosystem": "command",
-   "name": "jq",
-   "purl": "pkg:command/jq"
   },
   {
    "display_name": "kill",
@@ -583,12 +469,6 @@
    "purl": "pkg:command/nc"
   },
   {
-   "display_name": "nix",
-   "ecosystem": "command",
-   "name": "nix",
-   "purl": "pkg:command/nix"
-  },
-  {
    "display_name": "nm",
    "ecosystem": "command",
    "name": "nm",
@@ -637,22 +517,10 @@
    "purl": "pkg:command/readelf"
   },
   {
-   "display_name": "realpath",
-   "ecosystem": "command",
-   "name": "realpath",
-   "purl": "pkg:command/realpath"
-  },
-  {
    "display_name": "rm",
    "ecosystem": "command",
    "name": "rm",
    "purl": "pkg:command/rm"
-  },
-  {
-   "display_name": "rsync",
-   "ecosystem": "command",
-   "name": "rsync",
-   "purl": "pkg:command/rsync"
   },
   {
    "display_name": "sed",
@@ -661,22 +529,10 @@
    "purl": "pkg:command/sed"
   },
   {
-   "display_name": "seq",
-   "ecosystem": "command",
-   "name": "seq",
-   "purl": "pkg:command/seq"
-  },
-  {
    "display_name": "sha256sum",
    "ecosystem": "command",
    "name": "sha256sum",
    "purl": "pkg:command/sha256sum"
-  },
-  {
-   "display_name": "sha512sum",
-   "ecosystem": "command",
-   "name": "sha512sum",
-   "purl": "pkg:command/sha512sum"
   },
   {
    "display_name": "shasum",
@@ -719,12 +575,6 @@
    "ecosystem": "command",
    "name": "stat",
    "purl": "pkg:command/stat"
-  },
-  {
-   "display_name": "sysctl",
-   "ecosystem": "command",
-   "name": "sysctl",
-   "purl": "pkg:command/sysctl"
   },
   {
    "display_name": "tail",
@@ -805,6 +655,12 @@
    "purl": "pkg:command/wc"
   },
   {
+   "display_name": "xargs",
+   "ecosystem": "command",
+   "name": "xargs",
+   "purl": "pkg:command/xargs"
+  },
+  {
    "display_name": "xcodebuild",
    "ecosystem": "command",
    "name": "xcodebuild",
@@ -817,34 +673,10 @@
    "purl": "pkg:command/xcrun"
   },
   {
-   "display_name": "xz",
-   "ecosystem": "command",
-   "name": "xz",
-   "purl": "pkg:command/xz"
-  },
-  {
    "display_name": "zig",
    "ecosystem": "command",
    "name": "zig",
    "purl": "pkg:command/zig"
-  },
-  {
-   "display_name": "zon2nix",
-   "ecosystem": "command",
-   "name": "zon2nix",
-   "purl": "pkg:command/zon2nix"
-  },
-  {
-   "display_name": "library/debian",
-   "ecosystem": "docker",
-   "name": "library/debian",
-   "purl": "pkg:docker/library/debian"
-  },
-  {
-   "display_name": "ghostty",
-   "ecosystem": "git",
-   "name": "ghostty",
-   "purl": "pkg:git/ghostty?vcs_url=https%3A%2F%2Fgithub.com%2Fghostty-org%2Fghostty.git"
   },
   {
    "display_name": "actions/cache",
@@ -907,24 +739,6 @@
    "purl": "pkg:local/apple_sdk"
   },
   {
-   "display_name": "breakpad",
-   "ecosystem": "local",
-   "name": "breakpad",
-   "purl": "pkg:local/breakpad"
-  },
-  {
-   "display_name": "dcimgui",
-   "ecosystem": "local",
-   "name": "dcimgui",
-   "purl": "pkg:local/dcimgui"
-  },
-  {
-   "display_name": "fontconfig",
-   "ecosystem": "local",
-   "name": "fontconfig",
-   "purl": "pkg:local/fontconfig"
-  },
-  {
    "display_name": "freetype",
    "ecosystem": "local",
    "name": "freetype",
@@ -961,12 +775,6 @@
    "purl": "pkg:local/libpng"
   },
   {
-   "display_name": "libxml2",
-   "ecosystem": "local",
-   "name": "libxml2",
-   "purl": "pkg:local/libxml2"
-  },
-  {
    "display_name": "macos",
    "ecosystem": "local",
    "name": "macos",
@@ -983,12 +791,6 @@
    "ecosystem": "local",
    "name": "opengl",
    "purl": "pkg:local/opengl"
-  },
-  {
-   "display_name": "sentry",
-   "ecosystem": "local",
-   "name": "sentry",
-   "purl": "pkg:local/sentry"
   },
   {
    "display_name": "simdutf",
@@ -1048,28 +850,10 @@
   },
   {
    "condition": "lazy",
-   "constraint": "N-V-__8AAKCYCQCtv4pd3fbQeBTXLiXtbw4WWZXRZDHsNdon",
-   "evidence": [
-    {
-     "locator": "L176",
-     "path": "build.zig.zon"
-    }
-   ],
-   "from": ".:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz#"
-  },
-  {
-   "condition": "lazy",
    "constraint": "N-V-__8AAIC5lwAVPJJzxnCAahSvZTIlG-HhtOvnM1uh-66x",
    "evidence": [
     {
-     "locator": "L162",
+     "locator": "L153",
      "path": "build.zig.zon"
     }
    ],
@@ -1105,7 +889,7 @@
    "constraint": "N-V-__8AAMVLTABmYkLqhZPLXnMl-KyN38R8UVYqGrxqO26s",
    "evidence": [
     {
-     "locator": "L167",
+     "locator": "L158",
      "path": "build.zig.zon"
     }
    ],
@@ -1123,7 +907,7 @@
    "constraint": "uucode-0.2.0-ZZjBPm6FVgBcY-79AHV8ckQj86z0JwOyVyj89VeZrEiv",
    "evidence": [
     {
-     "locator": "L73",
+     "locator": "L67",
      "path": "build.zig.zon"
     }
    ],
@@ -1159,7 +943,7 @@
    "constraint": "N-V-__8AAKrHGAAs2shYq8UkE6bGcR1QJtLTyOE_lcosMn6t",
    "evidence": [
     {
-     "locator": "L150",
+     "locator": "L141",
      "path": "build.zig.zon"
     }
    ],
@@ -1177,7 +961,7 @@
    "constraint": "N-V-__8AAFdWDwA0ktbNUi9pFBHCRN4weXIgIfCrVjfGxqgA",
    "evidence": [
     {
-     "locator": "L155",
+     "locator": "L146",
      "path": "build.zig.zon"
     }
    ],
@@ -1213,7 +997,7 @@
    "constraint": "zf-0.11.0-OIRy8XCRAAB6FiMwIrtD6FqlagnFwpI6YyOu7bXeYH5J",
    "evidence": [
     {
-     "locator": "L90",
+     "locator": "L84",
      "path": "build.zig.zon"
     }
    ],
@@ -1231,7 +1015,7 @@
    "constraint": "vaxis-0.6.0-BWNV_MafDAAEzkVUvrW9NFUqnnMUoeHqrs2mecnD6D7w",
    "evidence": [
     {
-     "locator": "L112",
+     "locator": "L106",
      "path": "build.zig.zon"
     }
    ],
@@ -1249,7 +1033,7 @@
    "constraint": "uucode-0.2.0-ZZjBPoGFVgCiflJNFc6Io8xzC67B6PA5bUkk4LT0kCxg",
    "evidence": [
     {
-     "locator": "L124",
+     "locator": "L118",
      "path": "build.zig.zon"
     }
    ],
@@ -1267,7 +1051,7 @@
    "constraint": "zigimg-0.1.0-8_eo2ri_FwBqF5UYiggLz4IGjHJO_n9-B6gT9Ayqg8G4",
    "evidence": [
     {
-     "locator": "L118",
+     "locator": "L112",
      "path": "build.zig.zon"
     }
    ],
@@ -1279,24 +1063,6 @@
    "scope": "runtime",
    "source_kind": "url",
    "to": "pkg:artifact/zf_vaxis_zigimg?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzigimg-c701c9f99779d7ddf594dcc6da8f858fd277d61f.tar.gz#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "zig_js-0.0.0-rjCAV7-GAADvMTBL7lPMuvDk7xgS9PCMIZWiOUXLZSlj",
-   "evidence": [
-    {
-     "locator": "L67",
-     "path": "build.zig.zon"
-    }
-   ],
-   "from": ".:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/zig_js?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzig_js-3c23860e47fdcdc5af805efb7fd0bdac5fd3e9bc.tar.gz#"
   },
   {
    "condition": "lazy",
@@ -1321,7 +1087,7 @@
    "constraint": "wayland-0.7.0-dev-lQa1klz9AQB87V0pMKMdm8JvyOx32XR9FxcWnw9wh6XZ",
    "evidence": [
     {
-     "locator": "L84",
+     "locator": "L78",
      "path": "build.zig.zon"
     }
    ],
@@ -1357,6 +1123,24 @@
    "constraint": "v6.1.0",
    "evidence": [
     {
+     "locator": "jobs.linux.steps[2].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
      "locator": "jobs.lint.steps[2].uses",
      "path": ".github/workflows/lint.yml"
     }
@@ -1364,11 +1148,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#"
+   "to": "pkg:github/actions/cache@v6.1.0#"
   },
   {
    "condition": null,
@@ -1382,11 +1166,29 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#"
+   "to": "pkg:github/actions/cache@v6.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.linux.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1400,11 +1202,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1418,11 +1220,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1436,11 +1238,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1454,11 +1256,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1472,11 +1274,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1490,11 +1292,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1508,11 +1310,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -1526,11 +1328,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
   },
   {
    "condition": null,
@@ -1544,11 +1346,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
   },
   {
    "condition": null,
@@ -1562,11 +1364,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
   },
   {
    "condition": null,
@@ -1580,11 +1382,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
@@ -1598,11 +1400,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
@@ -1616,11 +1418,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
@@ -1634,11 +1436,29 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.17.0",
+   "evidence": [
+    {
+     "locator": "jobs.linux.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
@@ -1789,7 +1609,7 @@
    "constraint": "./pkg/android-ndk",
    "evidence": [
     {
-     "locator": "L175",
+     "locator": "L166",
      "path": "build.zig.zon"
     }
    ],
@@ -1807,7 +1627,7 @@
    "constraint": "./pkg/apple-sdk",
    "evidence": [
     {
-     "locator": "L174",
+     "locator": "L165",
      "path": "build.zig.zon"
     }
    ],
@@ -1822,46 +1642,10 @@
   },
   {
    "condition": "lazy",
-   "constraint": "./pkg/dcimgui",
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": "build.zig.zon"
-    }
-   ],
-   "from": ".:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/dcimgui#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "./pkg/fontconfig",
-   "evidence": [
-    {
-     "locator": "L132",
-     "path": "build.zig.zon"
-    }
-   ],
-   "from": ".:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/fontconfig#"
-  },
-  {
-   "condition": "lazy",
    "constraint": "./pkg/freetype",
    "evidence": [
     {
-     "locator": "L133",
+     "locator": "L125",
      "path": "build.zig.zon"
     }
    ],
@@ -1879,7 +1663,7 @@
    "constraint": "./pkg/glslang",
    "evidence": [
     {
-     "locator": "L146",
+     "locator": "L137",
      "path": "build.zig.zon"
     }
    ],
@@ -1897,7 +1681,7 @@
    "constraint": "./pkg/harfbuzz",
    "evidence": [
     {
-     "locator": "L134",
+     "locator": "L126",
      "path": "build.zig.zon"
     }
    ],
@@ -1915,7 +1699,7 @@
    "constraint": "./pkg/highway",
    "evidence": [
     {
-     "locator": "L135",
+     "locator": "L127",
      "path": "build.zig.zon"
     }
    ],
@@ -1933,7 +1717,7 @@
    "constraint": "./pkg/libpng",
    "evidence": [
     {
-     "locator": "L136",
+     "locator": "L128",
      "path": "build.zig.zon"
     }
    ],
@@ -1951,7 +1735,7 @@
    "constraint": "./pkg/macos",
    "evidence": [
     {
-     "locator": "L137",
+     "locator": "L129",
      "path": "build.zig.zon"
     }
    ],
@@ -1969,7 +1753,7 @@
    "constraint": "./pkg/oniguruma",
    "evidence": [
     {
-     "locator": "L138",
+     "locator": "L130",
      "path": "build.zig.zon"
     }
    ],
@@ -1987,7 +1771,7 @@
    "constraint": "./pkg/opengl",
    "evidence": [
     {
-     "locator": "L139",
+     "locator": "L131",
      "path": "build.zig.zon"
     }
    ],
@@ -2002,28 +1786,10 @@
   },
   {
    "condition": "lazy",
-   "constraint": "./pkg/sentry",
-   "evidence": [
-    {
-     "locator": "L140",
-     "path": "build.zig.zon"
-    }
-   ],
-   "from": ".:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/sentry#"
-  },
-  {
-   "condition": "lazy",
    "constraint": "./pkg/simdutf",
    "evidence": [
     {
-     "locator": "L141",
+     "locator": "L132",
      "path": "build.zig.zon"
     }
    ],
@@ -2041,7 +1807,7 @@
    "constraint": "./pkg/spirv-cross",
    "evidence": [
     {
-     "locator": "L147",
+     "locator": "L138",
      "path": "build.zig.zon"
     }
    ],
@@ -2077,7 +1843,7 @@
    "constraint": "./pkg/wuffs",
    "evidence": [
     {
-     "locator": "L142",
+     "locator": "L133",
      "path": "build.zig.zon"
     }
    ],
@@ -2095,7 +1861,7 @@
    "constraint": "./pkg/zlib",
    "evidence": [
     {
-     "locator": "L143",
+     "locator": "L134",
      "path": "build.zig.zon"
     }
    ],
@@ -2326,600 +2092,6 @@
   },
   {
    "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-allocator/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-allocator:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-build-info/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-build-info:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "main",
-   "evidence": [
-    {
-     "locator": "L50",
-     "path": "example/c-vt-cmake-cross/CMakeLists.txt"
-    }
-   ],
-   "from": "example/c-vt-cmake-cross:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "build",
-   "source_kind": "git",
-   "to": "pkg:git/ghostty?vcs_url=https%3A%2F%2Fgithub.com%2Fghostty-org%2Fghostty.git#"
-  },
-  {
-   "condition": null,
-   "constraint": "main",
-   "evidence": [
-    {
-     "locator": "L5",
-     "path": "example/c-vt-cmake-static/CMakeLists.txt"
-    }
-   ],
-   "from": "example/c-vt-cmake-static:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "build",
-   "source_kind": "git",
-   "to": "pkg:git/ghostty?vcs_url=https%3A%2F%2Fgithub.com%2Fghostty-org%2Fghostty.git#"
-  },
-  {
-   "condition": null,
-   "constraint": "main",
-   "evidence": [
-    {
-     "locator": "L5",
-     "path": "example/c-vt-cmake/CMakeLists.txt"
-    }
-   ],
-   "from": "example/c-vt-cmake:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "build",
-   "source_kind": "git",
-   "to": "pkg:git/ghostty?vcs_url=https%3A%2F%2Fgithub.com%2Fghostty-org%2Fghostty.git#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-color-scheme/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-color-scheme:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-colors/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-colors:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "example/c-vt-compression/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-compression:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-effects/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-effects:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-encode-focus/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-encode-focus:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-encode-key/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-encode-key:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-encode-mouse/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-encode-mouse:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-formatter/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-formatter:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-grid-ref-tracked/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-grid-ref-tracked:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-grid-traverse/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-grid-traverse:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-hello/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-hello:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-kitty-graphics/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-kitty-graphics:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-modes/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-modes:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-osc/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-osc:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-paste/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-paste:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-render/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-render:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-search/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-search:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-selection-gesture/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-selection-gesture:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-selection/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-selection:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-sgr/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-sgr:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-size-report/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-size-report:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "example/c-vt-snapshot/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-snapshot:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-static/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-static:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/c-vt-stream/build.zig.zon"
-    }
-   ],
-   "from": "example/c-vt-stream:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/cpp-vt-stream/build.zig.zon"
-    }
-   ],
-   "from": "example/cpp-vt-stream:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "example/zig-formatter/build.zig.zon"
-    }
-   ],
-   "from": "example/zig-formatter:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "example/zig-vt-stream/build.zig.zon"
-    }
-   ],
-   "from": "example/zig-vt-stream:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
-   "constraint": "../../",
-   "evidence": [
-    {
-     "locator": "L11",
-     "path": "example/zig-vt/build.zig.zon"
-    }
-   ],
-   "from": "example/zig-vt:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/ghostty#"
-  },
-  {
-   "condition": null,
    "constraint": null,
    "evidence": [
     {
@@ -2935,204 +2107,6 @@
    "scope": "runtime",
    "source_kind": "git",
    "to": "pkg:swift/sparkle@2.9.6?vcs_url=https%3A%2F%2Fgithub.com%2Fsparkle-project%2FSparkle#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "N-V-__8AALw2uwF_03u4JRkZwRLc3Y9hakkYV7NKRR9-RIZJ",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "pkg/breakpad/build.zig.zon"
-    }
-   ],
-   "from": "pkg/breakpad:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/breakpad?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fbreakpad-b99f444ba5f6b98cac261cbb391d8766b34a5918.tar.gz#"
-  },
-  {
-   "condition": null,
-   "constraint": "../apple-sdk",
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "pkg/breakpad/build.zig.zon"
-    }
-   ],
-   "from": "pkg/breakpad:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/apple_sdk#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "N-V-__8AANT61wB--nJ95Gj_ctmzAtcjloZ__hRqNw5lC1Kr",
-   "evidence": [
-    {
-     "locator": "L9",
-     "path": "pkg/dcimgui/build.zig.zon"
-    }
-   ],
-   "from": "pkg/dcimgui:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/bindings?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FDearBindings_v0.17_ImGui_v1.92.5-docking.tar.gz#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "N-V-__8AAEbOfQBnvcFcCX2W5z7tDaN8vaNZGamEQtNOe0UI",
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "pkg/dcimgui/build.zig.zon"
-    }
-   ],
-   "from": "pkg/dcimgui:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/imgui?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAEbOfQBnvcFcCX2W5z7tDaN8vaNZGamEQtNOe0UI.tar.gz#"
-  },
-  {
-   "condition": null,
-   "constraint": "../apple-sdk",
-   "evidence": [
-    {
-     "locator": "L23",
-     "path": "pkg/dcimgui/build.zig.zon"
-    }
-   ],
-   "from": "pkg/dcimgui:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/apple_sdk#"
-  },
-  {
-   "condition": null,
-   "constraint": "../freetype",
-   "evidence": [
-    {
-     "locator": "L24",
-     "path": "pkg/dcimgui/build.zig.zon"
-    }
-   ],
-   "from": "pkg/dcimgui:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/freetype#"
-  },
-  {
-   "condition": null,
-   "constraint": "../translate-c",
-   "evidence": [
-    {
-     "locator": "L25",
-     "path": "pkg/dcimgui/build.zig.zon"
-    }
-   ],
-   "from": "pkg/dcimgui:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/translate_c#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "N-V-__8AAOgqbADacob-q2_DMQlmgaG4xKHRuW-6PJ4oJzMZ",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "pkg/fontconfig/build.zig.zon"
-    }
-   ],
-   "from": "pkg/fontconfig:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/fontconfig?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAOgqbADacob-q2_DMQlmgaG4xKHRuW-6PJ4oJzMZ.tar.xz#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "../freetype",
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "pkg/fontconfig/build.zig.zon"
-    }
-   ],
-   "from": "pkg/fontconfig:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/freetype#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "../libxml2",
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "pkg/fontconfig/build.zig.zon"
-    }
-   ],
-   "from": "pkg/fontconfig:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/libxml2#"
-  },
-  {
-   "condition": null,
-   "constraint": "../translate-c",
-   "evidence": [
-    {
-     "locator": "L15",
-     "path": "pkg/fontconfig/build.zig.zon"
-    }
-   ],
-   "from": "pkg/fontconfig:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/translate_c#"
   },
   {
    "condition": "lazy",
@@ -3477,24 +2451,6 @@
    "to": "pkg:local/zlib#"
   },
   {
-   "condition": "lazy",
-   "constraint": "N-V-__8AAG3RoQEyRC2Vw7Qoro5SYBf62IHn3HjqtNVY6aWK",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "pkg/libxml2/build.zig.zon"
-    }
-   ],
-   "from": "pkg/libxml2:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/libxml2?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Flibxml2-2.11.5.tar.gz#"
-  },
-  {
    "condition": null,
    "constraint": "../apple-sdk",
    "evidence": [
@@ -3594,78 +2550,6 @@
     }
    ],
    "from": "pkg/opengl:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/translate_c#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "N-V-__8AAPlZGwBEa-gxrcypGBZ2R8Bse4JYSfo_ul8i2jlG",
-   "evidence": [
-    {
-     "locator": "L8",
-     "path": "pkg/sentry/build.zig.zon"
-    }
-   ],
-   "from": "pkg/sentry:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/sentry?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fsentry-1220446be831adcca918167647c06c7b825849fa3fba5f22da394667974537a9c77e.tar.gz#"
-  },
-  {
-   "condition": null,
-   "constraint": "../apple-sdk",
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "pkg/sentry/build.zig.zon"
-    }
-   ],
-   "from": "pkg/sentry:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/apple_sdk#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "../breakpad",
-   "evidence": [
-    {
-     "locator": "L15",
-     "path": "pkg/sentry/build.zig.zon"
-    }
-   ],
-   "from": "pkg/sentry:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/breakpad#"
-  },
-  {
-   "condition": null,
-   "constraint": "../translate-c",
-   "evidence": [
-    {
-     "locator": "L16",
-     "path": "pkg/sentry/build.zig.zon"
-    }
-   ],
-   "from": "pkg/sentry:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -3891,24 +2775,6 @@
    "to": "pkg:local/apple_sdk#"
   },
   {
-   "condition": null,
-   "constraint": "13",
-   "evidence": [
-    {
-     "locator": "L2",
-     "path": "src/build/docker/debian/Dockerfile"
-    }
-   ],
-   "from": "src/build/docker/debian:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "13",
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/library/debian@13#"
-  },
-  {
    "condition": "lazy",
    "constraint": "N-V-__8AAI-LBgCUqCgRq57XEuFQjO0meZpSe-iw8YCZWMPx",
    "evidence": [
@@ -3983,32 +2849,12 @@
  ],
  "inputs": [
   {
-   "blob": "922d034116b677dbcc847c2a53f59f07889924d0",
-   "path": ".github/scripts/check-apple-libghostty-vt.nu"
-  },
-  {
-   "blob": "c4b368d5985991349b580b88a55ab56190b5ede6",
-   "path": ".github/scripts/check-windows-libghostty-vt.ps1"
-  },
-  {
    "blob": "b6348bbddbdd83edf4423bbcde32acda35767027",
    "path": ".github/scripts/download-zig.sh"
   },
   {
-   "blob": "e3bd1b4e34f7811b45ec763cf3ba7b67b34501ce",
-   "path": ".github/scripts/freebsd-vm/test-freebsd.sh"
-  },
-  {
-   "blob": "971bbf395b664baf0a19f7247395a95a000325c2",
-   "path": ".github/scripts/freebsd-vm/vm.sh"
-  },
-  {
    "blob": "8b577bcacdd7b8257c08925a139a708024e6d46b",
    "path": ".github/scripts/ghostty-tip"
-  },
-  {
-   "blob": "11f23c2acd21947121edeb83c2d64aea48007c7d",
-   "path": ".github/scripts/lib-docs-site.sh"
   },
   {
    "blob": "1db7d1bc41a1eb89f9f7570e92a5220cb3b65c1a",
@@ -4019,15 +2865,19 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "1f6cdc2e08e019f73745df1e46375f84b03d8f08",
+   "blob": "93e3a1f0d4de0ea3eabc3a0e084d8fb2ba11e2c1",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "a1a23447485473f50ecb9f2d6b275bfea6eaf520",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "29bb9420f4643fc9f2cd6ec1d08d8a49659d0893",
+   "blob": "6b281a584307f6afea32d5f8a979c33ab0dce737",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "529b094f46570145adf2569a542d841a7726ecc6",
+   "blob": "cad9abf38072b6cd2805516a9e2711118a1287b6",
    "path": ".github/workflows/test.yml"
   },
   {
@@ -4035,15 +2885,11 @@
    "path": ".gitmodules"
   },
   {
-   "blob": "ca81a0fbc49c21ff5873f46871def3fbb26b541a",
-   "path": "CMakeLists.txt"
-  },
-  {
-   "blob": "c9aba9e2a7454674e5faf34161491a6511632259",
+   "blob": "0bd1e54760d0415460dddfe982a3b4927718553f",
    "path": "Makefile"
   },
   {
-   "blob": "c7f0ea33ef517c7faf552f4b9d9cac18c9914fc5",
+   "blob": "de543fb19dc31202a0123f7264acdaa1806792fa",
    "path": "build.zig.zon"
   },
   {
@@ -4051,7 +2897,7 @@
    "path": "dist/linux/build-release-arm64.sh"
   },
   {
-   "blob": "5fbe826fab2d5ed216167526b5eef4e7d600639f",
+   "blob": "60d30efe34aa19079d68942f7cf2b9f6300b0229",
    "path": "dist/linux/build-release-software.sh"
   },
   {
@@ -4059,164 +2905,24 @@
    "path": "dist/linux/build-release-x64.sh"
   },
   {
-   "blob": "33174a69656f36d3c7cfd0bf3c995e03c8ebc874",
+   "blob": "d09ccfdd2986a4c1607ba360105abac3e735dda8",
    "path": "dist/linux/build-release.sh"
   },
   {
-   "blob": "633076a2d8236ba9c4383f942e747c964aae2c59",
-   "path": "dist/linux/build-rust-fontconfig.sh"
-  },
-  {
-   "blob": "2dffd648ec0c5558cfcb5a9ea30d751b666017cc",
+   "blob": "813bf629c4ced3ba41f4f0da12c6ec3039ad25cf",
    "path": "dist/linux/install-build-deps.sh"
   },
   {
-   "blob": "af6cc4dc8896947a5abe8a3eb1bf55ba241a472f",
+   "blob": "cf2813796ff4183ff3d6330934dd8ea3898ee33e",
    "path": "dist/linux/smoke-release.sh"
+  },
+  {
+   "blob": "98d53418e4b64dc0fe006b4d0f2238221042e9bc",
+   "path": "dist/linux/test.sh"
   },
   {
    "blob": "7b10a69e2d60c2eb2e77328d48e5e1af66546eb7",
    "path": "dist/macos/make-dmg.sh"
-  },
-  {
-   "blob": "97cfdf8ea061f310055d16c095b327eefbb65931",
-   "path": "example/c-vt-allocator/build.zig.zon"
-  },
-  {
-   "blob": "def655e2c4e096bfc2aa09d15fa364f65ed6e5b9",
-   "path": "example/c-vt-build-info/build.zig.zon"
-  },
-  {
-   "blob": "f0cc368541438c75f6307358815c754a3896f2c3",
-   "path": "example/c-vt-cmake-cross/CMakeLists.txt"
-  },
-  {
-   "blob": "bb4b1ac35f11925c4ab20bd1c21fae2ecaa4b801",
-   "path": "example/c-vt-cmake-static/CMakeLists.txt"
-  },
-  {
-   "blob": "ff6e35bc1a57a239dad0af6793c04c64c18ce62c",
-   "path": "example/c-vt-cmake/CMakeLists.txt"
-  },
-  {
-   "blob": "184aa6b1010953daae384f53e273a1216e055382",
-   "path": "example/c-vt-color-scheme/build.zig.zon"
-  },
-  {
-   "blob": "26911804c8d999205a7832ea9e222aaeb516da04",
-   "path": "example/c-vt-colors/build.zig.zon"
-  },
-  {
-   "blob": "d2e3ae481407f1ac135c304c445e84f47dcda0bd",
-   "path": "example/c-vt-compression/build.zig.zon"
-  },
-  {
-   "blob": "cad79a2bf4ccd0b61a2f980bee549b6eafbd480c",
-   "path": "example/c-vt-effects/build.zig.zon"
-  },
-  {
-   "blob": "ab7c802d0aa40c338070abc69296d1aa614213fe",
-   "path": "example/c-vt-encode-focus/build.zig.zon"
-  },
-  {
-   "blob": "f717bb9c2624a32fa9eaff9b71db46351d14eb07",
-   "path": "example/c-vt-encode-key/build.zig.zon"
-  },
-  {
-   "blob": "3dd9f6381667b04d2c696bb66a3fdc4d6b1a79cb",
-   "path": "example/c-vt-encode-mouse/build.zig.zon"
-  },
-  {
-   "blob": "63118c1057ac8d9d69a2ee78ed0576d185e0babd",
-   "path": "example/c-vt-formatter/build.zig.zon"
-  },
-  {
-   "blob": "bfe627e8c4193f9e35874deed35761563a6021c9",
-   "path": "example/c-vt-grid-ref-tracked/build.zig.zon"
-  },
-  {
-   "blob": "3d93341ad28b40668207f661a07b9199c1c560a5",
-   "path": "example/c-vt-grid-traverse/build.zig.zon"
-  },
-  {
-   "blob": "e41385ded38a6b30999db1ea7b70083edaf4c81e",
-   "path": "example/c-vt-hello/build.zig.zon"
-  },
-  {
-   "blob": "b4b0ece230e94ebfc4c4b3ca597c1e9db966876c",
-   "path": "example/c-vt-kitty-graphics/build.zig.zon"
-  },
-  {
-   "blob": "b0666f9e7e3c0c3aff63c3d05d3b6b73588b96d0",
-   "path": "example/c-vt-modes/build.zig.zon"
-  },
-  {
-   "blob": "e6b0165e0c1a65dbc0b16deaa4f018523fef1834",
-   "path": "example/c-vt-osc/build.zig.zon"
-  },
-  {
-   "blob": "a6d918a3422f291a8f2f433f5dba08985f4830ff",
-   "path": "example/c-vt-paste/build.zig.zon"
-  },
-  {
-   "blob": "409a5de9b292c353f56cd0860eb7346478370df4",
-   "path": "example/c-vt-render/build.zig.zon"
-  },
-  {
-   "blob": "ef6deb29911e0c6891e83af6677422b80746e815",
-   "path": "example/c-vt-search/build.zig.zon"
-  },
-  {
-   "blob": "2ad8f18c5b704a348dc8ea1b5fceaad5f0d61eeb",
-   "path": "example/c-vt-selection-gesture/build.zig.zon"
-  },
-  {
-   "blob": "1a04d7f559465d7b5a0f3abfdb6fa4a583d848af",
-   "path": "example/c-vt-selection/build.zig.zon"
-  },
-  {
-   "blob": "c0f690720cc39776daf5109528388b48d33dd867",
-   "path": "example/c-vt-sgr/build.zig.zon"
-  },
-  {
-   "blob": "44bb7eac282fa33c2498d9151077ea907df4149e",
-   "path": "example/c-vt-size-report/build.zig.zon"
-  },
-  {
-   "blob": "54079487d202e59c0e59af2cc77ca8840f8f2769",
-   "path": "example/c-vt-snapshot/build.zig.zon"
-  },
-  {
-   "blob": "e76774416dcf0decd2ffbd80ec097e7e85ad51df",
-   "path": "example/c-vt-static/build.zig.zon"
-  },
-  {
-   "blob": "ab674cfc503a790adf4558959ded316de683c42c",
-   "path": "example/c-vt-stream/build.zig.zon"
-  },
-  {
-   "blob": "894e2c6bc5fbc40bbc005bb3095e52bb23ffe2b3",
-   "path": "example/cpp-vt-stream/build.zig.zon"
-  },
-  {
-   "blob": "46c1ce21b7e398bd22f470a4ea9553712bff3e3f",
-   "path": "example/swift-vt-xcframework/Package.swift"
-  },
-  {
-   "blob": "cce12a83567365221d741d88e3c563263c7fb278",
-   "path": "example/zig-formatter/build.zig.zon"
-  },
-  {
-   "blob": "6047d9419fc22da4fe6cbdfa8f468dfa8881dcb9",
-   "path": "example/zig-vt-stream/build.zig.zon"
-  },
-  {
-   "blob": "5a5583598b59ad2d03317513c9f1a69572858f57",
-   "path": "example/zig-vt/build.zig.zon"
-  },
-  {
-   "blob": "10dcf6939fd4727b755ad76c92e711eed86d9fd5",
-   "path": "flake.nix"
   },
   {
    "blob": "ac3fa03b5aec4618f148985db41a5a0d029d3b28",
@@ -4231,22 +2937,6 @@
    "path": "macos/Ghostty.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
   },
   {
-   "blob": "8325981c0901cc5db5c2234394e41c5e631f026d",
-   "path": "nix/build-support/check-blueprints.sh"
-  },
-  {
-   "blob": "3c01fc69015bf85024f101c6b4952e57869f96e7",
-   "path": "nix/build-support/check-zig-cache.sh"
-  },
-  {
-   "blob": "d50542cdbcb0c884f1946002f0c1c5adf2e0536e",
-   "path": "nix/build-support/fetch-zig-cache.sh"
-  },
-  {
-   "blob": "293a3f711d6f2d5f5620eb023c2949da2da94ef2",
-   "path": "nix/build-support/gen-lib-vt-deps.sh"
-  },
-  {
    "blob": "1fd3d5a4b688844926d78a7cda6667dcca03c71b",
    "path": "pkg/afl++/build.zig.zon"
   },
@@ -4257,18 +2947,6 @@
   {
    "blob": "4fa12c23491bc38f8c24a2504326a04dacd351c2",
    "path": "pkg/apple-sdk/build.zig.zon"
-  },
-  {
-   "blob": "0d6c54c93cb3c7a9bc640f26ce3c85fdde3e0556",
-   "path": "pkg/breakpad/build.zig.zon"
-  },
-  {
-   "blob": "90eb0057dec1ff2c1cbebb8e88df9111a542816c",
-   "path": "pkg/dcimgui/build.zig.zon"
-  },
-  {
-   "blob": "670723498b3fb995fffe842f8a305750d1d7dd30",
-   "path": "pkg/fontconfig/build.zig.zon"
   },
   {
    "blob": "b0244365ddde37401d80920671e8748cf31d23f9",
@@ -4291,10 +2969,6 @@
    "path": "pkg/libpng/build.zig.zon"
   },
   {
-   "blob": "f932835aabc0781c8c60716db7d99bbba6f809e8",
-   "path": "pkg/libxml2/build.zig.zon"
-  },
-  {
    "blob": "b29f41bf57bb54f9e831867dd328f4a7d1dc0d70",
    "path": "pkg/macos/build.zig.zon"
   },
@@ -4305,10 +2979,6 @@
   {
    "blob": "24a998af511196ca269cc8467cbaf8bd538d5d30",
    "path": "pkg/opengl/build.zig.zon"
-  },
-  {
-   "blob": "63035e8940cb7eac7c62dcfed6c8205b1b14b353",
-   "path": "pkg/sentry/build.zig.zon"
   },
   {
    "blob": "a2810dac79cc77c5617bb670d7085f01fa6d162c",
@@ -4331,10 +3001,6 @@
    "path": "pkg/zlib/build.zig.zon"
   },
   {
-   "blob": "643d9d7ef9f29ae3e017f4a577da4845f5293688",
-   "path": "src/build/docker/debian/Dockerfile"
-  },
-  {
    "blob": "0ca8845421b36067191279bd62a6e81bed6b10a5",
    "path": "src/build/libsystem_override.sh"
   },
@@ -4345,10 +3011,6 @@
   {
    "blob": "48d1602341a7a748cb52c37f85e97ec218475803",
    "path": "src/shell-integration/bash/ghostty.bash"
-  },
-  {
-   "blob": "29d60d46cb07d28760880c0f8ee543883a212ae0",
-   "path": "test/abi/check.sh"
   },
   {
    "blob": "70e18f57c91c2f47005726cf7d0f1393564ec291",
@@ -4371,7 +3033,7 @@
    "path": "test/ucs-detect.sh"
   }
  ],
- "inputs_fingerprint": "0308a0e2ff09eed53219d6eb6ddb1f84afef8b578c330f0798ea1caf24795801",
+ "inputs_fingerprint": "596db746dc9a6fec7f34297f0b58a32feaf49a9285da6a54064be4715d40f07e",
  "instances": [
   {
    "commit": null,
@@ -4380,32 +3042,6 @@
    "first_party": false,
    "id": "pkg:artifact/aro?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Faro-d0c8c4d9c55daa7ef6e40cf0f630a5b5e900989b.tar.gz#",
    "purl": "pkg:artifact/aro?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Faro-d0c8c4d9c55daa7ef6e40cf0f630a5b5e900989b.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/bindings?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FDearBindings_v0.17_ImGui_v1.92.5-docking.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/bindings?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FDearBindings_v0.17_ImGui_v1.92.5-docking.tar.gz#",
-   "purl": "pkg:artifact/bindings?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FDearBindings_v0.17_ImGui_v1.92.5-docking.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/breakpad?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fbreakpad-b99f444ba5f6b98cac261cbb391d8766b34a5918.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/breakpad?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fbreakpad-b99f444ba5f6b98cac261cbb391d8766b34a5918.tar.gz#",
-   "purl": "pkg:artifact/breakpad?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fbreakpad-b99f444ba5f6b98cac261cbb391d8766b34a5918.tar.gz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -4458,19 +3094,6 @@
    "first_party": false,
    "id": "pkg:artifact/esctest2?download_url=https%3A%2F%2Fgithub.com%2FThomasDickey%2Fesctest2%2Farchive%2F2798f12149a19c3295e9b4853ab2da4b2eff1b2b.tar.gz#",
    "purl": "pkg:artifact/esctest2?download_url=https%3A%2F%2Fgithub.com%2FThomasDickey%2Fesctest2%2Farchive%2F2798f12149a19c3295e9b4853ab2da4b2eff1b2b.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/fontconfig?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAOgqbADacob-q2_DMQlmgaG4xKHRuW-6PJ4oJzMZ.tar.xz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/fontconfig?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAOgqbADacob-q2_DMQlmgaG4xKHRuW-6PJ4oJzMZ.tar.xz#",
-   "purl": "pkg:artifact/fontconfig?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAOgqbADacob-q2_DMQlmgaG4xKHRuW-6PJ4oJzMZ.tar.xz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -4609,32 +3232,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/imgui?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAEbOfQBnvcFcCX2W5z7tDaN8vaNZGamEQtNOe0UI.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/imgui?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAEbOfQBnvcFcCX2W5z7tDaN8vaNZGamEQtNOe0UI.tar.gz#",
-   "purl": "pkg:artifact/imgui?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAEbOfQBnvcFcCX2W5z7tDaN8vaNZGamEQtNOe0UI.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz#",
-   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:artifact/jetbrains_mono?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FJetBrainsMono-2.304.tar.gz",
    "context": "",
    "first_party": false,
@@ -4674,19 +3271,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/libxml2?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Flibxml2-2.11.5.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/libxml2?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Flibxml2-2.11.5.tar.gz#",
-   "purl": "pkg:artifact/libxml2?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Flibxml2-2.11.5.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:artifact/nerd_fonts_symbols_only?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FNerdFontsSymbolsOnly-3.4.0.tar.gz",
    "context": "",
    "first_party": false,
@@ -4718,19 +3302,6 @@
    "first_party": false,
    "id": "pkg:artifact/pixels?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fpixels-12207ff340169c7d40c570b4b6a97db614fe47e0d83b5801a932dcd44917424c8806.tar.gz#",
    "purl": "pkg:artifact/pixels?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fpixels-12207ff340169c7d40c570b4b6a97db614fe47e0d83b5801a932dcd44917424c8806.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/sentry?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fsentry-1220446be831adcca918167647c06c7b825849fa3fba5f22da394667974537a9c77e.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/sentry?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fsentry-1220446be831adcca918167647c06c7b825849fa3fba5f22da394667974537a9c77e.tar.gz#",
-   "purl": "pkg:artifact/sentry?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fsentry-1220446be831adcca918167647c06c7b825849fa3fba5f22da394667974537a9c77e.tar.gz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -4934,19 +3505,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/zig_js?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzig_js-3c23860e47fdcdc5af805efb7fd0bdac5fd3e9bc.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/zig_js?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzig_js-3c23860e47fdcdc5af805efb7fd0bdac5fd3e9bc.tar.gz#",
-   "purl": "pkg:artifact/zig_js?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzig_js-3c23860e47fdcdc5af805efb7fd0bdac5fd3e9bc.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:artifact/zig_objc?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzig_objc-3352c12a868f8787ab71bf2ca6eab9fcfb635c52.tar.gz",
    "context": "",
    "first_party": false,
@@ -4999,45 +3557,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/Latest",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/Latest#shell",
-   "purl": "pkg:command/Latest",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/abidiff",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/abidiff#shell",
-   "purl": "pkg:command/abidiff",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/abidw",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/abidw#shell",
-   "purl": "pkg:command/abidw",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/apk",
    "context": "shell",
    "first_party": false,
@@ -5051,11 +3570,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/apt-get",
-   "context": "dockerfile",
+   "component": "pkg:command/ar",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/apt-get#dockerfile",
-   "purl": "pkg:command/apt-get",
+   "id": "pkg:command/ar#shell",
+   "purl": "pkg:command/ar",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5082,19 +3601,6 @@
    "first_party": false,
    "id": "pkg:command/basename#shell",
    "purl": "pkg:command/basename",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/cargo",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/cargo#shell",
-   "purl": "pkg:command/cargo",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5194,19 +3700,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/comm",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/comm#shell",
-   "purl": "pkg:command/comm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/cp",
    "context": "shell",
    "first_party": false,
@@ -5233,19 +3726,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/cut",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/cut#shell",
-   "purl": "pkg:command/cut",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/date",
    "context": "shell",
    "first_party": false,
@@ -5259,11 +3739,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/diff",
+   "component": "pkg:command/dirname",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/diff#shell",
-   "purl": "pkg:command/diff",
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5273,9 +3753,9 @@
   {
    "commit": null,
    "component": "pkg:command/dirname",
-   "context": "shell",
+   "context": "workflow",
    "first_party": false,
-   "id": "pkg:command/dirname#shell",
+   "id": "pkg:command/dirname#workflow",
    "purl": "pkg:command/dirname",
    "registry_url": null,
    "repository_url": null,
@@ -5329,19 +3809,6 @@
    "first_party": false,
    "id": "pkg:command/docker#workflow",
    "purl": "pkg:command/docker",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/download-zig.sh",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/download-zig.sh#dockerfile",
-   "purl": "pkg:command/download-zig.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5433,19 +3900,6 @@
    "first_party": false,
    "id": "pkg:command/gh#workflow",
    "purl": "pkg:command/gh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/ghostty",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/ghostty#dockerfile",
-   "purl": "pkg:command/ghostty",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5558,50 +4012,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/image_arch-BASIC-CLOUDINIT-ufs.qcow2",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/image_arch-BASIC-CLOUDINIT-ufs.qcow2#shell",
-   "purl": "pkg:command/image_arch-BASIC-CLOUDINIT-ufs.qcow2",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/install",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/install#shell",
-   "purl": "pkg:command/install",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/jaq",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/jaq#shell",
    "purl": "pkg:command/jaq",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/jq",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/jq#shell",
-   "purl": "pkg:command/jq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5628,19 +4043,6 @@
    "first_party": false,
    "id": "pkg:command/lipo#workflow",
    "purl": "pkg:command/lipo",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/ln",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/ln#dockerfile",
-   "purl": "pkg:command/ln",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5792,37 +4194,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/nix",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/nix#shell",
-   "purl": "pkg:command/nix",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/nm",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/nm#shell",
    "purl": "pkg:command/nm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/paste",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/paste#shell",
-   "purl": "pkg:command/paste",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5935,32 +4311,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/realpath",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/realpath#shell",
-   "purl": "pkg:command/realpath",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/rm",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/rm#dockerfile",
-   "purl": "pkg:command/rm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/rm",
    "context": "makefile",
    "first_party": false,
@@ -6000,19 +4350,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/rsync",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/rsync#shell",
-   "purl": "pkg:command/rsync",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/sed",
    "context": "shell",
    "first_party": false,
@@ -6026,50 +4363,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/seq",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/seq#shell",
-   "purl": "pkg:command/seq",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sha256sum#shell",
    "purl": "pkg:command/sha256sum",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/sha512sum",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/sha512sum#shell",
-   "purl": "pkg:command/sha512sum",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/shasum",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/shasum#shell",
-   "purl": "pkg:command/shasum",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6169,37 +4467,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/sysctl",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/sysctl#shell",
-   "purl": "pkg:command/sysctl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/tail",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/tail#shell",
    "purl": "pkg:command/tail",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/tar",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/tar#dockerfile",
-   "purl": "pkg:command/tar",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6352,19 +4624,6 @@
   {
    "commit": null,
    "component": "pkg:command/uname",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/uname#dockerfile",
-   "purl": "pkg:command/uname",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/uname",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/uname#shell",
@@ -6416,6 +4675,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/xargs",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xargs#shell",
+   "purl": "pkg:command/xargs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/xcodebuild",
    "context": "makefile",
    "first_party": false,
@@ -6447,32 +4719,6 @@
    "first_party": false,
    "id": "pkg:command/xcrun#shell",
    "purl": "pkg:command/xcrun",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/xz",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/xz#shell",
-   "purl": "pkg:command/xz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/zig",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/zig#dockerfile",
-   "purl": "pkg:command/zig",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6520,94 +4766,55 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/zon2nix",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/zon2nix#shell",
-   "purl": "pkg:command/zon2nix",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:docker/library/debian",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:docker/library/debian@13#",
-   "purl": "pkg:docker/library/debian@13",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "image",
-   "vcs_url": null,
-   "version": "13"
-  },
-  {
-   "commit": null,
-   "component": "pkg:git/ghostty?vcs_url=https%3A%2F%2Fgithub.com%2Fghostty-org%2Fghostty.git",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:git/ghostty?vcs_url=https%3A%2F%2Fgithub.com%2Fghostty-org%2Fghostty.git#",
-   "purl": "pkg:git/ghostty?vcs_url=https%3A%2F%2Fgithub.com%2Fghostty-org%2Fghostty.git",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/ghostty-org/ghostty.git",
-   "version": null
-  },
-  {
-   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
    "component": "pkg:github/actions/cache",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#",
-   "purl": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "id": "pkg:github/actions/cache@v6.1.0#",
+   "purl": "pkg:github/actions/cache@v6.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/cache",
-   "version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
+   "version": "v6.1.0"
   },
   {
-   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "commit": null,
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
-   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+   "version": "v7.0.1"
   },
   {
-   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "commit": null,
    "component": "pkg:github/actions/download-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#",
-   "purl": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "id": "pkg:github/actions/download-artifact@v8.0.2#",
+   "purl": "pkg:github/actions/download-artifact@v8.0.2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/download-artifact",
-   "version": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
+   "version": "v8.0.2"
   },
   {
-   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "commit": null,
    "component": "pkg:github/actions/upload-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#",
-   "purl": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "id": "pkg:github/actions/upload-artifact@v7.0.2#",
+   "purl": "pkg:github/actions/upload-artifact@v7.0.2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/upload-artifact",
-   "version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   "version": "v7.0.2"
   },
   {
    "commit": null,
@@ -6681,45 +4888,6 @@
    "first_party": true,
    "id": "pkg:local/apple_sdk#",
    "purl": "pkg:local/apple_sdk",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:local/breakpad",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/breakpad#",
-   "purl": "pkg:local/breakpad",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:local/dcimgui",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/dcimgui#",
-   "purl": "pkg:local/dcimgui",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:local/fontconfig",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/fontconfig#",
-   "purl": "pkg:local/fontconfig",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6806,19 +4974,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:local/libxml2",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/libxml2#",
-   "purl": "pkg:local/libxml2",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:local/macos",
    "context": "",
    "first_party": true,
@@ -6850,19 +5005,6 @@
    "first_party": true,
    "id": "pkg:local/opengl#",
    "purl": "pkg:local/opengl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:local/sentry",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/sentry#",
-   "purl": "pkg:local/sentry",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6953,18 +5095,6 @@
    "kind": "vendored_unknown",
    "locator": null,
    "message": "vendored tree has no recognized manifest",
-   "path": "pkg/breakpad/vendor"
-  },
-  {
-   "kind": "vendored_unknown",
-   "locator": null,
-   "message": "vendored tree has no recognized manifest",
-   "path": "pkg/breakpad/vendor/third_party"
-  },
-  {
-   "kind": "vendored_unknown",
-   "locator": null,
-   "message": "vendored tree has no recognized manifest",
    "path": "pkg/simdutf/vendor"
   },
   {
@@ -6992,176 +5122,6 @@
    "id": ".github:repo"
   },
   {
-   "directory": "example/c-vt-allocator",
-   "ecosystem": "generic",
-   "id": "example/c-vt-allocator:repo"
-  },
-  {
-   "directory": "example/c-vt-build-info",
-   "ecosystem": "generic",
-   "id": "example/c-vt-build-info:repo"
-  },
-  {
-   "directory": "example/c-vt-cmake-cross",
-   "ecosystem": "generic",
-   "id": "example/c-vt-cmake-cross:repo"
-  },
-  {
-   "directory": "example/c-vt-cmake-static",
-   "ecosystem": "generic",
-   "id": "example/c-vt-cmake-static:repo"
-  },
-  {
-   "directory": "example/c-vt-cmake",
-   "ecosystem": "generic",
-   "id": "example/c-vt-cmake:repo"
-  },
-  {
-   "directory": "example/c-vt-color-scheme",
-   "ecosystem": "generic",
-   "id": "example/c-vt-color-scheme:repo"
-  },
-  {
-   "directory": "example/c-vt-colors",
-   "ecosystem": "generic",
-   "id": "example/c-vt-colors:repo"
-  },
-  {
-   "directory": "example/c-vt-compression",
-   "ecosystem": "generic",
-   "id": "example/c-vt-compression:repo"
-  },
-  {
-   "directory": "example/c-vt-effects",
-   "ecosystem": "generic",
-   "id": "example/c-vt-effects:repo"
-  },
-  {
-   "directory": "example/c-vt-encode-focus",
-   "ecosystem": "generic",
-   "id": "example/c-vt-encode-focus:repo"
-  },
-  {
-   "directory": "example/c-vt-encode-key",
-   "ecosystem": "generic",
-   "id": "example/c-vt-encode-key:repo"
-  },
-  {
-   "directory": "example/c-vt-encode-mouse",
-   "ecosystem": "generic",
-   "id": "example/c-vt-encode-mouse:repo"
-  },
-  {
-   "directory": "example/c-vt-formatter",
-   "ecosystem": "generic",
-   "id": "example/c-vt-formatter:repo"
-  },
-  {
-   "directory": "example/c-vt-grid-ref-tracked",
-   "ecosystem": "generic",
-   "id": "example/c-vt-grid-ref-tracked:repo"
-  },
-  {
-   "directory": "example/c-vt-grid-traverse",
-   "ecosystem": "generic",
-   "id": "example/c-vt-grid-traverse:repo"
-  },
-  {
-   "directory": "example/c-vt-hello",
-   "ecosystem": "generic",
-   "id": "example/c-vt-hello:repo"
-  },
-  {
-   "directory": "example/c-vt-kitty-graphics",
-   "ecosystem": "generic",
-   "id": "example/c-vt-kitty-graphics:repo"
-  },
-  {
-   "directory": "example/c-vt-modes",
-   "ecosystem": "generic",
-   "id": "example/c-vt-modes:repo"
-  },
-  {
-   "directory": "example/c-vt-osc",
-   "ecosystem": "generic",
-   "id": "example/c-vt-osc:repo"
-  },
-  {
-   "directory": "example/c-vt-paste",
-   "ecosystem": "generic",
-   "id": "example/c-vt-paste:repo"
-  },
-  {
-   "directory": "example/c-vt-render",
-   "ecosystem": "generic",
-   "id": "example/c-vt-render:repo"
-  },
-  {
-   "directory": "example/c-vt-search",
-   "ecosystem": "generic",
-   "id": "example/c-vt-search:repo"
-  },
-  {
-   "directory": "example/c-vt-selection-gesture",
-   "ecosystem": "generic",
-   "id": "example/c-vt-selection-gesture:repo"
-  },
-  {
-   "directory": "example/c-vt-selection",
-   "ecosystem": "generic",
-   "id": "example/c-vt-selection:repo"
-  },
-  {
-   "directory": "example/c-vt-sgr",
-   "ecosystem": "generic",
-   "id": "example/c-vt-sgr:repo"
-  },
-  {
-   "directory": "example/c-vt-size-report",
-   "ecosystem": "generic",
-   "id": "example/c-vt-size-report:repo"
-  },
-  {
-   "directory": "example/c-vt-snapshot",
-   "ecosystem": "generic",
-   "id": "example/c-vt-snapshot:repo"
-  },
-  {
-   "directory": "example/c-vt-static",
-   "ecosystem": "generic",
-   "id": "example/c-vt-static:repo"
-  },
-  {
-   "directory": "example/c-vt-stream",
-   "ecosystem": "generic",
-   "id": "example/c-vt-stream:repo"
-  },
-  {
-   "directory": "example/cpp-vt-stream",
-   "ecosystem": "generic",
-   "id": "example/cpp-vt-stream:repo"
-  },
-  {
-   "directory": "example/swift-vt-xcframework",
-   "ecosystem": "swift",
-   "id": "example/swift-vt-xcframework:swift"
-  },
-  {
-   "directory": "example/zig-formatter",
-   "ecosystem": "generic",
-   "id": "example/zig-formatter:repo"
-  },
-  {
-   "directory": "example/zig-vt-stream",
-   "ecosystem": "generic",
-   "id": "example/zig-vt-stream:repo"
-  },
-  {
-   "directory": "example/zig-vt",
-   "ecosystem": "generic",
-   "id": "example/zig-vt:repo"
-  },
-  {
    "directory": "macos/Ghostty.xcodeproj/project.xcworkspace/xcshareddata/swiftpm",
    "ecosystem": "swift",
    "id": "macos/Ghostty.xcodeproj/project.xcworkspace/xcshareddata/swiftpm:swift"
@@ -7180,21 +5140,6 @@
    "directory": "pkg/apple-sdk",
    "ecosystem": "generic",
    "id": "pkg/apple-sdk:repo"
-  },
-  {
-   "directory": "pkg/breakpad",
-   "ecosystem": "generic",
-   "id": "pkg/breakpad:repo"
-  },
-  {
-   "directory": "pkg/dcimgui",
-   "ecosystem": "generic",
-   "id": "pkg/dcimgui:repo"
-  },
-  {
-   "directory": "pkg/fontconfig",
-   "ecosystem": "generic",
-   "id": "pkg/fontconfig:repo"
   },
   {
    "directory": "pkg/freetype",
@@ -7222,11 +5167,6 @@
    "id": "pkg/libpng:repo"
   },
   {
-   "directory": "pkg/libxml2",
-   "ecosystem": "generic",
-   "id": "pkg/libxml2:repo"
-  },
-  {
    "directory": "pkg/macos",
    "ecosystem": "generic",
    "id": "pkg/macos:repo"
@@ -7240,11 +5180,6 @@
    "directory": "pkg/opengl",
    "ecosystem": "generic",
    "id": "pkg/opengl:repo"
-  },
-  {
-   "directory": "pkg/sentry",
-   "ecosystem": "generic",
-   "id": "pkg/sentry:repo"
   },
   {
    "directory": "pkg/simdutf",
@@ -7270,11 +5205,6 @@
    "directory": "pkg/zlib",
    "ecosystem": "generic",
    "id": "pkg/zlib:repo"
-  },
-  {
-   "directory": "src/build/docker/debian",
-   "ecosystem": "generic",
-   "id": "src/build/docker/debian:repo"
   },
   {
    "directory": "test/esctest",

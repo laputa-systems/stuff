@@ -1,38 +1,136 @@
 {
- "commit": "39350d8fd2a63925d83b928bc671406194797371",
+ "commit": "b05af32bdb6188c2252a82ef5c29a59c05e8377d",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
   "since": "2026-09-01",
-  "steps": []
+  "steps": [
+   {"code":{"Bash":16289,"C":4855,"Dockerfile":16,"Go":446,"INI":27,"JSON":13765,"Markdown":2217,"TOML":33,"XSH":41357},"commit":"1340268f7abc6d520fe17e9c40924190b385a0dd","date":"2026-12-28","error":null,"tree":"f99c041ee6ee2f474e010101a50d7c427d405ff1"}
+  ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 17152,
-    "file_count": 1,
+    "bytes": 1890213,
+    "file_count": 150,
     "lines": {
-     "blank": 24,
-     "code": 47,
+     "blank": 3179,
+     "code": 41357,
+     "comment": 2375,
+     "shebang": 0,
+     "total": 46911
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 731464,
+    "file_count": 56,
+    "lines": {
+     "blank": 1100,
+     "code": 16289,
+     "comment": 328,
+     "shebang": 55,
+     "total": 17772
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 363989,
+    "file_count": 44,
+    "lines": {
+     "blank": 0,
+     "code": 13765,
      "comment": 0,
      "shebang": 0,
-     "total": 71
+     "total": 13765
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 187277,
+    "file_count": 12,
+    "lines": {
+     "blank": 203,
+     "code": 4855,
+     "comment": 48,
+     "shebang": 0,
+     "total": 5106
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 316663,
+    "file_count": 29,
+    "lines": {
+     "blank": 547,
+     "code": 2262,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2809
     },
     "name": "Markdown"
+   },
+   {
+    "bytes": 12585,
+    "file_count": 1,
+    "lines": {
+     "blank": 17,
+     "code": 446,
+     "comment": 9,
+     "shebang": 0,
+     "total": 472
+    },
+    "name": "Go"
+   },
+   {
+    "bytes": 729,
+    "file_count": 1,
+    "lines": {
+     "blank": 7,
+     "code": 33,
+     "comment": 0,
+     "shebang": 0,
+     "total": 40
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 404,
+    "file_count": 6,
+    "lines": {
+     "blank": 3,
+     "code": 30,
+     "comment": 0,
+     "shebang": 0,
+     "total": 33
+    },
+    "name": "INI"
+   },
+   {
+    "bytes": 633,
+    "file_count": 1,
+    "lines": {
+     "blank": 1,
+     "code": 16,
+     "comment": 2,
+     "shebang": 0,
+     "total": 19
+    },
+    "name": "Dockerfile"
    }
   ],
   "paths": [
    "laputa-systems/xnet"
   ],
   "totals": {
-   "bytes": 17152,
-   "file_count": 1,
+   "bytes": 3503957,
+   "file_count": 300,
    "lines": {
-    "blank": 24,
-    "code": 47,
-    "comment": 0,
-    "shebang": 0,
-    "total": 71
+    "blank": 5057,
+    "code": 79053,
+    "comment": 2762,
+    "shebang": 55,
+    "total": 86927
    }
   }
  },

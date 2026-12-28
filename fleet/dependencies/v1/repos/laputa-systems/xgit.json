@@ -655,6 +655,12 @@
    "purl": "pkg:command/cp"
   },
   {
+   "display_name": "diff",
+   "ecosystem": "command",
+   "name": "diff",
+   "purl": "pkg:command/diff"
+  },
+  {
    "display_name": "dirname",
    "ecosystem": "command",
    "name": "dirname",
@@ -671,6 +677,12 @@
    "ecosystem": "command",
    "name": "echo",
    "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "env",
+   "ecosystem": "command",
+   "name": "env",
+   "purl": "pkg:command/env"
   },
   {
    "display_name": "flock",
@@ -695,6 +707,12 @@
    "ecosystem": "command",
    "name": "grep",
    "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "head",
+   "ecosystem": "command",
+   "name": "head",
+   "purl": "pkg:command/head"
   },
   {
    "display_name": "id",
@@ -763,6 +781,12 @@
    "purl": "pkg:command/sh"
   },
   {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
    "display_name": "start_httpd",
    "ecosystem": "command",
    "name": "start_httpd",
@@ -793,10 +817,22 @@
    "purl": "pkg:command/test_expect_success"
   },
   {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
    "display_name": "uname",
    "ecosystem": "command",
    "name": "uname",
    "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
   },
   {
    "display_name": "worktree-retire",
@@ -4025,7 +4061,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "a5053ffa078b203cb603d8661ea917345cbf6cec",
+   "blob": "dea9ec888dbee2905bdb453366fc44eb42e90cba",
    "path": "Makefile"
   },
   {
@@ -4053,6 +4089,10 @@
    "path": "scripts/donor.sh"
   },
   {
+   "blob": "c15121035fe49aaae0588356e2d27813bcb2d8e7",
+   "path": "scripts/interop.sh"
+  },
+  {
    "blob": "48ca860323786e1f043ae82be8d210ff6df669d6",
    "path": "scripts/land.sh"
   },
@@ -4065,7 +4105,7 @@
    "path": "scripts/oracle.sh"
   },
   {
-   "blob": "3096fa726d94a8e26137c1143dd2ecfd71a073db",
+   "blob": "43425611a765f3b13c69017e8f17bc9ac77a9e71",
    "path": "scripts/prefix.sh"
   },
   {
@@ -4085,11 +4125,11 @@
    "path": "tools/linux/Dockerfile"
   },
   {
-   "blob": "d0f658a68aea466188562bba04878bd8439a1cf5",
+   "blob": "3680c60ad44ff9931a1ee5d1fb66a370821a589e",
    "path": "tools/linux/conform.sh"
   }
  ],
- "inputs_fingerprint": "d452088e0ab85d761d6f0724cdad4c24104846b87a981f61b2bf6a75914ccb64",
+ "inputs_fingerprint": "77e431810f8083121345a5883fd42184e8d024c46d7549d2ea515fd538ad5bde",
  "instances": [
   {
    "commit": null,
@@ -5588,6 +5628,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/diff",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/diff#shell",
+   "purl": "pkg:command/diff",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/dirname",
    "context": "shell",
    "first_party": false,
@@ -5619,6 +5672,19 @@
    "first_party": false,
    "id": "pkg:command/echo#shell",
    "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/env",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/env#shell",
+   "purl": "pkg:command/env",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5671,6 +5737,19 @@
    "first_party": false,
    "id": "pkg:command/grep#shell",
    "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/head#shell",
+   "purl": "pkg:command/head",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -5835,6 +5914,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/start_httpd",
    "context": "shell",
    "first_party": false,
@@ -5900,11 +5992,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/uname",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/uname#shell",
    "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

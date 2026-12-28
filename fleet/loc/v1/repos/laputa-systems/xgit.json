@@ -1,5 +1,5 @@
 {
- "commit": "9bd6015956b4947093478024abde8eed82acd52e",
+ "commit": "f83b137d505fa706218cbfb73ba9892c839ebf4f",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -7,46 +7,47 @@
   "steps": [
    {"code":{"Bash":275,"Dockerfile":25,"JSON":90,"Makefile":46,"Markdown":472,"Rust":47479,"TOML":77},"commit":"638a4d0ff1679ed7b2ab2636634f821c4c84118a","date":"2026-12-25","error":null,"tree":"4cf92eb00978d5063ca0218bd44cfaec273f9edc"},
    {"code":{"Bash":298,"Dockerfile":25,"JSON":90,"Makefile":46,"Markdown":501,"Rust":109414,"TOML":77},"commit":"989b457adfb4411ffd6b55ffa7ec4cb7460a3fbb","date":"2026-12-26","error":null,"tree":"c5e60936a845aa327fd836647dfaa9bbe1bd2054"},
-   {"code":{"Bash":306,"Dockerfile":25,"JSON":104,"Makefile":46,"Markdown":595,"Rust":268285,"TOML":80},"commit":"363ce30213087435a7f1b77848ab9f9229e0a682","date":"2026-12-27","error":null,"tree":"ce805e958f145abc1f749804ff60c51c2b043bdb"}
+   {"code":{"Bash":306,"Dockerfile":25,"JSON":104,"Makefile":46,"Markdown":595,"Rust":268285,"TOML":80},"commit":"363ce30213087435a7f1b77848ab9f9229e0a682","date":"2026-12-27","error":null,"tree":"ce805e958f145abc1f749804ff60c51c2b043bdb"},
+   {"code":{"Bash":786,"Dockerfile":25,"JSON":104,"Makefile":46,"Markdown":595,"Rust":331817,"TOML":80},"commit":"3808bdedae02fabef43cb0de3d9ee6d25fc5b502","date":"2026-12-28","error":null,"tree":"ffc4929f3113ed5601c41f04bebf71bf3768b84e"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 11770674,
-    "file_count": 767,
+    "bytes": 13072697,
+    "file_count": 824,
     "lines": {
-     "blank": 18197,
-     "code": 301841,
-     "comment": 7338,
+     "blank": 19825,
+     "code": 335742,
+     "comment": 7907,
      "shebang": 0,
-     "total": 327376
+     "total": 363474
     },
     "name": "Rust"
    },
    {
-    "bytes": 107264,
-    "file_count": 11,
+    "bytes": 33347,
+    "file_count": 10,
     "lines": {
-     "blank": 152,
-     "code": 595,
-     "comment": 0,
-     "shebang": 0,
-     "total": 747
-    },
-    "name": "Markdown"
-   },
-   {
-    "bytes": 12811,
-    "file_count": 9,
-    "lines": {
-     "blank": 32,
-     "code": 306,
-     "comment": 34,
-     "shebang": 9,
-     "total": 381
+     "blank": 71,
+     "code": 796,
+     "comment": 41,
+     "shebang": 10,
+     "total": 918
     },
     "name": "Bash"
+   },
+   {
+    "bytes": 114422,
+    "file_count": 11,
+    "lines": {
+     "blank": 164,
+     "code": 639,
+     "comment": 0,
+     "shebang": 0,
+     "total": 803
+    },
+    "name": "Markdown"
    },
    {
     "bytes": 4334,
@@ -73,14 +74,14 @@
     "name": "TOML"
    },
    {
-    "bytes": 1487,
+    "bytes": 1690,
     "file_count": 1,
     "lines": {
-     "blank": 20,
-     "code": 46,
-     "comment": 6,
+     "blank": 22,
+     "code": 50,
+     "comment": 7,
      "shebang": 0,
-     "total": 72
+     "total": 79
     },
     "name": "Makefile"
    },
@@ -101,14 +102,14 @@
    "laputa-systems/xgit"
   ],
   "totals": {
-   "bytes": 11900834,
-   "file_count": 796,
+   "bytes": 13230754,
+   "file_count": 854,
    "lines": {
-    "blank": 18415,
-    "code": 302997,
-    "comment": 7382,
-    "shebang": 9,
-    "total": 328803
+    "blank": 20096,
+    "code": 337436,
+    "comment": 7959,
+    "shebang": 10,
+    "total": 365501
    }
   }
  },

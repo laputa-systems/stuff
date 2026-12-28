@@ -599,6 +599,12 @@
    "locator": null,
    "message": "no parser for bun.lock",
    "path": "dev/external/tinyspy-upstream/bun.lock"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "tests/external/stuff/vendor"
   }
  ],
  "projects": [

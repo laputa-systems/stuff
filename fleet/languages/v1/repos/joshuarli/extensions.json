@@ -1,5 +1,5 @@
 {
- "commit": "d83a91b9e19057faf2b084826f7d1d22479b5104",
+ "commit": "29c48c4f25322ab17d995267e2ae0f7d948e62d9",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -104,12 +104,6 @@
     "path": "letterboxd/ops/supervised-crawl.sh"
    },
    {
-    "executable": true,
-    "language": "shell",
-    "lines": 23,
-    "path": "letterboxd/xsh"
-   },
-   {
     "executable": false,
     "language": "javascript",
     "lines": 48,
@@ -208,8 +202,8 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 19,
-    "path": "x-profile/x-profile"
+    "lines": 23,
+    "path": "xsh/run"
    }
   ]
  },
@@ -224,16 +218,15 @@
    "orchestration": 1
   },
   "shell": {
-   "bootstrap": 1,
-   "orchestration": 5
+   "orchestration": 4
   },
   "typescript": {
-   "application": 428,
+   "application": 369,
    "config": 7,
    "orchestration": 4
   },
   "xsh": {
-   "application": 41,
+   "application": 83,
    "orchestration": 5
   }
  },
@@ -277,12 +270,12 @@
  "totals": {
   "by_language": {
    "javascript": 12,
-   "shell": 5,
+   "shell": 4,
    "typescript": 4
   },
   "ci_runs": 3,
-  "eligible_files": 21,
-  "executables": 5,
+  "eligible_files": 20,
+  "executables": 4,
   "interpreters": [
    "node"
   ],

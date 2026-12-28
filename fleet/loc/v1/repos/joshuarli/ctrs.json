@@ -1,5 +1,5 @@
 {
- "commit": "bfc42bc5d090811ee4e7a9ea24f02c8d9b59d07f",
+ "commit": "390b8cb01ec41eaa8eb347590e98837917f3cc59",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -38,20 +38,21 @@
    {"code":{"AWK":16,"Bash":11391,"C":2355,"C++":145,"Dockerfile":232,"Go":489,"JSON":32719,"JavaScript":187,"Makefile":24,"Markdown":19760,"Python":43898,"Rust":92461,"SQL":9,"TOML":443,"XSH":303,"YAML":90},"commit":"d530c78f7820ffff50fbdd1e433c596dd2e69d8a","date":"2026-12-24","error":null,"tree":"fefc03d737c0230daf393d4a3e65183551337211"},
    {"code":{"AWK":16,"Bash":11391,"C":2355,"C++":145,"Dockerfile":232,"Go":489,"JSON":32719,"JavaScript":187,"Makefile":24,"Markdown":19781,"Python":43898,"Rust":92461,"SQL":9,"TOML":443,"XSH":303,"YAML":90},"commit":"13bbe9efd26fa1e73d4e901da7c10c62e1d18e94","date":"2026-12-25","error":null,"tree":"323846b9172a89f9558a9fcaf2587bc63ac6ca8d"},
    {"code":{"AWK":16,"Bash":11394,"C":2355,"C++":145,"Dockerfile":232,"Go":489,"JSON":32719,"JavaScript":187,"Makefile":24,"Markdown":19782,"Python":43898,"Rust":92507,"SQL":9,"TOML":443,"XSH":303,"YAML":90},"commit":"9e1fa320c6ebd511490517c9128fbcb21ed88c79","date":"2026-12-26","error":null,"tree":"b56cf428daaca14fb96e9002d99051e12c3de685"},
-   {"code":{"AWK":16,"Bash":11408,"C":2355,"C++":145,"Dockerfile":232,"Go":489,"JSON":32719,"JavaScript":187,"Makefile":24,"Markdown":19864,"Python":43898,"Rust":98943,"SQL":9,"TOML":458,"XSH":303,"YAML":90},"commit":"4377ef2359622abc1d9377cc8b483c89e58047e6","date":"2026-12-27","error":null,"tree":"f34a7faaea26effb74b1f14e66170ebeee9aa50f"}
+   {"code":{"AWK":16,"Bash":11408,"C":2355,"C++":145,"Dockerfile":232,"Go":489,"JSON":32719,"JavaScript":187,"Makefile":24,"Markdown":19864,"Python":43898,"Rust":98943,"SQL":9,"TOML":458,"XSH":303,"YAML":90},"commit":"4377ef2359622abc1d9377cc8b483c89e58047e6","date":"2026-12-27","error":null,"tree":"f34a7faaea26effb74b1f14e66170ebeee9aa50f"},
+   {"code":{"AWK":16,"Bash":11408,"C":2355,"C++":145,"Dockerfile":232,"Go":489,"JSON":32719,"JavaScript":187,"Makefile":24,"Markdown":19965,"Python":43898,"Rust":105845,"SQL":9,"TOML":458,"XSH":303,"YAML":90},"commit":"390b8cb01ec41eaa8eb347590e98837917f3cc59","date":"2026-12-28","error":null,"tree":"1e972fbebc78db3214972445fe18749524ed8ffc"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 5656996,
-    "file_count": 182,
+    "bytes": 5834321,
+    "file_count": 185,
     "lines": {
-     "blank": 8224,
-     "code": 103081,
-     "comment": 13707,
+     "blank": 8443,
+     "code": 105845,
+     "comment": 14122,
      "shebang": 0,
-     "total": 125012
+     "total": 128410
     },
     "name": "Rust"
    },
@@ -80,14 +81,14 @@
     "name": "JSON"
    },
    {
-    "bytes": 1994419,
+    "bytes": 2006741,
     "file_count": 97,
     "lines": {
-     "blank": 3336,
-     "code": 19900,
+     "blank": 3356,
+     "code": 19965,
      "comment": 20,
      "shebang": 0,
-     "total": 23256
+     "total": 23341
     },
     "name": "Markdown"
    },
@@ -128,14 +129,14 @@
     "name": "Go"
    },
    {
-    "bytes": 26244,
+    "bytes": 26460,
     "file_count": 17,
     "lines": {
      "blank": 54,
      "code": 458,
-     "comment": 13,
+     "comment": 14,
      "shebang": 0,
-     "total": 525
+     "total": 526
     },
     "name": "TOML"
    },
@@ -240,14 +241,14 @@
    "joshuarli/ctrs"
   ],
   "totals": {
-   "bytes": 12638456,
-   "file_count": 890,
+   "bytes": 12828319,
+   "file_count": 893,
    "lines": {
-    "blank": 17608,
-    "code": 215314,
-    "comment": 17500,
+    "blank": 17847,
+    "code": 218143,
+    "comment": 17916,
     "shebang": 118,
-    "total": 250540
+    "total": 254024
    }
   }
  },

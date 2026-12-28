@@ -1,5 +1,5 @@
 {
- "commit": "da7241273b4f8fc5f8f86f0f6dad70dd20646851",
+ "commit": "2ef79b91c454d0956d7510c4cfc78ebe2935b7c7",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -10,80 +10,81 @@
    {"code":{"Bash":57,"Go":268,"INI":5,"JSON":1541,"JavaScript":2557,"Markdown":621,"TOML":271,"TypeScript":3204,"XSH":23124},"commit":"31c911220865d491125716ed73bf605b196ca31d","date":"2026-12-23","error":null,"tree":"970e03380b7be4c004ffe4681649f83e296e9de0"},
    {"code":{"Bash":165,"Go":268,"INI":5,"JSON":1566,"JavaScript":3024,"Markdown":636,"TOML":276,"TypeScript":3310,"XSH":26684},"commit":"3685364cb467338bf48bc208634ec0ac48471764","date":"2026-12-25","error":null,"tree":"98f61e65b05ab7ecda19b67c34b42390d5a737ee"},
    {"code":{"Bash":167,"Go":268,"INI":5,"JSON":1566,"JavaScript":3048,"Markdown":674,"TOML":291,"TypeScript":3310,"XSH":35342},"commit":"11921012ab31418ac643b7ed3be14bf327a208a7","date":"2026-12-26","error":null,"tree":"e70c9dc39f8fc979d0f07c827941a53efb0e6b2b"},
-   {"code":{"Bash":190,"Go":268,"INI":5,"JSON":1582,"JavaScript":3368,"Markdown":1911,"TOML":301,"TypeScript":3310,"XSH":50801},"commit":"296bb3346211fa91a6b28aeca644ea636430ac5c","date":"2026-12-27","error":null,"tree":"97d861ad7ea4bbfdf06dcfdc00a10c56fbb860a3"}
+   {"code":{"Bash":190,"Go":268,"INI":5,"JSON":1582,"JavaScript":3368,"Markdown":1911,"TOML":301,"TypeScript":3310,"XSH":50801},"commit":"296bb3346211fa91a6b28aeca644ea636430ac5c","date":"2026-12-27","error":null,"tree":"97d861ad7ea4bbfdf06dcfdc00a10c56fbb860a3"},
+   {"code":{"Bash":190,"Go":268,"INI":5,"JSON":1582,"JavaScript":3368,"Markdown":1914,"TOML":306,"TypeScript":3310,"XSH":59255},"commit":"452b1897415756a1f724d667a54be2cb1e176772","date":"2026-12-28","error":null,"tree":"60865131f4573af4d0aa2bf2028ead90b234ba06"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 3243678,
-    "file_count": 121,
+    "bytes": 3789287,
+    "file_count": 128,
     "lines": {
-     "blank": 3039,
-     "code": 54742,
-     "comment": 1009,
+     "blank": 3496,
+     "code": 64039,
+     "comment": 1282,
      "shebang": 1,
-     "total": 58791
+     "total": 68818
     },
     "name": "XSH"
    },
    {
-    "bytes": 93016,
-    "file_count": 190,
+    "bytes": 200908,
+    "file_count": 203,
     "lines": {
-     "blank": 457,
-     "code": 3310,
-     "comment": 80,
+     "blank": 541,
+     "code": 5425,
+     "comment": 109,
      "shebang": 0,
-     "total": 3847
+     "total": 6075
     },
     "name": "TypeScript"
    },
    {
-    "bytes": 161847,
-    "file_count": 57,
+    "bytes": 229991,
+    "file_count": 61,
     "lines": {
-     "blank": 124,
-     "code": 3368,
-     "comment": 78,
+     "blank": 182,
+     "code": 4936,
+     "comment": 222,
      "shebang": 0,
-     "total": 3570
+     "total": 5340
     },
     "name": "JavaScript"
    },
    {
-    "bytes": 408658,
+    "bytes": 433764,
     "file_count": 12,
     "lines": {
-     "blank": 493,
-     "code": 1911,
+     "blank": 510,
+     "code": 1970,
      "comment": 2,
      "shebang": 0,
-     "total": 2406
+     "total": 2482
     },
     "name": "Markdown"
    },
    {
-    "bytes": 67050,
-    "file_count": 91,
+    "bytes": 69253,
+    "file_count": 94,
     "lines": {
      "blank": 0,
-     "code": 1582,
+     "code": 1624,
      "comment": 0,
      "shebang": 0,
-     "total": 1582
+     "total": 1624
     },
     "name": "JSON"
    },
    {
-    "bytes": 8925,
+    "bytes": 9345,
     "file_count": 2,
     "lines": {
-     "blank": 64,
-     "code": 301,
+     "blank": 67,
+     "code": 316,
      "comment": 0,
      "shebang": 0,
-     "total": 365
+     "total": 383
     },
     "name": "TOML"
    },
@@ -100,7 +101,7 @@
     "name": "Go"
    },
    {
-    "bytes": 7494,
+    "bytes": 7590,
     "file_count": 3,
     "lines": {
      "blank": 4,
@@ -128,14 +129,14 @@
    "laputa-systems/xts"
   ],
   "totals": {
-   "bytes": 4001733,
-   "file_count": 481,
+   "bytes": 4751203,
+   "file_count": 508,
    "lines": {
-    "blank": 4211,
-    "code": 65677,
-    "comment": 1171,
+    "blank": 4830,
+    "code": 78773,
+    "comment": 1617,
     "shebang": 4,
-    "total": 71063
+    "total": 85224
    }
   }
  },

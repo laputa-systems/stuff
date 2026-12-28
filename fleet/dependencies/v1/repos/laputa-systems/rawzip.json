@@ -795,10 +795,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.7.1",
+   "resolved_version": "0.7.2",
    "scope": "runtime",
    "source_kind": "path",
-   "to": "pkg:local/rawzip@0.7.1#"
+   "to": "pkg:local/rawzip@0.7.2#"
   },
   {
    "condition": null,
@@ -957,10 +957,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.7.1",
+   "resolved_version": "0.7.2",
    "scope": "runtime",
    "source_kind": "path",
-   "to": "pkg:local/rawzip@0.7.1#"
+   "to": "pkg:local/rawzip@0.7.2#"
   },
   {
    "condition": null,
@@ -1011,10 +1011,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.7.1",
+   "resolved_version": "0.7.2",
    "scope": "runtime",
    "source_kind": "path",
-   "to": "pkg:local/rawzip@0.7.1#"
+   "to": "pkg:local/rawzip@0.7.2#"
   }
  ],
  "inputs": [
@@ -1031,7 +1031,7 @@
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "7f462211796d1d4d85621f3babb1cd77bc19188e",
+   "blob": "a37b90f84b0ab0ba7bb0479504867b82a71393ac",
    "path": "Cargo.toml"
   },
   {
@@ -1055,7 +1055,7 @@
    "path": "rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "0bfa46f3478c811a0dc37adea7ea8f4b075c29df5dcf3b672a933b4bc9e821d6",
+ "inputs_fingerprint": "c1e89e98860929014982dd8868ef69ea40de6531e65231f98d3c10442d1f387e",
  "instances": [
   {
    "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",
@@ -1556,13 +1556,13 @@
    "component": "pkg:local/rawzip",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/rawzip@0.7.1#",
-   "purl": "pkg:local/rawzip@0.7.1",
+   "id": "pkg:local/rawzip@0.7.2#",
+   "purl": "pkg:local/rawzip@0.7.2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
    "vcs_url": null,
-   "version": "0.7.1"
+   "version": "0.7.2"
   },
   {
    "commit": null,

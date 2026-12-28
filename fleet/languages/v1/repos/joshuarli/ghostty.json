@@ -1,14 +1,14 @@
 {
- "commit": "a42f775714d7c430e43141e0443920c278c0a154",
+ "commit": "ec2dbee3a0c438517c0aebface9178e75838ae38",
  "compiled": [],
  "eligible": {
   "entries": [
    {
-    "command": "for attempt in $(seq \"$ATTEMPTS\"); do",
+    "command": "docker run --rm -v \"$PWD:/work\" -v \"$RUNNER_TEMP/laputa-tools:$RUNNER_TEMP/laputa-tools:ro\" -e \"OWNE...",
     "kind": "ci-run",
-    "line": 24,
+    "line": 57,
     "name": "run",
-    "path": ".github/actions/nix-develop-prefetch/action.yml",
+    "path": ".github/workflows/ci.yml",
     "shape": "script"
    },
    {
@@ -64,32 +64,8 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 20,
-    "path": ".github/scripts/check-translations.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
     "lines": 122,
     "path": ".github/scripts/download-zig.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 113,
-    "path": ".github/scripts/freebsd-vm/test-freebsd.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 513,
-    "path": ".github/scripts/freebsd-vm/vm.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 98,
-    "path": ".github/scripts/lib-docs-site.sh"
    },
    {
     "executable": true,
@@ -101,39 +77,22 @@
  },
  "error": null,
  "files": {
-  "javascript": {
-   "vendored": 1
-  },
   "make": {
    "vendored": 1
   },
   "python": {
-   "vendored": 6
+   "vendored": 5
   },
   "shell": {
-   "orchestration": 6,
-   "vendored": 13
+   "orchestration": 2,
+   "vendored": 8
   }
  },
  "interpreters": [
   {
    "count": 1,
    "interpreter": "bash",
-   "path": ".github/scripts/check-translations.sh",
-   "role": "orchestration",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
    "path": ".github/scripts/download-zig.sh",
-   "role": "orchestration",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": ".github/scripts/lib-docs-site.sh",
    "role": "orchestration",
    "surface": "shebang"
   },
@@ -152,7 +111,7 @@
   "ci_runs": {
    "make": 2,
    "script": 7,
-   "tool": 7
+   "tool": 8
   },
   "make_recipes": {}
  },
@@ -164,11 +123,11 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 6
+   "shell": 2
   },
   "ci_runs": 7,
-  "eligible_files": 6,
-  "executables": 6,
+  "eligible_files": 2,
+  "executables": 2,
   "interpreters": [
    "bash"
   ],

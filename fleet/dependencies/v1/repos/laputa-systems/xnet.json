@@ -91,40 +91,40 @@
    "purl": "pkg:artifact/buildlib-xsh.zip"
   },
   {
-   "display_name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "display_name": "xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin",
    "ecosystem": "artifact",
-   "name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
-   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin"
+   "name": "xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin",
+   "purl": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin"
   },
   {
-   "display_name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "display_name": "xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl",
    "ecosystem": "artifact",
-   "name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
-   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl"
+   "name": "xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl",
+   "purl": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl"
   },
   {
-   "display_name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "display_name": "xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl",
    "ecosystem": "artifact",
-   "name": "xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
-   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl"
+   "name": "xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl",
+   "purl": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl"
   },
   {
-   "display_name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "display_name": "xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin",
    "ecosystem": "artifact",
-   "name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
-   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin"
+   "name": "xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin",
+   "purl": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin"
   },
   {
-   "display_name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "display_name": "xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl",
    "ecosystem": "artifact",
-   "name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
-   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl"
+   "name": "xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl",
+   "purl": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl"
   },
   {
-   "display_name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "display_name": "xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl",
    "ecosystem": "artifact",
-   "name": "xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
-   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl"
+   "name": "xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl",
+   "purl": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl"
   },
   {
    "display_name": "addr_add",
@@ -203,6 +203,12 @@
    "ecosystem": "command",
    "name": "chmod",
    "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
   },
   {
    "display_name": "cp",
@@ -733,6 +739,12 @@
    "purl": "pkg:command/write_full_env"
   },
   {
+   "display_name": "xargs",
+   "ecosystem": "command",
+   "name": "xargs",
+   "purl": "pkg:command/xargs"
+  },
+  {
    "display_name": "alpine",
    "ecosystem": "docker",
    "name": "alpine",
@@ -771,10 +783,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "resolved_version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3A202f911cdccfd653f95636a51d4e70a3786c0231d686eb706f597d33ac285b79&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin#tool"
+   "to": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin?checksum=sha256%3Ae8b9e337bd7b75e2fe2e7a88faad4620fb7ffe444a32af971cbd27a743ea70a7&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin#tool"
   },
   {
    "condition": "target == aarch64-unknown-linux-musl",
@@ -789,10 +801,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "resolved_version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A8fde68b89140f476abb66123a0372e29a238f6201affd02e568806b1fbbb9b62&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl#tool"
+   "to": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl?checksum=sha256%3Abdf6f05f73173a90b2373b4a9ed38139b482fdeca7a2f023bfbc199a81f71fc4&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl#tool"
   },
   {
    "condition": "target == x86_64-unknown-linux-musl",
@@ -807,10 +819,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "resolved_version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3Ab8b146963e9356b51dd0ef9a4614692f1d0005a3624b58816e9d2f2404d55520&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl#tool"
+   "to": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl?checksum=sha256%3Ab45f096f9ef065e94fb0ab8650437fc42a529ec2dfc43b5434a0268946285dfa&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl#tool"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -825,10 +837,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "resolved_version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3Aa5619e568a46f9a6eda7245457d2900f69f3aed03cb7601d18cef1affb00249c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin#tool"
+   "to": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin?checksum=sha256%3A4cbf6c90eb7f52387f64d04b65e798ab46dfdb820b69b569ef727bce8151b2ef&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin#tool"
   },
   {
    "condition": "target == aarch64-unknown-linux-musl",
@@ -843,10 +855,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "resolved_version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A35a3367a2066a6431b7ca84eb393191dbb2cf5ac980dd06fc7953ac76dd8c24d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl#tool"
+   "to": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl?checksum=sha256%3Abb43e7e602e778744f8db3bfb1c8f7b28a3a670013f89e9556f4528820ff29c9&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl#tool"
   },
   {
    "condition": "target == x86_64-unknown-linux-musl",
@@ -861,10 +873,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
+   "resolved_version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3A336db172ccc3372d82c4def41620b7ddf20690861082f83c8165a16279150f36&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl#tool"
+   "to": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl?checksum=sha256%3A611766bed8f86dac0ed4cc156fe37b1f6f015eb1e4c4c3ead9c1824285f7f807&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl#tool"
   },
   {
    "condition": null,
@@ -1187,12 +1199,36 @@
    "path": "dev/n4/synthetic/run.sh"
   },
   {
+   "blob": "fada066fa1ca2232630c1d6770c98789c351ed51",
+   "path": "dev/n4/xd-pin-probe-bc72b4ba.sh"
+  },
+  {
    "blob": "316f403e075c6df740980c19ab2d6bf5f3c8c268",
    "path": "dev/n4/xsh-pin-probe-12ec.sh"
   },
   {
    "blob": "54e0a40807a46a53ba04fd5bbe74e3d264a90755",
    "path": "dev/n4/xsh-pin-probe.sh"
+  },
+  {
+   "blob": "71024c877ea7d8a0be75c2d2ad4afb029516c6fb",
+   "path": "dev/n4b/fingerprint.sh"
+  },
+  {
+   "blob": "be042630293487f9d1f7ebe1ee5e93fdbcd7c23f",
+   "path": "dev/n4b/host-admission.sh"
+  },
+  {
+   "blob": "271d258fcbafc9911935f848260488ecd5756385",
+   "path": "dev/n4b/host-tree.sh"
+  },
+  {
+   "blob": "189a9faff78eb74bfb55398f8b2b768446906de2",
+   "path": "dev/n4b/inside.sh"
+  },
+  {
+   "blob": "e6768aaaee4a14b5fc94aae369ddbc703ccb5d04",
+   "path": "dev/n4b/run.sh"
   },
   {
    "blob": "770e41dc11811ad4f980e714936cd3fba9eae4ec",
@@ -1291,7 +1327,7 @@
    "path": "native/keytool/build.sh"
   },
   {
-   "blob": "a790fc7ab3738a9121619815638f97029524b415",
+   "blob": "343f7c51919b14f956e13d21e08e19395525e682",
    "path": "sources.lock.json"
   },
   {
@@ -1347,7 +1383,7 @@
    "path": "tests/policy/receipt-firewall.sh"
   }
  ],
- "inputs_fingerprint": "5e16bb23c751f3e9a1a29b94be0379e3696421c8442ffec67a8a310cf2fa3a95",
+ "inputs_fingerprint": "8ad88a796836ef474683f85aa8ae586e563ffe08e3496392619c8c5b2fb93c70",
  "instances": [
   {
    "commit": null,
@@ -1545,82 +1581,82 @@
    "version": "release-d2cf4d149c76bf0046e13189de9f01abce1b78b3"
   },
   {
-   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
-   "component": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "commit": "12ec751eb459b63b7dc98f3336f4f07507a530ba",
+   "component": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin",
    "context": "role=tool;product=xsh-release;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3A202f911cdccfd653f95636a51d4e70a3786c0231d686eb706f597d33ac285b79&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin#tool",
-   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3A202f911cdccfd653f95636a51d4e70a3786c0231d686eb706f597d33ac285b79&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "id": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin?checksum=sha256%3Ae8b9e337bd7b75e2fe2e7a88faad4620fb7ffe444a32af971cbd27a743ea70a7&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin#tool",
+   "purl": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin?checksum=sha256%3Ae8b9e337bd7b75e2fe2e7a88faad4620fb7ffe444a32af971cbd27a743ea70a7&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/xsh",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+   "version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba"
   },
   {
-   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
-   "component": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "commit": "12ec751eb459b63b7dc98f3336f4f07507a530ba",
+   "component": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl",
    "context": "role=tool;product=xsh-release;target=aarch64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A8fde68b89140f476abb66123a0372e29a238f6201affd02e568806b1fbbb9b62&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl#tool",
-   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A8fde68b89140f476abb66123a0372e29a238f6201affd02e568806b1fbbb9b62&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "id": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl?checksum=sha256%3Abdf6f05f73173a90b2373b4a9ed38139b482fdeca7a2f023bfbc199a81f71fc4&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl#tool",
+   "purl": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl?checksum=sha256%3Abdf6f05f73173a90b2373b4a9ed38139b482fdeca7a2f023bfbc199a81f71fc4&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/xsh",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+   "version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba"
   },
   {
-   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
-   "component": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "commit": "12ec751eb459b63b7dc98f3336f4f07507a530ba",
+   "component": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl",
    "context": "role=tool;product=xsh-release;target=x86_64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3Ab8b146963e9356b51dd0ef9a4614692f1d0005a3624b58816e9d2f2404d55520&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl#tool",
-   "purl": "pkg:artifact/xsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3Ab8b146963e9356b51dd0ef9a4614692f1d0005a3624b58816e9d2f2404d55520&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsh-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "id": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl?checksum=sha256%3Ab45f096f9ef065e94fb0ab8650437fc42a529ec2dfc43b5434a0268946285dfa&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl#tool",
+   "purl": "pkg:artifact/xsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl?checksum=sha256%3Ab45f096f9ef065e94fb0ab8650437fc42a529ec2dfc43b5434a0268946285dfa&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsh-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/xsh",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+   "version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba"
   },
   {
-   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
-   "component": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "commit": "12ec751eb459b63b7dc98f3336f4f07507a530ba",
+   "component": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin",
    "context": "role=tool;product=xsht-release;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3Aa5619e568a46f9a6eda7245457d2900f69f3aed03cb7601d18cef1affb00249c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin#tool",
-   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin?checksum=sha256%3Aa5619e568a46f9a6eda7245457d2900f69f3aed03cb7601d18cef1affb00249c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-apple-darwin",
+   "id": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin?checksum=sha256%3A4cbf6c90eb7f52387f64d04b65e798ab46dfdb820b69b569ef727bce8151b2ef&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin#tool",
+   "purl": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin?checksum=sha256%3A4cbf6c90eb7f52387f64d04b65e798ab46dfdb820b69b569ef727bce8151b2ef&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-apple-darwin",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/xsh",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+   "version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba"
   },
   {
-   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
-   "component": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "commit": "12ec751eb459b63b7dc98f3336f4f07507a530ba",
+   "component": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl",
    "context": "role=tool;product=xsht-release;target=aarch64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A35a3367a2066a6431b7ca84eb393191dbb2cf5ac980dd06fc7953ac76dd8c24d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl#tool",
-   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl?checksum=sha256%3A35a3367a2066a6431b7ca84eb393191dbb2cf5ac980dd06fc7953ac76dd8c24d&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-aarch64-linux-musl",
+   "id": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl?checksum=sha256%3Abb43e7e602e778744f8db3bfb1c8f7b28a3a670013f89e9556f4528820ff29c9&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl#tool",
+   "purl": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl?checksum=sha256%3Abb43e7e602e778744f8db3bfb1c8f7b28a3a670013f89e9556f4528820ff29c9&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-aarch64-linux-musl",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/xsh",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+   "version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba"
   },
   {
-   "commit": "7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd",
-   "component": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "commit": "12ec751eb459b63b7dc98f3336f4f07507a530ba",
+   "component": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl",
    "context": "role=tool;product=xsht-release;target=x86_64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3A336db172ccc3372d82c4def41620b7ddf20690861082f83c8165a16279150f36&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl#tool",
-   "purl": "pkg:artifact/xsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl?checksum=sha256%3A336db172ccc3372d82c4def41620b7ddf20690861082f83c8165a16279150f36&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd%2Fxsht-release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd-x86_64-linux-musl",
+   "id": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl?checksum=sha256%3A611766bed8f86dac0ed4cc156fe37b1f6f015eb1e4c4c3ead9c1824285f7f807&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl#tool",
+   "purl": "pkg:artifact/xsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl?checksum=sha256%3A611766bed8f86dac0ed4cc156fe37b1f6f015eb1e4c4c3ead9c1824285f7f807&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-12ec751eb459b63b7dc98f3336f4f07507a530ba%2Fxsht-release-12ec751eb459b63b7dc98f3336f4f07507a530ba-x86_64-linux-musl",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/xsh",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-7ba9a9736234a99d5fa9aa6fc1cff44a65c119bd"
+   "version": "release-12ec751eb459b63b7dc98f3336f4f07507a530ba"
   },
   {
    "commit": null,
@@ -1798,6 +1834,19 @@
    "first_party": false,
    "id": "pkg:command/chmod#shell",
    "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2942,6 +2991,19 @@
    "first_party": false,
    "id": "pkg:command/write_full_env#shell",
    "purl": "pkg:command/write_full_env",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xargs",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xargs#shell",
+   "purl": "pkg:command/xargs",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

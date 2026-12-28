@@ -1,5 +1,5 @@
 {
- "commit": "99f8ce86a4dc624284400dd39efa9d8c49d1efe8",
+ "commit": "fba1eee8746c82a1c51d4d345bcdcb968053e293",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -54,7 +54,8 @@
    {"code":{"Bash":2470,"C":111,"CSS":1021,"Dockerfile":32,"HTML":14,"INI":4,"JSON":373717,"JSONC":59,"JavaScript":35486,"Makefile":208,"Markdown":12799,"Python":892,"Rust":8796,"SQL":361,"TOML":48,"TypeScript":84065,"XML":24,"XSH":937,"YAML":81},"commit":"608c36b69525e5c2359dbb456574c3f832e6f62d","date":"2026-12-24","error":null,"tree":"a707f15e9fc6a3d851d9ef422b2c1850e92c0450"},
    {"code":{"Bash":2473,"C":111,"CSS":1021,"Dockerfile":32,"HTML":14,"INI":4,"JSON":373717,"JSONC":59,"JavaScript":35486,"Makefile":208,"Markdown":12824,"Python":892,"Rust":8796,"SQL":361,"TOML":48,"TypeScript":84211,"XML":24,"XSH":1179,"YAML":81},"commit":"ae73c057d08cff76192ae7439ab84a281e9dd54d","date":"2026-12-25","error":null,"tree":"79e03f184b9085784a9a2c045ba41f40c197d025"},
    {"code":{"Bash":2473,"C":111,"CSS":1021,"Dockerfile":32,"HTML":14,"INI":4,"JSON":373717,"JSONC":59,"JavaScript":35486,"Makefile":208,"Markdown":12832,"Python":892,"Rust":8796,"SQL":361,"TOML":48,"TypeScript":84211,"XML":24,"XSH":1179,"YAML":81},"commit":"a0c5f13c758004187bae3ae27bfc17ae0fdfde50","date":"2026-12-26","error":null,"tree":"7ccdb08ea76128d87d90929c54ba546244891a1c"},
-   {"code":{"Bash":2473,"C":111,"CSS":1071,"Dockerfile":32,"HTML":14,"INI":4,"JSON":373717,"JSONC":59,"JavaScript":35493,"Makefile":208,"Markdown":12857,"Python":892,"Rust":9158,"SQL":361,"TOML":48,"TypeScript":85717,"XML":24,"XSH":1179,"YAML":81},"commit":"1f93b38b692352d649d43174a6333fa8e7081fdf","date":"2026-12-27","error":null,"tree":"14a9b78476dca8360f0c976bc2414bec2db948c0"}
+   {"code":{"Bash":2473,"C":111,"CSS":1071,"Dockerfile":32,"HTML":14,"INI":4,"JSON":373717,"JSONC":59,"JavaScript":35493,"Makefile":208,"Markdown":12857,"Python":892,"Rust":9158,"SQL":361,"TOML":48,"TypeScript":85717,"XML":24,"XSH":1179,"YAML":81},"commit":"1f93b38b692352d649d43174a6333fa8e7081fdf","date":"2026-12-27","error":null,"tree":"14a9b78476dca8360f0c976bc2414bec2db948c0"},
+   {"code":{"Bash":2539,"C":111,"CSS":1071,"Dockerfile":32,"HTML":14,"INI":4,"JSON":373717,"JSONC":59,"JavaScript":35493,"Makefile":208,"Markdown":12860,"Python":892,"Rust":9158,"SQL":361,"TOML":48,"TypeScript":85844,"XML":24,"XSH":1179,"YAML":81},"commit":"99f8ce86a4dc624284400dd39efa9d8c49d1efe8","date":"2026-12-28","error":null,"tree":"b905b7340d78367b7e2fec12710feb1543832489"}
   ]
  },
  "loc": {
@@ -96,14 +97,14 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 1057315,
-    "file_count": 72,
+    "bytes": 1061266,
+    "file_count": 73,
     "lines": {
-     "blank": 2401,
-     "code": 12860,
+     "blank": 2411,
+     "code": 12882,
      "comment": 4,
      "shebang": 0,
-     "total": 15265
+     "total": 15297
     },
     "name": "Markdown"
    },
@@ -132,14 +133,14 @@
     "name": "Bash"
    },
    {
-    "bytes": 63305,
-    "file_count": 5,
+    "bytes": 78117,
+    "file_count": 9,
     "lines": {
-     "blank": 158,
-     "code": 1179,
-     "comment": 68,
+     "blank": 183,
+     "code": 1477,
+     "comment": 81,
      "shebang": 0,
-     "total": 1405
+     "total": 1741
     },
     "name": "XSH"
    },
@@ -228,14 +229,14 @@
     "name": "JSONC"
    },
    {
-    "bytes": 1228,
+    "bytes": 1826,
     "file_count": 4,
     "lines": {
-     "blank": 8,
-     "code": 48,
+     "blank": 9,
+     "code": 53,
      "comment": 0,
      "shebang": 0,
-     "total": 56
+     "total": 62
     },
     "name": "TOML"
    },
@@ -276,14 +277,14 @@
     "name": "HTML"
    },
    {
-    "bytes": 80,
-    "file_count": 1,
+    "bytes": 163,
+    "file_count": 2,
     "lines": {
-     "blank": 1,
-     "code": 4,
+     "blank": 2,
+     "code": 8,
      "comment": 0,
      "shebang": 0,
-     "total": 5
+     "total": 10
     },
     "name": "INI"
    }
@@ -292,14 +293,14 @@
    "joshuarli/stats"
   ],
   "totals": {
-   "bytes": 35778045,
-   "file_count": 1451,
+   "bytes": 35797489,
+   "file_count": 1457,
    "lines": {
-    "blank": 11632,
-    "code": 523695,
-    "comment": 6543,
+    "blank": 11669,
+    "code": 524024,
+    "comment": 6556,
     "shebang": 48,
-    "total": 541918
+    "total": 542297
    }
   }
  },

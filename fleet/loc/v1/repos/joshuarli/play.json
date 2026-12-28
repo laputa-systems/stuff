@@ -1,5 +1,5 @@
 {
- "commit": "59f71566ccf0946c819c068e6b1d14ad0e2b07a2",
+ "commit": "40e537122fcefe5648ebd7271c45abebff0e1792",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -44,20 +44,21 @@
    {"code":{"Assembly":314668,"Bash":10976,"C":328066,"CSS":149,"Dockerfile":40,"HTML":88,"JSON":2720,"JavaScript":922,"Makefile":2121,"Markdown":12427,"Meson":395,"Objective-C":505,"Python":7029,"Rust":455302,"TOML":1375},"commit":"5a62c9ff9be4f405154f2c7abb24ec05670245a3","date":"2026-12-23","error":null,"tree":"a5a9e7a69d3a79827ad4e960cbc40f8f65be724e"},
    {"code":{"Assembly":314668,"Bash":10976,"C":328066,"CSS":149,"Dockerfile":40,"HTML":88,"JSON":2720,"JavaScript":922,"Makefile":2121,"Markdown":12427,"Meson":395,"Objective-C":505,"Python":7029,"Rust":455302,"TOML":1375},"commit":"b921dfe7cd02ae0112606befc35bbebcdd038dc6","date":"2026-12-25","error":null,"tree":"bf450764081e4b16885787ee0eefb44b73535733"},
    {"code":{"Assembly":314668,"Bash":10976,"C":328066,"CSS":149,"Dockerfile":40,"HTML":88,"JSON":2720,"JavaScript":922,"Makefile":2121,"Markdown":12435,"Meson":395,"Objective-C":505,"Python":7029,"Rust":455302,"TOML":1375},"commit":"cbb2093fb67ca42d2318df60d95e7e5f0156621d","date":"2026-12-26","error":null,"tree":"d165ed284cf440f6c731bc0a3af45f56bf8716c2"},
-   {"code":{"Assembly":314668,"Bash":11056,"C":328066,"CSS":149,"Dockerfile":39,"HTML":88,"JSON":2859,"JavaScript":922,"Makefile":2121,"Markdown":12446,"Meson":395,"Objective-C":505,"Python":7827,"Rust":459663,"TOML":1365},"commit":"5c9ad885dfe2893a32328de70322cc46c48ab299","date":"2026-12-27","error":null,"tree":"e74f09889333f631d34aeeb01bfc80a15cf487d4"}
+   {"code":{"Assembly":314668,"Bash":11056,"C":328066,"CSS":149,"Dockerfile":39,"HTML":88,"JSON":2859,"JavaScript":922,"Makefile":2121,"Markdown":12446,"Meson":395,"Objective-C":505,"Python":7827,"Rust":459663,"TOML":1365},"commit":"5c9ad885dfe2893a32328de70322cc46c48ab299","date":"2026-12-27","error":null,"tree":"e74f09889333f631d34aeeb01bfc80a15cf487d4"},
+   {"code":{"Assembly":314668,"Bash":11056,"C":328066,"CSS":149,"Dockerfile":39,"HTML":88,"JSON":2858,"JavaScript":922,"Makefile":2121,"Markdown":12739,"Meson":395,"Objective-C":529,"Python":8047,"Rust":467566,"TOML":1368},"commit":"40e537122fcefe5648ebd7271c45abebff0e1792","date":"2026-12-28","error":null,"tree":"95afb5704631d84ea855ec66467e37869a99dfe1"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 25109622,
-    "file_count": 857,
+    "bytes": 25377918,
+    "file_count": 865,
     "lines": {
-     "blank": 42630,
-     "code": 462812,
-     "comment": 139317,
+     "blank": 43174,
+     "code": 467566,
+     "comment": 139830,
      "shebang": 0,
-     "total": 644759
+     "total": 650570
     },
     "name": "Rust"
    },
@@ -86,14 +87,14 @@
     "name": "Assembly"
    },
    {
-    "bytes": 1087029,
+    "bytes": 1106040,
     "file_count": 91,
     "lines": {
-     "blank": 2564,
-     "code": 12583,
+     "blank": 2613,
+     "code": 12739,
      "comment": 172,
      "shebang": 0,
-     "total": 15319
+     "total": 15524
     },
     "name": "Markdown"
    },
@@ -110,19 +111,19 @@
     "name": "Bash"
    },
    {
-    "bytes": 390926,
-    "file_count": 32,
+    "bytes": 398861,
+    "file_count": 35,
     "lines": {
-     "blank": 946,
-     "code": 7906,
-     "comment": 91,
+     "blank": 983,
+     "code": 8047,
+     "comment": 106,
      "shebang": 9,
-     "total": 8952
+     "total": 9145
     },
     "name": "Python"
    },
    {
-    "bytes": 52791,
+    "bytes": 52790,
     "file_count": 35,
     "lines": {
      "blank": 0,
@@ -146,14 +147,14 @@
     "name": "Makefile"
    },
    {
-    "bytes": 67880,
+    "bytes": 67958,
     "file_count": 53,
     "lines": {
      "blank": 218,
-     "code": 1365,
+     "code": 1368,
      "comment": 439,
      "shebang": 0,
-     "total": 2022
+     "total": 2025
     },
     "name": "TOML"
    },
@@ -170,14 +171,14 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 17893,
+    "bytes": 18949,
     "file_count": 1,
     "lines": {
-     "blank": 56,
-     "code": 505,
-     "comment": 8,
+     "blank": 59,
+     "code": 529,
+     "comment": 9,
      "shebang": 0,
-     "total": 569
+     "total": 597
     },
     "name": "Objective-C"
    },
@@ -234,14 +235,14 @@
    "joshuarli/play"
   ],
   "totals": {
-   "bytes": 56667808,
-   "file_count": 2954,
+   "bytes": 56964183,
+   "file_count": 2965,
    "lines": {
-    "blank": 123318,
-    "code": 1145533,
-    "comment": 234109,
+    "blank": 123951,
+    "code": 1150611,
+    "comment": 234638,
     "shebang": 43,
-    "total": 1503003
+    "total": 1509243
    }
   }
  },

@@ -1,5 +1,5 @@
 {
- "commit": "99512a4296d9e6ea8d10997090ddc06f8812c76a",
+ "commit": "e093efcf48bbea33d802e85631b5c8b591cf3d1b",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -99,56 +99,57 @@
    {"code":{"Bash":9071,"C":181,"INI":4,"JSON":384885,"JavaScript":11250,"Makefile":87,"Markdown":8699,"Ruby":13,"Rust":8916,"TOML":57,"TypeScript":21877,"XML":140,"XSH":143831,"YAML":77},"commit":"dddd1589683b1ceb0802cadf3df8b7ed7dafca24","date":"2026-12-24","error":null,"tree":"b74fc678a83b42fa397ec5086fc9318d91953193"},
    {"code":{"Bash":9228,"C":181,"INI":4,"JSON":385011,"JavaScript":11250,"Makefile":87,"Markdown":8869,"Ruby":13,"Rust":8916,"TOML":57,"TypeScript":22085,"XML":140,"XSH":146208,"YAML":77},"commit":"bfecab5ea536fb971a84c3fac45d272d98318f83","date":"2026-12-25","error":null,"tree":"a16f9aa375700c5f168bcae336dc1a03196dae22"},
    {"code":{"Bash":10514,"C":181,"INI":4,"JSON":384729,"JavaScript":697,"Makefile":86,"Markdown":9078,"Ruby":12,"Rust":8916,"TOML":58,"XML":140,"XSH":183913,"YAML":77},"commit":"0c8afda117772d8c2749dfe9d29032e33c327219","date":"2026-12-26","error":null,"tree":"a5ebfef0c4c2fc8daf7c4aa203cfd8078015e7a9"},
-   {"code":{"Bash":10904,"C":191,"INI":4,"JSON":388836,"JavaScript":697,"Makefile":86,"Markdown":11491,"Ruby":12,"Rust":8916,"TOML":58,"XML":140,"XSH":198526,"YAML":77},"commit":"3b3bf1235e65940f3e24db3f9ab09193a9271231","date":"2026-12-27","error":null,"tree":"578041cb8632b341d0e0f03beef8261ff5210bb4"}
+   {"code":{"Bash":10904,"C":191,"INI":4,"JSON":388836,"JavaScript":697,"Makefile":86,"Markdown":11491,"Ruby":12,"Rust":8916,"TOML":58,"XML":140,"XSH":198526,"YAML":77},"commit":"3b3bf1235e65940f3e24db3f9ab09193a9271231","date":"2026-12-27","error":null,"tree":"578041cb8632b341d0e0f03beef8261ff5210bb4"},
+   {"code":{"Bash":11393,"C":191,"INI":4,"JSON":389075,"JavaScript":697,"Makefile":88,"Markdown":12293,"Ruby":12,"Rust":8916,"TOML":58,"XML":140,"XSH":208377,"YAML":77},"commit":"d63e8c4b66837baa2858bebff3ac56a1b5231063","date":"2026-12-28","error":null,"tree":"a14ec20599978635c3dee18aa7e52d5fa6707a1e"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 19828565,
+    "bytes": 19822039,
     "file_count": 579,
     "lines": {
      "blank": 0,
-     "code": 389089,
+     "code": 389075,
      "comment": 0,
      "shebang": 0,
-     "total": 389089
+     "total": 389075
     },
     "name": "JSON"
    },
    {
-    "bytes": 10548508,
-    "file_count": 619,
+    "bytes": 11043976,
+    "file_count": 631,
     "lines": {
-     "blank": 17336,
-     "code": 200140,
-     "comment": 5704,
+     "blank": 17868,
+     "code": 208388,
+     "comment": 5853,
      "shebang": 0,
-     "total": 223180
+     "total": 232109
     },
     "name": "XSH"
    },
    {
-    "bytes": 1714266,
-    "file_count": 87,
+    "bytes": 1832075,
+    "file_count": 92,
     "lines": {
-     "blank": 3065,
-     "code": 11589,
+     "blank": 3170,
+     "code": 12290,
      "comment": 40,
      "shebang": 0,
-     "total": 14694
+     "total": 15500
     },
     "name": "Markdown"
    },
    {
-    "bytes": 488892,
-    "file_count": 163,
+    "bytes": 516781,
+    "file_count": 168,
     "lines": {
-     "blank": 705,
-     "code": 10904,
-     "comment": 426,
-     "shebang": 160,
-     "total": 12195
+     "blank": 719,
+     "code": 11523,
+     "comment": 457,
+     "shebang": 165,
+     "total": 12864
     },
     "name": "Bash"
    },
@@ -201,14 +202,14 @@
     "name": "XML"
    },
    {
-    "bytes": 5798,
+    "bytes": 6031,
     "file_count": 2,
     "lines": {
      "blank": 27,
-     "code": 86,
+     "code": 88,
      "comment": 0,
      "shebang": 0,
-     "total": 113
+     "total": 115
     },
     "name": "Makefile"
    },
@@ -265,14 +266,14 @@
    "joshuarli/usr"
   ],
   "totals": {
-   "bytes": 33074591,
-   "file_count": 1527,
+   "bytes": 33709464,
+   "file_count": 1549,
    "lines": {
-    "blank": 21920,
-    "code": 621903,
-    "comment": 6951,
-    "shebang": 160,
-    "total": 650934
+    "blank": 22571,
+    "code": 631459,
+    "comment": 7131,
+    "shebang": 165,
+    "total": 661326
    }
   }
  },

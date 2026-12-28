@@ -1,5 +1,5 @@
 {
- "commit": "99512a4296d9e6ea8d10997090ddc06f8812c76a",
+ "commit": "e093efcf48bbea33d802e85631b5c8b591cf3d1b",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -66,6 +66,14 @@
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
+   },
+   {
+    "command": "PATH=\"$GITHUB_WORKSPACE/.work/ci-home/.local/bin:$PATH\" sh dotfiles/grep-find-shims-test.sh",
+    "kind": "ci-run",
+    "line": 187,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
    },
    {
     "command": "sh tools/code-mode/ci-pi.sh \"$PLATFORM\"",
@@ -318,7 +326,7 @@
    {
     "command": "set -eu; iac_scope=usr; iac_host=;  iac_scope=$$MAKEVAR;  iac_host=$$MAKEVAR;  [ -n \"$$iac_scope\" ] ...",
     "kind": "make-recipe",
-    "line": 19,
+    "line": 20,
     "name": "require-iac",
     "path": "tailscale/Makefile",
     "shape": "script"
@@ -326,7 +334,7 @@
    {
     "command": "TS_API_KEY=$$MAKEVAR;  [ -n \"$$TS_API_KEY\" ] || { echo \"Failed to get TS_API_KEY from vault\" >&2; ex...",
     "kind": "make-recipe",
-    "line": 31,
+    "line": 32,
     "name": "apply",
     "path": "tailscale/Makefile",
     "shape": "script"
@@ -384,7 +392,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 431,
+    "lines": 497,
     "path": "bootstrap/xsh-run-test.sh"
    },
    {
@@ -528,7 +536,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 232,
+    "lines": 274,
     "path": "dotfiles/base/.local/bin/encode"
    },
    {
@@ -540,13 +548,13 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 292,
+    "lines": 30,
     "path": "dotfiles/base/.local/bin/find"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 147,
+    "lines": 148,
     "path": "dotfiles/base/.local/bin/gh-cancel-pr-runs"
    },
    {
@@ -564,13 +572,13 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 115,
+    "lines": 116,
     "path": "dotfiles/base/.local/bin/git-bench"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 80,
+    "lines": 85,
     "path": "dotfiles/base/.local/bin/git-review"
    },
    {
@@ -594,7 +602,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 403,
+    "lines": 310,
     "path": "dotfiles/base/.local/bin/grep"
    },
    {
@@ -624,7 +632,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 101,
+    "lines": 111,
     "path": "dotfiles/base/.local/bin/optimize-epub"
    },
    {
@@ -654,7 +662,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 237,
+    "lines": 251,
     "path": "dotfiles/base/.local/bin/pk"
    },
    {
@@ -696,7 +704,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 739,
+    "lines": 747,
     "path": "dotfiles/base/.local/bin/setup-kache"
    },
    {
@@ -714,7 +722,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 142,
+    "lines": 143,
     "path": "dotfiles/base/.local/bin/stream"
    },
    {
@@ -726,7 +734,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 127,
+    "lines": 135,
     "path": "dotfiles/base/.local/bin/subagent-bridge-reload"
    },
    {
@@ -750,7 +758,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 133,
+    "lines": 144,
     "path": "dotfiles/base/.local/bin/worktree-create"
    },
    {
@@ -870,7 +878,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 142,
+    "lines": 150,
     "path": "dotfiles/darwin/.local/bin/freeport"
    },
    {
@@ -918,7 +926,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 94,
+    "lines": 115,
     "path": "dotfiles/gh-cancel-pr-runs-test.sh"
    },
    {
@@ -936,7 +944,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 275,
+    "lines": 423,
     "path": "dotfiles/grep-find-shims-test.sh"
    },
    {
@@ -1032,7 +1040,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 52,
+    "lines": 54,
     "path": "host/alpine/build/dwl.sh"
    },
    {
@@ -1050,7 +1058,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 206,
+    "lines": 208,
     "path": "host/alpine/build/helium.sh"
    },
    {
@@ -1248,13 +1256,13 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 537,
+    "lines": 663,
     "path": "host/setup-test.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 652,
+    "lines": 681,
     "path": "host/setup.sh"
    },
    {
@@ -1278,14 +1286,20 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 207,
+    "lines": 244,
     "path": "sync"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 18,
+    "lines": 21,
     "path": "tools/agent-run/tests/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "tools/agent-run/tests/xfx_workflow.sh"
    },
    {
     "executable": false,
@@ -1416,7 +1430,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 136,
+    "lines": 151,
     "path": "tools/mdtool/tests/native-cli-test.sh"
    },
    {
@@ -1536,7 +1550,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 171,
+    "lines": 173,
     "path": "tools/sync/xsh-live"
    },
    {
@@ -1580,6 +1594,18 @@
     "language": "shell",
     "lines": 29,
     "path": "tools/xfx-adoption-d6/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 74,
+    "path": "tools/xfx-adoption-xd/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 53,
+    "path": "tools/xfx-adoption-xd/test.sh"
    },
    {
     "executable": true,
@@ -1632,16 +1658,16 @@
   },
   "shell": {
    "application": 22,
-   "bootstrap": 40,
+   "bootstrap": 43,
    "config": 1,
-   "orchestration": 213
+   "orchestration": 216
   },
   "typescript": {
    "application": 3
   },
   "xsh": {
-   "application": 267,
-   "orchestration": 362
+   "application": 271,
+   "orchestration": 370
   }
  },
  "interpreters": [
@@ -1749,7 +1775,7 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 9,
+   "legacy": 10,
    "make": 1,
    "script": 10,
    "tool": 6,
@@ -1772,11 +1798,11 @@
  "totals": {
   "by_language": {
    "python": 1,
-   "shell": 213
+   "shell": 216
   },
-  "ci_runs": 19,
-  "eligible_files": 214,
-  "executables": 146,
+  "ci_runs": 20,
+  "eligible_files": 217,
+  "executables": 149,
   "interpreters": [
    "bash",
    "node",

@@ -1,5 +1,5 @@
 {
- "commit": "32e0b1ef8ec533e65e1783b58871b5175ca44d01",
+ "commit": "a3e57355fd938b20b88659c81be66b5e772ecee4",
  "counting": "revisions --no-config --output json-compact",
  "error": null,
  "history": {
@@ -36,32 +36,33 @@
    {"code":{"Bash":975,"C":260,"Dockerfile":104,"Makefile":36,"Markdown":1299,"Python":389,"Rust":30481,"TOML":125},"commit":"36fd31668cfa5ad574df0985602d0ccd73a4a8b0","date":"2026-12-24","error":null,"tree":"e39d004815fe7388aa84a075cb1ec8de7abe0473"},
    {"code":{"Bash":975,"C":260,"Dockerfile":104,"Makefile":36,"Markdown":1299,"Python":389,"Rust":30481,"TOML":125},"commit":"16179883454ed563a0cd911cee698959eec66f67","date":"2026-12-25","error":null,"tree":"aaac8837ece1256b4089b8314a5a79fd70ae733e"},
    {"code":{"Bash":973,"C":260,"Dockerfile":104,"Makefile":36,"Markdown":1299,"Python":389,"Rust":30548,"TOML":126},"commit":"fb11855044900866ecc5f01544dd8e5845431f66","date":"2026-12-26","error":null,"tree":"4770539a035d03f3766e07fdab530a0507147e66"},
-   {"code":{"Bash":1019,"C":260,"Dockerfile":122,"Makefile":40,"Markdown":1472,"Python":707,"Rust":37769,"TOML":131},"commit":"999c96560d46352661ed75eea8104fd515f83de9","date":"2026-12-27","error":null,"tree":"e9ac8dda7d6e4fa7558fffb1846c1d7e638bdd11"}
+   {"code":{"Bash":1019,"C":260,"Dockerfile":122,"Makefile":40,"Markdown":1472,"Python":707,"Rust":37769,"TOML":131},"commit":"999c96560d46352661ed75eea8104fd515f83de9","date":"2026-12-27","error":null,"tree":"e9ac8dda7d6e4fa7558fffb1846c1d7e638bdd11"},
+   {"code":{"Bash":1019,"C":260,"Dockerfile":122,"Makefile":40,"Markdown":1675,"Python":1030,"Rust":39857,"TOML":131,"XSH":28},"commit":"a3e57355fd938b20b88659c81be66b5e772ecee4","date":"2026-12-28","error":null,"tree":"24d117016a8f6182e582a1e5d9e264bf696dbb35"}
   ]
  },
  "loc": {
   "languages": [
    {
-    "bytes": 1827490,
+    "bytes": 1861840,
     "file_count": 148,
     "lines": {
-     "blank": 3593,
-     "code": 39264,
-     "comment": 1440,
+     "blank": 3640,
+     "code": 39857,
+     "comment": 1485,
      "shebang": 0,
-     "total": 44297
+     "total": 44982
     },
     "name": "Rust"
    },
    {
-    "bytes": 122970,
+    "bytes": 140972,
     "file_count": 23,
     "lines": {
-     "blank": 385,
-     "code": 1505,
+     "blank": 413,
+     "code": 1675,
      "comment": 0,
      "shebang": 0,
-     "total": 1890
+     "total": 2088
     },
     "name": "Markdown"
    },
@@ -136,20 +137,32 @@
      "total": 54
     },
     "name": "Makefile"
+   },
+   {
+    "bytes": 883,
+    "file_count": 1,
+    "lines": {
+     "blank": 2,
+     "code": 28,
+     "comment": 1,
+     "shebang": 0,
+     "total": 31
+    },
+    "name": "XSH"
    }
   ],
   "paths": [
    "laputa-systems/tinyland"
   ],
   "totals": {
-   "bytes": 2066125,
-   "file_count": 225,
+   "bytes": 2119360,
+   "file_count": 226,
    "lines": {
-    "blank": 4193,
-    "code": 43371,
-    "comment": 1524,
+    "blank": 4270,
+    "code": 44162,
+    "comment": 1570,
     "shebang": 33,
-    "total": 49121
+    "total": 50035
    }
   }
  },
