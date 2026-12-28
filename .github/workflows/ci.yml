@@ -47,15 +47,13 @@ jobs:
           ref: ${{ env.POLICY_BASE }}
           path: policy
           persist-credentials: false
+      - name: Import the exact comparison commit into the shallow candidate
+        run: git -C candidate fetch --no-tags --depth=1 "$GITHUB_WORKSPACE/policy" "$POLICY_BASE"
       - name: Verify the proposed tree with the preceding checker
         working-directory: policy
-        env:
-          GIT_ALTERNATE_OBJECT_DIRECTORIES: ${{ github.workspace }}/policy/.git/objects
         run: sh fleet/xsh xsh/repomod/convergence_check.xsh -- "$POLICY_BASE" --root "$GITHUB_WORKSPACE/candidate"
       - name: Verify the proposed checker on the same inputs
         working-directory: candidate
-        env:
-          GIT_ALTERNATE_OBJECT_DIRECTORIES: ${{ github.workspace }}/policy/.git/objects
         run: sh fleet/xsh xsh/repomod/convergence_check.xsh -- "$POLICY_BASE"
 
   # Maps the paths this change touches to job groups from .github/ci-changed-paths.txt. The jobs below
