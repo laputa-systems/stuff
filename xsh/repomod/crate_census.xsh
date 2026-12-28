@@ -10,6 +10,23 @@ export enum Action: Str { Port = "port", Split = "split", Retain = "retain", Exc
 
 ## An explicit review keyed by repository and package manifest.
 export type Review = {action: Action, responsibility: Str, requirement: Str, blocker: Str}
+type Group = {manifests: List[Str], action: Action, responsibility: Str, requirement: Str, blocker: Str}
+type Policy = {review: List[Group]}
+
+## Every package needs an exact path. A newly added sibling gets no inherited decision.
+export pure reviews(source: Str) -> Result[Map[Str, Review], Error] {
+  let policy = toml.decode(source)?.require(Policy)?
+  var by_path: Map[Str, Review] = {}
+  for group in policy.review {
+    let {manifests, action, responsibility, requirement, blocker} = group
+    fail "crate review without manifests" if manifests.is_empty()
+    for path in manifests {
+      fail f"duplicate crate review: {path}" if by_path.get(path) is Ok(_)
+      by_path = by_path.set(path, {action, responsibility, requirement, blocker})
+    }
+  }
+  by_path
+}
 
 type Manifest = {package: Package?}
 type Package = {name: Str}

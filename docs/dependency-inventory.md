@@ -40,6 +40,10 @@ rows. Use it once per repository. It is null for missing, incomplete or
 different-revision LOC data. A null review means the package still needs
 assessment. [Review decisions](../fleet/policy/crate-reviews.toml) record
 the responsibility, requirement and blocker for each assessed manifest.
+A `[[review]]` can cover several packages with the same decision. List
+each exact repository and manifest path in `manifests`. A new sibling
+stays unreviewed. Empty groups, duplicate decisions and stale paths fail
+the command. Reconcile deletions when updating the dependency snapshot.
 Port application crates, split policy from native mechanisms, retain
 load-bearing native code and exclude independent oracles and upstream copies.
 

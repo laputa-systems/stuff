@@ -4,6 +4,6 @@ use repomod.crate_census as census
 
 cli main() {
   let catalog = toml.decode(p"fleet/catalog.toml".read_text()?)?.require(intent.Object)?
-  let reviews = toml.decode(p"fleet/policy/crate-reviews.toml".read_text()?)?.require(Map[Str, census.Review])?
+  let reviews = census.reviews(p"fleet/policy/crate-reviews.toml".read_text()?)?
   census.collect(catalog, reviews)
 }
