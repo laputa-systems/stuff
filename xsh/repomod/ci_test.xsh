@@ -45,6 +45,30 @@ test snapshot_schema_is_checked [fs, error] { |ctx|
   assert ci.load_snapshot(source) is Err(_)
 }
 
+test observation_reports_regressions_and_promotion_enforces_the_threshold [fs, error] { |ctx|
+  let previous = ctx.temp_root / "previous"
+  let baseline = ctx.temp_root / "baseline"
+  let observed = ctx.temp_root / "observed"
+  let source = r"""{"schema":3,"repositories":{"acme/app":{"sufficient":true,"default_branch":{"flaky":0,"time_to_green_p90_seconds":600,"flake_rate":0.0},"queue_p90_seconds":60}}}"""
+  previous.write(source)
+  baseline.write(source)
+  observed.write(source.replace("600", with: "721"))
+  let report = ci.snapshot_gate(previous, baseline, observed)?
+  assert report.status == 0 and "regressed" in report.stdout
+  assert "1 CI regression" in report.stderr
+  baseline.write(observed.read_text()?)
+  assert ci.snapshot_gate(previous, baseline, observed)?.status == 1
+  observed.write(source.replace("600", with: "720"))
+  assert ci.snapshot_gate(previous, baseline, observed) is Err(_)
+  baseline.write(observed.read_text()?)
+  assert ci.snapshot_gate(previous, baseline, observed)?.status == 0
+  baseline.write(source)
+  observed.write(r"""{"schema":3,"repositories":{}}""")
+  assert ci.snapshot_gate(previous, baseline, observed) is Err(_)
+  observed.write("{}")
+  assert ci.snapshot_gate(previous, baseline, observed) is Err(_)
+}
+
 test measure_commit_attempts_and_jobs {
   let runs: List[ci.Run] = [
     {

@@ -1752,8 +1752,18 @@ Use the saved dataset to rank CI or write a snapshot. Step timings need a live G
     separately.
 - `fleet/repomod ci steps --repo OWNER/REPO` fetches step timings for the latest critical-path
   job, one GitHub API call.
-- `fleet/repomod ci snapshot` writes `fleet/ci/v1/index.json`. Commit it, so `git diff` shows
-  fleet CI progress.
+- `fleet/repomod ci snapshot` writes the dashboard observation to `fleet/ci/v1/index.json`.
+  Verify collector completion and public coverage before committing the observation.
+  Keep regressions visible. The CI job reports them against the base branch's accepted
+  `fleet/ci/v1/baseline.json`. It rejects malformed observations.
+  - For promotion, run `fleet/repomod ci check --baseline fleet/ci/v1/baseline.json --current-snapshot fleet/ci/v1/index.json`.
+    Only after qualification, copy the observation byte for byte to `baseline.json`.
+    The job rejects a different file or a regression against the previous baseline.
+    Publishing an observation alone never moves the baseline.
+  - Check each repository's `window_days` before comparing totals. The fleet sum can
+    combine seven-day and fallback windows. Runner minutes cover all observed jobs,
+    including failed attempts. Dividing by green PR and default-branch commits is a
+    workload proxy that can count a change in both contexts.
   - It names every public repository in the dataset, including those with too few commits
     (`"sufficient": false`). Each repository's `default_branch` carries its flaky commit count and
     flake rate.

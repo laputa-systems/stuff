@@ -682,7 +682,7 @@ export const ci_steps_page = r"""
 export const ci_snapshot_page = r"""
   usage: repomod ci snapshot [--data PATH] [--days DAYS]
 
-  write public repositories' CI aggregates and fleet-wide totals to fleet/ci/v1/index.json
+  write the latest observation to fleet/ci/v1/index.json without advancing baseline.json
 
     Shared options: --data, --days
 
@@ -706,7 +706,7 @@ export const ci_check_page = r"""
     Shared options: --data
 
     Examples:
-      repomod ci check --baseline fleet/ci/v1/index.json
+      repomod ci check --baseline fleet/ci/v1/baseline.json --current-snapshot fleet/ci/v1/index.json
   """
 
 ## Help for `repomod topics`.
