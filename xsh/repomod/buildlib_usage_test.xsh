@@ -4,7 +4,7 @@ use buildlib_usage
 const digest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 const other = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 const wheel = "laputa_buildlib-0.2.0-py3-none-any.whl"
-const header = "version = 1\n[artifact]\nwheel_version = '0.2.0'\nwheel_filename = 'laputa_buildlib-0.2.0-py3-none-any.whl'\nwheel_sha256 = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n"
+const header = "version = 1\n[native]\nversion = '0.17.0'\nrevision = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'\narchive = 'buildlib-xsh.zip'\nsha256 = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\nsize = 123\n[artifact]\nwheel_version = '0.2.0'\nwheel_filename = 'laputa_buildlib-0.2.0-py3-none-any.whl'\nwheel_sha256 = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n"
 const enrolled = "[enrolled.'acme/tool']\nentrypoints = ['build.py']\nbootstrap = false\n"
 
 proc write(root: Path, name: Str, source: Str) {
@@ -109,6 +109,35 @@ test tasks_enrollment [fs, process, env, time, error] {
   policy.write(approved + row + "tasks = false\n")
   let neither = [item.message for item in check(root, policy)?]
   assert "enrolled acme/tool must declare bootstrap = true or false" in neither
+}
+
+test native_tasks_reject_the_legacy_wheel [fs, process, env, time, error] {
+  let base = fs.tempdir()?.host_path()?
+  let policy = base / "policy.toml"
+  let entry = "entry\n"
+  let lock = "archive pinned\n"
+  let entry_sum = bytes.from_text(entry).sha256().hex()
+  let lock_sum = bytes.from_text(lock).sha256().hex()
+  policy.write(header + f"[artifact.bootstrap_sha256]\n'buildlib-tasks' = '{entry_sum}'\n'buildlib-tasks.lock' = '{lock_sum}'\n" + "[enrolled.'acme/tool']\nentrypoints = ['build.xsh']\ntasks = true\n")
+  write(base, "build.xsh", "x")
+  write(base, "bootstrap/buildlib-tasks", entry)
+  write(base, "bootstrap/buildlib-tasks.lock", lock)
+  write(base, "pyproject.toml", "[project]\ndependencies = ['laputa-buildlib==0.2.0']\n")
+  write(base, "uv.lock", uv(digest))
+  write(base, "sources.lock.json", f"{{\"inputs\":[{{\"name\":\"laputa-buildlib\",\"url\":\"https://example.invalid/{wheel}\",\"sha256\":\"{other}\"}}]}}")
+  let rows = check(base, policy)?
+  assert rows.len() == 3 and [item for item in rows if ! item.fixable].len() == 3
+  assert buildlib_usage.plan(base, "acme/tool", policy)?.is_empty()
+  write(base, "pyproject.toml", "[project]\ndependencies = []\n")
+  write(base, "uv.lock", "version = 1\n")
+  write(base, "sources.lock.json", f"{{\"inputs\":[{{\"name\":\"laputa-buildlib\",\"url\":\"https://example.invalid/buildlib-xsh.zip\",\"sha256\":\"{other}\",\"size\":123}}]}}")
+  assert check(base, policy)?.len() == 1
+  write(base, "sources.lock.json", f"{{\"inputs\":[{{\"name\":\"laputa-buildlib\",\"url\":\"https://example.invalid/buildlib-xsh.zip\",\"sha256\":\"{digest}\",\"size\":124}}]}}")
+  assert check(base, policy)?.len() == 1
+  write(base, "sources.lock.json", f"{{\"inputs\":[{{\"name\":\"laputa-buildlib\",\"url\":\"https://example.invalid/other.zip\",\"sha256\":\"{digest}\",\"size\":123}}]}}")
+  assert check(base, policy)?.len() == 1
+  write(base, "sources.lock.json", f"{{\"inputs\":[{{\"name\":\"laputa-buildlib\",\"url\":\"https://example.invalid/buildlib-xsh.zip\",\"sha256\":\"{digest}\",\"size\":123}}]}}")
+  assert check(base, policy)?.is_empty()
 }
 
 test dispositions_and_policy_errors [fs, process, env, time, error] {
