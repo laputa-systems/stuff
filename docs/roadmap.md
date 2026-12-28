@@ -17,6 +17,7 @@ in sc4. Keep licensing report-only.
 | Owner | Next result | Promotion gate |
 | --- | --- | --- |
 | Stuff CI, STUF-225 (P0) | Refresh the fleet window, rank the three largest avoidable waits and cut the largest verified source. | Separate cancellations, queue time, execution and reuse. Match inputs, preserve coverage and measure production p90 and runner minutes. Coordinate with emulation and Niceforge. |
+| Laputa and Asterinas | The owner restarted [kernel development](https://github.com/laputa-systems/asterinas/commit/a3dee21d1160ec329ac2ef425d49b69055db2f28) on 2026-12-28. Develop disjoint kernel features and Linux witnesses in parallel. One coordinator owns shared interfaces, integration and the Laputa pin. | Qualify server, virtual desktop, physical desktop and xvmm host separately against Laputa workloads. Preserve independent upstream oracles and Linux recovery. XFS v5 is the sole persistent general-purpose target. Retire ext4 and remove temporary ext2 after XF-15. |
 | Laputa Workstation | Integrate [the six replacements](https://github.com/laputa-systems/laputa/tree/integrate/desktop-restart) on current master. U1 is complete. | Independent seat and privilege reviews, audio proof, LAP-164 install without test hooks, LAP-179 census, installed packages and idle PSS at most 155 MiB on one generation. Verify the six retired programs are absent. |
 | Laputa station | Continue [the event-driven client](https://github.com/laputa-systems/laputa/tree/feat/station-resume). The XSH pin lacks authenticated station support. | Simulated WPA2-PSK with the incumbent stopped, interruption and recovery before replacing it. |
 | Tinyland CU1 and Laputa DC | Drive a real Wayland client from XSH on a remote-only desktop. Qualify pinned cua-driver 0.87.0 independently for musl and Wayland. | Verify pixels, client state and teardown offline. Test revocation and isolation before broader access. Separate physical and model-driven evaluation. |
@@ -49,6 +50,10 @@ in sc4. Keep licensing report-only.
   seconds overall. The six amd64 jobs used 3,916 seconds, above all three
   controls. Keep queue delay separate. Collect more pushes before claiming
   runner savings or a new p90. Continue the fleet refresh within the API reserve.
+- [Laputa #280](https://github.com/laputa-systems/laputa/pull/280) approves shared
+  Crabc for installed applications and utilities. Activate and roll back the
+  loader and consumers together. Keep PID 1, bootstrap, rescue and standalone
+  releases static. The runtime switch still needs qualification.
 - [Laputa #277](https://github.com/laputa-systems/laputa/pull/277) restores
   the Workstation queue. [Current integration](https://github.com/laputa-systems/laputa/commit/643c4adaf48ac5b9c29ebb5ddeaa7d36a22a0d68)
   includes master `64cb803d`, the unlock helper proof and seat revocation
@@ -70,6 +75,10 @@ in sc4. Keep licensing report-only.
   Keep loaded audio open. During the Wi-Fi drill the service logged zero
   underruns but the USB recording fell below the required 500 for both
   tones (267 at 440 Hz and 47 at 1,000 Hz).
+  [Later loaded runs](https://github.com/laputa-systems/laputa/pull/279)
+  reproduced low USB levels. After the short-write fix one player stopped
+  and a repeat passed at 1,102 and 1,384. Retain the 500 floor and incumbent
+  until the player failure and startup timing regressions are resolved.
   The [Wi-Fi drill](https://github.com/laputa-systems/laputa/commit/36fcfb2e02987965bbabd986576ce8d2587c7a7f)
   passed with the incumbent supplicant, including cable failover, automatic
   rejoin while locked and forgetting the network after unlock.
@@ -94,13 +103,12 @@ in sc4. Keep licensing report-only.
   Disabling unused LZ4 framing then retired twox-hash. Normal and build
   packages on x86-64 Linux musl fell from 200 to 199 and lockfile entries
   from 281 to 259. All 475 workspace tests passed on that target.
-- [Kache candidate](https://github.com/joshuarli/kache/commit/6594015cdf81bf967019865dd01aed824c44baec)
+- [Kache #364](https://github.com/joshuarli/kache/pull/364)
   replaces six Deser packages. Reusing getrandom 0.4.3 through tempfile
   reduces active packages from 78 to 77 on x86-64 and 77 to 76 on arm64
-  Linux musl. These are dependency resolutions. Kache exposes Deser values,
-  errors and traits to Rust callers. Decide how to version that change
-  before promoting it. Keep registry patches local to the workspace so
-  standalone Cargo fixtures can still build offline.
+  Linux musl. The owner approved the breaking change to exposed Deser
+  types in 2.0.0-rc.3. The local workspace check and hosted Linux checks
+  passed. Keep registry patches local so standalone fixtures build offline.
 
 **Rust displacement**
 
@@ -509,7 +517,7 @@ The list below keeps the state of each area, and [Handoff, 2026-12-25](#handoff-
 5a. **usr's Git hooks run on XSH: done** ([usr #342](https://github.com/joshuarli/usr/pull/342), 2026-12-25). prek, its pin and the shell dispatcher are gone. The follow-up in [usr #358](https://github.com/joshuarli/usr/pull/358) takes 15.0 ms for a commit of five files against the old hook's 25.5, and only a runtime that isn't installed lets a commit through. The full scan is still slower than prek (263 against 213 ms on x86-64); what is left there is interpreter time.
 6. **SH2 on the Workstation image: done** ([laputa #147](https://github.com/laputa-systems/laputa/pull/147), 2026-12-24). The result is in Laputa's `docs/SELF-HOSTING.md`.
 7. **Workstation W7: the change between cable and Wi-Fi is merged** ([laputa #148](https://github.com/laputa-systems/laputa/pull/148)). In the drill a pulled cable moves traffic to Wi-Fi without a measurable gap and moves back in 144 and 598 ms. Open: name lookups right after a pulled cable (Laputa's roadmap). Then Tailscale without an account (slice 3), W9 and W10.
-8. **Asterinas.** Laputa pins `37b7b61cc` ([laputa #140](https://github.com/laputa-systems/laputa/pull/140)), but that pin is only partly requalified: the baseline, device and clock cases and the first network checks passed; the other network cases, storage, all 10 recovery rounds and the full native corpus have not run on it. Do those first; the commands are in the host notes and, for the corpus, in the [#140 comment](https://github.com/laputa-systems/laputa/pull/140#issuecomment-8016149355). Then run the Laputa workload on upstream slice 4 ([asterinas #26](https://github.com/laputa-systems/asterinas/pull/26), `b44857eda`, draft, all hosted checks green) and merge it. Slices 5 and 6 (#30, #34) come after it, in the order given in the [#34 comment](https://github.com/laputa-systems/asterinas/pull/34#issuecomment-8016155759).
+8. **Asterinas.** [Laputa's kernel pin](https://github.com/laputa-systems/laputa/blob/master/docs/ASTERINAS.md) is `680d844df`. The December 24 paired cohorts passed with three of ten recovery rounds. Complete all ten and compare the full native XSH corpus by test ID before moving the pin. Run the Laputa workload on [upstream slice 4](https://github.com/laputa-systems/asterinas/pull/26) before promotion, followed by [slice 5](https://github.com/laputa-systems/asterinas/pull/30) and [slice 6](https://github.com/laputa-systems/asterinas/pull/34). Keep the fork's XFS device and crash-recovery gates independent of pin movement.
 9. **XSH checker defects: done.** The silent failures, the lost `Err` of XSH-604 with its callers, and the forged `json.write_lines` argument are fixed on XSH's master through batches 7 and 8. So is XSH-620's panic.
 10. **Stats campaign.** All parts are deployed. Open: a 24-hour reading of the agent on `boxes` (the command is in the host notes; the restart interrupts the receiver, so start it again), then the final report to the owner. Traffic of about 40 MB a month misses the 20 MB target and is accepted.
 11. **Then:** arm64emu-user. The deep-path defect is fixed ([#51](https://github.com/laputa-systems/arm64emu-user/pull/51)), and its first regular job is Crabc's `crabc-rs` tests on pull requests and main ([crabc #71](https://github.com/joshuarli/crabc/pull/71)): 252 binaries in about 70 s, with the same result for every test as native arm64. It is a regression check only and never counts as release, parity, performance or memory-ordering evidence (owner). That job passed on Crabc's main on 2026-12-25, so the Rust port can start when a lane is free. The list of timing exemptions is down from 69 to 20. Also: XSH's pin in XTS; and the Asterinas work of item 8.
