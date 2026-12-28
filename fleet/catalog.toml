@@ -1398,3 +1398,16 @@ eras = [1, 2]
 plan = "https://github.com/laputa-systems/action-macos-27-emulated/blob/main/ROADMAP.md"
 next = "F4-09/F4-10/F4-11: finish fork build and compliance, retest existing patches against newer upstream, qualify exact source and artifact digests, promote action runtime only after ratchet; retain native residuals and existing baseline"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/action-macos-27-emulated/blob/main/campaign/preflight/darling-fork-plan.md", revision = "a4e4fe3602a862710e8709d5962576621c5b67fb" }, { ref = "https://github.com/laputa-systems/darling/blob/master/docs/laputa-roadmap.md", revision = "c4772cfc9a6ccb58ce9d1bd465ba0c0ffea89c21" }] }
+
+[policy."laputa-systems/mac"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.mac-apple-silicon]
+repositories = ["laputa-systems/mac"]
+scope = "Headless-first native Apple Silicon Laputa BSP and desktop enablement, initial J313/T8103; bounded Apple SoC emulation feasibility, native hardware oracle; no duplicate OS or Tier 1 diversion"
+objective = "Qualify canonical ARM64 Laputa desktop and reproducible Aurora-derived BSP in CI; maximize meaningful emulated and replay coverage before native M1 hardware qualification"
+disposition = "active"
+plan = "https://github.com/laputa-systems/mac/blob/main/docs/roadmap.md"
+next = "M0: bounded qemu-sptm/Aura/Linux serial and driver-contract feasibility, Mesa DRM shim and coherent donor lock; parallel canonical ARM64 desktop closure and 16 KiB tests; physical compatibility claims gated"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/mac/blob/main/docs/roadmap.md", revision = "c0b76e2f07016196771e12deca3a4869709bb2de" }] }
