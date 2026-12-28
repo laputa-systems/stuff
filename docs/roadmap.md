@@ -83,20 +83,24 @@ in sc4. Keep licensing report-only.
 - [Browser modules](https://github.com/laputa-systems/xsh/commit/539b3749e5b7a3411b56f1181cd97b7b2aa8a875)
   passed twelve differential cases and reproduced the XWeb predicate.
   Only one exported pure predicate with string or string-list inputs is supported.
-- Tansu `061ec13e` moved API types and WebAuthn to owned Deser. The application
-  still pulls four upstream packages through Stats. The net increase of four
-  packages and changed Rust trait identities block standalone adoption.
-  [Stats candidate](https://github.com/joshuarli/stats/commit/98e679b5853ff7fc10ca2362d0be83b971d8bdd9)
-  removes upstream Deser from the producer and agent. The agent's public
-  types now implement different Rust traits. Pairing producer 0.4.0 locally
-  removed upstream Deser but resolved 201 normal and build packages for
-  x86_64 Linux musl. Using the same laputa-graviola 0.4.5 for WebAuthn and
-  Stats brought that to 200, equal to master. The lockfile shrank from 281
-  entries to 261. Keep promotion blocked on active dependency reduction,
-  a compatible receiver and an available producer. Preserve the incoming
-  span parent and sampling bit, validate delivery and producer fields in the
-  strict receiver fixture and acknowledge the actual batch size. The paired
-  trial passed 25 API, WebAuthn, telemetry and degraded-service tests.
+- [Stats #165](https://github.com/joshuarli/stats/pull/165) retired upstream
+  Deser from the producer and agent. Rust producer 0.4.0 is published.
+  Consumers need the [Cargo registry settings](https://github.com/joshuarli/stats/tree/ce5c4966/packages/stats-producer#cargo-registry).
+  Keep the receiver compatible with batch producer metadata. The agent's
+  public types now implement the owned Rust traits.
+- [Tansu #119](https://github.com/joshuarli/tansu/pull/119) consumes that
+  release and shares laputa-graviola between WebAuthn and TLS. This removed
+  the second Deser family and restored the previous active package count.
+  Disabling unused LZ4 framing then retired twox-hash. Normal and build
+  packages on x86-64 Linux musl fell from 200 to 199 and lockfile entries
+  from 281 to 259. All 475 workspace tests passed on that target.
+- [Kache candidate](https://github.com/joshuarli/kache/commit/6594015cdf81bf967019865dd01aed824c44baec)
+  replaces six Deser packages. Reusing getrandom 0.4.3 through tempfile
+  reduces active packages from 78 to 77 on x86-64 and 77 to 76 on arm64
+  Linux musl. These are dependency resolutions. Kache exposes Deser values,
+  errors and traits to Rust callers. Decide how to version that change
+  before promoting it. Keep registry patches local to the workspace so
+  standalone Cargo fixtures can still build offline.
 
 **Rust displacement**
 
@@ -214,9 +218,14 @@ obtainable SDKs and move a real build before replacing the pinned v12 builder.
 After [Laputa #278](https://github.com/laputa-systems/laputa/pull/278), the
 x86_64 SDK with musl 1.2.6-22 reproduced byte for byte. Two offline KVM boots
 compiled usr's `su-exec` with the owned LLVM tools and passed all seven cases.
-The host produced the same static PIE. Repeat on native arm64 and qualify
-independent acquisition of both the SDK and compiler runtime before changing
-the default. The trial supplied the compiler's matching loader explicitly.
+The host produced the same static PIE. The [x86-64 prerelease](https://github.com/laputa-systems/laputa/releases/tag/sdk-x86_64-linux-musl-64cb803d)
+provides the SDK and matching musl loader separately. Its compiler manifest
+pins the existing LLVM archive. A fresh download of all three inputs in a
+clean directory reproduced the executable and passed all seven cases in
+an offline guest. Alpine 3.25 and Debian stable-slim also built identical
+static PIEs offline and dropped all IDs to 65534. Clang and LLD require
+the explicit loader. Repeat the
+publication and offline test on native arm64 before replacing host `cc`.
 
 ### Owned-tools v12
 
