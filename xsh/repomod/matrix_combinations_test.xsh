@@ -47,6 +47,7 @@ test appended_includes_never_receive_later_overlays [fs, error] {
   let required = protection.Protection(
     name: "acme/demo",
     protected: true,
+    strict_policy: false,
     count: 0,
     contexts: ["test (linux, 3.15, yes)", "test (windows)", "test (windows, 3.15, yes)"],
     error: null,
@@ -97,6 +98,7 @@ test malformed_include_and_exclude_are_unknown [fs, error] {
   let required = protection.Protection(
     name: "acme/demo",
     protected: true,
+    strict_policy: false,
     count: 0,
     contexts: ["anything"],
     error: null,

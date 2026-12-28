@@ -10,14 +10,14 @@ use topics
 type Object = Map[Str, Any]
 
 ## One repository's branch protection observation.
-export type Protection = {name: Str, protected: Bool, count: Int, contexts: List[Str], error: Str?}
+export type Protection = {name: Str, protected: Bool, count: Int, contexts: List[Str], strict_policy: Bool, error: Str?}
 
 pure field(row: Object, key: Str) -> Any { intent.field(row, key) }
 
 pure sort_key(name: Str) -> Str { casefold.fold(name) }
 
 pure empty(name: Str, problem: Str? = null) -> Protection {
-  {name, protected: false, count: 0, contexts: [], error: problem}
+  {name, protected: false, count: 0, contexts: [], strict_policy: false, error: problem}
 }
 
 pure unavailable(response: github.Response) -> Bool {
@@ -112,12 +112,13 @@ pure required_checks(raw: Any) -> Result[List[Str], Error] {
   Ok(contexts)
 }
 
-type Effective = {contexts: List[Str], count: Int}
+type Effective = {contexts: List[Str], count: Int, strict_policy: Bool}
 enum BranchRule: Str { Reviews = "pull_request", StatusChecks = "required_status_checks" }
 
 pure effective_checks(raw: Any) -> Result[Effective, Error] {
   guard let rules = raw.require(List[Any]) else { fail "GitHub returned invalid effective branch rules" }
   var count = 0
+  var strict_policy = false
   let contexts = collect {
     for raw_rule in rules {
       guard let rule = raw_rule.require(Object) else { fail "GitHub returned invalid effective branch rule" }
@@ -155,13 +156,16 @@ pure effective_checks(raw: Any) -> Result[Effective, Error] {
           let app = field(check, "integration_id")
           fail "GitHub returned invalid effective status check integration" unless app == null or app is Int
           continue unless app == null or app == 15368 or app == -1
+          if context == "fleet-policy" and app == 15368 and field(parameters, "strict_required_status_checks_policy") == true and field(parameters, "do_not_enforce_on_create") == false {
+            strict_policy = true
+          }
         }
 
         yield context
       }
     }
   }
-  Ok({contexts, count})
+  Ok({contexts, count, strict_policy})
 }
 
 pure review_count(raw: Any) -> Result[Int, Error] {
@@ -275,7 +279,7 @@ export proc protection_many(
       continue
     }
 
-    results = results.set(name, Protection(name:, protected: name not in absent_reviews or response.status != 404, count: count?, contexts: parsed?, error: null))
+    results = results.set(name, Protection(name:, protected: name not in absent_reviews or response.status != 404, count: count?, contexts: parsed?, strict_policy: false, error: null))
   }
 
   let rule_names = [name for name in ordered if name in rule_endpoints]
@@ -300,7 +304,7 @@ export proc protection_many(
     let effective = parsed?
     let count = if previous.count > effective.count { previous.count } else { effective.count }
     let protected = previous.protected or count > 0 or ! effective.contexts.is_empty()
-    results = results.set(name, {...previous, protected, count, contexts: previous.contexts + effective.contexts})
+    results = results.set(name, {...previous, protected, count, contexts: previous.contexts + effective.contexts, strict_policy: effective.strict_policy})
   }
   Ok([results.get(name)? for name in ordered])
 }
@@ -323,7 +327,7 @@ export pure topics_findings(repository: Str, result: topics.Row?) -> List[findin
 }
 
 ## Turn protection and optional determinable workflow check names into a policy finding.
-export pure protection_findings(repository: Str, result: Protection?, produced: Set[Str]?) -> List[finding.Finding] {
+export pure protection_findings(repository: Str, result: Protection?, produced: Set[Str]?, enrolled = false) -> List[finding.Finding] {
   guard let item = result else {
     return [
       finding.finding(
@@ -357,7 +361,14 @@ export pure protection_findings(repository: Str, result: Protection?, produced: 
   }
 
   let findings = collect {
-    if "fleet-policy" not in item.contexts {
+    if enrolled and ! item.strict_policy {
+      yield finding.finding(
+        repository,
+        "github-protection",
+        null,
+        "default branch must require a strict fleet-policy check from GitHub Actions, including on creation",
+      )
+    } else if "fleet-policy" not in item.contexts {
       let debt = finding.finding(
         repository,
         "github-protection",

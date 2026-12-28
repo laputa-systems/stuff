@@ -25,10 +25,31 @@ test candidate_policy_cannot_name_an_unregistered_repository [fs, process, env, 
 test convergence_ratchets_are_closed_and_required [fs, error] {
   let source = p"fleet/policy/convergence.toml".read_text()?
   let enrolled = "laputa-systems/stuff"
-  assert convergence.checks(source, enrolled)?.len() == 2
-  assert convergence.checks(source, "other/repo") is Err(_)
-  for bad in [source.replace("version = 1", with: "version = 2"), source.replace("compile-cache", with: "legacy-scripting"), source.replace("legacy-scripting", with: "shell-command")] {
-    assert convergence.checks(bad, enrolled) is Err(_)
+  let bindings = convergence.enrollments(source)?
+  assert bindings.get(enrolled)?.len() == 2
+  assert bindings.get("other/repo") is Err(_)
+  for bad in [
+    "version = 1\nratchets = []",
+    source.replace("laputa-systems/xsh", with: enrolled),
+    source.replace("version = 1", with: "version = 2"),
+    source.replace("compile-cache", with: "legacy-scripting"),
+    source.replace("legacy-scripting", with: "shell-command"),
+  ] {
+    assert convergence.enrollments(bad) is Err(_)
+  }
+}
+
+test candidate_cannot_drop_a_consumer_enrollment [fs, process, env, error] {
+  let root = fs.tempdir()?.host_path()?
+  let policy = p"fleet/policy/convergence.toml"
+  let catalog = p"fleet/catalog.toml"
+  (root / policy).parent().mkdir()
+  (root / catalog).write(catalog.read_text()?)
+  (root / policy).write(policy.read_text()?.replace("laputa-systems/xsh", with: "acme/demo"))
+  if let Err(problem) = convergence.source_regressions("laputa-systems/stuff", p".", root) {
+    assert "laputa-systems/xsh: lost fleet-policy enrollment" in problem.message, problem.message
+  } else {
+    fail "removed enrollment accepted"
   }
 }
 
