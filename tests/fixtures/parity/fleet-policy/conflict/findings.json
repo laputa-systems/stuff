@@ -1,0 +1,14 @@
+[
+  {
+    "repository": "laputa-systems/freight",
+    "rule": "fleet-policy",
+    "file": ".github/workflows/ci.yml",
+    "message": "inspect existing fleet-policy job before enrollment",
+    "severity": "error",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "column": null,
+    "code": null
+  }
+]

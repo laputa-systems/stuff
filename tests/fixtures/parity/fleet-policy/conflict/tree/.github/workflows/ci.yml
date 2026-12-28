@@ -1,0 +1,8 @@
+name: CI
+on: pull_request
+jobs:
+  test:
+    name: fleet-policy
+    runs-on: ubuntu-26.04
+    steps:
+      - run: make test

@@ -1,0 +1,4 @@
+repository = "laputa-systems/freight"
+tags = []
+git = false
+[symlinks]
