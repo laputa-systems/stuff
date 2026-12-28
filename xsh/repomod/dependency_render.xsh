@@ -97,6 +97,7 @@ export proc render(
   let overlap = [name for name in names if name in hidden]
   fail f"hidden repositories present in the visible graph: {overlap.len()}" unless overlap.is_empty()
   for name in names { let _ = store.repository_file(inventory.path, name)? }
+  let closures = codec.read("json", root / "fleet/laputa-closures.json")?.require(loc.Closures)?
   let policy = roles.load_roles(root / "fleet/dependency-roles.toml")?
   let pins = actions_pins.parse((root / "fleet/policy/actions.toml").read_text()?)?
   let report = analysis.report(data, null, 20, cache, now, policy, {})?
@@ -201,7 +202,7 @@ export proc render(
     Page(id: "packages", title: "Packages", body: explore.packages(data, cache.results, now)?),
     Page(id: "licenses", title: "Licenses", body: licenses.page(root, data, fleet, excluded)?),
     Page(id: "convergence", title: "Convergence", body: convergence.page(root, data, fleet, policy, delta?.previous ?? {}, inventory.entries)?),
-    Page(id: "lines", title: "Lines", body: loc.page(code, copied, hidden.to_list())?),
+    Page(id: "lines", title: "Lines", body: loc.page(code, copied, hidden.to_list(), closures)?),
     Page(id: "changes", title: "Changes", body: changes.page(diff)?),
     Page(
       id: "coverage",

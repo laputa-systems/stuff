@@ -29,6 +29,9 @@
         const languages = new Map();
         let code = 0, docs = 0, config = 0, owned = 0, forks = 0;
         included.clear();
+        for (const proof of document.querySelectorAll("[data-proof]")) {
+            proof.hidden = proof.dataset["proof"] !== scope;
+        }
         for (const button of buttons) {
             button.setAttribute("aria-pressed", String(button.dataset["closure"] === scope));
         }
@@ -58,11 +61,28 @@
         detail.textContent = owned === 0 ? "" :
             count.format(docs) + " docs · " + count.format(config) + " data and config";
         const ranked = Array.from(languages).sort((a, b) => b[1] - a[1]);
-        const leading = ranked.slice(0, 6).map(([name, lines]) => name + " " + count.format(lines));
+        const leading = ranked.slice(0, 6);
         if (ranked.length > 6) {
-            leading.push("Other " + count.format(ranked.slice(6).reduce((sum, [, lines]) => sum + lines, 0)));
+            leading.push(["Other", ranked.slice(6).reduce((sum, [, lines]) => sum + lines, 0)]);
         }
-        breakdown.textContent = leading.join(" · ");
+        const strip = document.createElement("span");
+        strip.className = "fill fill-thin";
+        const legend = document.createElement("span");
+        legend.className = "language-key";
+        for (const [name, lines] of leading) {
+            const color = window.fleetLines?.languages.find((item) => item.name === name)?.mark ?? "ghost";
+            const segment = document.createElement("span");
+            segment.className = "seg mark-" + color;
+            segment.style.flexGrow = String(lines);
+            segment.dataset["tip"] = name + " · " + count.format(lines);
+            strip.append(segment);
+            const key = document.createElement("span");
+            key.className = "mark-" + color;
+            key.textContent = name + " " + count.format(lines);
+            legend.append(key);
+        }
+        breakdown.replaceChildren(strip, legend);
+        breakdown.hidden = code === 0;
         sources.hidden = forks === 0;
         panel.hidden = included.size === 0;
     }

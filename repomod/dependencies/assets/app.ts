@@ -9,6 +9,7 @@
         strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
     }
     document.addEventListener("keydown", (event) => {
+        if (card.open) return;
         const target = event.target;
         const typing = target instanceof HTMLElement &&
             (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
@@ -82,6 +83,120 @@
         }, () => undefined);
     });
     const fleet = window.fleetIndex ?? { tiers: {}, entries: [] };
+    function linkTo(label: string, href: string): HTMLAnchorElement {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        return link;
+    }
+
+    const heading = document.querySelector(".ui-page-header");
+    const name = heading?.querySelector("h1")?.textContent;
+    if (page === "repository" && name && Object.hasOwn(fleet.tiers, name)) {
+        const url = "https://github.com/" + name;
+        heading?.append(linkTo("GitHub ↗", url), linkTo("Issues ↗", url + "/issues"),
+            linkTo("Pull requests ↗", url + "/pulls"), linkTo("Actions ↗", url + "/actions"));
+    }
+    for (const section of document.querySelectorAll<HTMLElement>("main section[id]")) {
+        const title = section.querySelector(":scope > .ui-panel-head h2, :scope > .group-head h2");
+        if (!title || title.querySelector("a")) continue;
+        const anchor = linkTo("", "#" + section.id);
+        anchor.append(...title.childNodes);
+        title.append(anchor);
+    }
+    for (const label of document.querySelectorAll<HTMLElement>(".record[id^=campaign-] .record-id")) {
+        const record = label.closest("details");
+        if (record) label.replaceChildren(linkTo(label.textContent ?? "", "#" + record.id));
+    }
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("main a[href*='repos/'][href*='/index.html']")) {
+        const repo = link.pathname.match(/\/repos\/([\w.-]+\/[\w.-]+)\/index\.html$/)?.[1];
+        if (!repo || !Object.hasOwn(fleet.tiers, repo) || link.closest(".package, .card, .tile, .line-forks")) continue;
+        const github = linkTo("↗", "https://github.com/" + repo);
+        github.className = "github-link";
+        github.setAttribute("aria-label", "Open " + repo + " on GitHub");
+        github.dataset["tip"] = "GitHub · " + repo;
+        if (link.matches(".bar-link")) link.parentElement?.classList.add("repo-bar");
+        link.after(github);
+    }
+
+    const card = document.createElement("dialog");
+    card.className = "object-card";
+    document.body.append(card);
+    card.addEventListener("click", (event) => {
+        if (event.target === card || (event.target instanceof Element && event.target.closest("a"))) card.close();
+    });
+    card.addEventListener("close", () => card.replaceChildren());
+    const documents = new Map<string, Promise<Document>>();
+    async function objectDocument(url: URL): Promise<Document> {
+        if (url.pathname === location.pathname) return document;
+        let pending = documents.get(url.pathname);
+        if (!pending) {
+            pending = fetch(url.pathname, { redirect: "error" }).then(async (response) => {
+                if (!response.ok) throw new Error(response.statusText);
+                return new DOMParser().parseFromString(await response.text(), "text/html");
+            });
+            documents.set(url.pathname, pending);
+        }
+        return pending;
+    }
+    async function showObject(url: URL, campaign: boolean): Promise<void> {
+        const box = document.createElement("div");
+        const actions = document.createElement("div");
+        actions.className = "object-actions";
+        const close = document.createElement("button");
+        close.textContent = "Close ×";
+        close.addEventListener("click", () => card.close());
+        const label = campaign ? "Campaign" : "Package";
+        card.setAttribute("aria-label", label);
+        actions.append(linkTo("Open " + label.toLowerCase() + " page", url.href), close);
+        const loading = document.createElement("p");
+        loading.textContent = "Loading…";
+        box.append(actions, loading);
+        card.replaceChildren(box);
+        card.showModal();
+        const source = await objectDocument(url);
+        if (!card.open || !box.isConnected) return;
+        const target = campaign ? source.getElementById(url.hash.slice(1)) :
+            source.querySelector(".package[data-purl=" + CSS.escape(decodeURIComponent(url.hash.slice(5))) + "]");
+        if (!target) {
+            loading.textContent = "No matching record in this snapshot.";
+            return;
+        }
+        const copy = target.cloneNode(true);
+        if (!(copy instanceof HTMLElement)) return;
+        copy.removeAttribute("id");
+        copy.hidden = false;
+        copy.classList.remove("tier-hidden");
+        if (copy instanceof HTMLDetailsElement) {
+            copy.open = true;
+            copy.querySelector("summary")?.removeAttribute("data-row");
+        }
+        else copy.classList.add("active");
+        for (const link of copy.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+            link.href = new URL(link.getAttribute("href") ?? "", url).href;
+        }
+        loading.replaceWith(copy);
+    }
+    document.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest("a") : null;
+        if (!(link instanceof HTMLAnchorElement) || link.closest("dialog") || link.target || !link.hash) return;
+        const url = new URL(link.href);
+        const campaign = url.hash.startsWith("#campaign-");
+        if (!campaign && !url.hash.startsWith("#pkg=")) return;
+        const expected = new URL(prefix + (campaign ? "campaigns.html" : "packages.html"), location.href);
+        if (url.origin !== expected.origin || url.pathname !== expected.pathname ||
+            (location.protocol === "file:" && url.pathname !== location.pathname)) return;
+        event.preventDefault();
+        void showObject(url, campaign).catch(() => {
+            documents.delete(url.pathname);
+            if (card.open) {
+                card.close();
+                location.assign(url.href);
+            }
+        });
+    });
+
     const tierBar = document.getElementById("tier-filter");
     const tierNote = document.getElementById("tier-note");
     const tiers = new Set((new URLSearchParams(window.location.search).get("tier") ?? "")
@@ -171,12 +286,40 @@
         window.history.replaceState(null, "", carryTiers(window.location.pathname.split("/").pop() || "index.html") + window.location.hash);
         applyTiers();
     }
+    for (const table of document.querySelectorAll<HTMLTableElement>(".ui-data-table")) {
+        const body = table.tBodies[0];
+        if (!body || body.rows.length < 3) continue;
+        for (const header of table.querySelectorAll<HTMLTableCellElement>("th.numeric")) {
+            const values = new Map<HTMLTableCellElement, number>();
+            let maximum = 0;
+            for (const row of body.rows) {
+                const cell = row.cells[header.cellIndex];
+                const text = cell?.textContent?.trim() ?? "";
+                if (!cell || cell.childElementCount || !/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(text)) continue;
+                const value = Number(text.replaceAll(",", ""));
+                maximum = Math.max(maximum, value);
+                values.set(cell, value);
+            }
+            if (maximum === 0 || values.size < 3) continue;
+            for (const [cell, value] of values) {
+                cell.classList.add("cell-meter");
+                cell.style.setProperty("--share", (100 * value / maximum) + "%");
+            }
+        }
+    }
+
     function setupTable(scope: HTMLElement): void {
         const rows = topRows(scope, "[data-item]");
         const search = scope.querySelector<HTMLInputElement>("[data-table-search]");
-        const more = scope.querySelector<HTMLElement>("[data-more]");
+        let more = scope.querySelector<HTMLElement>("[data-more]");
         const empty = scope.querySelector<HTMLElement>("[data-empty]");
-        const limit = Number(scope.dataset["limit"] ?? "0");
+        const limit = Math.min(12, Number(scope.dataset["limit"] ?? "12"));
+        if (!more && rows.length > limit) {
+            more = document.createElement("button");
+            more.className = "list-more";
+            more.setAttribute("data-more", "");
+            scope.append(more);
+        }
         let expanded = false;
         function matches(row: HTMLElement): boolean {
             const text = (search?.value ?? "").trim().toLowerCase();
@@ -196,8 +339,9 @@
             }
             if (more !== null) {
                 const hidden = matching.length - visible.size;
-                more.hidden = hidden === 0;
-                more.textContent = "Show " + hidden + " more";
+                more.hidden = matching.length <= limit;
+                more.textContent = expanded ? "Show fewer" : "Show " + hidden + " more";
+                more.setAttribute("aria-expanded", String(expanded));
             }
         }
         search?.addEventListener("input", () => {
@@ -205,7 +349,7 @@
             update();
         });
         more?.addEventListener("click", () => {
-            expanded = true;
+            expanded = !expanded;
             update();
         });
         updates.push(update);
@@ -244,10 +388,34 @@
     tip.className = "tip";
     tip.hidden = true;
     document.body.appendChild(tip);
-    function moveTip(event: MouseEvent): void {
-        tip.style.left = Math.min(event.clientX + 12, window.innerWidth - tip.offsetWidth - 8) + "px";
-        tip.style.top = event.clientY + 16 + "px";
+    for (const note of document.querySelectorAll<HTMLElement>("main .page-sub, .ui-panel-meta, p.note, p.focus")) {
+        const prose = note.textContent?.trim() ?? "";
+        if (prose.length < 44 || note.hidden || note.id || note.closest(".package, .line-summary, [data-item], [data-table-scope]") ||
+            note.querySelector(":not(a)") || /\d|missing|unknown|unavailable|failed|private|not (?:measured|observed)/i.test(prose)) continue;
+        const title = note.matches(".page-sub, .focus") ? heading : note.closest(".ui-panel")?.querySelector(".ui-panel-title");
+        if (!title || title.closest("summary")) continue;
+        const info = document.createElement("button");
+        info.className = "help-tip";
+        info.textContent = "ⓘ";
+        info.dataset["tip"] = prose;
+        info.setAttribute("aria-label", prose);
+        title.append(info, ...note.querySelectorAll("a"));
+        note.remove();
     }
+    function positionTip(x: number, y: number): void {
+        tip.style.left = Math.max(8, Math.min(x + 12, window.innerWidth - tip.offsetWidth - 8)) + "px";
+        tip.style.top = (y + 16 + tip.offsetHeight < innerHeight ? y + 16 : Math.max(8, y - tip.offsetHeight - 12)) + "px";
+    }
+    document.addEventListener("focusin", (event) => {
+        if (!(event.target instanceof HTMLElement) || !event.target.matches(".help-tip")) return;
+        const rect = event.target.getBoundingClientRect();
+        tip.textContent = event.target.dataset["tip"] ?? "";
+        tip.hidden = false;
+        positionTip(rect.left, rect.bottom);
+    });
+    document.addEventListener("scroll", () => { tip.hidden = true; }, true);
+    document.addEventListener("focusout", () => { tip.hidden = true; });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") tip.hidden = true; });
     document.addEventListener("mouseover", (event) => {
         const target = event.target;
         const source = target instanceof Element ? target.closest("[data-tip]") : null;
@@ -257,11 +425,11 @@
         }
         tip.textContent = source.getAttribute("data-tip");
         tip.hidden = false;
-        moveTip(event);
+        positionTip(event.clientX, event.clientY);
     });
     document.addEventListener("mousemove", (event) => {
         if (!tip.hidden) {
-            moveTip(event);
+            positionTip(event.clientX, event.clientY);
         }
     });
     const input = document.querySelector<HTMLInputElement>("#search");

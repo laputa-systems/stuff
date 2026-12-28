@@ -1,6 +1,8 @@
 ##! Line-count snapshot and dashboard fixtures.
 use dependency_loc_view as loc
 
+const empty_profiles: loc.Closures = {revision: "", desktop: {}, server: {}}
+
 test page_keeps_current_counts_without_daily_history [error] {
   let own: loc.Repository = loc.Repository(
     name: "acme/own",
@@ -47,7 +49,7 @@ test page_keeps_current_counts_without_daily_history [error] {
     history: null,
   )
   let data: loc.Data = loc.Data([own, fork, private_repo, failed], "loc 2.0", null, false)
-  let page = loc.page(data, ["acme/fork"], ["acme/private"])?
+  let page = loc.page(data, ["acme/fork"], ["acme/private"], empty_profiles)?
   assert "data-repo=\"acme/own\"" in page and "data-docs=\"120\" data-config=\"2000\"" in page
   assert "1,028,700" in page and "No daily history" in page
   assert "acme/private" not in page and "acme/fork" in page.split("line-forks")[1]
@@ -80,7 +82,7 @@ test load_snapshot_and_refuse_aliases [fs, error] {
   assert data.repositories[0].name == "acme/failed" and data.repositories[1].name == "acme/own"
   assert data.repositories[1].languages.len() == 1 and data.repositories[1].languages[0].code == 90
   assert "&lt;error&gt;" in loc.repository_panel(data.repositories[0])
-  let body = loc.page(data, [], [])?
+  let body = loc.page(data, [], [], empty_profiles)?
   assert "acme/own" in body and "1 not counted" in body and "acme/failed" not in body
   write(root, "index.json", "invalid")
   assert loc.load(root)?.missing
@@ -106,15 +108,15 @@ test exclusion_and_version_escaping [error] {
     history: null,
   )
   let data: loc.Data = loc.Data([own, secret], "<img src=x onerror=alert(1)>", null, false)
-  let page = loc.page(data, [], ["acme/private"])?
+  let page = loc.page(data, [], ["acme/private"], empty_profiles)?
   assert "acme/private" not in page and "SECRET-LANGUAGE" not in page and "99,999" not in page
   assert "&lt;script&gt;" in page and "<script>" not in page
   assert "&lt;img src=x onerror=alert(1)&gt;" in page and "<img" not in page
-  let empty = loc.page(data, ["acme/own"], ["acme/private"])?
+  let empty = loc.page(data, ["acme/own"], ["acme/private"], empty_profiles)?
   assert "line-forks" in empty and "acme/private" not in empty
-  assert "Nothing to count" in loc.page(data, [], ["acme/own", "acme/private"])?
+  assert "Nothing to count" in loc.page(data, [], ["acme/own", "acme/private"], empty_profiles)?
   let missing: loc.Data = loc.Data([], "unknown", null, true)
-  assert "No line counts" in loc.page(missing, [], [])?
+  assert "No line counts" in loc.page(missing, [], [], empty_profiles)?
 }
 
 pure rust(code: Int) -> List[loc.Language] {
@@ -146,7 +148,7 @@ test repository_baseline_stays_on_the_detail_page [error] {
     since("acme/private", 1, 66666),
     unknown,
   ]
-  let page = loc.page(loc.Data(rows, "loc 2.0", null, false), ["acme/fork"], ["acme/private"])?
+  let page = loc.page(loc.Data(rows, "loc 2.0", null, false), ["acme/fork"], ["acme/private"], empty_profiles)?
   assert "Change since" not in page and "Every language" not in page
   assert "+500 code lines since 2026-09-01, from 1,000" in loc.repository_panel(rows[0])
   assert "default branch began after 2026-09-01" in loc.repository_panel(rows[2])
@@ -218,10 +220,11 @@ test chart_data_holds_only_visible_tiered_repositories_and_marks_forks [error] {
   assert script == f"window.fleetLines = {wire};\n"
 }
 
-test closure_membership_is_independent_of_tier [error] {
+test closure_membership_is_independent_of_tier [fs, error] {
   let names = ["laputa-systems/xsh", "laputa-systems/tinyland", "laputa-systems/crabtables", "joshuarli/big-pile-of-zig"]
   let data = loc.Data([since(name, 1, 2) for name in names], "loc", null, false)
-  let page = loc.page(data, ["laputa-systems/crabtables"], [])?
+  let profiles = codec.read("json", p"fleet/laputa-closures.json")?.require(loc.Closures)?
+  let page = loc.page(data, ["laputa-systems/crabtables"], [], profiles)?
   assert "data-repo=\"laputa-systems/xsh\" data-profile=\"both\"" in page
   assert "data-repo=\"laputa-systems/tinyland\" data-profile=\"desktop\"" in page
   assert "data-repo=\"laputa-systems/crabtables\" data-profile=\"server\"" in page

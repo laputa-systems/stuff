@@ -446,8 +446,11 @@ export pure script_data(data: Data, forks: List[Str], hidden: List[Str], tiers: 
   Ok(f"window.fleetLines = {ui.dump_js(wire)?};\n")
 }
 
+## Fleet providers keyed by the Laputa profile and mapped to their installed packages.
+export type Closures = {revision: Str, desktop: Map[Str, List[Str]], server: Map[Str, List[Str]]}
+
 ## Render current repository counts, with visible forks listed separately.
-export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str, Error] {
+export pure page(data: Data, forks: List[Str], hidden: List[Str], closures: Closures) -> Result[Str, Error] {
   let title = "Lines"
   if data.missing {
     let header = ui.page_header(title, "lines of code, by language and repository")
@@ -467,9 +470,11 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
     let size = code_lines(languages)
     let name = ui.escape(repository.name)
     let lines = ui.escape(ui.dump_js({item.name: item.code for item in languages})?)
-    let label = f"<span data-repo=\"{name}\" data-profile=\"{profile(repository.name)}\" data-code=\"{lines}\" data-docs=\"{kinds(repository, .Docs)}\" data-config=\"{kinds(repository, .DataKind)}\">{name}</span>"
+    let packages = (closures.desktop.get(repository.name) ?? []) + (closures.server.get(repository.name) ?? [])
+    let tip = if packages.is_empty() { "" } else { " · " + (set.from(packages).to_list() |> sort |> collect()).join(", ") }
+    let label = f"<span data-repo=\"{name}\" data-profile=\"{profile(closures, repository.name)}\" data-code=\"{lines}\" data-docs=\"{kinds(repository, .Docs)}\" data-config=\"{kinds(repository, .DataKind)}\">{name}</span>"
     bars += [
-      make_bar(label, parts(languages, colors), mix(languages, size), f"{repository.name}: {count(size)} code lines", count(size), href: f"repos/{name}/index.html"),
+      make_bar(label, parts(languages, colors), mix(languages, size), f"{repository.name}: {count(size)} code lines{tip}", count(size), href: f"repos/{name}/index.html"),
     ]
   }
 
@@ -483,7 +488,7 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
       failed += 1
     } else if item.name in upstream {
       let name = ui.escape(item.name)
-      links += [f"<a data-repo=\"{name}\" data-profile=\"{profile(item.name)}\" href=\"repos/{name}/index.html\">{name}</a>"]
+      links += [f"<a data-repo=\"{name}\" data-profile=\"{profile(closures, item.name)}\" href=\"repos/{name}/index.html\">{name}</a>"]
     }
   }
   if visible.is_empty() and links.is_empty() {
@@ -497,7 +502,15 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
     yield "private repositories left out" when ! hidden.is_empty()
     yield f"{failed} not counted across the fleet" when failed > 0
   }
-  let controls = "<div class=\"tier-filter\" role=\"group\" aria-label=\"Closure\"><button data-closure=\"desktop\" aria-pressed=\"true\">Laputa Desktop</button><button data-closure=\"server\" aria-pressed=\"false\">Laputa Server</button><button data-closure=\"fleet\" aria-pressed=\"false\">Full fleet</button></div>"
+  let system = "laputa-systems/laputa"
+  var provenance = ""
+  for item in visible {
+    continue unless item.name == system
+    let base = f"https://github.com/{system}/blob/{ui.escape(closures.revision)}/profiles"
+    let drift = if item.commit != closures.revision { " · profile revision differs from line snapshot" } else { "" }
+    provenance = f"<a data-proof=\"desktop\" href=\"{base}/qemu-workstation.xsh\">Workstation profile ↗</a><a data-proof=\"server\" hidden href=\"{base}/qemu-maintained.xsh\">Maintained profile ↗</a>{drift}"
+  }
+  let controls = "<div class=\"tier-filter\" role=\"group\" aria-label=\"Closure\"><button data-closure=\"desktop\" aria-pressed=\"true\">Laputa Desktop</button><button data-closure=\"server\" aria-pressed=\"false\">Laputa Server</button><button data-closure=\"fleet\" aria-pressed=\"false\">Full fleet</button>" + provenance + "</div>"
   let summary = "<div class=\"line-summary\" aria-live=\"polite\"><strong></strong><p class=\"note\"></p><p class=\"note\" id=\"languages\"></p></div>"
   let sources = "<div class=\"line-forks\" hidden><strong>Upstream forks · excluded from totals</strong>" + links.join(" ") + "</div>"
   Ok([
@@ -510,20 +523,9 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
   ].join("\n"))
 }
 
-pure profile(name: Str) -> Str {
-  if name in [
-    "laputa-systems/laputa", "laputa-systems/xsh", "laputa-systems/ssh-build", "laputa-systems/oxish", "laputa-systems/graviola",
-  ] { return "both" }
-  if name == "laputa-systems/crabtables" { return "server" }
-  if name in [
-    "joshuarli/gh", "joshuarli/ghostty", "joshuarli/ish", "joshuarli/play",
-    "laputa-systems/buildlib", "laputa-systems/chromium-build", "laputa-systems/cmake-build",
-    "laputa-systems/doas-rs", "laputa-systems/e", "laputa-systems/fastermod", "laputa-systems/ffmpeg-build",
-    "laputa-systems/fz", "laputa-systems/git-build", "laputa-systems/gluon", "laputa-systems/jaq",
-    "laputa-systems/kbvm", "laputa-systems/llvm-prebuilt-musl", "laputa-systems/rust-fontconfig",
-    "laputa-systems/tinyland",
-  ] { return "desktop" }
-  "fleet"
+pure profile(closures: Closures, name: Str) -> Str {
+  if name in closures.desktop { return if name in closures.server { "both" } else { "desktop" } }
+  if name in closures.server { "server" } else { "fleet" }
 }
 
 ## Render one repository's LOC panel.
