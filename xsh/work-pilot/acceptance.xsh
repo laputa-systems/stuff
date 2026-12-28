@@ -12,7 +12,8 @@ export type Run = {source: Str, id: Str, attempt: Str}
 ## SHA-256 of the two checked portfolio reports.
 export type Reports = {standalone_sha256: Str, named_sha256: Str}
 
-type Inputs = {
+## Locked runtime and fixture inputs supplied by the trusted verifier.
+export type Inputs = {
   xsh_revision: Str,
   usr_revision: Str,
   xsh_sha256: Str,
@@ -75,13 +76,14 @@ pure payload_digest(payload: Payload) -> Result[Str] {
   Ok(bytes.from_text(json.encode(payload)?).sha256().hex())
 }
 
-## Validate the payload after the caller authenticates run metadata and archive bytes.
-export pure check(text: Str, expected: Run) -> Result[Unit, Error] {
+## Validate the payload against authenticated run metadata and independently verified inputs.
+export pure check(text: Str, expected: Run, expected_inputs: Inputs) -> Result[Unit, Error] {
   fail "missing or oversized work-pilot receipt" when text == "" or bytes.from_text(text).len() > 4096
   let receipt = json.decode(text)?.require_exact(Receipt)?
   fail "unsupported work-pilot receipt schema" unless receipt.schema == schema
   validate(receipt.payload)
   fail "stale or mismatched work-pilot run" unless receipt.payload.run == expected
+  fail "mismatched work-pilot inputs" unless receipt.payload.inputs == expected_inputs
   fail "work-pilot receipt content digest mismatch" unless receipt.sha256 == payload_digest(receipt.payload)?
   Ok()
 }

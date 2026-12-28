@@ -42,14 +42,16 @@ gate, pinned runtime and usr fixture inputs, executable
 digests, and SHA-256 of both verified reports. The outer `sha256` hashes the
 compact, sorted-key JSON payload as UTF-8, with no trailing newline.
 
-The offline `acceptance.check` seam validates the payload and an expected
-source, run ID and attempt. A future trusted reader must first authenticate
+The offline `acceptance.check` seam validates the payload against an expected
+source, run ID, attempt and independently verified locked inputs. The
+`check_acceptance.xsh` CLI reads those values from a separate JSON object with
+`run` and `inputs`; it does not authenticate them itself. A trusted reader must first authenticate
 the repo, workflow and selected successful job step, cross-check the inputs,
 and verify the downloaded artifact bytes against GitHub's artifact digest.
 Missing, expired or stale artifacts leave evidence unverified. The digest
 can bind a receipt at acceptance while the artifact is retained. Expiry
-removes that verification path. Compact acceptance still requires a real
-trusted run to upload the receipt and an independent reader to verify it.
+removes that verification path. The real artifact replay and its limits are
+recorded in [work tracking](../../docs/work-tracking.md#everyday-workflow-proof).
 
 Run the disposable receipt controls with
 `xsht test xsh/work-pilot/acceptance_test.xsh`.
