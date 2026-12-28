@@ -41,17 +41,41 @@ in sc4. Keep licensing report-only.
   visits before ranking savings. After [FX build reuse](https://github.com/laputa-systems/fx/commit/f61d5d8de),
   three successful main pushes spent 363, 383 and 360 seconds in deterministic
   E2E. The slowest job on each was arm64 unit shard 4/6 at 800, 790 and 818
-  seconds. Inspect that shard first. Keep queue delay separate and collect
-  more pushes before accepting a new p90. Resume collection after the API reserve
-  clears. The snapshot alone establishes no speedup.
+  seconds. [FX #25](https://github.com/laputa-systems/fx/pull/25) moved
+  the workspace cluster to shard 1. In the PR run the arm64 maximum was
+  685 seconds and amd64 was 678. The 21 jobs used 9,161 seconds combined
+  against 9,724, 9,486 and 10,038. The [first main run](https://github.com/laputa-systems/fx/actions/runs/52196648889)
+  passed with maxima of 700 and 693 seconds respectively, but used 9,801
+  seconds overall. The six amd64 jobs used 3,916 seconds, above all three
+  controls. Keep queue delay separate. Collect more pushes before claiming
+  runner savings or a new p90. Continue the fleet refresh within the API reserve.
 - [Laputa #277](https://github.com/laputa-systems/laputa/pull/277) restores
-  the Workstation queue. Candidate `18f6df6a` passed 249 focused tests.
-  [Current integration](https://github.com/laputa-systems/laputa/commit/eb70017b7e8e23c327f01ef895ff07c43ea393c1)
-  includes master `64cb803d`. The Alpine system and integration run had 39
-  failures against 35 on master. Both failed the browser downloads fixture.
-  The journal power-cut test passed alone after failing in the combined run.
-  Recheck the suite with the required copy utility and VM placement before
-  installed qualification. Station `30e25878` still lacks authenticated Wi-Fi.
+  the Workstation queue. [Current integration](https://github.com/laputa-systems/laputa/commit/643c4adaf48ac5b9c29ebb5ddeaa7d36a22a0d68)
+  includes master `64cb803d`, the unlock helper proof and seat revocation
+  retries. On x86_64, build `cc588cd9e54b` (PM generation `dcddb084726c`)
+  passed interactive firmware installation, initial lock, wrong-password
+  refusal, unlock and desktop startup. The installed privilege drill and
+  automated firmware install passed, including persisted state and rescue.
+  The clean trace begins at `/init`. Idle PSS was 155,376 KiB with 13
+  processes and 28 threads. The 67-package inventory omits all six retired
+  native tools. The `doas` link selects the XSH client. The negative
+  control detected exactly the unknown probe on build `893d2741be65`.
+  Seven boots took installed generation `31a61ce535ae` through activation
+  of `4b149b11e0f2` and rollback. Both bundles used the current runtime
+  with different kernel releases. An older second bundle still failed to
+  launch the bar and terminal. Preserve that compatibility case separately.
+  The Ghostty gate passed after a stale terminal screenshot in the Play
+  check. The [audio drill](https://github.com/laputa-systems/laputa/commit/e3b6632234b3205ba1bc5fe32ade72d9fad32be8)
+  passed both boots after a kernel message split a synchronization marker.
+  Keep loaded audio open. During the Wi-Fi drill the service logged zero
+  underruns but the USB recording fell below the required 500 for both
+  tones (267 at 440 Hz and 47 at 1,000 Hz).
+  The [Wi-Fi drill](https://github.com/laputa-systems/laputa/commit/36fcfb2e02987965bbabd986576ce8d2587c7a7f)
+  passed with the incumbent supplicant, including cable failover, automatic
+  rejoin while locked and forgetting the network after unlock.
+  Station `30e25878` still lacks authenticated Wi-Fi. Keep independent
+  security reviews open, including the lifetime of an active request when
+  xinit stops the privilege service.
 - [Tinyland #110](https://github.com/laputa-systems/tinyland/pull/110)
   exercises offline remote input. [XSH #1757](https://github.com/laputa-systems/xsh/pull/1757)
   omits arguments from private reports. Command output and process visibility
@@ -64,12 +88,15 @@ in sc4. Keep licensing report-only.
   packages and changed Rust trait identities block standalone adoption.
   [Stats candidate](https://github.com/joshuarli/stats/commit/98e679b5853ff7fc10ca2362d0be83b971d8bdd9)
   removes upstream Deser from the producer and agent. The agent's public
-  types now implement different Rust traits. A local pairing with producer
-  0.4.0 removed upstream Deser from Tansu but resolved 201 Linux musl build
-  and normal packages against 200 on master. WebAuthn uses Graviola 0.4.6
-  while Stats brings laputa-graviola 0.4.5. Keep promotion blocked. Preserve
-  the incoming span parent and sampling bit, validate delivery and producer
-  fields in the strict receiver fixture and acknowledge the actual batch size.
+  types now implement different Rust traits. Pairing producer 0.4.0 locally
+  removed upstream Deser but resolved 201 normal and build packages for
+  x86_64 Linux musl. Using the same laputa-graviola 0.4.5 for WebAuthn and
+  Stats brought that to 200, equal to master. The lockfile shrank from 281
+  entries to 261. Keep promotion blocked on active dependency reduction,
+  a compatible receiver and an available producer. Preserve the incoming
+  span parent and sampling bit, validate delivery and producer fields in the
+  strict receiver fixture and acknowledge the actual batch size. The paired
+  trial passed 25 API, WebAuthn, telemetry and degraded-service tests.
 
 **Rust displacement**
 
@@ -184,6 +211,12 @@ record says, so these gaps show as "not recorded" until a record exists:
 The [clean seed trial](#campaign-distribution-independence) passed on native
 Linux x86-64 and arm64. Keep Alpine supported in usr. Deliver independently
 obtainable SDKs and move a real build before replacing the pinned v12 builder.
+After [Laputa #278](https://github.com/laputa-systems/laputa/pull/278), the
+x86_64 SDK with musl 1.2.6-22 reproduced byte for byte. Two offline KVM boots
+compiled usr's `su-exec` with the owned LLVM tools and passed all seven cases.
+The host produced the same static PIE. Repeat on native arm64 and qualify
+independent acquisition of both the SDK and compiler runtime before changing
+the default. The trial supplied the compiler's matching loader explicitly.
 
 ### Owned-tools v12
 
