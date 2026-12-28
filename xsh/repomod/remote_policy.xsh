@@ -21,10 +21,7 @@ pure empty(name: Str, problem: Str? = null) -> Protection {
 }
 
 pure unavailable(response: github.Response) -> Bool {
-  return true when response.status == 404
-  return false when response.status == 0 or (response.status >= 200 and response.status < 300)
-  let message = casefold.fold(response.error ?? "")
-  "branch not protected" in message or "protection has been disabled" in message or "upgrade to github pro" in message
+  response.status == 404
 }
 
 pure route(name: Str) -> Result[Str, Error] {
@@ -243,13 +240,7 @@ export proc protection_many(
   )?
   for index, name in check_names {
     let response = checks[index]
-    if unavailable(response) {
-      # A 404 on checks means no required contexts; other unavailable errors disable protection.
-      guard response.status == 404 else {
-        results = results.set(name, empty(name))
-        continue
-      }
-    } else if response.error != null {
+    if ! unavailable(response) and response.error != null {
       results = results.set(name, empty(name, response.error))
       continue
     }

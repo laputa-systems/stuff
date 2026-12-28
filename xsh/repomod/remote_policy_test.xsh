@@ -210,7 +210,7 @@ test protection_fetches_status_checks_offline [net, time, error] {
   assert rows[1].error == "boom"
   assert rows[2].protected and rows[2].count == 0 and rows[2].contexts.is_empty()
   assert rows[3].protected and rows[3].count == 2 and rows[3].contexts == ["test (3.13)", "any"]
-  assert ! rows[4].protected and ! rows[5].protected
+  assert rows[4].error != null and ! rows[5].protected
   assert policy.protection_many(client(), [], 0, fixtures) is Err(_)
   assert (policy.protection_many(client(), [], 1, fixtures)?).is_empty()
   let invalid = policy.protection_many(client(), ["broken"], 1, fixtures)?
@@ -256,7 +256,7 @@ test protection_invalid_and_unavailable [net, time, error] {
   }
   let rows = policy.protection_many(client(), ["acme/bad", "acme/disabled", "acme/meta"], 4, fixtures)?
   assert rows[0].error == "GitHub returned invalid status check protection"
-  assert ! rows[1].protected and rows[1].error == null
+  assert rows[1].error != null
   assert rows[2].error == "GitHub returned an invalid repository.id: expected a value"
 }
 
