@@ -272,6 +272,27 @@ still refuses the embedded receipt without independent verification. This run
 uploaded no artifact. The proof relied on authenticated retained logs and a
 locally derived input digest, so production acceptance remains gated.
 
+The [main lint run at `91760e4b`](https://github.com/laputa-systems/stuff/actions/runs/52319670810/job/161810886878)
+did retain an artifact. GitHub reports a successful push run, lint job and both the
+pilot and upload steps, attempt 1. Artifact `18058404795` has archive SHA-256
+`6bfbeaf1d6b22338fbd64a3c087a3e3ff343a108e37067dd2c47915a1c2d53d7`;
+the downloaded archive matched. The receipt matched that run and the input values
+from `verify_linux.sh` at `91760e4b`; hashing the two fixture blobs from usr
+`861ae6b7` independently matched their declared digests. The SHA-256 of
+`git ls-tree -r 91760e4b -- .github/workflows/lint.yml xsh/work-pilot xsht-config.ini`
+is `e78690128b50215f3c6741401f07f45bd3773592dd6c294b94e1147ae69a9ec3`.
+That locally derived tree-list digest is not a receipt field. Revision and clean
+scope are established through the reviewed workflow and trusted run, not by
+claiming the receipt contains this digest.
+
+`xsh/work-pilot/check_acceptance.xsh` checks the downloaded receipt against a
+separate JSON object with `run` and `inputs`; obtain those from the authenticated
+run and the locked source, not from the receipt. `acceptance_test.xsh` rejects a
+different source, run, attempt or input, including each input changed in a
+self-consistent rehashed payload. The checker does not authenticate GitHub metadata
+or artifact bytes itself. This is a disposable offline replay, not a production
+acceptance transition; expired artifacts and unauthenticated inputs remain unverified.
+
 ## Rollout
 
 1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
