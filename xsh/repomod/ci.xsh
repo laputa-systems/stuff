@@ -844,7 +844,7 @@ export proc snapshot_gate(previous: Path, baseline: Path, observed: Path) -> Res
   let after = load_snapshot(observed)?
   fail "CI observation has no public repositories" if after.is_empty()
   let report = render_check(check_snapshots(before, after), false)?
-  if promoting { return Ok(report) }
+  return Ok(report) when promoting
   Ok(CheckOutput(stdout: report.stdout, stderr: report.stderr + "CI baseline unchanged\n", status: 0))
 }
 
