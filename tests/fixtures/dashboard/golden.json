@@ -615,19 +615,15 @@
  "lines.html": {
   "headings": [
    "h1: Lines",
-   "h2: Code over time",
-   "h2: What the fleet is written in",
-   "h2: Change since 2026-08-01",
    "h2: Repositories by size",
-   "h2: Docs and data",
-   "h2: Every language"
+   "h2: Code over time"
   ],
   "items": {
-   "count": 29,
+   "count": 15,
    "first": [
-    "Rust 10 repositories \u00b7 2,171 files 1.3M",
-    "XSH 2 repositories \u00b7 2,193 files 438k",
-    "Python 9 repositories \u00b7 837 files 280k"
+    "laputa-systems/xsh Rust 55% \u00b7 XSH 34% \u00b7 Python 9% \u00b7 10 more 1,292,328",
+    "laputa-systems/python-build Rust 42% \u00b7 Python 27% \u00b7 C 24% \u00b7 4 more 517,581",
+    "joshuarli/kache Rust 96% \u00b7 Python 3% \u00b7 Bash 1% \u00b7 6 more 242,578"
    ]
   },
   "nav": [
@@ -655,29 +651,8 @@
    "Lines",
    "Changes"
   ],
-  "tables": [
-   {
-    "first": [
-     "JSON data | 2,983 | 1,664,385 | 0 | 11",
-     "Rust | 2,171 | 1,309,934 | 112,575 | 89,165",
-     "XSH | 2,193 | 438,078 | 20,326 | 46,498"
-    ],
-    "headers": [
-     "Language",
-     "Files",
-     "Lines",
-     "Comment",
-     "Blank"
-    ],
-    "rows": 26
-   }
-  ],
-  "tiles": [
-   "Code 2,247,746 lines in 20 programming languages",
-   "Commented 8% 175,392 comment lines beside the code",
-   "Docs 57,260 lines of Markdown and other prose",
-   "Data and config 1,713,781 JSON, YAML, TOML, lockfiles"
-  ],
+  "tables": [],
+  "tiles": [],
   "title": "Lines \u00b7 Laputa fleet"
  },
  "migration.html": {

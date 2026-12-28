@@ -43,6 +43,18 @@ probe='(() => {
   }
   const chart = document.querySelector("[data-trend-chart]");
   if (chart && !chart.querySelector("path")) found.push("no code history drawn");
+  if (chart) {
+    const headline = document.querySelector(".line-summary strong");
+    const tier = document.querySelector("button[data-tier=\"1\"]");
+    const history = document.querySelector("[data-trend-summary]");
+    const before = history.textContent;
+    if (headline?.textContent !== "1,346,501 code lines in 3 repositories") found.push("wrong desktop total");
+    tier.click();
+    if (headline?.textContent !== "1,292,328 code lines in 1 repository" || history.textContent === before ||
+        document.querySelectorAll("#repositories [data-item]:not([hidden])").length !== 1) found.push("tier did not narrow Lines");
+    tier.click();
+    if (headline?.textContent !== "1,346,501 code lines in 3 repositories") found.push("tier reset lost desktop");
+  }
   return found.join("; ");
 })()'
 

@@ -67,10 +67,7 @@ test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
   assert "ADDED · 1" in text.upper()
 
   let lines = (output / "lines.html").read_text()?
-  let table = lines.split("data-table-scope")[1].split("data-empty")[0]
-  let lines_summary: Map[Str, Any] = golden["lines.html"].require()?
-  let tables: List[Map[Str, Any]] = lines_summary["tables"].require()?
-  let expected: Int = tables[0]["rows"].require()?
-  assert expected == 26
-  assert table.split("<tr data-item>").len() - 1 == expected
+  assert "data-closure=\"desktop\" aria-pressed=\"true\"" in lines
+  assert "data-repo=\"laputa-systems/xsh\" data-profile=\"both\"" in lines
+  assert "data-table-scope" not in lines and "Change since" not in lines
 }

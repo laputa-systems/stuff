@@ -191,7 +191,7 @@ export pure repository(
     if total.packages > 0 { body += [weight_view.repository_panel(item, prefix)?] }
   }
 
-  if let item = counted { body += [loc_view.repository_panel(item, prefix)] }
+  if let item = counted { body += [loc_view.repository_panel(item)] }
   if data.edges.is_empty() {
     body += [
       if state == "complete" {
