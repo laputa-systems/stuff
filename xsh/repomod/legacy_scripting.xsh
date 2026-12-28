@@ -177,6 +177,7 @@ export proc check(
   repository: Str,
   tags: List[Str],
   policy_file: Path,
+  previous: Path? = null,
 ) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   guard let policy = language_policy.load(policy_file) else { |problem|
     return Ok([finding.finding(repository, rule_id, null, problem.message, "operational")])
@@ -192,7 +193,9 @@ export proc check(
   var claimed: Set[Str] = set.empty()
   for surface in surfaces {
     var baseline = empty()
-    if surface.baseline != "" {
+    if previous != null {
+      baseline = working_tree(previous, ctx)?
+    } else if surface.baseline != "" {
       guard let found = language_inventory.committed(root, ctx, surface.baseline) else { |problem|
         findings += [
           warning(

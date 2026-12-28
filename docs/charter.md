@@ -15,6 +15,11 @@ We’re building a computing stack that a person or an agent can read, change, a
 
 **Investment boundary.** Beyond necessary maintenance, commission work only for a named strategic capability, an actual consumer workload, a demonstrated operational constraint, or an explicitly authorized research objective. Prefer owning acquisition and provenance over rewriting implementation; qualified, adopted distributions move to demand-driven maintenance. Improve shared foundations rather than duplicating consumer-specific internals. Keep management machinery bounded by demonstrated reductions in engineering cost or incorrect execution. OpenSSL replacement with the fleet-owned cryptographic stack is an explicitly authorized strategic objective, including necessary consumer-specific integration; prefer shared producer fixes and preserve security, interoperability and product contracts.
 
+**Maximum dogfooding is P0.** Use the [qualified construction stack](fleet.md#mandatory-construction-stack)
+in every eligible first-party workload, across all tiers. Own the change through
+ordinary use and retirement of the old path. Record exceptions and verify
+execution at the consumer.
+
 **Before you add anything:** What does this let us delete? What assumption would make it the wrong move? What would convince us it works?
 
 ## Project charters

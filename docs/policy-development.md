@@ -356,18 +356,35 @@ including repositories with local-only verification. A `.PHONY` entry alone
 does not satisfy it. Choose the native tests for each repository and verify
 that the target exercises its bounded Change suite.
 
+## Fleet policy
+
+Stuff's unfiltered `fleet-policy` CI job checks the pull request merge tree or
+push revision against its exact base. The two pinned checkouts run the preceding
+and proposed checkers against the same candidate. The first rollout bootstraps
+from the existing convergence checker. A skipped or failed job blocks `gate`
+even when the build filter excludes other jobs. Branch enforcement requires
+an independent server rule. Keep deployment and release gates in place.
+
+The [convergence policy](../fleet/policy/convergence.toml) selects source
+ratchets by existing rule ID. Run the [inventory comparison](dependency-dashboard.md#convergence)
+with `FLEET_POLICY_BASE_TREE` pointing to a clean checkout of the base and
+`GITHUB_REPOSITORY` set to the enrolled repository. The regular fleet sweep
+still reports migration debt. Stale snapshots, unknown compiler use and
+incomplete coverage do not certify execution.
+
+## Compile cache
+
 `compile-cache` reports Cargo jobs that lack buildlib's `kache-restore` before the first compile
 step or `kache-save` after the last one. It recognizes direct Cargo commands and root Makefile
 recipes, including their named prerequisites. It reports warnings during rollout. Commands hidden
 inside reusable workflows, separate scripts, and generated Make recipes need manual inspection.
-`fleet/policy/compile-cache.toml` holds the exemptions. Each `[[exempt]]` entry names a
-`repository` and may narrow its scope with a workflow `file` and, with that file, a `job`; it
-needs a `reason` and a `reassess` condition. An exemption covers a job that would otherwise be
-reported, and one that matches no finding, for example because the job now persists its cache, is
-itself a finding. Exempt a job only when a cache cannot be added safely: a release workflow that
-dispatches only from the default branch and publishes, so a change to it cannot be run before it
-merges, a container job whose image is upstream's, or a workflow file that tracks an upstream
-project.
+`fleet/policy/compile-cache.toml` holds the exemptions. Unchanged legacy rows
+are debt. New or changed rows require `repository`, workflow `file`, `job`,
+a concrete `reason`, removal condition in `reassess`, `ticket` linking to a
+producer issue or pinned TODO item and an owner-approved `review` point.
+The checker verifies scope, reference shape and presence. Reviewers verify
+authority and the technical blocker. Remove rows that no longer match a finding.
+Provide a non-publishing qualification mode for release-only jobs.
 
 `cache-read-without-write` reports a workflow job that reads a cache without writing it. A buildx
 `cache-from` input or `--cache-from` flag needs a `cache-to` in the same job with the same backend

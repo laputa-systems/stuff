@@ -236,6 +236,11 @@ pure verdicts(entries: List[Str], skipped_ok: Bool) -> Result[List[Str]] {
 test test_a_check_passes_on_success_and_on_a_skip_only_when_the_filter_asked {
   assert verdicts(["changes=success", "build=success", "test=success"], false)? == []
   assert verdicts(["changes=success", "build=skipped", "test=skipped"], true)? == []
+  assert verdicts(["changes=success", "fleet-policy=success", "build=skipped"], true)?.is_empty()
+  for result in ["skipped", "cancelled", "failure", ""] {
+    assert verdicts(["changes=success", f"fleet-policy={result}", "build=skipped"], true)?.len() == 1
+  }
+  assert verdicts(["changes=skipped", "fleet-policy=success"], true)?.len() == 1
   assert verdicts(["changes=success", "build=skipped"], false)?.len() == 1
   assert verdicts(["build=failure"], true)?.len() == 1
   assert verdicts(["build=cancelled"], true)?.len() == 1

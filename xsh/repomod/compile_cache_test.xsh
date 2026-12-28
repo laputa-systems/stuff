@@ -1,6 +1,23 @@
 ##! Compile cache policy, source preservation and conservative planning fixtures.
 use compile_cache
 
+test cache_debt_cannot_expand_without_workload_and_producer [error] {
+  let start = "version = 1\n"
+  let legacy = start + "[[exempt]]\nrepository = 'owner/repo'\nreason = 'publishes'\nreassess = 'add a dry run'\n"
+  let job = legacy + "file = '.github/workflows/release.yml'\njob = 'build'\n"
+  let ticket = "ticket = 'https://github.com/joshuarli/kache/issues/1'\n"
+  let review = "review = 'owner review before the next release'\n"
+  assert compile_cache.unreviewed_changes(legacy, legacy)?.is_empty()
+  assert compile_cache.unreviewed_changes(legacy, start)?.is_empty()
+  assert compile_cache.unreviewed_changes(start, legacy)? == ["owner/repo"]
+  assert compile_cache.unreviewed_changes(job, legacy)? == ["owner/repo"]
+  assert compile_cache.unreviewed_changes(job, job.replace("publishes", with: "manual"))?.len() == 1
+  assert compile_cache.unreviewed_changes(start, job + ticket + review)?.is_empty()
+  for bad in [legacy + ticket + review, job + ticket, job + review, job + ticket + "review = ' '", job + ticket.replace("github.com", with: "githubXcom") + review, job.replace("'build'", with: "'*'") + ticket + review] {
+    assert compile_cache.unreviewed_changes(start, bad) is Err(_)
+  }
+}
+
 const action_policy = "[actions.\"laputa-systems/buildlib\"]\nchannel = 'v1'\nversion = 'v1.2.3'\nsha = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'\n"
 const tools_policy = """
   version = 1

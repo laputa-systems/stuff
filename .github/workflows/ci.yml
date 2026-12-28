@@ -27,6 +27,37 @@ defaults:
     shell: bash -euo pipefail {0}
 
 jobs:
+  fleet-policy:
+    if: ${{ !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push') }}
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      POLICY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      FLEET_POLICY_BASE_TREE: ${{ github.workspace }}/policy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.POLICY_BASE }}
+          path: policy
+          persist-credentials: false
+      - name: Verify the proposed tree with the preceding checker
+        working-directory: policy
+        env:
+          GIT_ALTERNATE_OBJECT_DIRECTORIES: ${{ github.workspace }}/policy/.git/objects
+        run: sh fleet/xsh xsh/repomod/convergence_check.xsh -- "$POLICY_BASE" --root "$GITHUB_WORKSPACE/candidate"
+      - name: Verify the proposed checker on the same inputs
+        working-directory: candidate
+        env:
+          GIT_ALTERNATE_OBJECT_DIRECTORIES: ${{ github.workspace }}/policy/.git/objects
+        run: sh fleet/xsh xsh/repomod/convergence_check.xsh -- "$POLICY_BASE"
+
   # Maps the paths this change touches to job groups from .github/ci-changed-paths.txt. The jobs below
   # run only for the `build` group, and `gate` reports them all, so a change that cannot affect them
   # (a ticket, the roadmap or dated evidence) still reports a passing check. A push to main is
@@ -365,7 +396,7 @@ jobs:
   # a failure, a cancellation and a skip the filter did not ask for fail it. A manual run and a call
   # from release.yml run their own set of jobs and need no gate.
   gate:
-    needs: [changes, rust, ecosystem-smoke, mypypi-linux-native, dynamic-musl, pipeline-independence, worker-runtime]
+    needs: [changes, fleet-policy, rust, ecosystem-smoke, mypypi-linux-native, dynamic-musl, pipeline-independence, worker-runtime]
     if: ${{ always() && !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push') }}
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
@@ -378,6 +409,7 @@ jobs:
       - env:
           SKIPPED_OK: ${{ needs.changes.outputs.build == 'false' }}
           CHANGES: ${{ needs.changes.result }}
+          POLICY: ${{ needs.fleet-policy.result }}
           RUST: ${{ needs.rust.result }}
           SMOKE: ${{ needs.ecosystem-smoke.result }}
           NATIVE: ${{ needs.mypypi-linux-native.result }}
@@ -386,5 +418,5 @@ jobs:
           WORKER: ${{ needs.worker-runtime.result }}
         run: >-
           sh fleet/xsh xsh/ci/path_filter.xsh --
-          aggregate changes="$CHANGES" rust="$RUST" ecosystem-smoke="$SMOKE" mypypi-linux-native="$NATIVE"
+          aggregate changes="$CHANGES" fleet-policy="$POLICY" rust="$RUST" ecosystem-smoke="$SMOKE" mypypi-linux-native="$NATIVE"
           dynamic-musl="$MUSL" pipeline-independence="$PIPELINE" worker-runtime="$WORKER"

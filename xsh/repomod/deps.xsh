@@ -7,6 +7,7 @@ use command_scan
 use dependency_analysis
 use dependency_command_policy
 use dependency_convergence as convergence
+use compile_cache
 use dependency_enrich
 use dependency_enrichment
 use dependency_graph
@@ -794,7 +795,7 @@ pure snapshot(loaded: dependency_load.Inventory) -> Snapshot {
 }
 
 ## Inventory gaps and new provider choices need different remediation.
-export type Regressions = {missing: List[Str], lost: List[Str], added: List[convergence.Choice]}
+export type Regressions = {missing: List[Str], lost: List[Str], added: List[convergence.Choice], unreviewed: List[Str]}
 
 ## Compare recorded choices under the current role policy. Never treat lost coverage as retirement.
 export proc convergence_regressions(root: Path, base: Str) -> Result[Regressions, Error] {
@@ -809,7 +810,13 @@ export proc convergence_regressions(root: Path, base: Str) -> Result[Regressions
   let after = convergence.debt(policy, convergence.scan(policy, current.repositories, names))
   let missing = [name for name in names if name in old.entries and name not in old.repositories]
   let lost = [name for name in prior if old.repositories[name].issues.is_empty() and ! current.repositories[name].issues.is_empty()]
-  Ok(Regressions(missing:, lost:, added: [item for item in after if item not in before]))
+  let cache = p"fleet/policy/compile-cache.toml"
+  dependency_store.refuse_symlinks(root / cache)
+  let previous = document(root, cache, revision)?
+  let updated = document(root, cache, null)?
+  fail "compile-cache policy disappeared" when previous != null and updated == null
+  let unreviewed = compile_cache.unreviewed_changes(previous ?? "version = 1", updated ?? "version = 1")?
+  Ok(Regressions(missing:, lost:, added: [item for item in after if item not in before], unreviewed:))
 }
 
 ## Compare only the visible repositories before counting changes for dashboard pages.

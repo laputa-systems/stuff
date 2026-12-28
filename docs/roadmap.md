@@ -4,6 +4,55 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+### P0 mandatory fleet adoption
+
+Owner direction, December 28. This is the highest-priority integration campaign
+across **all tiers**. Apply the [construction requirements](fleet.md#mandatory-construction-stack)
+to ordinary work, including agent worktrees. Reserve delivery capacity through
+the consumer switch and removal of the incumbent path. Keep independent Lab
+research running. Preserve the holds, deployment authority and qualification
+gates in the [restart queue](#fleet-restart-2026-12-27).
+
+1. **Freight → Kache.** Resume [the timing investigation](https://github.com/laputa-systems/freight/commit/405f2776798158e5025975422232b508123f885d).
+   Compare on the same native runner per architecture with identical toolchain,
+   allocator, source and cache inputs. Separate setup from timed execution on
+   both sides and count compiled and reused units. Drive five successive real
+   Kache changes through both jobs. Skips and repeated copies of one revision
+   do not count. Prove cancellation and reproducible hardened outputs in
+   parallel. Keep the existing performance, parity and platform gates. After
+   the qualified switch, start Crabc, Forge and XSH using their graph evidence.
+2. **Forge and Kache.** Resume [FKC-00](https://github.com/joshuarli/kache/blob/main/docs/roadmap.md#campaign-forge-cache-consolidation).
+   Forge supplies compiler identity, code generation, IR and LTO semantics.
+   Kache owns reusable artifacts, lookup, storage and publication. Qualify one
+   wrapper with clean-oracle, invalidation and performance checks, then remove
+   duplicate storage. Never nest two Rust wrappers. Track Forge's current cache
+   separately until this boundary qualifies.
+3. **Forge consumers.** Qualify utilities (fz, rg, fd, jaq, loc, srv),
+   infrastructure (Kache, ctrs, Stats, usr), compilers (XSH, Crabc, Gluon)
+   and systems (Tinyland, FX, Asterinas) independently. Buildlib owns the
+   pinned nightly and musl plugin host. Route compiler failures to Forge.
+4. **Crabc and the SDK.** Apply [continuous foundational delivery](#campaign-continuous-foundational-delivery-approved-2026-12-17)
+   to Crabc. Require exact-green source and verified native packages before
+   publishing and propagating each pin. Extract XSH's sysroot acquisition,
+   link setup and provider verification into Buildlib for static Rust and C
+   consumers. Keep the installed Laputa generation gate separate. Finish
+   native ARM64 SDK publication, move usr's default compile and then Boxes
+   to the verified compiler closure. Alpine remains supported.
+
+Use repomod and `make deps` Convergence for progress. Report actual compilation
+share per component, incumbent paths removed, defect-to-consumer latency,
+open blocker age, developer-loop cost and CI latency. Keep unobserved work
+visible. Reuse passing evidence only for unchanged inputs, target and contract.
+Assign one owner per shared interface and run independent consumers in parallel.
+
+**Parallel P0 work.** Stuff owns [executable policy](policy-development.md#fleet-policy)
+and rollout through existing CI. Require the effective remote check separately
+from the workflow definition. Qualify on Tier 1 first. Inventory unresolved
+advisories, ignored rules and missing execution evidence before expansion.
+usr owns [Git-native work tracking](work-tracking.md). Stuff consumes its
+verified projection. Cut over one checked batch at a time and retire each
+superseded status ledger. Preserve specifications, decisions and research.
+
 ### Fleet restart, 2026-12-27
 
 The owner resumed fleet work after the December 27 stop. Use this queue and the
@@ -514,7 +563,7 @@ proof, a tested detection correction, a documented exception or a named external
 8. Beside these: the two [small tools](#system-operations-in-xsh-order-of-work) ([xsh #1670](https://github.com/laputa-systems/xsh/pull/1670)), a fresh size map of `xsh` and one group of checker maps on a shared integer map, and `optimize_for_size` tried on two other Rust tools that already rebuild the standard library.
 9. After item 7's first half: Stats' Linux agent in XSH, as a pilot. It runs in shadow beside the Rust agent and encodes the same bytes. Memory decides it: a small XSH loop peaked at 30 MB, 2.8 MB of it private, against 3.6 MB for the Rust agent and a budget of 16 MiB. XSH's Rust porting guide is written from that port. The receiver and `statsctl` stay as they are.
 
-The list below keeps the state of each area, and [Handoff, 2026-12-25](#handoff-2026-12-25) the parked branches. Host-only and private notes are in `~/handoff-2026-12-25.md` on Threadripper.
+The [December 25 handoff](https://github.com/laputa-systems/stuff/blob/91760e4bcbc642d9ac3ec09b15538b4466794244/docs/roadmap.md#handoff-2026-12-25) preserves parked refs. Host-only and
 
 00. **ThinkPad X200: ready for the laptop** (owner, 2026-12-25). On an emulated Core 2 Duo (Penryn), the ordinary `host/setup.sh` gives a usable server or desktop environment without variables, manual preparation or compiling anything large, with every file from published releases and usr's `main` ([usr #345](https://github.com/joshuarli/usr/pull/345), [#355](https://github.com/joshuarli/usr/pull/355)). XSH publishes one program for plain x86-64 beside a release, as `portable-<sha>` ([xsh #1579](https://github.com/laputa-systems/xsh/pull/1579)); every other artifact keeps its x86-64-v3 flags. Left: the owner's laptop, including whether the desktop draws on its Intel graphics. Each XSH pin in usr needs a portable build too, or usr drops the portable lock.
 
@@ -626,31 +675,6 @@ Parked, each with its retry condition:
 
 Parked history and owner directions are preserved verbatim under [Standing directions](#standing-directions).
 
-### Handoff, 2026-12-25
-
-The coordinator before you stopped every lane on the owner's request, before a restart of Threadripper. Nothing is half-merged, and no work exists only on that host. XSH #1630, #1631 and #1638, big-pile-of-xsh #23 and hickory-dns #20 have merged since. Read the state of a pull request before acting on it: some may have merged after this was written.
-
-**Open pull requests.** Each merges with a merge commit when its checks are green.
-
-| Pull request | What it is | What to know |
-| --- | --- | --- |
-| [xsh #1636](https://github.com/laputa-systems/xsh/pull/1636) (draft) | Less resident memory, about 1.15 MB for the DHCP client | Needs the full gate at 9 GB, the DHCP and interface tests, a measurement after the change and a review |
-
-**Parked branches,** pushed and without a pull request:
-
-- XSH `perf/verifier` (`d29ca83ba`): cases 1 and 2 of XSH-313 are closed, but what they cost at run time is unmeasured. Compare release builds of `d99a097c9` and `d29ca83ba` in instructions on fleet, usr's sync, Buildlib, awk, wc and hello. Case 3 is open.
-- XSH `wip/native-program` (`16ba778e1`): the first native program. It does not compile yet. The runtime has to be built ahead: compiling it takes 11 minutes of CPU, and the check it replaces takes 76 s.
-- usr `feat/bridge-cli-xsh` (`068c8cd3`): the first part of the bridge's command line in XSH, unreviewed. Merge main, run the suites on macOS, review it, then take leases and session files. The worker for Codex counts its own MCP servers as a running tool; no ticket covers that yet.
-
-**Next, by project:**
-
-- **XSH:** XSH-711 (it was 692), 688, 689, 693 and 694, then the 14 Clippy findings left in XSH-683, then 696 and 697. XSH-713 is step 2 of [System operations in XSH](#system-operations-in-xsh-order-of-work). XSH-623 (Lean 4.37.1) still needs five timing pairs and `check-fresh.xsh`. `validate_ancestors` in `src/modules/patch.rs` may have the directory race that was fixed for `mkdir`.
-- **Freight:** [kache #345](https://github.com/joshuarli/kache/pull/345) is merged. Check that Kache's main saved both `freight-` caches, then run the trial again for a fair time. Measure the build with nothing to do against Cargo again for XSH and Forge.
-- **Tansu:** TNS-172 (P1). The sync simulation lost an acknowledged write once, with seed 12.
-- **Stuff:** STUF-264, the slow lint rules.
-- **FX:** the test shards share one binary ([#22](https://github.com/laputa-systems/fx/pull/22)). The arm64 build still takes 585 s. The unit test of a disk that fills during a session depends on timing and failed once.
-- **omlx:** its CI needs an owner decision on macOS runners.
-
 ## Strategic era framing
 
 The [six eras in the North Star](north-star.md#six-eras-of-the-fleet) describe the increasing depth of fleet integration. They are a strategic lens, not new campaigns, investment tiers, promotion gates or a replacement for Sequence.
@@ -674,7 +698,7 @@ Existing owner approvals, holds, tier boundaries, CI priorities and acceptance c
 
 ### Resume work
 
-Apply the [restart queue](#fleet-restart-2026-12-27) and
+Apply [P0 fleet adoption](#p0-mandatory-fleet-adoption), the [restart queue](#fleet-restart-2026-12-27) and
 [December 27 XSH policy](#xsh-feature-policy-2026-12-27) ahead of
 older consolidation directions. Keep project-specific holds and production
 decisions in force.
@@ -683,7 +707,7 @@ decisions in force.
 
 **Owner direction, 2026-12-19: CI optimization and the XSH-native migration run in parallel.** They are complementary and no longer serialize. The migration has dedicated lanes again: Buildlib's native XSH executor qualification, its default flip and the remaining Python consumers; Stuff's worker ports and authoritative XSH task graph; usr's Python retirement; and Niceforge's eligible Python and TypeScript ports, started independently. The shell-based CI path filtering, aggregation and release selection that the CI campaign duplicated across repositories is consolidating into reusable XSH-native Buildlib primitives, built from the working XSH, Stuff and Laputa implementations. A lightweight repomod language inventory tracks the remaining eligible entry points and interpreter dependencies by role: first-party orchestration, application, upstream, independent test oracle, and unavoidable bootstrap. A repomod rule keeps new legacy scripting out of migrated surfaces. POSIX sh only acquires and verifies the pinned XSH runtime and hands off; necessary shell configuration and real Make file-dependency graphs stay. XSH deficiencies are reported upstream and their qualified fixes consumed promptly. There is no new tracker, framework or speculative rewrite.
 
-**Owner priority, 2026-12-18: fast CI comes before everything else (amended 2026-12-19 above: migration runs alongside it).** [CI optimization](#campaign-ci-optimization) is P0 and runs ahead of every other campaign, including consolidation, delivery latency and the backlog below. The target is a bottleneck job of about 8 minutes at p90 in every repository ([STUF-225](../TODO.md#stuf-225--p0--bring-every-repositorys-bottleneck-ci-job-to-about-8-minutes-at-p90)); the slowest first, starting with XSH (about 22 minutes on master) and Kache (about 23). Work already in flight finishes; new capacity goes to CI first.
+**CI optimization (P0).** Keep [CI optimization](#campaign-ci-optimization) alongside the adoption campaign. The target is a bottleneck job of about 8 minutes at p90 in every repository ([STUF-225](../TODO.md#stuf-225--p0--bring-every-repositorys-bottleneck-ci-job-to-about-8-minutes-at-p90)); the slowest first, starting with XSH (about 22 minutes on master) and Kache (about 23). Work already in flight finishes; keep delivery capacity reserved for adoption.
 
 **Owner direction, 2026-12-17: consumer-shaped forks.** [Source minimization](#campaign-consumer-shaped-forks-and-source-minimization-approved-2026-12-17) follows the Forge/FX precedent: physically remove unused product surfaces where a stable consumer contract and sustained ownership justify divergence. Prioritize FX, then bounded oMLX, Kache, Asterinas, Rustix and Ghostty slices in their existing campaigns; Hickory, Rustls, curl, Pi and media work stay consumer-driven. SmolVM, libkrun and Turso specialization are **paused pending explicit owner decision**. Fast CI remains P0; existing holds, compatibility and security gates remain in force.
 
@@ -1006,9 +1030,9 @@ Buildlib bootstrap and workflow enforcement slices.
 
 ### Consumer-owned Crabc runtime (P0)
 
-Start the [Crabc-owned static runtime slice](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0) now for XSH and selected Laputa userspace on Linux and Asterinas. First pin the retained symbol and provider closure and add clock/descriptor assumption tests; harden only the boundaries exercised by those consumers. Compare named hot paths against a same-codegen musl control on a fixed kernel, then replay exact candidate bytes on the existing guests. Crabc owns libc; XSH supplies the real workload; Asterinas owns kernel ABI behavior. Laputa may preview a qualifying guest, not switch the base image. The existing no-glibc/static-musl fleet floor and release defaults stay unchanged. This is not a fleet-wide libc migration or a second qualification harness.
+Start the [Crabc-owned static runtime slice](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0) now for XSH and selected Laputa userspace on Linux and Asterinas. First pin the retained symbol and provider closure and add clock/descriptor assumption tests; harden only the boundaries exercised by those consumers. Compare named hot paths against a same-codegen musl control on a fixed kernel, then replay exact candidate bytes on the existing guests. Crabc owns libc; XSH supplies the real workload; Asterinas owns kernel ABI behavior. Laputa may preview a qualifying guest, not switch the base image. The existing no-glibc/static-musl fleet floor and release defaults stay unchanged. Use this same proof for the fleet rollout below.
 
-**Promotion and adoption (owner steering, 2026-12-18).** Close XSH's remaining acceptance gaps rather than add qualification machinery. The 2026-12-16 matched run ([evidence](https://github.com/joshuarli/crabc/blob/main/docs/evidence/xsh-promotion-b19c6521.md)) had no Crabc-only failure: 17,579 identical native outcomes per architecture. It was NO-GO because the comparison requires a complete inventory, and the same environment-skipped cases (namespaces, fixtures) skipped on both providers. The ARM reflink, lint budget (XSH-509) and XSH-512 gaps have since closed. CRAB-42, the 1 GiB startup arena against `RLIMIT_DATA`, is the open runtime defect to fix before XSH ships on Crabc. After XSH promotes, adopt Crabc one consumer class at a time, each stage gated on the previous stage shipping:
+**Promotion and adoption (owner steering, 2026-12-18).** Close XSH's remaining acceptance gaps rather than add qualification machinery. The 2026-12-16 matched run ([evidence](https://github.com/joshuarli/crabc/blob/main/docs/evidence/xsh-promotion-b19c6521.md)) had no Crabc-only failure: 17,579 identical native outcomes per architecture. It was NO-GO because the comparison requires a complete inventory, and the same environment-skipped cases (namespaces, fixtures) skipped on both providers. The ARM reflink, lint budget (XSH-509) and XSH-512 gaps have since closed. CRAB-42, the 1 GiB startup arena against `RLIMIT_DATA`, is the open runtime defect to fix before XSH ships on Crabc. For current XSH release evidence see [the restart queue](#fleet-restart-2026-12-27). As of December 28 qualify these consumers in parallel once their shared ABI and tooling inputs are ready. Each ships on its own evidence:
 1. XSH/XSHT.
 2. Laputa userspace: PID 1, device management, lifecycle.
 3. Small owned Rust utilities.
@@ -1016,9 +1040,9 @@ Start the [Crabc-owned static runtime slice](https://github.com/joshuarli/crabc/
 5. FX and the Codex fork.
 6. Remaining eligible consumers, with named musl exceptions.
 
-**Scope (owner, 2026-12-19).** Crabc is the userspace runtime for XSH and Laputa on Linux and Asterinas, co-developed with Forge and Rustix. It is not a general-purpose musl or glibc competitor, and this supersedes every older general-purpose libc compatibility expansion proposal. Measure success by real workloads running routinely on a smaller, coherent runtime, not by libc features implemented. Ship adoption before breadth: finish the native and joint guest promotion gates and make Crabc XSH's normal runtime once qualified. Complete the shared Rustix, Rust std and C runtime boundary, with direct-syscall exceptions recorded. Extend to selected Laputa userspace, deriving compatibility only from the linked consumer closure. Keep removing unused APIs, ambient state, redundant implementations, dependencies and historical qualification machinery, and preserve exact semantics, hardening and independent correctness evidence for everything retained. Use the shared Forge toolchain where it gives a measurable consumer benefit or a stronger correctness guarantee. Allocator adaptation, dynamic linking and broad performance work keep their existing authorization and prerequisites. No NSS, PAM, general localization, broad DNS frameworks, arbitrary package compatibility or legacy libc facilities without a named fleet consumer.
+**Scope (owner, 2026-12-19).** Crabc is the target userspace runtime for eligible Linux and Asterinas consumers, co-developed with Forge and Rustix. It is not a general-purpose musl or glibc competitor, and this supersedes every older general-purpose libc compatibility expansion proposal. Measure success by real workloads running routinely on a smaller, coherent runtime, not by libc features implemented. Ship adoption before breadth: finish the native and joint guest promotion gates and make Crabc XSH's normal runtime once qualified. Complete the shared Rustix, Rust std and C runtime boundary, with direct-syscall exceptions recorded. Extend to selected Laputa userspace, deriving compatibility only from the linked consumer closure. Keep removing unused APIs, ambient state, redundant implementations, dependencies and historical qualification machinery, and preserve exact semantics, hardening and independent correctness evidence for everything retained. Use strict Forge wherever qualified. Allocator adaptation, dynamic linking and broad performance work keep their existing authorization and prerequisites. No NSS, PAM, general localization, broad DNS frameworks, arbitrary package compatibility or legacy libc facilities without a named fleet consumer.
 
-Stay consumer-driven: implement only interfaces a real consumer imports. Musl stays the default and fallback until each stage ships.
+Stay consumer-driven: implement only interfaces a real consumer imports. Record existing musl paths per workload until it qualifies. Never fall back silently.
 
 Co-develop [Laputa Rustix](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc) and Crabc for owned XSH/Laputa userspace:
 keep Rustix's typed API but route it through Crabc where practical. Qualify

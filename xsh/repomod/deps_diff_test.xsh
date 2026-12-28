@@ -88,6 +88,12 @@ test convergence_check_reports_only_new_unapproved_providers_and_coverage_losses
   policy.write(roles)
   let baseline = commit(root)?
   let cli = ctx.file.parent() / "convergence_check.xsh"
+  let cache = root / "fleet/policy/compile-cache.toml"
+  cache.parent().mkdir(parents: true)
+  cache.write("version = 1\n[[exempt]]\nrepository='acme/tool'\nreason='manual'\nreassess='later'\n")
+  let broader = run.capture --text --timeout=30s ${ctx.xsh_bin} $cli $baseline --root $root
+  assert ! broader.status.ok and "new or changed compile-cache exception" in broader.stderr, broader.stderr
+  cache.write("version = 1\n")
   let instance = item("cargo", "rustix", "1")
   let edge: intent.Object = {
     from: ".:cargo", to: "pkg:cargo/rustix@1#", relation: "direct", scope: "runtime",

@@ -1,6 +1,49 @@
 ##! Compare direct provider choices on matching visible cohorts, retaining declaration evidence.
 use dependency_model as model
 use dependency_roles as roles
+use compile_cache
+use finding
+use legacy_scripting
+use language_policy
+
+enum Ratchet: Str { Cache = "compile-cache", Scripting = "legacy-scripting" }
+type Enrollment = {repository: Str, rules: List[Ratchet]}
+type Checks = {version: Int, ratchets: List[Enrollment]}
+
+## Reject missing, duplicate and unknown bindings before running either source check.
+export pure checks(source: Str, repository: Str) -> Result[List[Ratchet], Error] {
+  let policy = toml.decode(source)?.require(Checks)?
+  fail "unknown convergence policy version" unless policy.version == 1
+  let entries = [row for row in policy.ratchets if row.repository == repository]
+  fail f"{repository}: expected one ratchet enrollment" unless entries.len() == 1
+  let rules = entries[0].rules
+  fail f"{repository}: incomplete or duplicate ratchets" unless rules.len() == 2 and Cache in rules and Scripting in rules
+  Ok(rules)
+}
+
+## Each check reads its own policy checkout and inspects the same two source trees.
+export proc source_regressions(repository: Str, previous: Path, current: Path) -> Result[List[finding.Finding], Error] {
+  let catalog = p"fleet/catalog.toml"
+  let rules = checks(p"fleet/policy/convergence.toml".read_text()?, repository)?
+  var violations: List[finding.Finding] = []
+  for check in rules {
+    match check {
+      Cache => {
+        let before = compile_cache.check(previous, repository)?
+        let after = compile_cache.check(current, repository)?
+        violations += [item for item in before if item.kind == "operational"]
+        violations += [item for item in after if item.kind == "operational" or item not in before]
+      }
+      Scripting => {
+        let file = language_policy.policy_file(catalog)
+        let policy = language_policy.load(file)?
+        fail f"{repository}: missing migrated surfaces" unless [s for s in policy.migrated if s.repository == repository].len() > 0
+        violations += legacy_scripting.check(current, repository, [], file, previous:)?
+      }
+    }
+  }
+  Ok(violations)
+}
 
 ## A direct declaration and the graph evidence for its provider.
 export type Use = {

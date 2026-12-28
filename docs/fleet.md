@@ -2,6 +2,41 @@
 
 repomod checks repository policy across the `fleet/catalog.toml` fleet and opens pull requests for safe fixes.
 
+## Mandatory construction stack
+
+Maximum dogfooding is P0. Every eligible first-party workload across all tiers
+must use each qualified component by default in local development, agent
+worktrees, hosted CI and release builds. No new avoidable incumbent dependency
+or silent fallback. Fix deficiencies at the producer and migrate consumers as
+soon as their gates pass. Existing debt remains visible until retirement.
+
+| Boundary | Required ordinary path | Evidence from that workload |
+|---|---|---|
+| Orchestration | XSH | Executed entry point and pinned runtime |
+| Toolchain provenance | Buildlib and the Laputa SDK on Linux | Verified compiler, tools, SDK and runtime input digests |
+| Rust construction | Freight after graph qualification | Executed graph and compiled and reused units. Keep Cargo for lock resolution and independent comparison until qualified |
+| Compile cache | Kache for supported cacheable compilation | Invocation, hit, miss and passthrough counts with reasons |
+| Rust code generation | Forge with `FORGE_NO_LLVM_FALLBACK=1` | Actual backend identity and zero fallback, including when using a cache |
+| Link | Owned linker, moving to XLD where qualified | Executed linker identity, inputs and final artifact hash |
+| Linux runtime | Crabc for eligible native binaries | Pinned sysroot, provider trace and final ELF inspection bound to the same output |
+
+Buildlib schedules non-Rust work directly. Use one compiler wrapper. Forge's
+internal cache is transitional debt under FKC-00. Keep macOS on its native ABI.
+Keep installed Laputa applications and their shared loader and libc in the
+same generation. Preserve static bootstrap, rescue and standalone requirements.
+An unqualified route stays blocked or on its recorded incumbent pending review.
+Qualification never waives platform, security, reproducibility or release gates.
+
+Account by repository, target, build class and workload. Report observed
+eligible execution over all eligible execution, with unknown and excluded work
+shown separately. No percentage while the denominator is incomplete. A lock
+entry, installed tool, shadow build or benchmark alone earns no adoption credit.
+An exception requires the precise workload, demonstrated blocker, producer
+ticket, removal condition and owner-approved review point. Restrict lasting
+exceptions to genuine boundaries such as bootstrap cycles, independent
+oracles and unsupported platform ABIs. A missing release dry run is work to
+do. See the [delivery queue](roadmap.md#p0-mandatory-fleet-adoption).
+
 ## Fleet authority: start here
 
 If you are coordinating the fleet (including Ada, the persistent coordinating Bot):

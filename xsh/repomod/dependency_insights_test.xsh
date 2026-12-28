@@ -8,6 +8,16 @@ use dependency_model as model
 use dependency_roles as roles
 use fleet.intent
 
+test convergence_ratchets_are_closed_and_required [fs, error] {
+  let source = p"fleet/policy/convergence.toml".read_text()?
+  let repo = "laputa-systems/stuff"
+  assert convergence.checks(source, repo)?.len() == 2
+  assert convergence.checks(source, "other/repo") is Err(_)
+  for bad in [source.replace("version = 1", with: "version = 2"), source.replace("compile-cache", with: "legacy-scripting"), source.replace("legacy-scripting", with: "shell-command")] {
+    assert convergence.checks(bad, repo) is Err(_)
+  }
+}
+
 pure instance(ecosystem: Str, name: Str, version: Str, source = "registry") -> model.Instance {
   let purl = f"pkg:{ecosystem}/{name}"
   model.instance(purl + "@" + version + "#", purl + "@" + version, purl, version, source)
@@ -109,6 +119,12 @@ test validate_every_artifact_before_filtering [fs, error] {
   let source = p"fleet/policy/convergence.toml".read_text()?
   let platforms = ["linux/amd64", "linux/arm64", "darwin/arm64"]
   assert convergence_view.decode_policy(source, platforms) is Ok(_)
+  for field in ["sysroot_sha256", "runtime_revision", "job", "build_class"] {
+    let broken = source.replace(f"{field} = \"", with: f"{field} = \"!")
+    assert convergence_view.decode_policy(broken, platforms) is Err(_), field
+  }
+  let cross_repo = source.replace("laputa-systems/xsh/actions/", with: "laputa-systems/stuff/actions/")
+  assert convergence_view.decode_policy(cross_repo, platforms) is Err(_)
   for pattern in ["linux-arm64", "dynamic", "musl", "sha256 = \"", "revision = \"", "https://github.com/"] {
     let broken = source.replace(pattern, with: pattern + "!")
     assert convergence_view.decode_policy(broken, platforms) is Err(_), pattern
