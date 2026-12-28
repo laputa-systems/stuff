@@ -55,7 +55,8 @@ pure pipeline(data: fleet_data.Fleet, row: evidence.Pipeline, minutes: Int, seco
   let runner = if row.minutes == null {
     "<span class=\"cell-note\">Not measured</span>"
   } else {
-    metric(daily(row), minutes, .MarkAccent, markup.thousands(daily(row)))
+    let value = daily(row)
+    metric(value, minutes, .MarkAccent, markup.thousands(value))
   }
   let latency = if let time = row.green_p90 {
     metric(time.round() ?? 0, seconds, .MarkPurple, markup.duration(time))

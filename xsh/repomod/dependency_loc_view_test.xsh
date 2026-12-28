@@ -1,7 +1,7 @@
 ##! Line-count snapshot and dashboard fixtures.
 use dependency_loc_view as loc
 
-const empty_profiles: loc.Closures = {revision: "", desktop: {}, server: {}}
+const empty_profiles: loc.Closures = loc.Closures(revision: "", desktop: {}, server: {})
 
 test page_keeps_current_counts_without_daily_history [error] {
   let own: loc.Repository = loc.Repository(
