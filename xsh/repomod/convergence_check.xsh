@@ -15,7 +15,8 @@ cli main(base: Str, root = p".") [fs, process, env, time, error, io] {
     fail f"{violations.len()} source policy regressions" unless violations.is_empty()
     print f"Compared {repository} with the preceding source tree."
   }
-  let {missing, lost, added, unreviewed} = deps.convergence_regressions(root, base)?
+  let policy_root = if e"FLEET_POLICY_BASE_TREE" is Ok(_) { p"." } else { root }
+  let {missing, lost, added, unreviewed} = deps.convergence_regressions(root, base, policy_root)?
   let messages = [
     @[f"{name} · missing baseline record" for name in missing],
     @[f"{name} · lost complete coverage" for name in lost],

@@ -797,15 +797,15 @@ pure snapshot(loaded: dependency_load.Inventory) -> Snapshot {
 ## Inventory gaps and new provider choices need different remediation.
 export type Regressions = {missing: List[Str], lost: List[Str], added: List[convergence.Choice], unreviewed: List[Str]}
 
-## Compare recorded choices under the current role policy. Never treat lost coverage as retirement.
-export proc convergence_regressions(root: Path, base: Str) -> Result[Regressions, Error] {
+## Apply the invoking checker's role policy to both inventories.
+export proc convergence_regressions(root: Path, base: Str, policy_root: Path) -> Result[Regressions, Error] {
   let revision = revision_oid(root, base)?
   let current = dependency_load.load_inventory(root / inventory)?
   let names = [entry.key for entry in current.repositories if "fork" not in entry.value.tags] |> sort |> collect()
   let old = load(root, revision, set.from(names))?
   fail "baseline has no dependency inventory" unless old.present
   let prior = [name for name in names if name in old.repositories]
-  let policy = dependency_roles.load_roles(root / "fleet/dependency-roles.toml")?
+  let policy = dependency_roles.load_roles(policy_root / "fleet/dependency-roles.toml")?
   let before = convergence.debt(policy, convergence.scan(policy, old.repositories, prior))
   let after = convergence.debt(policy, convergence.scan(policy, current.repositories, names))
   let missing = [name for name in names if name in old.entries and name not in old.repositories]

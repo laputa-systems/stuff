@@ -34,6 +34,7 @@ test effective_rules_require_produced_checks_without_classic_protection [net, ti
     ]),
   }
   let item = policy.protection_many(client(), ["acme/demo"], 1, fixtures)?[0]
+  assert item.protected
   let findings = policy.protection_findings("acme/demo", item, set.from(["other"]))
   assert [row.message for row in findings if row.severity == "error"] == ["branch protection requires status checks no workflow produces: CI"]
   assert [row.message for row in findings if row.severity == "warning"] == ["default branch does not require fleet-policy; migration is pending"]

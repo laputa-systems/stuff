@@ -61,12 +61,16 @@ database, background worker, or generic workflow framework to support the invent
 The [shared build-tooling policy](build-repos.md#shared-build-tooling-across-the-fleet) also
 applies outside `build`-tagged repositories. `buildlib-usage` is implemented in
 `xsh/repomod/buildlib_usage.xsh` with its admission data in `fleet/policy/buildlib.toml`. That policy owns the
-approved wheel version, filename and sha256, the approved bootstrap shim identities, and each
+native XSH archive identity, legacy wheel identity, bootstrap shim identities, and each
 active repository's classification: `enrolled` declares entrypoints, whether the bootstrap is
 required, and any declared local shim difference; `assess` marks an eligible repository that is
 reported informationally; `exempt` requires a reason and a reassessment condition. An active
 catalog repository outside the policy is reported as an informational `unclassified` finding.
-For enrolled consumers the rule checks the exact `laputa-buildlib==<approved>` pin in the
+For `tasks = true` consumers, the rule rejects the legacy wheel in the project,
+uv lock and source lock. Declared native archives must match the [native record](../fleet/policy/buildlib.toml)
+by filename, digest and size. The bootstrap task lock has its own approved
+digest. This check alone cannot establish which version executed.
+For legacy Python consumers the rule checks the exact `laputa-buildlib==<approved>` pin in the
 `[project]`, optional-dependency, and dependency-group sections, agreement on the approved wheel
 identity and digest in `uv.lock` and `sources.lock.json` when present, required bootstrap files and
 their approved or declared digests, and declared entrypoints that exist as regular files reached
@@ -1020,16 +1024,18 @@ cannot select exactly that mutant leaves an unresolved timeout, which fails the 
 stay advisory.
 Neither rule fixes Python or TypeScript repositories.
 
-`github-protection` requires zero approving reviews on protected branches so owner-only
-automation never waits on reviews. It also reports required GitHub Actions status checks that no workflow produces, expanding job
+`github-protection` combines effective branch rules with classic protection.
+Owner-only repositories require zero approving reviews. A missing `fleet-policy`
+context is migration debt. The rule reports required GitHub Actions checks that no workflow produces, expanding job
 `name:` templates over `strategy.matrix` (including `include` and `exclude`) and falling back to
 the job id; a workflow whose names cannot be determined statically (for example a matrix from
-`fromJSON`, or a reusable-workflow job) suppresses the check for that repository.
+`fromJSON`, or a reusable-workflow job) leaves required contexts unverified
+and raises an operational finding. Incomplete pagination also fails closed.
 GitHub applies each `include` to the original combinations without overwriting original values;
 a later include can overwrite values added by an earlier one, and an unmatched include becomes a
 separate combination that later includes do not match
 ([GitHub's include semantics](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations#expanding-or-adding-matrix-configurations)).
-Repositories without branch protection are skipped. It has no fixer; change protection with explicit API calls.
+The rule reads remote settings and has no fixer.
 
 `rust-release-profiles` rule for binary-shipping Rust repositories. `[profile.release]`
 is for performant testing and CI: `opt-level = 3`, `lto = "thin"`,

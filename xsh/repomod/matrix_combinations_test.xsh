@@ -101,5 +101,5 @@ test malformed_include_and_exclude_are_unknown [fs, error] {
     contexts: ["anything"],
     error: null,
   )
-    assert protection.protection_findings("acme/demo", required, null)[0].kind == "operational"
+  assert protection.protection_findings("acme/demo", required, null)[0].kind == "operational"
 }

@@ -383,6 +383,13 @@ campaign's approval and pause decisions in force. The artifact records
 identify historical executables by revision, target and SHA-256. Cite the
 inspection or build evidence for each. Leave runtime and crypto unknown
 without output-bound proof. A static ELF alone cannot identify its runtime.
+For Linux provider observations the build class, provider revision, sysroot
+digest and producer job identify the exact build. The inventory comparison
+marks only revision equality. To reproduce the XSH release observation,
+download the four raw Linux binaries with `gh release download`, check SHA-256
+against each target's `verify-crabc-link` line in its linked job, compare
+`dev/crabc.lock` at that revision, and inspect each ELF for machine, type,
+interpreter and dynamic dependencies. Do not infer compiler or cache use.
 Policy loading checks the target against the fleet platform pairs, validates
 the evidence fields and rejects unknown provider labels even for filtered
 rows. Consumer acceptance, exceptions and retirement require review by

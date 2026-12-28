@@ -281,7 +281,8 @@ export proc protection_many(
     }
     let effective = parsed?
     let count = if previous.count > effective.count { previous.count } else { effective.count }
-    results = results.set(name, {...previous, count, contexts: previous.contexts + effective.contexts})
+    let protected = previous.protected or count > 0 or ! effective.contexts.is_empty()
+    results = results.set(name, {...previous, protected, count, contexts: previous.contexts + effective.contexts})
   }
   Ok([results.get(name)? for name in ordered])
 }
