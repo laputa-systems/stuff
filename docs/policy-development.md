@@ -379,6 +379,28 @@ candidate commit. The regular fleet sweep
 still reports migration debt. Stale snapshots, unknown compiler use and
 incomplete coverage do not certify execution.
 
+For an enrolled consumer, run a dedicated `fleet-policy` job with read-only
+contents permission on every pull request and default-branch push. Use the
+consumer's locked checkout action for three sibling directories. Pin Stuff
+to a reviewed full commit SHA in `policy`, check out `github.sha` in
+`candidate`, and check out the pull request base or push `before` revision in
+`previous`. Disable credential persistence for all three. A composite loaded
+from a separate checkout can hide its nested actions from the lock generator.
+
+Run the [shared checker](../xsh/repomod/convergence_check.xsh) from `policy`
+with `POLICY_BASE` set to that base SHA and `FLEET_POLICY_BASE_TREE` set to
+the absolute path of `previous`.
+
+```sh
+fleet/xsh xsh/repomod/convergence_check.xsh -- "$POLICY_BASE" --root "$GITHUB_WORKSPACE/candidate"
+```
+
+The consumer supplies source files, never the rule definitions or runtime.
+Only Stuff validates its catalog and compares centralized inventory records.
+The consumer check rejects new source debt, including changes hidden behind
+a consumer-local copy of the policy. It cannot certify compiler execution
+or enforce its own presence on the server.
+
 ## Compile cache
 
 `compile-cache` reports Cargo jobs that lack buildlib's `kache-restore` before the first compile
