@@ -4,7 +4,7 @@ use fleet.intent
 const tiers = ["edit", "change", "scenario", "full"]
 
 ## The frozen golden content and its independently verified native page bytes.
-export const golden_sha256 = "947a8f8383b51476c88cc841f13bddd6dc682c2849b4dbdcfbf1c038ded684e5"
+export const golden_sha256 = "ea9e611d2b42a5af63ccdf12d9243f0a5c34a70998dc3bdf965aaf070a06d194"
 
 ## SHA-256 of each page from a native preview verified against golden.json.
 export const page_sha256: Map[Str, Str] = {
@@ -19,28 +19,28 @@ export const page_sha256: Map[Str, Str] = {
   "explore.html": "e87e4ec2701195ec8d20133a4145e664c364c162fe8fd982a3333d4f27575282",
   "index.html": "27b34328f7e6770607275f5940ec77ea0bd8e66419faa02f28dffc5faae2d315",
   "licenses.html": "21554c8180b7f3b57bb238fedc6222ca7fa0e25d784c497bb06898e583b53930",
-  "lines.html": "6940c1686983f6b7fe68ec897b1141a46b74bfb2b39df2dd742d0f3d4cabe072",
+  "lines.html": "264a0cb4ee66d32f75b84cad795235a64a64c626499e18d92e28b42e57fd309c",
   "migration.html": "2a7c872d2c297987018b17f652a9ab0bfeabe920f64a963ec92d220483cd5293",
   "outdated.html": "2e5077ac75b41efcbd98d0903fa4e0f57ebcf493a2a1b054f8315dc1a2056d71",
   "packages.html": "5b1b838b733e34ecc4ea2620ef745ac99f9009684ca9df654cef9d28573cb4f5",
   "progress.html": "f6ae203eb937eb2c31043b3da6a30fd85e2ffa49b97c59e23aa3a9bcce876020",
-  "repos/joshuarli/ctrs/index.html": "5f19bcb70cc3007b89f5850a766a536d364e442e203957443b7946cda975c798",
+  "repos/joshuarli/ctrs/index.html": "cf1b35060f76482eb9dd1b588a4063bab76f0ed5e0746eb87b882272a396171b",
   "repos/joshuarli/extensions/index.html": "10b0540003930d9c7e0337394c5ead61b651a490380483bcf91220187a1d5d09",
   "repos/joshuarli/gh/index.html": "e6c04ba6c9dc14262127a877f9f36250d9d57ea569eed6117a09cb95e2539953",
   "repos/joshuarli/img/index.html": "c9e00b7f3871227cb8ae524231f22ad01e7d20bd98dc38f424db3a507938d2b1",
-  "repos/joshuarli/kache/index.html": "55e154ffeedeeb5e99f9e45d4e53532d89287376513c2ef1577a1a42f54afb5a",
+  "repos/joshuarli/kache/index.html": "21ea27cab45aa81143eb789ca0a0556f7dfdbfaa80beb5c6bad7175a516e9ba3",
   "repos/joshuarli/lz/index.html": "df97fd0cba1858210b1a58e9d20fb79899196ea16db1ec78b812d7abf5a09163",
   "repos/joshuarli/mactop/index.html": "61c1d42f8e80c33e667755027ba56b8447cc4ae40c5db90a93d2a44275eea5cc",
   "repos/joshuarli/pytest-parallel/index.html": "0142924d06a25c2c6ece5e2a6a627e6db6c50fbd91e1d04ca774aa6a629288c7",
-  "repos/joshuarli/syncthing/index.html": "653d86d46619f18f3bd017ed1fb518fec51fbeacc8804a4f62f93130d7028084",
+  "repos/joshuarli/syncthing/index.html": "3500d23cd95ab45897765f9939a765dd39bea9614acb67a1d3284206d8d3b5a9",
   "repos/laputa-systems/doas-rs/index.html": "35c822ed9960985889fe2c3477c4e4e5f31f32e59949b15fe1d61389b12d133f",
   "repos/laputa-systems/laputa-ui-dashboard/index.html": "5635582a8f81041bc7025bbd5f0cd252954b775ef02826447c274338e774a456",
   "repos/laputa-systems/mdevd-rs/index.html": "3fe4e5493c0b715968718c2719cc3b5a12ab8392e4313da421044077fdfae1e4",
-  "repos/laputa-systems/python-build/index.html": "c9639e93ba23a0b7ccff387169a2f6d515453d5af4e63625a4f8e4b5e55dbeea",
+  "repos/laputa-systems/python-build/index.html": "4e8e15744aee6597160f348a6f0622b1f13b4e964c7a4a3fc6d1b5ca3e93437c",
   "repos/laputa-systems/rage/index.html": "d2cd255c4b25a94cfb3a35e3a0bf6df305064230b405e23473d17459e726baa9",
   "repos/laputa-systems/srv/index.html": "b806d17417c392a8ed11c86898851f47098183edd4577a83ef7fe294c4be06c2",
   "repos/laputa-systems/ssh-build/index.html": "32a72f8e6e6f8d5cebc169b4f069b15f75a07c9006eed0adfec209903701b63a",
-  "repos/laputa-systems/xsh/index.html": "4d53315d52726dd8ed9f6f69a2e7f18cec7b81d4699aaa548f1895f5d7ee0aa5",
+  "repos/laputa-systems/xsh/index.html": "5030fda0e82f0555b427eb191393e63054ef77ff89f8a6ab9176a3b73f568fe1",
   "repos/laputa-systems/zzz/index.html": "a7f0ac6bf5ae3e5dbfb0574ef93cfdd4dc62401b8e00ace930f5b62e4f139a7d",
   "repositories.html": "ae82dd2e33b1438c210260faba698e608f1bec859f16de28bed9a8f69195f63c",
   "security.html": "b80fc39c24acd69133f3a899a2695588fd692d987b6d6f31bfcc8480ca827939",

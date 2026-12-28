@@ -33,7 +33,7 @@ reference, their status as last collected, a small fleet of its own (`fleet/`, `
 `fleet_preview_test.xsh` renders it twice and checks that both runs match, that the
 fixture's private repository and campaign appear in no file, and that every internal link resolves.
 Run `sh fleet/xsht test xsh/repomod/preview_golden_test.xsh` to check page titles, headings, navigation,
-change details and language counts against `tests/fixtures/dashboard/golden.json`.
+change details and the default Lines selection against `tests/fixtures/dashboard/golden.json`.
 `make bench TIER=change` also checks every page byte for byte. After an intended change,
 review the rendered diff before updating the fixture and digests in `xsh/ci/suite.xsh`. `sh fleet/xsh xsh/repomod/preview_freeze_cli.xsh` rebuilds the
 dataset from the current fleet. `make preview-check` renders the same dataset and checks every page in
@@ -278,22 +278,23 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   catalogued repository. It counts the commit `origin/HEAD` names with `loc revisions --no-config`, which reads Git
   objects and judges each tree by the `.gitattributes` files in it, so a count depends only on the tree and the `loc`
   version: not on a checkout's branch, local edits or configuration. Docs (Markdown and other prose) and data and config (JSON,
-  YAML, TOML, lockfiles and similar) are counted apart from code. The page ranks the fleet's
-  programming languages, then draws every repository's language mix as a full-width bar with its
-  size in text, then the docs and data formats; an **Every language** table keeps the exact
-  files, code, comment and blank counts for lookup. A language with a package ecosystem takes
-  that ecosystem's colour from Weight (Rust vermillion, TypeScript blue, Python green, Go
-  orange); the two leading languages without one take sky blue and purple, and the rest are grey.
-  Forks and hidden private repositories are counted into the snapshot but left out of the page's
-  totals and rows; a fork's change shows on its own page.
+  YAML, TOML, lockfiles and similar) are counted apart from code. **Laputa Desktop** opens by default. **Laputa Server** and **Full fleet** switch the
+  selection. Tiers narrow the selection further. The current snapshot shows the exact total,
+  leading languages and repository sizes. Forks have separate links and contribute no lines to that total.
+
+  The `profile` function in `xsh/repomod/dependency_loc_view.xsh` maps visible fleet repositories
+  to Laputa's `qemu-workstation` and `qemu-maintained` profiles. Update the mapping when their
+  package roots, runtime dependencies or release sources change. It includes the repositories
+  supplying the installed tools, including the workstation's developer tools. It counts entire
+  repositories at snapshot time, including tests. It cannot tell which lines shipped in a binary
+  or measure upstream packages outside the fleet. Experimental alternatives such as
+  `big-pile-of-zig` appear only in **Full fleet**.
   **Code over time** charts daily code lines from the first of the month three months back. A day stands for the default
   branch at 00:00 UTC: the newest commit on its first-parent history with an earlier commit date. The chart covers
   tier 1 to 3 repositories and splits them by tier, language or repository. The page's tier filter, a language and a
   repository narrow it, and the address keeps the choice. Forks are off by default; **Show forks** adds them as one hatched band that is
   never part of the fleet's own total. A repository with a day that could not be counted is named and left out rather
   than drawn as zero. The render puts only the visible repositories' counts into `assets/lines-data.js`.
-  **Change since** lists the largest moves from the first day and keeps
-  repositories whose default branch began later apart from growth.
 
   A row's `history.steps` has one line for each day the tree changed, with its code lines by language. No step at or before
   a date means the repository had no commit yet; a step whose `code` is null, with the `error`, could not be counted
@@ -402,7 +403,7 @@ declarations count. `repomod deps report` lists the repositories that mix option
 
 - The tier buttons filter rows on every page that names repositories. The choice is in the URL
   (`?tier=1,2`), carries across links, and says how many rows match and how many name no
-  repository. Headline counts always cover every tier.
+  repository. The Lines page recalculates its headline counts. Other pages keep totals across tiers.
 - `/` focuses search. Search matches pages, repositories, campaigns, eras, package names, ecosystems, and PURLs. On Explore, `/` focuses
   the atlas search, which matches repositories and ecosystems in the fleet overview and projects
   and packages inside a focused repository. `Escape` closes the dropdown, then clears the

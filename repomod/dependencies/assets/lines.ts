@@ -24,6 +24,83 @@
         unknown: string[];
     }
 
+    const count = new Intl.NumberFormat("en-US");
+    const included = new Set<string>();
+    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-closure]");
+    const summaryBox = document.querySelector(".line-summary");
+    const headline = summaryBox?.querySelector("strong");
+    const detail = summaryBox?.querySelector("p");
+    const breakdown = document.getElementById("languages");
+    const sources = document.querySelector<HTMLElement>(".line-forks");
+    const panel = document.getElementById("repositories");
+    const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-profile]"), (element) => ({
+        name: element.dataset["repo"],
+        profile: element.dataset["profile"],
+        row: element.closest<HTMLElement>("[data-item]") ?? element,
+        code: element.dataset["code"] ? Object.entries(JSON.parse(element.dataset["code"]) as Record<string, number>) : null,
+        docs: Number(element.dataset["docs"]),
+        config: Number(element.dataset["config"]),
+    }));
+    function closure(): "desktop" | "server" | "fleet" {
+        const value = new URLSearchParams(location.hash.slice(1)).get("closure");
+        return value === "server" || value === "fleet" ? value : "desktop";
+    }
+    function current(): void {
+        if (!headline || !detail || !breakdown || !sources || !panel) return;
+        const scope = closure();
+        const tiers = chosenTiers();
+        const languages = new Map<string, number>();
+        let code = 0, docs = 0, config = 0, owned = 0, forks = 0;
+        included.clear();
+        for (const button of buttons) {
+            button.setAttribute("aria-pressed", String(button.dataset["closure"] === scope));
+        }
+        for (const item of rows) {
+            if (!item.name) continue;
+            const matches = scope === "fleet" || item.profile === "both" || item.profile === scope;
+            item.row.hidden = !matches || (tiers.size > 0 && !tiers.has(window.fleetIndex?.tiers[item.name] ?? 4));
+            if (item.row.hidden) {
+                continue;
+            }
+            included.add(item.name);
+            if (item.code === null) {
+                forks++;
+                continue;
+            }
+            owned++;
+            docs += item.docs;
+            config += item.config;
+            for (const [name, lines] of item.code) {
+                code += lines;
+                languages.set(name, (languages.get(name) ?? 0) + lines);
+            }
+        }
+        headline.textContent = included.size === 0 ? "No repositories match these filters."
+            : count.format(code) + " code lines in " + repositories(owned);
+        detail.textContent = owned === 0 ? "" :
+            count.format(docs) + " docs · " + count.format(config) + " data and config";
+        const ranked = Array.from(languages).sort((a, b) => b[1] - a[1]);
+        const leading = ranked.slice(0, 6).map(([name, lines]) => name + " " + count.format(lines));
+        if (ranked.length > 6) {
+            leading.push("Other " + count.format(ranked.slice(6).reduce((sum, [, lines]) => sum + lines, 0)));
+        }
+        breakdown.textContent = leading.join(" · ");
+        sources.hidden = forks === 0;
+        panel.hidden = included.size === 0;
+    }
+    for (const button of buttons) {
+        button.addEventListener("click", () => {
+            const params = new URLSearchParams(location.hash.slice(1));
+            params.set("closure", button.dataset["closure"] ?? "desktop");
+            params.delete("repository");
+            params.delete("language");
+            location.hash = params.toString();
+        });
+    }
+    document.addEventListener("fleet-tiers", current);
+    window.addEventListener("hashchange", current);
+    current();
+
     const found = window.fleetLines;
     const root = document.getElementById("trend");
     const plot = root?.querySelector<HTMLElement>("[data-trend-chart]") ?? null;
@@ -53,7 +130,6 @@
     const SVG = "http://www.w3.org/2000/svg";
     const origin = Date.parse(data.since);
     const days = Math.round((Date.parse(data.through) - origin) / DAY) + 1;
-    const count = new Intl.NumberFormat("en-US");
     const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
     const dayLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
     const byName = new Map(data.repositories.map((repo) => [repo.name, repo]));
@@ -85,7 +161,7 @@
         };
     }
     function format(view: View): string {
-        const parts: string[] = [];
+        const parts = closure() === "desktop" ? [] : ["closure=" + closure()];
         if (view.split !== "tier") {
             parts.push("split=" + view.split);
         }
@@ -135,7 +211,6 @@
     }
 
     function build(view: View): Chart {
-        const tiers = chosenTiers();
         const total = empty();
         const forks = empty();
         const chart: Chart = { bands: [], total, forks, existing: 0, existed: empty(), begun: [], unknown: [] };
@@ -148,7 +223,7 @@
         }
         for (const repo of data.repositories) {
             const chosen = view.repository === "" ? !repo.fork || view.forks : repo.name === view.repository;
-            if (!chosen || (tiers.size > 0 && !tiers.has(repo.tier))) {
+            if (!chosen || !included.has(repo.name)) {
                 continue;
             }
             if (repo.steps.some(([, code]) => code === null)) {
@@ -330,8 +405,24 @@
     }
     function refresh(): void {
         const order = (a: string, b: string): number => a.toLowerCase() < b.toLowerCase() ? -1 : 1;
-        fill(languageChoice, data.languages.map((item) => item.name).sort(order), view.language);
-        fill(repositoryChoice, data.repositories.filter((repo) => view.forks || !repo.fork).map((repo) => repo.name).sort(order), view.repository);
+        const available = data.repositories.filter((repo) => included.has(repo.name) && (view.forks || !repo.fork));
+        if (view.repository && !included.has(view.repository)) {
+            change({ repository: "" });
+            return;
+        }
+        const names = new Set<number>();
+        for (const repo of available) {
+            for (const [, code] of repo.steps) {
+                code?.forEach((value, index) => { if (index % 2 === 0) names.add(value); });
+            }
+        }
+        const languages = data.languages.filter((_, index) => names.has(index)).map((item) => item.name);
+        if (view.language && !languages.includes(view.language)) {
+            change({ language: "" });
+            return;
+        }
+        fill(languageChoice, languages.sort(order), view.language);
+        fill(repositoryChoice, available.map((repo) => repo.name).sort(order), view.repository);
         forkChoice.checked = view.forks;
         for (const button of root?.querySelectorAll<HTMLElement>("[data-trend-by]") ?? []) {
             button.setAttribute("aria-pressed", String(button.dataset["trendBy"] === view.split));

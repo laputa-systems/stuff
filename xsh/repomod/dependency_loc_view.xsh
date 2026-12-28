@@ -34,17 +34,11 @@ export type Repository = {
   history: History?,
 }
 
-## A repository's code lines at the baseline date, null when its default branch had no commit yet, and now.
-export type Change = {name: Str, before: Int?, after: Int}
-
 ## Loaded snapshot, producer version and the days it covers.
 export type Data = {repositories: List[Repository], version: Str, span: Span?, missing: Bool}
 
 ## Broad category of language lines.
 export enum Kind { Code, Docs, DataKind }
-
-## Aggregated language counts.
-export type LanguageTotal = {name: Str, kind: Kind, files: Int, code: Int, comment: Int, blank: Int, repositories: Int}
 
 pure field(value: intent.Object, name: Str) -> Any { value.get(name) ?? null }
 
@@ -194,48 +188,6 @@ export pure kind_of(name: Str) -> Kind {
   .Code
 }
 
-## Compute total counts for every language, largest first.
-export pure language_totals(repositories: List[Repository]) -> List[LanguageTotal] {
-  var totals: Map[Str, LanguageTotal] = {}
-  for repository in repositories {
-    for item in repository.languages {
-      let old: LanguageTotal = totals.get(item.name) ?? {
-        name: item.name,
-        kind: kind_of(item.name),
-        files: 0,
-        code: 0,
-        comment: 0,
-        blank: 0,
-        repositories: 0,
-      }
-      totals = totals.set(
-        item.name,
-        {
-          name: old.name,
-          kind: old.kind,
-          files: old.files + item.files,
-          code: old.code + item.code,
-          comment: old.comment + item.comment,
-          blank: old.blank + item.blank,
-          repositories: old.repositories + (if item.code != 0 { 1 } else { 0 }),
-        },
-      )
-    }
-  }
-
-  var result: List[LanguageTotal] = []
-  for {key: _, value: item} in totals {
-    var index = 0
-    while index < result.len() and (result[index].code > item.code or (result[index].code == item.code and casefold.fold(
-      result[index].name,
-    ) <= casefold.fold(item.name))) { index += 1 }
-
-    result = [@result[..index], item, @result[index..]]
-  }
-
-  result
-}
-
 pure code_languages(repository: Repository) -> List[Language] {
   var result: List[Language] = []
   for item in repository.languages {
@@ -343,8 +295,6 @@ pure parts(languages: List[Language], colors: Map[Str, ui.Mark]) -> List[ui.Segm
   result
 }
 
-pure repository_count(value: Int) -> Str { f"{value} " + (if value == 1 { "repository" } else { "repositories" }) }
-
 pure file_count(value: Int) -> Str { count(value) + " " + (if value == 1 { "file" } else { "files" }) }
 
 pure para(content: Str) -> Str { f"<p class=\"note\">{content}</p>" }
@@ -366,10 +316,6 @@ pure make_bar(label: Str, segments: List[ui.Segment], note: Str, tip: Str, value
   {label, parts: segments, note, tip, tail: "", href, value}
 }
 
-pure make_tile(value: Str, label: Str, note: Str, href: Str) -> ui.Tile { {value, label, note, href, tone: null} }
-
-pure make_column(label: Str, numeric = false) -> ui.Column { {label, numeric, wrap: false, mono: false} }
-
 pure ranked_repositories(repositories: List[Repository]) -> List[Repository] {
   var result: List[Repository] = []
   for item in repositories {
@@ -385,21 +331,6 @@ pure ranked_repositories(repositories: List[Repository]) -> List[Repository] {
     result = [@result[..index], item, @result[index..]]
   }
 
-  result
-}
-
-pure legend_items(colors: Map[Str, ui.Mark]) -> List[ui.LegendItem] {
-  var result: List[ui.LegendItem] = []
-  for name in ["Rust", "TypeScript", "Python", "Go"] {
-    if let Ok(mark) = colors.get(name) { result += [{label: name, mark}] }
-  }
-
-  let spares: List[ui.Mark] = [.MarkSky, .MarkPurple]
-  for mark in spares {
-    for {key: name, value} in colors { if value == mark { result += [{label: name, mark}] } }
-  }
-
-  result += [{label: "other languages", mark: .MarkGhost}]
   result
 }
 
@@ -428,73 +359,7 @@ export pure recorded_lines(code: Map[Str, Int], only: Str? = null) -> Int {
   total
 }
 
-## Code line changes since a date, largest first. Repositories without a count at that date are left out.
-export pure code_changes(repositories: List[Repository], date: Str) -> List[Change] {
-  let rows: List[Change] = collect {
-    for item in repositories {
-      guard let known = baseline(item) else { continue }
-      continue when item.state != .Complete or known.date != date or known.state == .Unknown
-      let before = if known.state == .Counted { recorded_lines(known.code) } else { null }
-      yield Change(name: item.name, before:, after: code_lines(item.languages))
-    }
-  }
-  rows |> sort-by .name |> sort-by(desc: true) { magnitude(.after - (.before ?? 0)) } |> collect()
-}
-
-pure magnitude(value: Int) -> Int { if value < 0 { -value } else { value } }
-
 pure signed(value: Int) -> Str { if value > 0 { "+" + count(value) } else { count(value) } }
-
-pure change_panel(repositories: List[Repository]) -> Result[Str, Error] {
-  let date = baseline_date(repositories)
-  return Ok("") when date == ""
-  let changes = code_changes(repositories, date)
-  let moved = [row for row in changes if row.after != (row.before ?? 0)]
-  let shown = moved |> take(20) |> collect()
-  var existing = 0
-  var created = 0
-  var added = 0
-  for row in changes {
-    if let before = row.before {
-      existing += row.after - before
-    } else {
-      created += row.after
-      added += 1
-    }
-  }
-
-  let notes: List[Str] = collect {
-    yield f"{signed(existing)} code lines in {repository_count(changes.len() - added)} that existed on {ui.escape(date)}"
-    yield f"{signed(created)} in {repository_count(added)} whose default branch began later" when added > 0
-    yield f"{moved.len() - shown.len()} smaller changes not listed" when moved.len() > shown.len()
-    let unknown = repositories.len() - changes.len()
-    yield f"{repository_count(unknown)} without a count for that date" when unknown > 0
-  }
-  let rows = [
-    [
-      f"<a href=\"repos/{ui.escape(row.name)}/index.html\">{ui.escape(row.name)}</a>",
-      if let before = row.before { count(before) } else { "new" },
-      count(row.after),
-      signed(row.after - (row.before ?? 0)),
-    ]
-    for row in shown
-  ]
-  let columns = [
-    make_column("Repository"),
-    make_column("Then", numeric: true),
-    make_column("Now", numeric: true),
-    make_column("Change", numeric: true),
-  ]
-  let table = if rows.is_empty() { "" } else { ui.static_table(columns, rows, "Largest changes in code lines")? }
-  Ok(
-    ui.panel(
-      f"Change since {date}",
-      para(notes.join(" · ")) + table,
-      meta: "code lines on the default branch, largest change first",
-      panel_id: "change",
-    ),
-  )
-}
 
 pure trend_group(key: Str, label: Str, pressed: Bool) -> Str {
   f"<button type=\"button\" class=\"ui-segment\" data-trend-by=\"{key}\" aria-pressed=\"{pressed}\">{label}</button>"
@@ -521,7 +386,7 @@ pure trend_panel(span: Span?) -> Str {
     f"<div class=\"trend\">{controls}{chart}{para(explained)}</div>",
     meta: f"daily code lines, {ui.escape(days.since)} to {ui.escape(days.through)}",
     panel_id: "trend",
-  ) + "\n<script src=\"assets/lines-data.js\"></script>\n<script src=\"assets/lines.js\"></script>"
+  )
 }
 
 ## Daily code lines of visible repositories in tiers 1 to 3, for the chart on the Lines page. A repository missing from `tiers` is left out.
@@ -581,7 +446,7 @@ export pure script_data(data: Data, forks: List[Str], hidden: List[Str], tiers: 
   Ok(f"window.fleetLines = {ui.dump_js(wire)?};\n")
 }
 
-## Render the fleet LOC page after excluding forks and hidden repositories.
+## Render current repository counts, with visible forks listed separately.
 export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str, Error] {
   let title = "Lines"
   if data.missing {
@@ -595,196 +460,74 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
 
   let excluded = set.from(forks + hidden)
   let visible = [item for item in data.repositories if item.name not in excluded and item.state == .Complete]
-  if visible.is_empty() {
+  let colors = palette(visible)
+  var bars: List[ui.Bar] = []
+  for repository in ranked_repositories(visible) {
+    let languages = code_languages(repository)
+    let size = code_lines(languages)
+    let name = ui.escape(repository.name)
+    let lines = ui.escape(ui.dump_js({item.name: item.code for item in languages})?)
+    let label = f"<span data-repo=\"{name}\" data-profile=\"{profile(repository.name)}\" data-code=\"{lines}\" data-docs=\"{kinds(repository, .Docs)}\" data-config=\"{kinds(repository, .DataKind)}\">{name}</span>"
+    bars += [
+      make_bar(label, parts(languages, colors), mix(languages, size), f"{repository.name}: {count(size)} code lines", count(size), href: f"repos/{name}/index.html"),
+    ]
+  }
+
+  let private = set.from(hidden)
+  let upstream = set.from(forks)
+  var links = []
+  var failed = 0
+  for item in data.repositories {
+    continue when item.name in private
+    if item.state != .Complete {
+      failed += 1
+    } else if item.name in upstream {
+      let name = ui.escape(item.name)
+      links += [f"<a data-repo=\"{name}\" data-profile=\"{profile(item.name)}\" href=\"repos/{name}/index.html\">{name}</a>"]
+    }
+  }
+  if visible.is_empty() and links.is_empty() {
     let header = ui.page_header(title, "lines of code, by language and repository")
-    let empty = ui.empty_state("Nothing to count", "Every repository is a fork or hidden by privacy settings.")
+    let empty = ui.empty_state("Nothing to count", "No visible repository has a complete count.")
     return Ok(header + "\n" + ui.panel("Lines of code", empty, flush: true))
   }
 
-  let totals = language_totals(visible)
-  let colors = palette(visible)
-  let code_totals = [item for item in totals if item.kind == .Code and item.code != 0]
-  let formats = [item for item in totals if item.kind != .Code and item.code != 0]
-  var code = 0
-  var docs = 0
-  var data_lines = 0
-  var comment = 0
-  for item in totals {
-    if item.kind == .Code and item.code != 0 {
-      code += item.code
-      comment += item.comment
-    }
-
-    if item.kind == .Docs { docs += item.code }
-    if item.kind == .DataKind { data_lines += item.code }
+  let notes: List[Str] = collect {
+    yield f"Current snapshot · whole repositories · {ui.escape(data.version)}"
+    yield "private repositories left out" when ! hidden.is_empty()
+    yield f"{failed} not counted across the fleet" when failed > 0
   }
+  let controls = "<div class=\"tier-filter\" role=\"group\" aria-label=\"Closure\"><button data-closure=\"desktop\" aria-pressed=\"true\">Laputa Desktop</button><button data-closure=\"server\" aria-pressed=\"false\">Laputa Server</button><button data-closure=\"fleet\" aria-pressed=\"false\">Full fleet</button></div>"
+  let summary = "<div class=\"line-summary\" aria-live=\"polite\"><strong></strong><p class=\"note\"></p><p class=\"note\" id=\"languages\"></p></div>"
+  let sources = "<div class=\"line-forks\" hidden><strong>Upstream forks · excluded from totals</strong>" + links.join(" ") + "</div>"
+  Ok([
+    ui.page_header(title, notes.join(" · ")),
+    controls,
+    summary,
+    ui.panel("Repositories by size", ui.bar_list(bars, null, "Repositories by code lines") + sources, panel_id: "repositories"),
+    trend_panel(data.span),
+    "<script src=\"assets/lines-data.js\"></script><script defer src=\"assets/lines.js\"></script>",
+  ].join("\n"))
+}
 
-  let forkset = set.from(forks)
-  let hiddenset = set.from(hidden)
-  var fork_count = 0
-  var withheld = false
-  var failed = 0
-  for item in data.repositories {
-    if item.name in forkset { fork_count += 1 }
-    if item.name in hiddenset { withheld = true }
-    if item.state != .Complete and item.name not in excluded { failed += 1 }
-  }
-
-  var notes = [f"{visible.len()} repositories", f"counted by {ui.escape(data.version)}"]
-  if fork_count > 0 { notes += [f"{fork_count} forks left out"] }
-  if withheld { notes += ["private repositories left out"] }
-  if failed > 0 { notes += [f"{failed} not counted"] }
-  let tiles = [
-    make_tile(count(code), "Code", f"lines in {code_totals.len()} programming languages", "#languages"),
-    make_tile(
-      percentage(comment, code) + "%",
-      "Commented",
-      f"{count(comment)} comment lines beside the code",
-      "#languages",
-    ),
-    make_tile(count(docs), "Docs", "lines of Markdown and other prose", "#formats"),
-    make_tile(count(data_lines), "Data and config", "JSON, YAML, TOML, lockfiles", "#formats"),
-  ]
-  var language_bars: List[ui.Bar] = []
-  var language_rest = []
-  for index in range(code_totals.len()) {
-    let item = code_totals[index]
-    if index >= 8 {
-      language_rest += [f"{ui.escape(item.name)} {short(item.code)}"]
-      continue
-    }
-
-    let segment: ui.Segment = ui.Segment(item.name, item.code, colors.get(item.name) ?? .MarkGhost)
-    language_bars += [
-      make_bar(
-        ui.escape(item.name),
-        [
-          segment,
-        ],
-        f"{repository_count(item.repositories)} · {file_count(item.files)}",
-        f"{item.name}: {count(item.code)} code lines, {count(item.comment)} comment lines, {count(item.blank)} blank",
-        short(item.code),
-      ),
-    ]
-  }
-
-  let rest_note = if language_rest.is_empty() { "" } else { para(language_rest.join(" · ")) }
-  let ranked = ranked_repositories(visible)
-  var repository_bars: List[ui.Bar] = []
-  for repository in ranked {
-    let languages = code_languages(repository)
-    let size = code_lines(languages)
-    let prose = kinds(repository, .Docs)
-    let data_size = kinds(repository, .DataKind)
-    let extra: List[Str] = collect {
-      yield short(prose) + " docs" when prose != 0
-      yield short(data_size) + " data" when data_size != 0
-    }
-    let suffix = if extra.is_empty() { "" } else { " · + " + extra.join(", ") }
-    repository_bars += [
-      make_bar(
-        ui.escape(repository.name),
-        parts(languages, colors),
-        mix(languages, size) + suffix,
-        f"{repository.name}: {count(size)} code lines",
-        short(size),
-        href: f"repos/{ui.escape(repository.name)}/index.html",
-      ),
-    ]
-  }
-
-  var format_bars: List[ui.Bar] = []
-  var format_rest = []
-  for index in range(formats.len()) {
-    let item = formats[index]
-    if index >= 8 {
-      format_rest += [f"{ui.escape(item.name)} {short(item.code)}"]
-      continue
-    }
-
-    let segment: ui.Segment = ui.Segment(item.name, item.code, .MarkGhost)
-    let type_label = if item.kind == .Docs { "docs" } else { "data" }
-    format_bars += [
-      make_bar(
-        ui.escape(item.name),
-        [
-          segment,
-        ],
-        f"{type_label} · {repository_count(item.repositories)}",
-        f"{item.name}: {count(item.code)} lines in {file_count(item.files)}",
-        short(item.code),
-      ),
-    ]
-  }
-
-  let format_note = if format_rest.is_empty() { "" } else { para(format_rest.join(" · ")) }
-  let rows: List[List[Str]] = collect {
-    for item in totals {
-      let suffix = if item.kind == .Code {
-        ""
-      } else if item.kind == .Docs {
-        " <span class=\"cell-note\">docs</span>"
-      } else {
-        " <span class=\"cell-note\">data</span>"
-      }
-      yield [ui.escape(item.name) + suffix, count(item.files), count(item.code), count(item.comment), count(item.blank)]
-    }
-  }
-  let language_scale = if code_totals.is_empty() { 0 } else { code_totals[0].code }
-  let format_scale = if formats.is_empty() { 0 } else { formats[0].code }
-  let columns = [
-    make_column("Language"),
-    make_column("Files", numeric: true),
-    make_column("Lines", numeric: true),
-    make_column("Comment", numeric: true),
-    make_column("Blank", numeric: true),
-  ]
-  let table = ui.static_table(columns, rows, "Every language in the fleet")?
-  let language_group = ui.group_section(
-    "Every language",
-    ui.scope(table, search: "Filter languages"),
-    count: rows.len(),
-    note: "programming languages, docs and data formats, exact counts for lookup",
-    group_id: "all-languages",
-  )
-  let language_panel = ui.panel(
-    "What the fleet is written in",
-    ui.bar_list(language_bars, language_scale, "Code lines by language") + rest_note,
-    meta: "code lines, docs and data excluded",
-    panel_id: "languages",
-  )
-  let repository_section = ui.panel(
-    "Repositories by size",
-    ui.legend(legend_items(colors), "each bar is one repository's code; its size is on the right") + ui.bar_list(
-      repository_bars,
-      null,
-      "Repositories by code lines",
-    ),
-    meta: f"{ranked.len()} repositories, largest first",
-    panel_id: "repositories",
-  )
-  let format_panel = ui.panel(
-    "Docs and data",
-    ui.bar_list(format_bars, format_scale, "Lines by documentation and data format") + format_note,
-    meta: "counted apart from code: lockfiles, fixtures, manifests and prose",
-    panel_id: "formats",
-  )
-  Ok(
-    [
-      ui.page_header(title, notes.join(" · ")),
-      ui.status_strip(tiles),
-      trend_panel(data.span),
-      language_panel,
-      @[panel for panel in [change_panel(visible)?] if panel != ""],
-      repository_section,
-      format_panel,
-      language_group,
-    ].join("\n"),
-  )
+pure profile(name: Str) -> Str {
+  if name in [
+    "laputa-systems/laputa", "laputa-systems/xsh", "laputa-systems/ssh-build", "laputa-systems/oxish", "laputa-systems/graviola",
+  ] { return "both" }
+  if name == "laputa-systems/crabtables" { return "server" }
+  if name in [
+    "joshuarli/gh", "joshuarli/ghostty", "joshuarli/ish", "joshuarli/play",
+    "laputa-systems/buildlib", "laputa-systems/chromium-build", "laputa-systems/cmake-build",
+    "laputa-systems/doas-rs", "laputa-systems/e", "laputa-systems/fastermod", "laputa-systems/ffmpeg-build",
+    "laputa-systems/fz", "laputa-systems/git-build", "laputa-systems/gluon", "laputa-systems/jaq",
+    "laputa-systems/kbvm", "laputa-systems/llvm-prebuilt-musl", "laputa-systems/rust-fontconfig",
+    "laputa-systems/tinyland",
+  ] { return "desktop" }
+  "fleet"
 }
 
 ## Render one repository's LOC panel.
-export pure repository_panel(repository: Repository, prefix = "") -> Str {
+export pure repository_panel(repository: Repository) -> Str {
   guard repository.state == .Complete else {
     let detail = ui.escape(repository.error ?? "not counted")
     return ui.panel("Code", f"<p class=\"unknown\">not counted: {detail}</p>", panel_id: "code")
@@ -824,7 +567,7 @@ export pure repository_panel(repository: Repository, prefix = "") -> Str {
   let more = if rest.is_empty() {
     ""
   } else {
-    para(rest.join(" · ") + f" · <a href=\"{prefix}lines.html#all-languages\">every language</a>")
+    para(rest.join(" · "))
   }
   let extra_note = if extra.is_empty() { "" } else { para(extra.join(" · ")) }
   let since = if let known = baseline(repository) {

@@ -396,3 +396,9 @@ p.zero, p.unknown { margin: 0; padding: var(--ui-inset); }
   .record > summary { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-xs); }
   .record-marks { justify-content: flex-start; }
 }
+
+.line-summary { display: grid; gap: var(--ui-space-xs); }
+.line-summary strong { font-size: var(--ui-fs-title); font-variant-numeric: tabular-nums; }
+.line-summary p { margin: 0; }
+.line-forks { overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: var(--ui-space-sm); font-size: var(--ui-fs-meta); }
+.line-forks strong { flex-basis: 100%; }

@@ -128,7 +128,8 @@
         for (const update of updates) {
             update();
         }
-        const rows = topRows(document, "[data-item], [data-weight-row], [data-weight-table-row], [data-dep]");
+        const lines = page === "lines";
+        const rows = lines ? [] : topRows(document, "[data-item], [data-weight-row], [data-weight-table-row], [data-dep]");
         let matching = 0;
         let untiered = 0;
         let judged = 0;
@@ -151,7 +152,7 @@
             button.setAttribute("aria-pressed", String(tiers.has(Number(button.dataset["tier"]))));
         }
         if (tierNote !== null) {
-            tierNote.hidden = tiers.size === 0;
+            tierNote.hidden = lines || tiers.size === 0;
             tierNote.textContent = judged === 0
                 ? "Nothing on this page belongs to one repository, so the tier filter has no effect here."
                 : matching + " of " + judged + " rows match" +
