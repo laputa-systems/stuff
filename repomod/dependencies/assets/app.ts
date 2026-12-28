@@ -388,10 +388,15 @@
     tip.className = "tip";
     tip.hidden = true;
     document.body.appendChild(tip);
-    for (const note of document.querySelectorAll<HTMLElement>("main .page-sub, .ui-panel-meta, p.note, p.focus")) {
+    const explanations = [
+        "p.focus", "#trend .trend > p.note:not([data-trend-gaps])", "#prerequisites p.note",
+        "#pipelines .ui-panel-meta", "[data-page=eras] p.note", "[data-page=stack] p.note",
+        "[data-page=alignment] .page-sub", "[data-page=explore] .page-sub",
+        "[data-page=convergence] .page-sub", "[data-page=eras] .page-sub",
+    ];
+    for (const note of document.querySelectorAll<HTMLElement>(explanations.join(","))) {
         const prose = note.textContent?.trim() ?? "";
-        if (prose.length < 44 || note.hidden || note.id || note.closest(".package, .line-summary, [data-item], [data-table-scope]") ||
-            note.querySelector(":not(a)") || /\d|missing|unknown|unavailable|failed|private|not (?:measured|observed)/i.test(prose)) continue;
+        if (!prose || note.hidden || note.id || note.closest("[data-item]")) continue;
         const title = note.matches(".page-sub, .focus") ? heading : note.closest(".ui-panel")?.querySelector(".ui-panel-title");
         if (!title || title.closest("summary")) continue;
         const info = document.createElement("button");
