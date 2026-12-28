@@ -17,7 +17,10 @@ use fleet_progress_view as progress
 use fleet_text as text
 
 type Target = {producer: Str, consumers: List[Str], proof: Str}
-type Artifact = {repository: Str, binary: Str, revision: Str, target: Str, sha256: Str, linkage: Str, runtime: Str?, crypto: Str?, source: Str}
+type Artifact = {
+  repository: Str, binary: Str, revision: Str, target: Str, sha256: Str, linkage: Str, runtime: Str?, crypto: Str?, source: Str,
+  build_class: Str?, runtime_revision: Str?, sysroot_sha256: Str?, job: Str?,
+}
 type Policy = {targets: List[Target], artifacts: List[Artifact]}
 type Platforms = {platform_pairs: List[Str]}
 
@@ -36,6 +39,16 @@ export pure decode_policy(source: Str, platforms: List[Str]) -> Result[Policy, E
     fail f"{context}: invalid linkage" unless item.linkage in ["dynamic", "static", "static PIE"]
     if let runtime = item.runtime {
       fail f"{context}: invalid runtime" unless runtime in ["musl", "Crabc", "glibc", "libSystem"]
+    }
+    if let kind = item.build_class {
+      fail f"{context}: invalid build class" unless kind in ["local", "agent", "ci", "release"]
+    }
+    if item.runtime == "Crabc" or item.runtime_revision != null or item.sysroot_sha256 != null or item.job != null {
+      fail f"{context}: incomplete Linux provider observation" unless item.runtime != null and item.build_class != null and item.target.starts_with("linux-")
+      fail f"{context}: invalid provider revision" unless rx"^[0-9a-f]{40}$".matches(item.runtime_revision ?? "")
+      fail f"{context}: invalid sysroot digest" unless rx"^[0-9a-f]{64}$".matches(item.sysroot_sha256 ?? "")
+      let job = item.job ?? ""
+      fail f"{context}: invalid producer job" unless job.starts_with(f"https://github.com/{item.repository}/actions/runs/") and rx"^https://github[.]com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[1-9][0-9]*/job/[1-9][0-9]*$".matches(job)
     }
     if let crypto = item.crypto {
       fail f"{context}: invalid crypto" unless crypto in ["Graviola", "OpenSSL", "AWS-LC", "ring", "RustCrypto", "BoringSSL"]
@@ -159,7 +172,7 @@ pure targets(policy: Policy, data: graph.Graph, fleet: fleet_data.Fleet) -> Resu
   panel("targets", "Consumer qualification", ["Producer", "First consumers", "Observed use", "Required proof", "Campaigns"], rows, "A dependency link alone cannot prove retirement")
 }
 
-pure artifacts(policy: Policy, data: graph.Graph, fleet: fleet_data.Fleet) -> Result[Str, Error] {
+pure artifacts(policy: Policy, data: graph.Graph, fleet: fleet_data.Fleet, entries: Map[Str, model.IndexEntry]) -> Result[Str, Error] {
   let rows: List[markup.Row] = collect {
     for item in policy.artifacts {
       continue unless item.repository in data.repositories
@@ -168,23 +181,33 @@ pure artifacts(policy: Policy, data: graph.Graph, fleet: fleet_data.Fleet) -> Re
       } else {
         text.link("Evidence", item.source)
       }
+      let matched = if let Ok(entry) = entries.get(item.repository) { entry.commit == item.revision } else { false }
       let identity = f"<details><summary>{safe(item.binary, fleet)}</summary>Revision {item.revision}<br>SHA-256 {item.sha256}</details>"
+      let runtime = safe(item.runtime ?? "Unknown", fleet)
+      let provider = if let pin = item.runtime_revision {
+        f"<details><summary>{runtime} {pin[..8]}</summary>Revision {pin}<br>Sysroot SHA-256 {item.sysroot_sha256 ?? ""}</details>"
+      } else { runtime }
+      let job = if let url = item.job {
+        if text.names_hidden(url, fleet.rule) { "" } else { "<br>" + text.link("Build job", url) }
+      } else { "" }
       yield row(
         [
           markup.repository(fleet, item.repository),
           identity,
           safe(item.target, fleet),
+          item.build_class ?? "Unknown",
+          if matched { "Same revision" } else { "Unmatched" },
           safe(item.linkage, fleet),
-          safe(item.runtime ?? "Unknown", fleet),
+          provider,
           safe(item.crypto ?? "Unknown", fleet),
-          proof,
+          proof + job,
         ],
         fleet,
         [item.repository],
       )
     }
   }
-  panel("artifacts", "Linked providers", ["Repository", "Executable", "Target", "Linkage", "Runtime", "Crypto", "Proof"], rows, "Historical observations · exact binaries only")
+  panel("artifacts", "Linked providers", ["Repository", "Executable", "Target", "Build class", "Inventory", "Linkage", "Runtime", "Crypto", "Proof"], rows, "Historical observations · exact binaries only")
 }
 
 pure comparison(metric: Str, before: Int, after: Int, n: Int) -> history.Comparison {
@@ -276,5 +299,5 @@ export proc page(root: Path, data: graph.Graph, fleet: fleet_data.Fleet, policy:
   let tools = if replacements.is_empty() or ! [name for name in fleet.portfolio.repositories.keys() if name not in data.repositories].is_empty() { "" } else {
     ui.panel("Adoption and retirement", ui.scope(migration.replacements(fleet, replacements)?), meta: "Release, consumers, incumbents and exceptions", flush: true)
   }
-  Ok(header + ui.status_strip(tiles) + caveat + distribution(data, fleet, entries)? + providers(policy, current, pending, fleet)? + trend(policy, data, previous, names, fleet)? + targets(config, data, fleet)? + artifacts(config, data, fleet)? + tools)
+  Ok(header + ui.status_strip(tiles) + caveat + distribution(data, fleet, entries)? + providers(policy, current, pending, fleet)? + trend(policy, data, previous, names, fleet)? + targets(config, data, fleet)? + artifacts(config, data, fleet, entries)? + tools)
 }

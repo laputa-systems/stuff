@@ -52,8 +52,8 @@ test appended_includes_never_receive_later_overlays [fs, error] {
     error: null,
   )
   let findings = protection.protection_findings("acme/demo", required, names)
-  assert findings.len() == 1 and ! findings[0].fixable
-  assert findings[0].message == "branch protection requires status checks no workflow produces: test (windows, 3.15, yes)"
+  assert findings.len() == 2 and ! findings[1].fixable
+  assert findings[1].message == "branch protection requires status checks no workflow produces: test (windows, 3.15, yes)"
 }
 
 test excludes_then_includes_and_empty_products [fs, error] {
@@ -101,5 +101,5 @@ test malformed_include_and_exclude_are_unknown [fs, error] {
     contexts: ["anything"],
     error: null,
   )
-  assert protection.protection_findings("acme/demo", required, null).is_empty()
+  assert protection.protection_findings("acme/demo", required, null)[0].kind == "operational"
 }

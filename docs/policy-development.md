@@ -61,12 +61,16 @@ database, background worker, or generic workflow framework to support the invent
 The [shared build-tooling policy](build-repos.md#shared-build-tooling-across-the-fleet) also
 applies outside `build`-tagged repositories. `buildlib-usage` is implemented in
 `xsh/repomod/buildlib_usage.xsh` with its admission data in `fleet/policy/buildlib.toml`. That policy owns the
-approved wheel version, filename and sha256, the approved bootstrap shim identities, and each
+native XSH archive identity, legacy wheel identity, bootstrap shim identities, and each
 active repository's classification: `enrolled` declares entrypoints, whether the bootstrap is
 required, and any declared local shim difference; `assess` marks an eligible repository that is
 reported informationally; `exempt` requires a reason and a reassessment condition. An active
 catalog repository outside the policy is reported as an informational `unclassified` finding.
-For enrolled consumers the rule checks the exact `laputa-buildlib==<approved>` pin in the
+For `tasks = true` consumers, the rule rejects the legacy wheel in the project,
+uv lock and source lock. Declared native archives must match the [native record](../fleet/policy/buildlib.toml)
+by filename, digest and size. The bootstrap task lock has its own approved
+digest. This check alone cannot establish which version executed.
+For legacy Python consumers the rule checks the exact `laputa-buildlib==<approved>` pin in the
 `[project]`, optional-dependency, and dependency-group sections, agreement on the approved wheel
 identity and digest in `uv.lock` and `sources.lock.json` when present, required bootstrap files and
 their approved or declared digests, and declared entrypoints that exist as regular files reached
@@ -356,18 +360,38 @@ including repositories with local-only verification. A `.PHONY` entry alone
 does not satisfy it. Choose the native tests for each repository and verify
 that the target exercises its bounded Change suite.
 
+## Fleet policy
+
+Stuff's unfiltered `fleet-policy` CI job checks the pull request merge tree or
+push revision against its exact base. The two pinned checkouts run the preceding
+and proposed checkers against the same candidate. The first rollout bootstraps
+from the existing convergence checker. A skipped or failed job blocks `gate`
+even when the build filter excludes other jobs. Branch enforcement requires
+an independent server rule. Keep deployment and release gates in place.
+
+The [convergence policy](../fleet/policy/convergence.toml) selects source
+ratchets by existing rule ID. The candidate catalog must load before they run.
+This catches a campaign or policy naming an unregistered repository even
+when the dependency inventory has not changed. Run the [inventory comparison](dependency-dashboard.md#convergence)
+with `FLEET_POLICY_BASE_TREE` pointing to a clean checkout of the base and
+`GITHUB_REPOSITORY` set to the enrolled repository and `GITHUB_SHA` to the
+candidate commit. The regular fleet sweep
+still reports migration debt. Stale snapshots, unknown compiler use and
+incomplete coverage do not certify execution.
+
+## Compile cache
+
 `compile-cache` reports Cargo jobs that lack buildlib's `kache-restore` before the first compile
 step or `kache-save` after the last one. It recognizes direct Cargo commands and root Makefile
 recipes, including their named prerequisites. It reports warnings during rollout. Commands hidden
 inside reusable workflows, separate scripts, and generated Make recipes need manual inspection.
-`fleet/policy/compile-cache.toml` holds the exemptions. Each `[[exempt]]` entry names a
-`repository` and may narrow its scope with a workflow `file` and, with that file, a `job`; it
-needs a `reason` and a `reassess` condition. An exemption covers a job that would otherwise be
-reported, and one that matches no finding, for example because the job now persists its cache, is
-itself a finding. Exempt a job only when a cache cannot be added safely: a release workflow that
-dispatches only from the default branch and publishes, so a change to it cannot be run before it
-merges, a container job whose image is upstream's, or a workflow file that tracks an upstream
-project.
+`fleet/policy/compile-cache.toml` holds the exemptions. Unchanged legacy rows
+are debt. New or changed rows require `repository`, workflow `file`, `job`,
+a concrete `reason`, removal condition in `reassess`, `ticket` linking to a
+producer issue or pinned TODO item and an owner-approved `review` point.
+The checker verifies scope, reference shape and presence. Reviewers verify
+authority and the technical blocker. Remove rows that no longer match a finding.
+Provide a non-publishing qualification mode for release-only jobs.
 
 `cache-read-without-write` reports a workflow job that reads a cache without writing it. A buildx
 `cache-from` input or `--cache-from` flag needs a `cache-to` in the same job with the same backend
@@ -1003,16 +1027,18 @@ cannot select exactly that mutant leaves an unresolved timeout, which fails the 
 stay advisory.
 Neither rule fixes Python or TypeScript repositories.
 
-`github-protection` requires zero approving reviews on protected branches so owner-only
-automation never waits on reviews. It also reports required GitHub Actions status checks that no workflow produces, expanding job
+`github-protection` combines effective branch rules with classic protection.
+Owner-only repositories require zero approving reviews. A missing `fleet-policy`
+context is migration debt. The rule reports required GitHub Actions checks that no workflow produces, expanding job
 `name:` templates over `strategy.matrix` (including `include` and `exclude`) and falling back to
 the job id; a workflow whose names cannot be determined statically (for example a matrix from
-`fromJSON`, or a reusable-workflow job) suppresses the check for that repository.
+`fromJSON`, or a reusable-workflow job) leaves required contexts unverified
+and raises an operational finding. Incomplete pagination also fails closed.
 GitHub applies each `include` to the original combinations without overwriting original values;
 a later include can overwrite values added by an earlier one, and an unmatched include becomes a
 separate combination that later includes do not match
 ([GitHub's include semantics](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations#expanding-or-adding-matrix-configurations)).
-Repositories without branch protection are skipped. It has no fixer; change protection with explicit API calls.
+The rule reads remote settings and has no fixer.
 
 `rust-release-profiles` rule for binary-shipping Rust repositories. `[profile.release]`
 is for performant testing and CI: `opt-level = 3`, `lto = "thin"`,

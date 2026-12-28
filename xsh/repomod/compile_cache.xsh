@@ -16,7 +16,7 @@ use workflows
 
 type Object = Map[Str, Any]
 
-type Exemption = {repository: Str, file: Str?, job: Str?, reason: Str, reassess: Str}
+type Exemption = {repository: Str, file: Str?, job: Str?, reason: Str, reassess: Str, ticket: Str?, review: Str?}
 
 type Make = {recipes: Map[Str, List[Str]], deps: Map[Str, List[Str]]}
 
@@ -70,6 +70,10 @@ proc exemptions(repository: Str) -> Result[List[Exemption], Error] {
   let policy_file = catalog.parent() / "policy" / "compile-cache.toml"
   fail "compile-cache policy is a symlink" when policy_file.is_symlink() ?? false
   let source = policy_file.read_text() ?? { fail f"cannot load compile-cache policy: {.message}" }
+  Ok([item for item in parse_exemptions(source)? if casefold.fold(item.repository) == casefold.fold(repository)])
+}
+
+pure parse_exemptions(source: Str) -> Result[List[Exemption], Error] {
   let decoded = toml.decode(source) ?? { fail f"cannot load compile-cache policy: {.message}" }
   let doc = decoded.require(Object) ?? {}
   fail "unknown or missing compile-cache policy, or invalid version" unless [key for key in keys(doc) if key not in [
@@ -86,14 +90,16 @@ proc exemptions(repository: Str) -> Result[List[Exemption], Error] {
     for index, raw in entries {
       let where = f"compile-cache exempt entry {index + 1}"
       let row = raw.require(Object) ?? { |_|
-        fail f"{where} must be a table with only file, job, reason, reassess, repository"
+        fail f"{where} must be a table"
       }
-      fail f"{where} must be a table with only file, job, reason, reassess, repository" unless [key for key in keys(row) if key not in [
+      fail f"{where} has an unknown field" unless [key for key in keys(row) if key not in [
         "repository",
         "file",
         "job",
         "reason",
         "reassess",
+        "ticket",
+        "review",
       ]].is_empty()
       fail f"{where} names a job without its file" when "job" in row and "file" not in row
       let name = text(row, "repository", where)?
@@ -101,12 +107,19 @@ proc exemptions(repository: Str) -> Result[List[Exemption], Error] {
       let job = if "job" in row { text(row, "job", where)? } else { null }
       let reason = text(row, "reason", where)?
       let reassess = text(row, "reassess", where)?
+      let ticket = if "ticket" in row { text(row, "ticket", where)? } else { null }
+      let review = if "review" in row { text(row, "review", where)? } else { null }
+      if ticket != null or review != null {
+        guard file != null and job != null and ticket != null and review != null else {
+          fail f"{where} needs file, job, ticket and review together"
+        }
+        fail f"{where} needs a specific workflow job" unless rx"^[.]github/workflows/[A-Za-z0-9_.-]+[.]ya?ml$".matches(file) and rx"^[A-Za-z_][A-Za-z0-9_-]*$".matches(job)
+        fail f"{where} needs a producer ticket" unless rx"^https://github[.]com/(joshuarli|laputa-systems)/[A-Za-z0-9_.-]+/(issues/[1-9][0-9]*|blob/[a-f0-9]{40}/TODO[.]md#[a-z0-9-]+)$".matches(ticket)
+      }
       let scope_key = json.encode([casefold.fold(name), file, job])?
       fail "compile-cache policy repeats an exemption scope" when scope_key in scopes
       scopes = set.from([@scopes.to_list(), scope_key])
-      if casefold.fold(name) == casefold.fold(repository) {
-        yield Exemption(repository: name, file:, job:, reason:, reassess:)
-      }
+      yield Exemption(repository: name, file:, job:, reason:, reassess:, ticket:, review:)
     }
   }
   Ok(result)
@@ -117,6 +130,12 @@ pure scope(item: Exemption) -> Str {
   if let file = item.file { parts += [file] }
   if let job = item.job { parts += [job] }
   parts.join(" ")
+}
+
+## Preserve existing debt, but never let an old entry cover a new or changed exception.
+export pure unreviewed_changes(before: Str, after: Str) -> Result[List[Str], Error] {
+  let prior = parse_exemptions(before)?
+  Ok([scope(item) for item in parse_exemptions(after)? if item.ticket == null and item not in prior])
 }
 
 pure stale(repository: Str, entries: List[Exemption], used: Set[Int]) -> List[finding.Finding] {

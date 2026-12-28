@@ -10,8 +10,11 @@ use workflow_plan
 use workflows
 
 type Object = Map[Str, Any]
+type Native = {version: Str, revision: Str, archive: Str, sha256: Str, size: Int}
+enum LegacyFile { Project, Lock, Sources }
 
 type Policy = {
+  native: Native,
   version: Str,
   filename: Str,
   digest: Str,
@@ -37,6 +40,10 @@ const sha = rx"^[0-9a-f]{64}$"
 const requirement = rx"(?i)^laputa-buildlib(?:\[[^\]]*\])?(?:[=<>!~@;\s]|$)"
 const json_token = rx"\x22(?:\\.|[^\x22\\])*\x22|[{}\[\],:]|[^\s{}\[\],:]+"
 const requirement_name = rx"(?i)^laputa-buildlib(?:\[[^\]]*\])?"
+
+pure legacy_file_name(file: LegacyFile) -> Str {
+  match file { Project => "pyproject.toml", Lock => "uv.lock", Sources => "sources.lock.json" }
+}
 
 pure field(row: Object, name: Str) -> Any { intent.field(row, name) }
 
@@ -91,7 +98,9 @@ proc load(file: Path) -> Result[Policy, Error] {
   let doc = object(decoded) ?? {}
   fail "unknown or missing buildlib policy, or invalid version" when ! (field(doc, "version") is 1) or ! [name for name in keys(
     doc,
-  ) if name not in ["version", "artifact", "enrolled", "assess", "exempt"]].is_empty()
+  ) if name not in ["version", "native", "artifact", "enrolled", "assess", "exempt"]].is_empty()
+  let native = field(doc, "native").require_exact(Native)?
+  fail "invalid native Buildlib identity" unless rx"^\d+\.\d+\.\d+$".matches(native.version) and rx"^[0-9a-f]{40}$".matches(native.revision) and native.archive == "buildlib-xsh.zip" and sha.matches(native.sha256) and native.size > 0
   guard let artifact = object(field(doc, "artifact")) else { fail "buildlib policy needs an [artifact] table" }
   let unknown = [
     name
@@ -131,6 +140,7 @@ proc load(file: Path) -> Result[Policy, Error] {
 
   Ok(
     {
+      native,
       version,
       filename,
       digest,
@@ -298,6 +308,11 @@ pure buildlib_source(row: Object) -> Bool {
   field(row, "name") in ["laputa-buildlib", "buildlib-wheel"] or basename(text(field(row, "filename")) ?? "").starts_with(
     "laputa_buildlib-",
   ) or ! [url for url in urls(row) if basename(url).starts_with("laputa_buildlib-")].is_empty()
+}
+
+pure legacy_source(row: Object) -> Bool {
+  let files = [basename(text(field(row, "filename")) ?? ""), @[basename(url) for url in urls(row)]]
+  field(row, "name") is "buildlib-wheel" or ! [name for name in files if name.starts_with("laputa_buildlib-") and name.ends_with(".whl")].is_empty()
 }
 
 pure display(value: Any) -> Str {
@@ -643,6 +658,45 @@ proc check_sources(root: Path, repo: Str, policy: Policy, policy_file: Path) -> 
   source_findings(doc, repo, policy, repaired != null and repaired != source)
 }
 
+proc reject_legacy(root: Path, repo: Str, native: Native) -> List[finding.Finding] {
+  var result: List[finding.Finding] = []
+  let confined = fs.open_root(root)?
+  for selected in [Project, Lock, Sources] {
+    let name = legacy_file_name(selected)
+    let relative: RelPath = fp"{name}".require()?
+    continue unless confined.exists(relative, follow_symlinks: false)
+    let data = confined.read_regular(relative, max_bytes: 16777216) ?? { result += [operational(repo, name, .message)]; continue }
+    let source = data.data.utf8() ?? { result += [operational(repo, name, .message)]; continue }
+    let decoded = if selected == .Sources { json.decode(source) } else { toml.decode(source) }
+    guard let raw = decoded else { |problem|
+      result += [operational(repo, name, problem.message)]
+      continue
+    }
+    guard let doc = object(raw) else {
+      result += [operational(repo, name, f"{name} must be an object")]
+      continue
+    }
+    let found = if selected == .Project {
+      ! [item for item in requirements(doc) if requirement.matches(item.trim())].is_empty()
+    } else if selected == .Lock {
+      ! [item for item in field(doc, "package").require(List[Any]) ?? [] if field(object(item) ?? {}, "name") is "laputa-buildlib"].is_empty()
+    } else {
+      ! [item for item in field(doc, "inputs").require(List[Any]) ?? [] if legacy_source(object(item) ?? {})].is_empty()
+    }
+    if found { result += [violation(repo, name, f"{name} retains the legacy Python Buildlib wheel in a native tasks consumer")] }
+    if selected == .Sources {
+      for item in field(doc, "inputs").require(List[Any]) ?? [] {
+        let row = object(item) ?? {}
+        let files = [basename(text(field(row, "filename")) ?? ""), @[basename(url) for url in urls(row)]]
+        if ! legacy_source(row) and (field(row, "name") in ["laputa-buildlib", "buildlib-xsh"] or native.archive in files) and (native.archive not in files or text(field(row, "sha256")) != native.sha256 or field(row, "size") != native.size) {
+          result += [violation(repo, name, f"{name} native Buildlib archive must match the approved sha256 and size")]
+        }
+      }
+    }
+  }
+  result
+}
+
 pure bootstrap_directory(row: Object) -> Str {
   if "bootstrap_directory" in row { text(field(row, "bootstrap_directory")) ?? "" } else { "bootstrap" }
 }
@@ -752,7 +806,7 @@ proc enrolled(root: Path, repo: Str, raw: Any, policy: Policy, policy_file: Path
     ]
   }
 
-  result += check_sources(root, repo, policy, policy_file)
+  if tasks { result += reject_legacy(root, repo, policy.native) } else { result += check_sources(root, repo, policy, policy_file) }
   result += bootstrap(root, repo, directory, vendored_names(row), required, local, policy, policy_file)
   for entry in entrypoints {
     if entry.starts_with("/") or ".." in entry.split("/") {
@@ -986,9 +1040,11 @@ export proc plan(
     }
   }
 
-  if let source = read_safe(root, "sources.lock.json") {
-    if let repaired = repair_sources(source, repository, policy, wheel_url(policy_file)) {
-      if repaired != source { changes = changes.set("sources.lock.json", repaired) }
+  if ! tasks {
+    if let source = read_safe(root, "sources.lock.json") {
+      if let repaired = repair_sources(source, repository, policy, wheel_url(policy_file)) {
+        if repaired != source { changes = changes.set("sources.lock.json", repaired) }
+      }
     }
   }
 

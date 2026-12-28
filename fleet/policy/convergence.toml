@@ -1,3 +1,9 @@
+version = 1
+
+[[ratchets]]
+repository = "laputa-systems/stuff"
+rules = ["compile-cache", "legacy-scripting"]
+
 [[targets]]
 producer = "laputa-systems/xsh"
 consumers = ["laputa-systems/stuff", "joshuarli/usr", "joshuarli/ctrs", "laputa-systems/laputa", "laputa-systems/buildlib", "joshuarli/stats"]
@@ -55,8 +61,79 @@ proof = "Replay deterministic application traces with the old implementation abs
 
 [[targets]]
 producer = "joshuarli/crabc"
-consumers = ["laputa-systems/xsh", "laputa-systems/laputa"]
-proof = "Compare static musl and Crabc builds on the same kernel and prove PID 1 recovery with output-bound linkage."
+consumers = ["laputa-systems/xsh", "laputa-systems/laputa", "laputa-systems/fd", "joshuarli/kache", "laputa-systems/buildlib"]
+proof = "Qualify independently against musl with a verified sysroot, provider trace and output ELF. PID 1 also requires recovery."
+
+[[targets]]
+producer = "laputa-systems/freight"
+consumers = ["joshuarli/kache", "joshuarli/crabc", "laputa-systems/forge", "laputa-systems/xsh"]
+proof = "Execute the ordinary build graph and compare compiled and reused units, cancellation, hardening and repeatability with Cargo."
+
+[[targets]]
+producer = "laputa-systems/forge"
+consumers = ["laputa-systems/fd", "joshuarli/kache", "joshuarli/ctrs", "joshuarli/stats", "laputa-systems/xsh", "joshuarli/crabc", "laputa-systems/tinyland", "laputa-systems/asterinas"]
+proof = "Verify the executed backend and pinned toolchain with FORGE_NO_LLVM_FALLBACK=1 and run the resulting binaries."
+
+[[targets]]
+producer = "joshuarli/kache"
+consumers = ["laputa-systems/forge", "laputa-systems/xsh", "laputa-systems/stuff"]
+proof = "Count wrapper invocations, cache hits, misses and passthrough reasons. Verify invalidation and compare with uncached outputs."
+
+[[artifacts]]
+repository = "laputa-systems/xsh"
+binary = "xsh"
+revision = "5f0d918f48f9e702b935eea0df1273bd3a8e1f01"
+target = "linux-arm64"
+sha256 = "8c7b527617c17606e30283a43816b41882537caed86afeb046fa367aef857791"
+linkage = "static PIE"
+runtime = "Crabc"
+source = "https://github.com/laputa-systems/xsh/blob/5f0d918f48f9e702b935eea0df1273bd3a8e1f01/dev/crabc.lock"
+build_class = "release"
+runtime_revision = "d783a6435c41f0878d7556039c93f2fdb12867ba"
+sysroot_sha256 = "aef7b689f518e24c73b246cdae021e434a1f53cd00d7ac73241c1f2bab0b5ed1"
+job = "https://github.com/laputa-systems/xsh/actions/runs/52161166766/job/161294347251"
+
+[[artifacts]]
+repository = "laputa-systems/xsh"
+binary = "xsht"
+revision = "5f0d918f48f9e702b935eea0df1273bd3a8e1f01"
+target = "linux-arm64"
+sha256 = "d5bff9c3faa8c477ecbe9d599da76027c07667062bd0babfeac0cab3d2b5e7c6"
+linkage = "static PIE"
+runtime = "Crabc"
+source = "https://github.com/laputa-systems/xsh/blob/5f0d918f48f9e702b935eea0df1273bd3a8e1f01/dev/crabc.lock"
+build_class = "release"
+runtime_revision = "d783a6435c41f0878d7556039c93f2fdb12867ba"
+sysroot_sha256 = "aef7b689f518e24c73b246cdae021e434a1f53cd00d7ac73241c1f2bab0b5ed1"
+job = "https://github.com/laputa-systems/xsh/actions/runs/52161166766/job/161294347251"
+
+[[artifacts]]
+repository = "laputa-systems/xsh"
+binary = "xsh"
+revision = "5f0d918f48f9e702b935eea0df1273bd3a8e1f01"
+target = "linux-amd64"
+sha256 = "7c1624b43db54c15bb7df90d9e1b6fec13e7deb54a37ef19fe2daabc2b5fb1c2"
+linkage = "static PIE"
+runtime = "Crabc"
+source = "https://github.com/laputa-systems/xsh/blob/5f0d918f48f9e702b935eea0df1273bd3a8e1f01/dev/crabc.lock"
+build_class = "release"
+runtime_revision = "d783a6435c41f0878d7556039c93f2fdb12867ba"
+sysroot_sha256 = "2e611be906e0bf2ad5ba00bbcbd7ed9b4cfbbb381ad96c374dcdb9af2a6bd888"
+job = "https://github.com/laputa-systems/xsh/actions/runs/52161166766/job/161294347306"
+
+[[artifacts]]
+repository = "laputa-systems/xsh"
+binary = "xsht"
+revision = "5f0d918f48f9e702b935eea0df1273bd3a8e1f01"
+target = "linux-amd64"
+sha256 = "9e231e398366389d5f5f01f3da8e8cc47bd05784e375f34500ca7260217afb2e"
+linkage = "static PIE"
+runtime = "Crabc"
+source = "https://github.com/laputa-systems/xsh/blob/5f0d918f48f9e702b935eea0df1273bd3a8e1f01/dev/crabc.lock"
+build_class = "release"
+runtime_revision = "d783a6435c41f0878d7556039c93f2fdb12867ba"
+sysroot_sha256 = "2e611be906e0bf2ad5ba00bbcbd7ed9b4cfbbb381ad96c374dcdb9af2a6bd888"
+job = "https://github.com/laputa-systems/xsh/actions/runs/52161166766/job/161294347306"
 
 [[targets]]
 producer = "laputa-systems/graviola"

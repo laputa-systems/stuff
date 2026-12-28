@@ -1,10 +1,28 @@
 ##! Reject newly observed nonpreferred provider uses against a specified inventory revision.
 use dependency_convergence as audit
 use deps
+use stdlib.git
 
 cli main(base: Str, root = p".") [fs, process, env, time, error, io] {
-  let {missing, lost, added} = deps.convergence_regressions(root, base)?
-  let messages = [@[f"{name} · missing baseline record" for name in missing], @[f"{name} · lost complete coverage" for name in lost], @[audit.describe(item) for item in added]]
+  if let Ok(previous) = e"FLEET_POLICY_BASE_TREE" {
+    let checkout = fp"{previous}"
+    let repository = e"GITHUB_REPOSITORY"?
+    let expected = e"GITHUB_SHA"?
+    fail "policy checkout differs from the base" unless git.commit_id(checkout, "HEAD")? == base
+    fail "candidate checkout differs from the event" unless git.commit_id(root, "HEAD")? == expected
+    let violations = audit.source_regressions(repository, checkout, root)?
+    for item in violations { eprint f"{item.rule} {item.file ?? ""} {item.message}" }
+    fail f"{violations.len()} source policy regressions" unless violations.is_empty()
+    print f"Compared {repository} with the preceding source tree."
+  }
+  let policy_root = if e"FLEET_POLICY_BASE_TREE" is Ok(_) { p"." } else { root }
+  let {missing, lost, added, unreviewed} = deps.convergence_regressions(root, base, policy_root)?
+  let messages = [
+    @[f"{name} · missing baseline record" for name in missing],
+    @[f"{name} · lost complete coverage" for name in lost],
+    @[audit.describe(item) for item in added],
+    @[f"{name} · new or changed compile-cache exception needs a specific workflow job, producer ticket and owner review point" for name in unreviewed],
+  ]
   for message in messages |> sort |> collect() { eprint $message }
   fail f"{messages.len()} convergence regressions" unless messages.is_empty()
   print "No new recorded provider uses or losses of complete coverage."

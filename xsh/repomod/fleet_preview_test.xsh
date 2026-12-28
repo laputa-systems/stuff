@@ -57,6 +57,8 @@ test preview_is_reproducible_private_and_self_contained [fs, process, env, time,
   assert "baseline" in convergence.lower() and "Nonpreferred provider uses" in convergence
   assert "884c7abdb43581e7187d5a39a68165d4f1318db18e3e9843095b76c9f3b13baf" in convergence
   assert "static PIE" in convergence and "Unknown" in convergence
+  assert "Build class" in convergence and "Unmatched" in convergence
+  assert "52161166766/job/161294347251" in convergence and "Crabc d783a643" in convergence
   assert "release-5cafd" not in convergence and "xsqlite" not in convergence
 
   for {key: name, value: content} in site.files {

@@ -277,7 +277,7 @@ export pure problems(jobs: List[Job], skipped_ok: Bool) -> List[Str] {
     for job in jobs {
       match job.result {
         Succeeded => {}
-        Skipped => yield f"{job.name} was skipped, but the filter did not skip it" when ! skipped_ok
+        Skipped => yield f"{job.name} was skipped, but the filter did not skip it" when ! skipped_ok or job.name in ["changes", "fleet-policy"]
         Unfinished(text) => yield if text == "" { f"{job.name} has no result" } else { f"{job.name} {text}" }
       }
     }

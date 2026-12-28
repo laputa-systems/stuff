@@ -172,6 +172,12 @@ test check_reads_the_working_tree_against_the_baseline_commit [fs, process, env,
   (root / "scripts/launch").write(bootstrap)
   run ln -s new.py $root/scripts/new-link.sh
   let rows = legacy_scripting.check(root, "acme/demo", ["tool"], policy)?
+  let prior = fixture.temp_root / "prior"
+  prior.mkdir()
+  let _ = repository(prior)?
+  assert legacy_scripting.check(root, "acme/demo", ["tool"], policy, previous: prior)? == rows
+  (prior / "scripts/new.py").write("print(2)\n")
+  assert legacy_scripting.check(root, "acme/demo", ["tool"], policy, previous: prior)?.is_empty()
   assert [row.file ?? "" for row in rows] == ["scripts/new.py"]
   assert rows[0].rule == "legacy-scripting" and rows[0].severity == "warning" and rows[0].kind == "violation"
   assert legacy_scripting.check(root, "acme/other", ["tool"], policy)?.is_empty()
