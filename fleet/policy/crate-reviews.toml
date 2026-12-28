@@ -1,287 +1,708 @@
-["joshuarli/usr/tools/usr-hook/Cargo.toml"]
+[[review]]
+manifests = ["joshuarli/usr/tools/usr-hook/Cargo.toml"]
 action = "port"
 responsibility = "Agent hook decisions and event handling"
 requirement = "Preserve command outputs, event latency and persistent notice state"
 blocker = "Qualify disk, mail, standards and guard replays through the installed caller before deleting the binary"
 
-["joshuarli/usr/tools/debloat-mac/Cargo.toml"]
+[[review]]
+manifests = ["joshuarli/usr/tools/debloat-mac/Cargo.toml"]
 action = "port"
 responsibility = "macOS maintenance policy"
 requirement = "Preserve idempotent changes and recovery"
 blocker = "Requires native macOS qualification"
 
-["joshuarli/stats/agent/Cargo.toml"]
+[[review]]
+manifests = ["joshuarli/stats/agent/Cargo.toml"]
 action = "port"
 responsibility = "Metrics agent and CLI"
 requirement = "Preserve counter ranges, wire bytes and restart behavior"
 blocker = "Finish STB2 and compare a live receiver with the Rust agent"
 
-["joshuarli/stats/packages/stats-producer/Cargo.toml"]
+[[review]]
+manifests = ["joshuarli/stats/packages/stats-producer/Cargo.toml"]
 action = "split"
 responsibility = "Shared metric producer"
 requirement = "Existing Rust clients depend on the public API"
 blocker = "Move application callers first and qualify the protocol across languages"
 
-["laputa-systems/stuff/crates/stuff/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/stuff/Cargo.toml"]
 action = "split"
 responsibility = "Registry command dispatch, inventory and publication"
 requirement = "Keep the existing publication transaction and recovery contract"
 blocker = "Move the read-only inventory command first and compare output and errors"
 
-["laputa-systems/stuff/crates/stuff-catalog/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/stuff-catalog/Cargo.toml"]
 action = "split"
 responsibility = "Catalog schema and presentation"
 requirement = "Preserve cross-registry schema compatibility"
 blocker = "Compare generated search and catalog pages before switching callers"
 
-["laputa-systems/stuff/crates/stuff-cargo-shard/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/stuff-cargo-shard/Cargo.toml"]
 action = "port"
 responsibility = "Cargo shard path policy"
 requirement = "Keep Cargo index layout and input validation identical"
 blocker = "Migrate library callers before deleting the crate"
 
-["laputa-systems/stuff/crates/stuff-http/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/stuff-http/Cargo.toml"]
 action = "retain"
 responsibility = "HTTP serving policy and response handling"
 requirement = "Synchronous serving path has native clients"
 blocker = "Separate application policy from streaming before moving any caller"
 
-["laputa-systems/stuff/crates/stuff-store/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/stuff-store/Cargo.toml"]
 action = "retain"
 responsibility = "Shared generation storage"
 requirement = "Atomic activation, file ownership and crash recovery"
 blocker = "Preserve native transaction primitives"
 
-["laputa-systems/xsh/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/Cargo.toml"]
 action = "split"
 responsibility = "Language runtime and embedded library"
 requirement = "Keep the evaluator, verifier and resource ownership native"
 blocker = "Move composition through checked embedded XSH with differential tests"
 
-["laputa-systems/xsh/crates/xsh-allocator/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xsh-allocator/Cargo.toml"]
 action = "retain"
 responsibility = "Runtime allocation"
 requirement = "Memory representation and allocation ABI"
 blocker = "Native runtime mechanism"
 
-["laputa-systems/xsh/crates/xsh-net/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xsh-net/Cargo.toml"]
 action = "retain"
 responsibility = "Network transport"
 requirement = "Bounded I/O and connection ownership"
 blocker = "Move routing policy above the native transport"
 
-["laputa-systems/xsh/crates/xsh-fs/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xsh-fs/Cargo.toml"]
 action = "retain"
 responsibility = "Filesystem operations"
 requirement = "Preserve descriptor ownership and atomicity"
 blocker = "Keep filesystem mechanisms native"
 
-["laputa-systems/xsh/crates/xsht/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xsht/Cargo.toml"]
 action = "split"
 responsibility = "Developer tooling"
 requirement = "Share compiler checking and syntax primitives"
 blocker = "Qualify XSH test discovery and reporting independently"
 
-["laputa-systems/xsh/crates/xshi/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xshi/Cargo.toml"]
 action = "split"
 responsibility = "Interactive shell"
 requirement = "Keep terminal and editor primitives native"
 blocker = "Compare completions and history against real interactive sessions"
 
-["laputa-systems/stuff/crates/mymirror/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/mymirror/Cargo.toml"]
 action = "split"
 responsibility = "Mirror catalog and acquisition"
 requirement = "Keep upstream identity and offline replay"
 blocker = "Prove acquisition decisions against frozen upstream responses"
 
-["laputa-systems/stuff/crates/mynpm/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/mynpm/Cargo.toml"]
 action = "split"
 responsibility = "npm package selection and publication"
 requirement = "Keep lifecycle scripts disabled"
 blocker = "Compare staged catalogs and activation after failure"
 
-["laputa-systems/stuff/crates/myoci/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/myoci/Cargo.toml"]
 action = "split"
 responsibility = "OCI publication and retention"
 requirement = "Preserve digest integrity and registry scope"
 blocker = "Replay image publication and independent blob reads"
 
-["laputa-systems/stuff/crates/mypypi/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/mypypi/Cargo.toml"]
 action = "split"
 responsibility = "Wheel selection and publication"
 requirement = "Keep native execution checks on target interpreters"
 blocker = "Prove wheel coverage and publication parity"
 
-["laputa-systems/stuff/crates/stuff-oci/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/stuff-oci/Cargo.toml"]
 action = "retain"
 responsibility = "OCI protocol handling"
 requirement = "Serving clients require streaming and range handling"
 blocker = "Keep the serving API native while moving publication policy"
 
-["laputa-systems/stuff/crates/stuff-server/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/stuff-server/Cargo.toml"]
 action = "retain"
 responsibility = "HTTP server adapter"
 requirement = "Backpressure and streaming"
 blocker = "Retain transport mechanisms behind the application boundary"
 
-["laputa-systems/stuff/crates/stuff-url/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/stuff-url/Cargo.toml"]
 action = "split"
 responsibility = "Registry URL interpretation"
 requirement = "Share canonical path semantics with all adapters"
 blocker = "Migrate callers together and compare encoded paths"
 
-["laputa-systems/stuff/crates/stuff-worker/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/crates/stuff-worker/Cargo.toml"]
 action = "retain"
 responsibility = "Worker serving adapter"
 requirement = "Worker runtime ABI"
 blocker = "Requires a replacement deployable at the edge"
 
-["laputa-systems/stuff/docker/owned-tools/stack-smoke/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/stuff/docker/owned-tools/stack-smoke/Cargo.toml"]
 action = "exclude"
 responsibility = "Compiler smoke test"
 requirement = "Independent Rust build witness"
 blocker = "Keep while the toolchain is supported"
 
-["laputa-systems/tinyland/launcher/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/tinyland/launcher/Cargo.toml"]
 action = "port"
 responsibility = "Launcher policy and UI"
 requirement = "Keyboard focus, process lifecycle and responsiveness"
 blocker = "Run headless input and pixel comparisons with the XSH replacement"
 
-["laputa-systems/tinyland/seatd/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/tinyland/seatd/Cargo.toml"]
 action = "port"
 responsibility = "Seat service"
 requirement = "Device revocation and safe handoff"
 blocker = "Qualify the Laputa replacement under restart before removing the incumbent"
 
-["laputa-systems/tinyland/seatd-protocol/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/tinyland/seatd-protocol/Cargo.toml"]
 action = "retain"
 responsibility = "Seat wire protocol"
 requirement = "Interoperability with existing native clients"
 blocker = "Keep until all native protocol callers retire"
 
-["laputa-systems/tinyland/tinyland/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/tinyland/tinyland/Cargo.toml"]
 action = "retain"
 responsibility = "Wayland compositor"
 requirement = "Display, buffer and input ownership"
 blocker = "Keep the compositor native and move UI policy separately"
 
-["laputa-systems/tinyland/remote-protocol/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/tinyland/remote-protocol/Cargo.toml"]
 action = "retain"
 responsibility = "Remote frame protocol"
 requirement = "Independent wire and damage oracle"
 blocker = "Retain compositor-side framing while XSH owns automation"
 
-["laputa-systems/tinyland/tinyland/harness/wlcs/adapter/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/tinyland/tinyland/harness/wlcs/adapter/Cargo.toml"]
 action = "exclude"
 responsibility = "WLCS test adapter"
 requirement = "Independent compositor conformance"
 blocker = "Required by the upstream oracle"
 
-["laputa-systems/xsh/crates/xsh-archive/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xsh-archive/Cargo.toml"]
 action = "retain"
 responsibility = "Archive operations"
 requirement = "Streaming extraction and safe traversal"
 blocker = "Move layout decisions to embedded XSH"
 
-["laputa-systems/xsh/crates/xsh-codec/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xsh-codec/Cargo.toml"]
 action = "retain"
 responsibility = "Serialization kernels"
 requirement = "Typed parsing of external data"
 blocker = "Keep schema transforms in XSH"
 
-["laputa-systems/xsh/crates/xsh-registry/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xsh-registry/Cargo.toml"]
 action = "split"
 responsibility = "Registry access"
 requirement = "Shared bootstrap and acquisition behavior"
 blocker = "Separate resolution policy from transport"
 
-["laputa-systems/xsh/crates/xsh-root/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xsh-root/Cargo.toml"]
 action = "retain"
 responsibility = "Rooted filesystem access"
 requirement = "Descriptor-relative path handling"
 blocker = "Keep resource ownership native"
 
-["laputa-systems/xsh/crates/oxish-client/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/oxish-client/Cargo.toml"]
 action = "retain"
 responsibility = "SSH client"
 requirement = "Transport and session lifecycle"
 blocker = "Keep wire operations native"
 
-["laputa-systems/xsh/crates/graviola-cpu/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/graviola-cpu/Cargo.toml"]
 action = "retain"
 responsibility = "CPU feature detection"
 requirement = "Native target feature selection"
 blocker = "Architecture-specific primitive"
 
-["laputa-systems/xsh/formal/scripts/case-tables/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/formal/scripts/case-tables/Cargo.toml"]
 action = "port"
 responsibility = "Case table generator"
 requirement = "Deterministic generated data"
 blocker = "Compare regenerated files byte for byte"
 
-["laputa-systems/laputa/mirror/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/laputa/mirror/Cargo.toml"]
 action = "split"
 responsibility = "Mirror backend and application state"
 requirement = "Retain native serving and authentication mechanisms"
 blocker = "Prove API parity and session lifecycle before moving policy"
 
-["laputa-systems/tinyland/alsa-io/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/tinyland/alsa-io/Cargo.toml"]
 action = "retain"
 responsibility = "ALSA PCM operations"
 requirement = "Kernel ABI and descriptor ownership"
 blocker = "Keep low-level device handling native"
 
-["laputa-systems/tinyland/dmabuf-io/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/tinyland/dmabuf-io/Cargo.toml"]
 action = "retain"
 responsibility = "DMA buffer operations"
 requirement = "Kernel ABI and descriptor ownership"
 blocker = "Keep low-level device handling native"
 
-["laputa-systems/tinyland/evdev-io/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/tinyland/evdev-io/Cargo.toml"]
 action = "retain"
 responsibility = "Input event operations"
 requirement = "Kernel ABI and descriptor ownership"
 blocker = "Keep low-level device handling native"
 
-["laputa-systems/xsh/crates/xsh-fuzz/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/xsh-fuzz/Cargo.toml"]
 action = "exclude"
 responsibility = "Compiler test or verification target"
 requirement = "Independent validation"
 blocker = "Keep as an oracle for XSH changes"
 
-["laputa-systems/xsh/dev/verify/aeneas/slice/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/dev/verify/aeneas/slice/Cargo.toml"]
 action = "exclude"
 responsibility = "Compiler test or verification target"
 requirement = "Independent validation"
 blocker = "Keep as an oracle for XSH changes"
 
-["laputa-systems/xsh/dev/verify/binary/fuzz/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/dev/verify/binary/fuzz/Cargo.toml"]
 action = "exclude"
 responsibility = "Compiler test or verification target"
 requirement = "Independent validation"
 blocker = "Keep as an oracle for XSH changes"
 
-["laputa-systems/xsh/crates/oxish-client/vendor/graviola/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/oxish-client/vendor/graviola/Cargo.toml"]
 action = "exclude"
 responsibility = "Imported implementation"
 requirement = "Track dependency provenance"
 blocker = "Assess at the owning producer"
 
-["laputa-systems/xsh/crates/oxish-client/vendor/oxish-graviola/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/oxish-client/vendor/oxish-graviola/Cargo.toml"]
 action = "exclude"
 responsibility = "Imported implementation"
 requirement = "Track dependency provenance"
 blocker = "Assess at the owning producer"
 
-["laputa-systems/xsh/crates/oxish-client/vendor/oxish-proto/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/crates/oxish-client/vendor/oxish-proto/Cargo.toml"]
 action = "exclude"
 responsibility = "Imported implementation"
 requirement = "Track dependency provenance"
 blocker = "Assess at the owning producer"
 
-["laputa-systems/xsh/third_party/regex-lite/Cargo.toml"]
+[[review]]
+manifests = ["laputa-systems/xsh/third_party/regex-lite/Cargo.toml"]
 action = "exclude"
 responsibility = "Imported implementation"
 requirement = "Track dependency provenance"
 blocker = "Assess at the owning producer"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/Cargo.toml",
+]
+action = "retain"
+responsibility = "Kernel entry and core Linux ABI implementation"
+requirement = "Boot without a userspace runtime and provide process and memory isolation"
+blocker = "XSH depends on these kernel services to run"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/comps/drm/Cargo.toml",
+  "laputa-systems/asterinas/kernel/comps/i8042/Cargo.toml",
+  "laputa-systems/asterinas/kernel/comps/simpledrm/Cargo.toml",
+  "laputa-systems/asterinas/kernel/comps/uart/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/console/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/framebuffer/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/input/Cargo.toml",
+]
+action = "retain"
+responsibility = "Display, input and console drivers"
+requirement = "Handle interrupts and device buffers during boot and normal operation"
+blocker = "Keep hardware access native while Tinyland owns desktop policy"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/core/comps/block/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/mlsdisk/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/nvme/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/virtio/Cargo.toml",
+]
+action = "retain"
+responsibility = "Block devices, NVMe and virtio transport"
+requirement = "Maintain DMA ownership, completion ordering and flush semantics"
+blocker = "Guest storage and networking depend on kernel queues"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/core/comps/cmdline/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/device/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/logger/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/pci/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/softirq/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/systree/Cargo.toml",
+  "laputa-systems/asterinas/kernel/core/comps/time/Cargo.toml",
+]
+action = "retain"
+responsibility = "Boot configuration, device discovery and kernel services"
+requirement = "Initialize before PID 1 and service deferred interrupts and timers"
+blocker = "Move device policy only after the kernel exports the necessary events"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/core/comps/network/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/aster-bigtcp/Cargo.toml",
+]
+action = "retain"
+responsibility = "Kernel network stack"
+requirement = "Maintain packet ownership and socket semantics in kernel context"
+blocker = "Routing policy can use XSH only through the network ABI"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/libs/aster-ext4/Cargo.toml",
+]
+action = "exclude"
+responsibility = "Historical ext4 implementation in the dependency snapshot"
+requirement = "Reconcile the recorded manifest with the next Asterinas snapshot"
+blocker = "Removed on main at 086230a85. Drop this entry when refreshing that pin"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/libs/aster-fuse/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/aster-xfs/Cargo.toml",
+]
+action = "retain"
+responsibility = "Kernel VFS, FUSE and XFS operations"
+requirement = "Preserve filesystem lifetimes and persistence guarantees across recovery"
+blocker = "Requires in-kernel operations and block I/O before userspace starts"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/libs/aster-rights-proc/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/aster-rights/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/component-macro/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/component/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/controlled/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/short-vis-path/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/typeflags-util/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/typeflags/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/int-to-c-enum/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/int-to-c-enum/derive/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/ostd-macros/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/ostd-pod/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/ostd-pod/macros/Cargo.toml",
+]
+action = "retain"
+responsibility = "Compile-time types, macros and component contracts"
+requirement = "Preserve Rust type checking, generated implementations and layout constraints"
+blocker = "Requires compiler integration or kernel types used by Rust callers"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/libs/aster-util/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/atomic-integer-wrapper/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/cpio-decoder/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/device-id/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/dma-pool/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/fdt-util/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/io-util/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/jhash/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/keyable-arc/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/ring-buffer/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/sparse-id-alloc/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/xarray/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/align_ext/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/id-alloc/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/padding-struct/Cargo.toml",
+]
+action = "retain"
+responsibility = "Kernel data structures, device support and format primitives"
+requirement = "Operate without hosted libraries under kernel memory and lifetime rules"
+blocker = "Consumed directly by kernel code with no userspace execution boundary"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/Cargo.toml",
+]
+action = "split"
+responsibility = "Component analysis command"
+requirement = "Preserve Cargo target discovery and policy diagnostics"
+blocker = "Compare CLI and exit status against the component test workspaces while keeping compiler analysis native"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/analysis/Cargo.toml",
+]
+action = "retain"
+responsibility = "Compiler analysis of component dependencies"
+requirement = "Preserve compiler identities and resolved item visibility"
+blocker = "Uses rustc_private and the compiler driver"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/duplicate_lib_name_test/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/missing_toml_test/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/reexport_test/bar/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/reexport_test/baz/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/reexport_test/foo/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/regression_test/bar1/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/regression_test/foo1/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/trait_method_test/bar2/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/trait_method_test/foo2/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/violate_policy_test/bar3/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/cargo-component/tests/violate_policy_test/foo3/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/component/tests/init-order/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/component/tests/init-order/first-init/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/component/tests/init-order/second-init/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/component/tests/init-stage/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/comp-sys/component/tests/init-stage/foo/Cargo.toml",
+  "laputa-systems/asterinas/kernel/libs/short-vis-path/tests/syntax-and-behavior/Cargo.toml",
+]
+action = "exclude"
+responsibility = "Compiler and component regression inputs"
+requirement = "Keep positive and negative Rust examples independently compilable"
+blocker = "Removing the fixture changes the Rust behavior under test"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/kernel/libs/logo-ascii-art/Cargo.toml",
+]
+action = "split"
+responsibility = "Kernel boot logo and optional color preview"
+requirement = "Keep the boot asset available before userspace"
+blocker = "Separate the optional host preview and compare its rendered output before removing the Rust CLI"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/osdk/Cargo.toml",
+]
+action = "split"
+responsibility = "OSDK build, boot and test orchestration"
+requirement = "Preserve Cargo metadata handling and the kernel image and launch contracts"
+blocker = "Prove a matching kernel build and guest test through XSH before moving the command"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/osdk/deps/frame-allocator/Cargo.toml",
+  "laputa-systems/asterinas/osdk/deps/heap-allocator/Cargo.toml",
+  "laputa-systems/asterinas/ostd/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/linux-bzimage/boot-params/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/linux-bzimage/setup/Cargo.toml",
+]
+action = "retain"
+responsibility = "Kernel substrate, allocators and boot ABI"
+requirement = "Provide early memory management, startup layouts and kernel runtime services"
+blocker = "Executed before any interpreter or ordinary userspace allocator exists"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/osdk/deps/test-kernel/Cargo.toml",
+  "laputa-systems/asterinas/ostd/libs/ostd-test/Cargo.toml",
+]
+action = "exclude"
+responsibility = "OSDK and kernel test infrastructure"
+requirement = "Exercise Rust kernels and kernel assertions independently"
+blocker = "Keep the in-kernel test harness available as a verification oracle"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/ostd/libs/linux-bzimage/builder/Cargo.toml",
+]
+action = "split"
+responsibility = "Linux boot image construction"
+requirement = "Preserve executable layout, compression and boot protocol bytes"
+blocker = "Compare independently generated boot images and actual guest boots before moving assembly policy"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/test/nixos/common/framework/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/common/template/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/common/test_macro/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/ai-and-machine-learning/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/cicd-and-devops/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/communication/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/containerization-and-virtualization/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/databases-and-middleware/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/development-tools-go/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/development-tools-openjdk/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/development-tools-python/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/development-tools/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/drm/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/file-management-and-terminal/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/hello/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/monitoring-and-observability/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/multimedia/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/networking/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/nix-and-nixos-tools/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/office-and-productivity/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/system-core/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/web-browsers/Cargo.toml",
+  "laputa-systems/asterinas/test/nixos/tests/web-servers-and-proxies/Cargo.toml",
+]
+action = "exclude"
+responsibility = "NixOS comparison framework and application fixtures"
+requirement = "Preserve independent reference workloads and coverage"
+blocker = "These test programs do not ship in Laputa. Qualify fleet workloads alongside them"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/tools/sctrace/Cargo.toml",
+]
+action = "split"
+responsibility = "Syscall compatibility tracer"
+requirement = "Keep native tracing and preserve SCML matching semantics"
+blocker = "Replay trace fixtures and compare diagnostics and exit status before moving CLI and reporting"
+
+[[review]]
+manifests = [
+  "laputa-systems/asterinas/vendor/smoltcp/Cargo.toml",
+  "laputa-systems/asterinas/vendor/unwinding/Cargo.toml",
+]
+action = "exclude"
+responsibility = "Vendored network and unwind implementations"
+requirement = "Preserve kernel integration with upstream mechanisms"
+blocker = "Track changes at the upstream boundary and avoid counting a copied source tree as a port"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/gluon/bins/build/Cargo.toml",
+  "laputa-systems/laputa/gluon/bins/meson/Cargo.toml",
+  "laputa-systems/laputa/gluon/bins/ninja/Cargo.toml",
+]
+action = "port"
+responsibility = "Gluon build, Meson and Ninja command frontends"
+requirement = "Preserve arguments, exit status, diagnostics and generated command graphs"
+blocker = "Prove real package builds and incremental rebuilds with the same engine before switching the entry points"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/gluon/crates/engine/Cargo.toml",
+  "laputa-systems/laputa/gluon/crates/graph/Cargo.toml",
+  "laputa-systems/laputa/gluon/crates/state/Cargo.toml",
+]
+action = "split"
+responsibility = "Gluon build graph execution and state"
+requirement = "Preserve scheduling, dependency ordering and durable incremental state"
+blocker = "Measure cold and incremental package builds before moving selection and orchestration into XSH"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/gluon/crates/meson/Cargo.toml",
+  "laputa-systems/laputa/gluon/crates/ninja/Cargo.toml",
+]
+action = "split"
+responsibility = "Meson and Ninja input processing"
+requirement = "Preserve syntax, diagnostics and graph semantics"
+blocker = "Check real build graphs against the current parsers and keep measured parsing kernels native"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/mirror/fixture-signing/Cargo.toml",
+  "laputa-systems/laputa/mirror/fixture-tls/Cargo.toml",
+]
+action = "exclude"
+responsibility = "Mirror signing and TLS test fixtures"
+requirement = "Keep independent test trust inputs and reference endpoints"
+blocker = "These fixture executables are verification inputs outside the installed product"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/mirror/webauthn-minimal/Cargo.toml",
+]
+action = "retain"
+responsibility = "Mirror WebAuthn verification"
+requirement = "Preserve the native authenticator and cryptographic validation boundary"
+blocker = "Move account workflow policy separately from credential verification"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/ntpd-rs/clock-steering/Cargo.toml",
+  "laputa-systems/laputa/ntpd-rs/ntp-proto/Cargo.toml",
+  "laputa-systems/laputa/ntpd-rs/statime-algo/Cargo.toml",
+  "laputa-systems/laputa/ntpd-rs/statime-base/Cargo.toml",
+  "laputa-systems/laputa/ntpd-rs/statime-csptp/Cargo.toml",
+  "laputa-systems/laputa/ntpd-rs/statime-netptp/Cargo.toml",
+  "laputa-systems/laputa/ntpd-rs/statime-wire/Cargo.toml",
+  "laputa-systems/laputa/ntpd-rs/timestamped-socket/Cargo.toml",
+]
+action = "retain"
+responsibility = "Network time protocols, clock discipline and timestamped I/O"
+requirement = "Keep precise timing, wire formats and timestamp semantics"
+blocker = "Require timing and packet parity before changing any native clock or protocol component"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/ntpd-rs/fuzz/Cargo.toml",
+  "laputa-systems/laputa/ntpd-rs/fuzz/fuzz_rand_shim/Cargo.toml",
+]
+action = "exclude"
+responsibility = "Time protocol fuzz target and test random shim"
+requirement = "Exercise the native codec under the independent fuzz harness"
+blocker = "Not a production entry point"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/ntpd-rs/ntpd/Cargo.toml",
+]
+action = "split"
+responsibility = "Time daemon configuration and service lifecycle"
+requirement = "Preserve clock convergence, frequency restoration and service identity"
+blocker = "Retain native discipline and network timing. Require Linux and Asterinas clock suites for orchestration changes"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/ntpd-rs/statime-config-derive/Cargo.toml",
+  "laputa-systems/laputa/ntpd-rs/statime-config/Cargo.toml",
+]
+action = "split"
+responsibility = "Statime configuration and derive support"
+requirement = "Preserve configuration validation and Rust type generation"
+blocker = "Compare accepted and rejected configurations while leaving the derive macro with its Rust consumers"
+
+[[review]]
+manifests = [
+  "laputa-systems/laputa/ntpd-rs/statime-seccomp/Cargo.toml",
+]
+action = "retain"
+responsibility = "Statime syscall filtering"
+requirement = "Preserve operating system confinement across daemon startup"
+blocker = "Keep enforcement in the native runtime"

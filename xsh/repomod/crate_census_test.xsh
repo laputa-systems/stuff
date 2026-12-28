@@ -24,3 +24,19 @@ test only_joins_line_counts_at_the_exact_commit {
 test unrecognized_actions_cannot_become_reviews {
   assert "maybe".require(census.Action) is Err(_)
 }
+
+test shared_reviews_require_distinct_explicit_manifests [error] {
+  let decision = """
+action = "retain"
+responsibility = "Device I/O"
+requirement = "IRQ handling"
+blocker = "No interpreter at boot"
+"""
+  let group = "[[review]]\nmanifests = ['a/Cargo.toml', 'b/Cargo.toml']\n" + decision
+  let reviews = census.reviews(group)?
+  assert reviews.len() == 2
+  assert reviews.get("a/Cargo.toml")? == reviews.get("b/Cargo.toml")?
+  assert reviews.get("c/Cargo.toml") is Err(_)
+  assert census.reviews(group + "\n" + group) is Err(_)
+  assert census.reviews("[[review]]\nmanifests = []\n" + decision) is Err(_)
+}
