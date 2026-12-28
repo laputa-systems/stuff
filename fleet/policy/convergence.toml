@@ -8,6 +8,430 @@ rules = ["compile-cache", "legacy-scripting"]
 repository = "laputa-systems/xsh"
 rules = ["compile-cache", "legacy-scripting"]
 
+[[ratchets]]
+repository = "joshuarli/aincrad2"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/big-pile-of-zig"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/crabc"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/ctrs"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/defuddle-rs"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/extensions"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/gdrive"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/gh"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/ghostty"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/iac"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/img"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/iphone"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/ish"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/kache"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/lab"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/loc"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/lz"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/mactop"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/mold"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/pi-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/play"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/porygon"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/pytest-parallel"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/shadowdriver"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/shck"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/slsk"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/stats"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/swift-bylaws"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/syncthing"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/tansu"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/tf"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/toolbox"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/usr"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/view"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "joshuarli/vpn"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/action-macos-27-emulated"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/aeneas"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/arm64emu-user"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/ast-grep"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/asterinas"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/big-pile-of-xsh"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/buildlib"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/cargo-mutants"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/ccache"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/cmake-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/crabtables"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/darling"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/deser"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/diff-pretty"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/doas-rs"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/e"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/expat-parity"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/fastermod"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/fd"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/ffmpeg-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/forge"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/freight"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/fx"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/fz"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/git-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/gluon"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/harfrust"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/hi-lite"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/hickory-dns"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/jaq"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/kbvm"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/laputa"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/laputa-ui-dashboard"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/leveldb-rs"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/lexopt"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/llvm-prebuilt-musl"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/mac"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/miniserde"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/node-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/omlx"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/oxish"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/oxwifid"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/ptytest"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/python-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/rage"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/rattle"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/rawzip"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/rg"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/rust-brotli"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/rust-fontconfig"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/rustix"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/rustls"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/rustybench"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/smolith"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/srv"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/ssh-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/tinyland"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/tm"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/turso"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/vault"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/voxl"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/webpki"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/xd"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/xgit"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/xmcp"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/xnet"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/xts"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/zig-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/zlib-rs"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/zstd-rs"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/zzz"
+rules = ["compile-cache", "legacy-scripting"]
+
 [[targets]]
 producer = "laputa-systems/xsh"
 consumers = ["laputa-systems/stuff", "joshuarli/usr", "joshuarli/ctrs", "laputa-systems/laputa", "laputa-systems/buildlib", "joshuarli/stats"]

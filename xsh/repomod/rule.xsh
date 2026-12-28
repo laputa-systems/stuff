@@ -25,6 +25,7 @@ use fleet.api
 use fleet.cache
 use fleet.intent
 use fleet.views
+use fleet_policy
 use fnmatch
 use formatters
 use generated_artifacts
@@ -153,6 +154,16 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     entry("make-coverage-target", "Require a coverage make target in hardened Rust repositories"),
     entry("coverage-target", "Retain coverage-target"),
     entry("strict-profile", "Retain strict-profile"),
+    Rule(
+      id: "fleet-policy",
+      description: "Install the pinned fleet source check on enrolled public consumers",
+      all_of: [],
+      any_of: [],
+      fixer: true,
+      validator: true,
+      commit_message: "ci(policy): enforce the pinned fleet check on pull requests and pushes",
+      allowed_paths: [".github/workflows/fleet-policy.yml"],
+    ),
     Rule(
       id: "compile-cache",
       description: "Require a persisted buildlib kache store for Cargo workflow jobs",
@@ -703,6 +714,7 @@ export proc check(
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
     "gha-settings" | "gha-triggers" => workflow_settings.check(id, directory, repository.name, repository.tags)
     "compile-cache" => compile_cache.check(directory, repository.name)
+    "fleet-policy" => fleet_policy.check(directory, repository.name, repository.private)
     "gha-test-workflow" => ci_workflow.check(directory, repository.name, repository.tags)
     "gha-lint-workflow" => lint_workflow.check(directory, repository.name, repository.tags)
     "gha-syntax" => action_policy.check(directory, repository.name, "fork" in repository.tags)
@@ -827,6 +839,7 @@ export proc plan(
   match id {
     "gha-settings" | "gha-triggers" => workflow_settings.plan(id, directory, repository.name, repository.tags)
     "compile-cache" => compile_cache.plan(directory, repository.name)
+    "fleet-policy" => fleet_policy.plan(directory, repository.name, repository.private)
     "gha-test-workflow" => ci_workflow.plan(directory, repository.name, repository.tags)
     "gha-lint-workflow" => lint_workflow.plan(directory, repository.name, repository.tags)
     "gha-syntax" => action_fix.plan(directory, repository.name, "fork" in repository.tags)
@@ -885,7 +898,7 @@ export proc validate(
       ],
     )
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "buildlib-usage" | "mutants-diff-lane" | "owned-command-selection" | "rust-toolchain" => workflows.validate(
+    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "fleet-policy" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "buildlib-usage" | "mutants-diff-lane" | "owned-command-selection" | "rust-toolchain" => workflows.validate(
       directory,
       changed,
       "fork" in repository.tags,

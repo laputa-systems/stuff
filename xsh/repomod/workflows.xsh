@@ -31,7 +31,7 @@ pure lower_key(name: Str) -> Str { casefold.fold(name) }
 pure owned(name: Str) -> Bool {
   let parts = name.split("@")[0].lower().split(".")
   let stem = if parts.len() > 1 { parts[..parts.len() - 1].join(".") } else { parts[0] }
-  stem in ["ci", "lint", "test", "android", "prerelease", "release"]
+  stem in ["ci", "lint", "test", "android", "prerelease", "release", "fleet-policy"]
 }
 
 ## Enumerate workflows in deterministic order without following directory or file symlinks.

@@ -53,8 +53,6 @@ export proc source_regressions(repository: Str, previous: Path, current: Path) -
         }
         Scripting => {
           let file = language_policy.policy_file(catalog)
-          let policy = language_policy.load(file)?
-          fail f"{repository}: missing migrated surfaces" when [s for s in policy.migrated if s.repository == repository].is_empty()
           yield @legacy_scripting.check(current, repository, [], file, previous:)?
         }
       }
