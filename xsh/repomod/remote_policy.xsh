@@ -113,6 +113,7 @@ pure required_checks(raw: Any) -> Result[List[Str], Error] {
 }
 
 type Effective = {contexts: List[Str], count: Int}
+enum BranchRule: Str { Reviews = "pull_request", StatusChecks = "required_status_checks" }
 
 pure effective_checks(raw: Any) -> Result[Effective, Error] {
   guard let rules = raw.require(List[Any]) else { fail "GitHub returned invalid effective branch rules" }
@@ -120,15 +121,17 @@ pure effective_checks(raw: Any) -> Result[Effective, Error] {
   var count = 0
   for raw_rule in rules {
     guard let rule = raw_rule.require(Object) else { fail "GitHub returned invalid effective branch rule" }
-    guard let kind = field(rule, "type").require(Str) else { fail "GitHub returned invalid effective branch rule type" }
-    if kind == "pull_request" {
+    guard let name = field(rule, "type").require(Str) else { fail "GitHub returned invalid effective branch rule type" }
+    fail "GitHub returned empty effective branch rule type" when name == ""
+    guard let kind = field(rule, "type").require(BranchRule) else { continue }
+    if kind == Reviews {
       guard let parameters = field(rule, "parameters").require(Object) else { fail "GitHub returned invalid effective review rule" }
       guard let required = field(parameters, "required_approving_review_count").require(Int) else { fail "GitHub returned invalid effective review count" }
       fail "GitHub returned invalid effective review count" when required < 0
       if required > count { count = required }
       continue
     }
-    continue unless kind == "required_status_checks"
+    continue unless kind == StatusChecks
     guard let parameters = field(rule, "parameters").require(Object) else { fail "GitHub returned invalid effective status checks" }
     guard let checks = field(parameters, "required_status_checks").require(List[Any]) else { fail "GitHub returned invalid effective status checks" }
     for raw_check in checks {

@@ -30,6 +30,7 @@ test effective_rules_require_produced_checks_without_classic_protection [net, ti
     "repos/acme/demo/branches/main/protection/required_pull_request_reviews": reply(404, null, "not protected"),
     "repos/acme/demo/branches/main/protection/required_status_checks": reply(404, null, "not protected"),
     "repos/acme/demo/rules/branches/main?per_page=100": reply(200, [
+      {type: "deletion"},
       {type: "required_status_checks", parameters: {required_status_checks: [{context: "CI", integration_id: 15368}]}}
     ]),
   }
@@ -111,7 +112,7 @@ test effective_review_requirements_are_not_ignored [net, time, error] {
 }
 
 test malformed_and_incomplete_effective_rules_do_not_pass [net, time, error] {
-  for response in [reply(200, [{type: "required_status_checks", parameters: {required_status_checks: [{context: 4}]}}]), {...reply(200, []), next: "https://invalid.example/page/2"}] {
+  for response in [reply(200, [{type: ""}]), reply(200, [{type: "required_status_checks", parameters: {required_status_checks: [{context: 4}]}}]), {...reply(200, []), next: "https://invalid.example/page/2"}] {
     let fixtures: Map[Str, github.Response] = {
       "repos/acme/demo": reply(200, repo()),
       "repos/acme/demo/branches/main/protection/required_pull_request_reviews": reply(404, null, "not protected"),
