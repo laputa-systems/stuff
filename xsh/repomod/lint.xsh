@@ -151,7 +151,7 @@ proc remote_rows(
   let roots = {job.repo.name: job.root for job in participating(jobs, rules, "github-protection")}
   if ! roots.is_empty() {
     for item in remote_policy.protection_many(client, intent.sorted(roots.keys()), workers)? {
-      let produced = if item.protected and item.count == 0 and ! item.contexts.is_empty() {
+      let produced = if item.error == null and item.count == 0 and ! item.contexts.is_empty() {
         workflow_checks.produced_check_names(roots.get(item.name)?)?
       } else {
         null
