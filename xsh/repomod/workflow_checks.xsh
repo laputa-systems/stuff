@@ -398,7 +398,7 @@ pure render(item: Cell) -> Result[Str, Error] {
   Ok(result)
 }
 
-pure expand(template: Str, combo: Combination) -> Result[Str, Error] {
+pure expand(template: Str, combo: Combination) -> Result[Str?, Error] {
   var output = ""
   var previous = 0
   for hit in reference.find(template) {
@@ -410,7 +410,9 @@ pure expand(template: Str, combo: Combination) -> Result[Str, Error] {
   }
 
   output += template.byte_slice(previous)
-  fail "dynamic name" when r"${{" in output
+  let literal = rx"\$\{\{\s*github\.[A-Za-z_][A-Za-z0-9_]*\s*\}\}".replace(output, with: "")
+  fail "dynamic name" when r"${{" in literal
+  return Ok(null) when literal != output
   Ok(output)
 }
 
@@ -506,7 +508,7 @@ pure document(source: Str) -> Result[JobNames, Error] {
     }
     if combos.is_empty() {
       let value = if let value = name { expand(value, {values: {}, order: []})? } else { id }
-      names = names.add(value)
+      if let check = value { names = names.add(check) } else { dynamic = true }
     } else {
       for combo in combos {
         let value = if let value = name {
@@ -515,7 +517,7 @@ pure document(source: Str) -> Result[JobNames, Error] {
           var parts = [render(combo.values[key])? for key in combo.order]
           f"{id} ({parts.join(", ")})"
         }
-        names = names.add(value)
+        if let check = value { names = names.add(check) } else { dynamic = true }
       }
     }
   }
