@@ -53,6 +53,47 @@ proc surface_names(root: Path) -> Result[List[Str], Error] {
   Ok([(entry.path.relative_to(root)?).display() for entry in fs.walk(root, hidden: true)? if entry.kind == "file"])
 }
 
+pure surface(name: Str) -> Bool {
+  ![suffix for suffix in [".md", ".xsh", ".rs", ".py", ".sh", ".toml", ".yaml", ".yml", ".ini", ".conf", ".zig", ".c", ".h", ".go"] if name.ends_with(suffix)].is_empty()
+}
+
+proc check_parents(root: FsRoot, name: Str) {
+  let components = name.split("/")
+  var prefix = ""
+  for component in components[..components.len() - 1] {
+    prefix = if prefix == "" { component } else { f"{prefix}/{component}" }
+    fail f"linked or invalid policy directory: {prefix}" unless root.stat(fp"{prefix}".require()?)?.kind == "dir"
+  }
+  Ok(())
+}
+
+proc bounded_text(root: FsRoot, rel: RelPath) -> Result[Str?, Error] {
+  var size = 0
+  let chunks = collect {
+    for chunk in root.read_chunks(rel)? {
+      size += chunk.len()
+      return Ok(null) when size > 1048576
+      yield chunk
+    }
+  }
+  Ok(bytes.concat(chunks).utf8() ?? null)
+}
+
+proc validate_link(root: Path, confined: FsRoot, name: Str, versioned: Set[Str]) {
+  fail f"linked work document is unverified: {name}" when name in ["TODO.md", "AGENTS.md", "docs/roadmap.md", "docs/handoff.md"] or name.starts_with("work/")
+  let relative = fp"{name}".require(RelPath)?
+  let link = confined.readlink(relative)?
+  fail f"absolute policy link: {name}" when link.starts_with(p"/")
+  let target = ((root / name).parent() / link).normalize()
+  let target_name = (target.relative_to(root)?).display()
+  let target_rel = fp"{target_name}".require(RelPath)?
+  fail f"policy link target is not an independently scanned tracked file: {name}" unless target_name in versioned and surface(target_name)
+  fail f"policy link changes document interpretation: {name}" unless name.ends_with(".md") == target_name.ends_with(".md")
+  check_parents(confined, target_name)
+  fail f"policy link target is not a regular file: {name}" unless confined.stat(target_rel)?.kind == "file"
+  Ok(())
+}
+
 ## Report candidate blockers and locally unverified decision references.
 export proc check(root: Path, repository: Str) [fs, process, error] -> Result[List[finding.Finding], Error] {
   var rows: List[finding.Finding] = []
@@ -60,6 +101,7 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
   var answered: Set[Str] = set.empty()
   var blocked: Map[List[Ref]] = {}
   let scan_root = root.resolve()?
+  let confined = fs.open_root(scan_root)?
   let names = surface_names(scan_root)?
   let versioned = set.from(names)
   let git_tree = (scan_root / ".git").exists()
@@ -68,13 +110,16 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
   if (!git_tree or decisions_present) and (((root / "work").is_symlink() ?? false) or (directory.is_symlink() ?? false)) {
     rows += [report(repository, "work/decisions", .LinkedDecisions, "linked decision directory is unverified")]
   } else if (!git_tree or decisions_present) and directory.exists() {
-    for entry in fs.children(directory)? {
-      continue when (scan_root / ".git").exists() and f"work/decisions/{entry.name}" not in versioned and [name for name in names if name.starts_with(f"work/decisions/{entry.name}/")].is_empty()
-      if entry.kind != "file" or ! entry.name.ends_with(".json") {
-        rows += [report(repository, f"work/decisions/{entry.name}", .UnexpectedEntry, "unexpected decision entry")]
+    let entries = confined.children(p"work/decisions")?
+    fail "cannot list decision directory" unless entries.enumeration_succeeded
+    for entry in entries.children {
+      let name = entry.name()
+      continue when git_tree and f"work/decisions/{name}" not in versioned and [path for path in names if path.starts_with(f"work/decisions/{name}/")].is_empty()
+      if confined.stat(entry)?.kind != "file" or ! name.ends_with(".json") {
+        rows += [report(repository, f"work/decisions/{name}", .UnexpectedEntry, "unexpected decision entry")]
         continue
       }
-      let decoded = try { json.decode(entry.path.read_text()?)?.require(Decision)? }
+      let decoded = try { json.decode(bounded_text(confined, entry)?.require()?)?.require(Decision)? }
       if let Ok(record) = decoded {
         if record.id in ids {
           rows += [report(repository, "work/decisions", .Duplicate, "duplicate decision record ID")]
@@ -85,7 +130,7 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
           if ! history.is_empty() { answered = answered.add(record.id) }
         }
       } else {
-        rows += [report(repository, f"work/decisions/{entry.name}", .Invalid, "invalid decision record; resolution unverified")]
+        rows += [report(repository, f"work/decisions/{name}", .Invalid, "invalid decision record; resolution unverified")]
       }
     }
   }
@@ -97,18 +142,25 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
     }
   }
   for name in names {
+    continue unless surface(name)
     let markdown = name.ends_with(".md")
-    let source = ![suffix for suffix in [".xsh", ".rs", ".py", ".sh", ".toml", ".yaml", ".yml", ".ini", ".conf", ".zig", ".c", ".h", ".go"] if name.ends_with(suffix)].is_empty()
-    continue unless markdown or source
-    let file = scan_root / name
-    fail f"policy surface is not a regular file: {name}" unless file.kind()? == "file"
-    let data = file.read_bytes()?
-    let decoded = data.utf8()
-    if data.len() > 1048576 or decoded is Err(_) {
+    check_parents(confined, name)
+    let rel = fp"{name}".require(RelPath)?
+    let info = confined.stat(rel)?
+    if info.kind == "symlink" {
+      fail f"untracked policy link: {name}" unless git_tree
+      let indexed = run.capture --bytes --timeout=30s GIT_OPTIONAL_LOCKS=0 git -C $scan_root diff --quiet --no-ext-diff -- $name
+      fail f"policy link differs from Git index: {name}" unless indexed.status.ok and indexed.stderr == b""
+      validate_link(scan_root, confined, name, versioned)
+      continue
+    }
+    fail f"policy surface is not a regular file: {name}" unless info.kind == "file"
+    let decoded = if info.size > 1048576 { null } else { bounded_text(confined, rel)? }
+    if decoded == null {
       rows += [report(repository, name, .Unscannable, "policy surface is oversized or not UTF-8; coverage unverified")]
       continue
     }
-    let text = decoded?
+    let text = decoded
     var number = 0
     var historical_level = 0
     var fenced = false
@@ -164,11 +216,13 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
 }
 
 proc enforceable(root: Path, rows: List[finding.Finding]) -> Result[List[finding.Finding], Error] {
+  let confined = fs.open_root(root)?
   collect {
     for row in rows {
       if let number = row.line {
-        let file = root / (row.file ?? "")
-        yield row when waiting(file.read_text()?.split("\n")[number - 1])
+        let file = fp"{row.file ?? ""}".require(RelPath)?
+        let text = bounded_text(confined, file)?.require(Str)?
+        yield row when waiting(text.split("\n")[number - 1])
       } else {
         yield row
       }
@@ -178,7 +232,8 @@ proc enforceable(root: Path, rows: List[finding.Finding]) -> Result[List[finding
 
 proc key(root: Path, row: finding.Finding) -> Result[Str, Error] {
   let name = row.file ?? ""
-  let detail = if let number = row.line { (root / name).read_text()?.split("\n")[number - 1].trim() } else if row.code == issue_code(.Unscannable) { (root / name).read_bytes()?.sha256().hex() } else { "" }
+  let confined = fs.open_root(root)?
+  let detail = if let number = row.line { bounded_text(confined, fp"{name}".require()?)?.require(Str)?.split("\n")[number - 1].trim() } else if row.code == issue_code(.Unscannable) { hash.digest_stream(confined.read_chunks(fp"{name}".require()?)?, "sha256")?.hex() } else { "" }
   Ok(f"{name}\n{row.code ?? ""}\n{detail}")
 }
 
@@ -214,11 +269,15 @@ proc record_files(root: Path, kind: RecordKind) -> Result[Map[Str], Error] {
   fail "linked work directory" when (root / "work").is_symlink() ?? false
   fail "linked decision directory" when directory.is_symlink() ?? false
   var files: Map[Str] = {}
+  let confined = fs.open_root(root)?
   return Ok(files) unless directory.exists()
-  for entry in fs.children(directory)? {
-    continue when (root / ".git").exists() and f"work/{name}/{entry.name}" not in paths and [path for path in paths if path.starts_with(f"work/{name}/{entry.name}/")].is_empty()
-    fail "unexpected decision entry" unless entry.kind == "file" and entry.name.ends_with(".json")
-    files = files.set(entry.name, entry.path.read_text()?)
+  let entries = confined.children(fp"work/{name}".require()?)?
+  fail "cannot list work directory" unless entries.enumeration_succeeded
+  for entry in entries.children {
+    let filename = entry.name()
+    continue when (root / ".git").exists() and f"work/{name}/{filename}" not in paths and [path for path in paths if path.starts_with(f"work/{name}/{filename}/")].is_empty()
+    fail "unexpected decision entry" unless confined.stat(entry)?.kind == "file" and filename.ends_with(".json")
+    files = files.set(filename, bounded_text(confined, entry)?.require()?)
   }
   Ok(files)
 }
@@ -229,7 +288,8 @@ proc todo_ids(root: Path) -> Result[Set[Str], Error] {
   fail "linked work queue" when file.is_symlink() ?? false
   var ids: Set[Str] = set.empty()
   return Ok(ids) unless file.exists()
-  for line in file.lines()? {
+  let confined = fs.open_root(root)?
+  for line in bounded_text(confined, p"TODO.md")?.require(Str)?.split("\n") {
     let ticket = rx"^###\s+([A-Z]{3,4}-[1-9][0-9]*)\b".captures(line.trim())
     if !ticket.is_empty() { ids = ids.add(ticket[1]) }
   }

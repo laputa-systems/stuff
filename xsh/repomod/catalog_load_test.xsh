@@ -561,6 +561,62 @@ test owner_gate_scans_versioned_surfaces_and_reports_coverage_gaps [fs, process,
   assert gate.len() == 1 and gate[0].code == "missing-reference"
   (after / "TODO.md").write("x".repeat(1048577)? + "\nWaiting for owner approval\n")
   assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].len() == 1
+  (before / "TODO.md").write((after / "TODO.md").read_bytes()?)
+  assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].is_empty()
+  (after / "TODO.md").write("y".repeat(1048577)?)
+  assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].len() == 1
+}
+
+test owner_gate_checks_tracked_links_without_following_untrusted_paths [fs, process, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-links")?
+  (root / "src").mkdir()
+  assert (run.capture --bytes git -C $root init -q).status.ok
+  (root / "src/target.xsh").write("# Waiting for owner approval\n")
+  let link = root / "src/alias.xsh"
+  link.symlink(to: p"target.xsh")
+  assert (run.capture --bytes git -C $root add .).status.ok
+  let rows = owner_gate.check(root, "acme/demo")?
+  assert [row for row in rows if row.code == "missing-reference"].len() == 1
+  link.remove()
+  link.symlink(to: p"../../outside.xsh")
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  assert (run.capture --bytes git -C $root add src/alias.xsh).status.ok
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  link.remove()
+  (root / "src/untracked.xsh").write("# normal\n")
+  link.symlink(to: p"untracked.xsh")
+  assert (run.capture --bytes git -C $root add src/alias.xsh).status.ok
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  link.remove()
+  (root / "src/indirect.xsh").symlink(to: p"target.xsh")
+  assert (run.capture --bytes git -C $root add src/indirect.xsh).status.ok
+  link.symlink(to: p"indirect.xsh")
+  assert (run.capture --bytes git -C $root add src/alias.xsh).status.ok
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  link.remove()
+  link.symlink(to: p"target.xsh")
+  assert (run.capture --bytes git -C $root add src/alias.xsh).status.ok
+  (root / "src/indirect.xsh").remove()
+  (root / "src/indirect.xsh").write("normal\n")
+  (root / "AGENTS.md").symlink(to: p"src/target.xsh")
+  assert (run.capture --bytes git -C $root add AGENTS.md).status.ok
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  (root / "AGENTS.md").remove()
+  (root / "AGENTS.md").write("normal\n")
+  (root / "nested").mkdir()
+  (root / "nested/file.xsh").write("normal\n")
+  assert (run.capture --bytes git -C $root add nested/file.xsh).status.ok
+  let outside = test.temp_dir(ctx, name: "owner-gate-outside")?
+  (outside / "file.xsh").write("normal\n")
+  (root / "nested/file.xsh").remove()
+  (root / "nested").remove()
+  (root / "nested").symlink(to: outside)
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  (root / "nested").remove()
+  (root / "inside").mkdir()
+  (root / "inside/file.xsh").write("normal\n")
+  (root / "nested").symlink(to: p"inside")
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
 }
 
 test changed_decision_trees_use_the_pinned_reader [fs, process, env, net, time, error] { |ctx|
