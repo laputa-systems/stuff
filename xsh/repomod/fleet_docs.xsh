@@ -180,16 +180,5 @@ export pure visible(docs: Docs, rule: text.Visibility) -> Docs {
       for layer in docs.layers
     ],
     tiers: docs.tiers,
-    sequence: [
-      Item(
-        id: item.id,
-        campaign: text.redact(item.campaign, rule),
-        files: text.redact(item.files, rule),
-        prerequisites: text.redact(item.prerequisites, rule),
-        acceptance: text.redact(item.acceptance, rule),
-        requires: item.requires,
-      )
-      for item in docs.sequence
-    ],
   )
 }
