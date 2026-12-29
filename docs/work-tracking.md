@@ -2,6 +2,22 @@
 
 The work reader projects ticket constraints. The owner inbox also prepares unsigned proposals.
 
+## Verify typed work
+
+From the Stuff root run `fleet/fleet work` to query committed local
+tickets and decisions. To include dependencies, use `--sources FILE`
+with a trusted JSON array of checkouts such as
+`[{"repo":"laputa-systems/stuff","directory":"."}]`. Keep private
+inputs and results local. The reader defaults to the pinned Git object
+in `~/usr`. Set `FLEET_WORK_READER_CHECKOUT` for another checkout.
+
+Save stdout and rerun with the same inputs and `--verify REPORT`
+before using the result. The replay rejects dirty work records, missing
+dependencies, moved heads and altered output. It checks local HEADs,
+so refresh each checkout separately to assess upstream freshness.
+Only independent rows get query packets. Claims remain separate and
+this view grants no dispatch authority.
+
 ## Owner inbox
 
 Run these public commands from Stuff. The first command lists answerable decisions and
