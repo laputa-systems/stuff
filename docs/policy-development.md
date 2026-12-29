@@ -973,7 +973,7 @@ and its shared policy verifies the corresponding records.
 The candidate workflow itself cannot enforce protection against a pull request that removes or
 replaces all checks. Required workflow or independent base-controlled policy must enforce that
 boundary; merge validation should compare the proposed workflow and table with the qualified
-generation. The reviewed ci-filter pin is a commit on Buildlib's main branch that no release tag covers yet.
+generation. The reviewed ci-filter pin is a Buildlib main commit newer than its last stable release.
 
 `workflow-script-checkout` reports workflow steps that execute or source a repository script
 or use a workspace-relative `uses: ./path` action before checkout in the same job. It reads
