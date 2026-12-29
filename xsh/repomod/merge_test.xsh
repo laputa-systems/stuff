@@ -248,3 +248,41 @@ test listing_rejects_invalid_metadata_and_invalid_head {
   let missing: intent.Object = {number: 4, head: {ref: branch, sha: good_sha, repo: {full_name: "acme/demo"}}}
   assert merge.parse_listing("acme/demo", [missing]).error == "GitHub returned an invalid pull request page"
 }
+
+test required_policy_check_belongs_to_the_current_workflow_suite [error] {
+  let path = ".github/workflows/fleet-policy.yml"
+  let run_row: intent.Object = {
+    path, run_number: 4, status: "completed", conclusion: "success", event: "pull_request",
+    head_sha, check_suite_id: 81,
+  }
+  let job: intent.Object = {
+    name: "fleet-policy", app: {id: 15368}, head_sha, check_suite: {id: 81},
+    status: "completed", conclusion: "success",
+  }
+  let ok = evidence([job], [run_row], [path])
+  assert merge.gate_reason(ok, head_sha, policy_required: true)? == null
+  let qualified = evidence([job], [run_row.set("path", f"{path}@refs/pull/15/merge")], [path])
+  assert merge.gate_reason(qualified, head_sha, policy_required: true)? == null
+  let duplicate = evidence([job, job], [run_row], [path])
+  assert merge.gate_reason(duplicate, head_sha, policy_required: true)? != null
+  let newer = run_row.set("check_suite_id", 82).set("run_number", 5)
+  let stale = evidence([job], [newer, run_row], [path])
+  assert merge.gate_reason(stale, head_sha, policy_required: true)? != null
+  let unrelated = workflow_run(ci_path, 1, "completed", "success")
+  let missing = evidence([job], [unrelated], [ci_path])
+  assert merge.gate_reason(missing, head_sha, policy_required: true)? != null
+  for other in [
+    job.set("check_suite", {id: 80}), job.set("app", {id: 42}), job.set("head_sha", "other"),
+    job.set("name", "other"), job.set("conclusion", "skipped"),
+  ] {
+    let wrong = evidence([other, check("success")], [run_row], [path])
+    assert merge.gate_reason(wrong, head_sha, policy_required: true)? != null
+  }
+  for other in [
+    run_row.set("event", "push"), run_row.set("head_sha", "other"), run_row.set("check_suite_id", 0),
+    run_row.set("path", ci_path),
+  ] {
+    let wrong = evidence([job], [other], [])
+    assert merge.gate_reason(wrong, head_sha, policy_required: true)? != null
+  }
+}

@@ -8,6 +8,106 @@ use fleet.api
 use language_policy
 use legacy_scripting
 
+type Target = {producer: Str, consumers: List[Str], proof: Str}
+type Artifact = {
+  repository: Str, binary: Str, revision: Str, target: Str, sha256: Str, linkage: Str, runtime: Str?, crypto: Str?, source: Str,
+  build_class: Str?, runtime_revision: Str?, sysroot_sha256: Str?, job: Str?,
+}
+## Qualification targets and individual historical executable observations.
+export type Policy = {targets: List[Target], artifacts: List[Artifact]}
+type Platforms = {platform_pairs: List[Str]}
+
+## Check all observations before applying repository visibility. Provider labels are display data.
+export pure decode_policy(source: Str, platforms: List[Str]) -> Result[Policy, Error] {
+  let file = "fleet/policy/convergence.toml"
+  let document = toml.decode(source) ?? { fail f"{file}: {.message}" }
+  let policy = document.require(Policy) ?? { fail f"{file}: {.message}" }
+  for item in policy.artifacts {
+    let context = f"{file}: {item.repository} {item.binary} ({item.target})"
+    fail f"{context}: invalid binary" when item.binary.trim() == ""
+    fail f"{context}: invalid target" unless item.target.replace("-", with: "/") in platforms
+    fail f"{context}: invalid sha256" unless rx"^[0-9a-f]{64}$".matches(item.sha256)
+    fail f"{context}: invalid revision" unless rx"^[0-9a-f]{40}$".matches(item.revision)
+    fail f"{context}: invalid source" unless rx"^https://github[.]com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(blob|commit)/[a-f0-9]{40}([/#].*)?$".matches(item.source)
+    fail f"{context}: invalid linkage" unless item.linkage in ["dynamic", "static", "static PIE"]
+    if let runtime = item.runtime {
+      fail f"{context}: invalid runtime" unless runtime in ["musl", "Crabc", "glibc", "libSystem"]
+    }
+    if let kind = item.build_class {
+      fail f"{context}: invalid build class" unless kind in ["local", "agent", "ci", "release"]
+    }
+    if item.runtime == "Crabc" or item.runtime_revision != null or item.sysroot_sha256 != null or item.job != null {
+      fail f"{context}: incomplete Linux provider observation" unless item.runtime != null and item.build_class != null and item.target.starts_with("linux-")
+      fail f"{context}: invalid provider revision" unless rx"^[0-9a-f]{40}$".matches(item.runtime_revision ?? "")
+      fail f"{context}: invalid sysroot digest" unless rx"^[0-9a-f]{64}$".matches(item.sysroot_sha256 ?? "")
+      let job = item.job ?? ""
+      fail f"{context}: invalid producer job" unless job.starts_with(f"https://github.com/{item.repository}/actions/runs/") and rx"^https://github[.]com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[1-9][0-9]*/job/[1-9][0-9]*$".matches(job)
+    }
+    if let crypto = item.crypto {
+      fail f"{context}: invalid crypto" unless crypto in ["Graviola", "OpenSSL", "AWS-LC", "ring", "RustCrypto", "BoringSSL"]
+    }
+  }
+  Ok(policy)
+}
+
+## Load the same validated policy for the dashboard and receipt checks.
+export proc read_policy(root: Path) -> Result[Policy, Error] {
+  let file = root / "fleet/policy/convergence.toml"
+  let targets_file = root / "fleet/policy/platforms.toml"
+  dependency_store.refuse_symlinks(file)
+  dependency_store.refuse_symlinks(targets_file)
+  let platforms = toml.decode(targets_file.read_text()?)?.require(Platforms)?
+  decode_policy(file.read_text()?, platforms.platform_pairs)
+}
+
+type PackageJob = {id: Int, run_id: Int, html_url: Str, head_sha: Str, workflow_name: Str, name: Str, conclusion: Str}
+
+## Replay one independently acquired job against the historical observations.
+export proc verify_xsh_links(root: Path, evidence: Path) [fs, error] -> Result[Unit, Error] {
+  let policy = read_policy(root)?
+  let job = json.read(evidence / "job.json")?.require(PackageJob)?
+  fail "XSH package job did not pass" unless job.conclusion == "success"
+  fail "unexpected XSH job identity" unless job.html_url == f"https://github.com/laputa-systems/xsh/actions/runs/{job.run_id}/job/{job.id}"
+  let kind = match job.workflow_name {
+    "Release" => "release"
+    "Crabc release dry run" => "ci"
+    else => { fail "unexpected XSH package workflow" }
+  }
+  let triple = match job.name {
+    "Package aarch64-unknown-linux-musl" => "aarch64-unknown-linux-musl"
+    "Package x86_64-unknown-linux-musl" => "x86_64-unknown-linux-musl"
+    else => { fail "unexpected XSH package target" }
+  }
+  let target = if triple.starts_with("aarch64") { "linux-arm64" } else { "linux-amd64" }
+  let pins = [line.words() for line in (evidence / "crabc.lock").read_lines()? if line.starts_with(triple + " ")]
+  fail "expected one Crabc pin" unless pins.len() == 1 and pins[0].len() == 5
+  let pin = pins[0]
+  let url = f"https://github.com/joshuarli/crabc/releases/download/release-{pin[4]}/crabc-static-{triple}.tar.xz"
+  let log = (evidence / "native.log").read_lines()?
+  let builds = [line for line in log if "[docker-dist target=" in line and "XSH_SOURCE_REVISION=" in line]
+  fail "XSH build revision mismatch" unless builds.len() == 1 and f"[docker-dist target={triple}]" in builds[0] and f"XSH_SOURCE_REVISION={job.head_sha}" in builds[0].words()
+  let installs = [line for line in log if "[crabc-install target=" in line]
+  fail "Crabc installation differs from lock" unless pin[1] == url and installs.len() == 1 and installs[0].ends_with(f"[crabc-install target={triple}] {url}")
+  let records = [item for item in policy.artifacts if item.job == job.html_url]
+  let traces = [line for line in log if "[verify-crabc-link target=" in line]
+  fail "expected two XSH observations and traces" unless records.len() == 2 and traces.len() == 2
+  for binary in ["xsh", "xsht"] {
+    let matches = [item for item in records if item.binary == binary]
+    fail f"expected one {binary} observation" unless matches.len() == 1
+    let item = matches[0]
+    let source = f"https://github.com/laputa-systems/xsh/blob/{job.head_sha}/dev/crabc.lock"
+    fail f"{binary} job mismatch" unless item.repository == "laputa-systems/xsh" and item.revision == job.head_sha and item.source == source and item.build_class == kind and item.target == target
+    fail f"{binary} provider mismatch" unless item.runtime == "Crabc" and item.linkage == "static PIE" and item.runtime_revision == pin[4] and item.sysroot_sha256 == pin[3]
+    let digest = hash.sha256(evidence / binary)?.hex()
+    fail f"{binary} digest mismatch" unless digest == item.sha256
+    let prefix = f"[verify-crabc-link target={triple}] {binary} sha256={digest} libc.a "
+    let links = [line for line in traces if prefix in line]
+    fail f"{binary} linker proof mismatch" unless links.len() == 1
+    let words = links[0].words()
+    fail f"invalid {binary} linker receipt" unless words.len() == 8 and rx"^members=[1-9][0-9]*$".matches(words[6]) and words[7].starts_with("trace=/") and words[7].ends_with(f"/{binary}.crabc-link-trace")
+  }
+}
+
 enum Ratchet: Str { Cache = "compile-cache", Scripting = "legacy-scripting" }
 type Enrollment = {repository: Str, rules: List[Ratchet]}
 type Checks = {version: Int, ratchets: List[Enrollment]}

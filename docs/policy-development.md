@@ -382,9 +382,12 @@ incomplete coverage do not certify execution.
 An enrollment is a required destination. Measure deployment separately. Run
 `fleet/repomod fix --rule fleet-policy --repo OWNER/REPO --dry-run` to check
 selection, then replace `--dry-run` with `--no-mirror --no-auto-merge` to
-open a reviewed change from the canonical checkout. The explicit fixer only
-creates the missing [workflow](../fleet/policy/fleet-policy.yml) in public
-consumers. Existing jobs need review. Stuff and XSH use integrated jobs.
+open a reviewed change from the canonical checkout. The explicit fixer
+creates a missing [workflow](../fleet/policy/fleet-policy.yml) or upgrades
+an exact match for the pre-reader template in public consumers. The old
+workflow still fails lint until upgraded. Retire the frozen template once
+the last enrolled consumer migrates. Customized jobs need manual review.
+Stuff and XSH use integrated jobs.
 With an existing Actions lock, generate coverage for the new workflow
 and verify the resolved checkout commit. Otherwise use the approved inline SHA.
 
