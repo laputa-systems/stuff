@@ -44,7 +44,6 @@ cli main(catalog: Path, inventory = "") {
       print (json.encode({repo: name, status: "unavailable-revision-or-scan"})?)
       continue
     }
-    let candidates = receipt.candidates
-    print (json.encode({repo: name, status: "scanned", revision: receipt.revision, surface: receipt.surface, complete: receipt.complete, candidates: candidates})?)
+    print (decision_audit.encode(receipt, name)?)
   }
 }

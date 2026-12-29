@@ -140,7 +140,10 @@ For discovery, run `fleet/xsh xsh/fleet/decision_audit_cli.xsh -- REPO REVISION`
 inside a private audit workspace. The output lists candidate locations, excludes
 sensitive paths and remains incomplete. Adjudicate the context at the printed
 revision and check newer directions before creating a decision. Keep these
-location reports out of public repositories.
+location reports out of public repositories. Use a private temporary directory
+with space for the path list and matching lines. The scanner uses scoped scratch
+files because a single file or tree can exceed the runtime capture limit.
+For large results redirect stdout to a private file and use a streaming reader.
 
 ## Decision
 
