@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 286
+Next: 287
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -30,6 +30,17 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 - **Blocked by:** owner: decision:STUF-285/authority
+
+### STUF-286 · P0 · Qualify a successor to the Darwin CI development runtime
+
+- **Area:** Fleet CI
+- **Where:** fleet/catalog.toml campaigns.darwin-ci, [producer release boundary](https://github.com/laputa-systems/action-macos-27-emulated/blob/d73e21fdf84f0ffade3d1b1190d63e20905559d6/ROADMAP.md#status-and-authority)
+- **Problem:** Fleet consumers can test runtime-dev-9b3855c today. A successor needs the producer's release review before distribution.
+- **Recommendation:** Continue the paired workload trials on the existing pin. Keep the review independent of each workload's eventual native check cutover.
+- **Acceptance:** Verify the producer review outcome and exact release artifacts before advancing the fleet runtime pin. Keep the per-workload comparison, failure and native qualification gates.
+- **Fix with:** none
+- **Effort:** M
+- **Blocked by:** owner: decision:STUF-286/runtime-review
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
