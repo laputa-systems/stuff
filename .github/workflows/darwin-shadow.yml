@@ -1,0 +1,50 @@
+name: Darwin CLI shadow
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/darwin-shadow.yml
+      - .github/workflows/scripts/**
+      - deploy/musl-linux.Dockerfile
+      - fleet/xsh-runtime.toml
+      - work/decisions/**
+      - xsh/work-pilot/verify_darwin.xsh
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/darwin-shadow.yml
+      - .github/workflows/scripts/**
+      - deploy/musl-linux.Dockerfile
+      - fleet/xsh-runtime.toml
+      - work/decisions/**
+      - xsh/work-pilot/verify_darwin.xsh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  darwin-cli:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: joshuarli/usr
+          ref: c4a531fe0ca2fe6f5f85f17a26170f332034ea39
+          path: .work/decision-reader
+          persist-credentials: false
+      - uses: laputa-systems/action-macos-27-emulated@d73e21fdf84f0ffade3d1b1190d63e20905559d6
+        id: darwin
+        with:
+          profile: cli
+          allow-privileged: 'false'
+      - name: Compare Darwin work decisions and exercise the npm release pin
+        env:
+          LAUNCHER: ${{ steps.darwin.outputs.launcher }}
+          MACOS27_RUNTIME_ROOT: ${{ steps.darwin.outputs.runtime_root }}
+          MACOS27_ACTION_SHA: d73e21fdf84f0ffade3d1b1190d63e20905559d6
+        run: fleet/xsh xsh/work-pilot/verify_darwin.xsh
