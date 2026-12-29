@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -99,6 +99,27 @@ jobs:
           CHANGES_BASE: ${{ github.event.pull_request.base.sha }}
           GH_TOKEN: ${{ github.token }}
         run: sh .ci-base/fleet/xsh .ci-base/xsh/ci/path_filter.xsh -- ci .ci-base/.github/ci-changed-paths.txt "$GITHUB_REPOSITORY" .github/workflows/ci.yml >> "$GITHUB_OUTPUT"
+
+  python-free:
+    needs: changes
+    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && needs.changes.outputs.build == 'true' }}
+    timeout-minutes: 10
+    name: python-free (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, ubuntu-26.04-arm]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify pinned XSH and exercise offline Python-free routes
+        env:
+          REPOMOD_XSH_CACHE: ${{ runner.temp }}/python-free-seed
+        run: sh fleet/xsh xsh/ci/bootstrap_check.xsh
 
   fleet-fast:
     needs: changes
@@ -445,7 +466,7 @@ jobs:
   # a failure, a cancellation and a skip the filter did not ask for fail it. A manual run and a call
   # from release.yml run their own set of jobs and need no gate.
   gate:
-    needs: [changes, fleet-policy, fleet-fast, rust, ecosystem-smoke, mypypi-linux-native, dynamic-musl, pipeline-independence, worker-runtime]
+    needs: [changes, fleet-policy, fleet-fast, python-free, rust, ecosystem-smoke, mypypi-linux-native, dynamic-musl, pipeline-independence, worker-runtime]
     if: ${{ always() && !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push') }}
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
@@ -467,6 +488,7 @@ jobs:
           SKIPPED_OK: ${{ needs.changes.outputs.build == 'false' }}
           CHANGES: ${{ needs.changes.result }}
           POLICY: ${{ needs.fleet-policy.result }}
+          BOOTSTRAP: ${{ needs.python-free.result }}
           RUST: ${{ needs.rust.result }}
           SMOKE: ${{ needs.ecosystem-smoke.result }}
           NATIVE: ${{ needs.mypypi-linux-native.result }}
@@ -476,4 +498,4 @@ jobs:
         run: >-
           sh .ci-base/fleet/xsh .ci-base/xsh/ci/path_filter.xsh --
           aggregate changes="$CHANGES" fleet-policy="$POLICY" rust="$RUST" ecosystem-smoke="$SMOKE" mypypi-linux-native="$NATIVE"
-          dynamic-musl="$MUSL" pipeline-independence="$PIPELINE" worker-runtime="$WORKER"
+          dynamic-musl="$MUSL" pipeline-independence="$PIPELINE" worker-runtime="$WORKER" python-free="$BOOTSTRAP"
