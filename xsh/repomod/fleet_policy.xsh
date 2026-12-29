@@ -13,7 +13,8 @@ use workflow_plan
 use workflows
 
 const id = "fleet-policy"
-const path = ".github/workflows/fleet-policy.yml"
+## The dedicated policy workflow expected by the repomod merge gate.
+export const path = ".github/workflows/fleet-policy.yml"
 const lock = ".github/workflows/actions.lock"
 const integrated = ["laputa-systems/stuff", "laputa-systems/xsh"]
 
@@ -22,7 +23,8 @@ proc policy_root() [env] -> Path {
   catalog.parent() / "policy"
 }
 
-proc eligible(repository: Str, private: Bool) -> Result[Bool, Error] {
+## Whether this repository requires a separate policy workflow.
+export proc eligible(repository: Str, private: Bool) [fs, env, error] -> Result[Bool, Error] {
   # These two consumers integrate the source check directly into their aggregate gate.
   return Ok(false) when private or repository in integrated
   let file = policy_root() / "convergence.toml"
