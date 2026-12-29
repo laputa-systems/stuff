@@ -2,6 +2,7 @@ version = 1
 # Only reviewed public work records may enter this projection.
 public = [
   "joshuarli/big-pile-of-zig",
+  "joshuarli/boss",
   "joshuarli/crabc",
   "joshuarli/ctrs",
   "joshuarli/gdrive",

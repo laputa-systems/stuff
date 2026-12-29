@@ -48,8 +48,8 @@ const changes_help = r"""
 
   Read a delta feed of external fleet activity since the cursor: pull requests and issues
   opened, merged, closed or marked ready; default-branch commits touching coordination
-  files (docs/roadmap.md, TODO.md, AGENTS.md, ROADMAP.md, docs/**/roadmap*.md); releases;
-  and claims acquired, taken over, released or expired.
+  files (docs/roadmap.md, TODO.md, AGENTS.md, ROADMAP.md, docs/**/roadmap*.md, work/tickets/,
+  work/decisions/); releases; and claims acquired, taken over, released or expired.
 
   --as ID           <harness>:<host>:<session> naming the claimant; required
   --since RFC3339   Override the window for this read only

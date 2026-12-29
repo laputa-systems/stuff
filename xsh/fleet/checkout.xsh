@@ -3,6 +3,7 @@
 use forge_remotes
 use github
 use intent
+use work_gate
 
 ## Local status and whether the checkout passed its Git and origin checks.
 export type Local = {
@@ -11,7 +12,9 @@ export type Local = {
   directory: Path,
 }
 
-const todo = "^### [A-Z][A-Z0-9]*-[0-9]+ · P[0-9]+ · .+$"
+const todo = "^### ([A-Z][A-Z0-9]*-[0-9]+) · P[0-9]+ · .+$"
+type TicketRef = {id: Str}
+type WorkRecord = {kind: work_gate.WorkKind, ref: TicketRef?, state: work_gate.State?}
 const github_problem = "origin does not match the catalogued GitHub repository"
 
 pure repository_of(suffix: Str) -> Str {
@@ -206,6 +209,24 @@ export proc validated(requested: Path, name: Str) [fs, process, env, error] -> R
   Ok(absolute)
 }
 
+# IDs of the open typed tickets in the checkout. A record that cannot be read makes the count unknown.
+proc open_tickets(directory: Path) -> Result[List[Str], Error] {
+  let folder = directory / "work/tickets"
+  fail "linked work directory" when ((directory / "work").is_symlink() ?? false) or (folder.is_symlink() ?? false)
+  return Ok([]) unless folder.is_dir() ?? false
+  let ids = collect {
+    for entry in fs.children(folder)? {
+      continue unless entry.path.ext() == "json"
+      fail "work record is not a regular file" unless entry.kind == "file"
+      let record = json.decode(entry.path.read_text()?)?.require(WorkRecord)?
+      continue unless record.kind == .Ticket and record.state == .Open
+      guard let ref = record.ref else { fail "ticket has no identity" }
+      yield ref.id
+    }
+  }
+  Ok(ids)
+}
+
 ## Observe a catalog checkout without fetching, taking Git locks, or following checkout symlinks.
 export proc read(
   data: intent.Object,
@@ -324,10 +345,16 @@ export proc read(
 
   let todo_file = fp"{directory}/TODO.md"
   let pattern = regex.compile(todo)?
-  var todo_items = 0
-  if ! (todo_file.is_symlink() ?? false) and (todo_file.is_file() ?? false) {
-    todo_items = [line for line in todo_file.read_text()?.split("\n") if pattern.matches(line)].len()
+  let listed = collect {
+    if ! (todo_file.is_symlink() ?? false) and (todo_file.is_file() ?? false) {
+      for line in todo_file.read_text()?.split("\n") {
+        let heading = pattern.captures(line)
+        yield heading[1] unless heading.is_empty()
+      }
+    }
   }
+  let typed = open_tickets(directory)
+  let todo_items = if let Ok(ids) = typed { [@listed, @ids] |> unique-by . |> count() } else { null }
 
   let row: intent.Object = {
     local: label,

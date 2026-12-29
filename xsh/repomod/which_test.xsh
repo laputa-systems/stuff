@@ -57,3 +57,15 @@ test file_proofs_cover_content_unless_the_claim_is_for_the_shape { |ctx|
   assert which.entry_holds(shape, item)?
   assert ! which.entry_holds(proof("D", ["F . 755 3\ntwo"]), item)?
 }
+
+test the_backlog_link_follows_the_authoritative_queue { |ctx|
+  let root = test.temp_dir(ctx, name: "queue")?
+  let legacy = "blob/HEAD/TODO.md"
+  assert which.queue_path(null) == legacy
+  assert which.queue_path(root.display()) == legacy
+  (root / "work/tickets").mkdir()
+  (root / "TODO.md").write("### LIB-1 · P2 · staged\n")
+  assert which.queue_path(root.display()) == legacy
+  (root / "TODO.md").remove()
+  assert which.queue_path(root.display()) == "tree/HEAD/work/tickets"
+}

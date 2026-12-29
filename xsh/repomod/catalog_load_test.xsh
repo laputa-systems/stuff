@@ -32,6 +32,37 @@ test typed_tickets_do_not_gain_a_second_writer [fs, net, env, process, time, err
   owner_gate.validate_changes(base, updated, "fixture/usr", revision)
 }
 
+test rollback_returns_only_open_tickets_with_their_ids [fs, net, env, process, time, error] { |ctx|
+  let base = ctx.temp_root / "base"
+  let reverted = ctx.temp_root / "reverted"
+  let revision = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let ref = {repo: "fixture/usr", id: "WRK-3"}
+  let ticket: Map[Any] = {kind: "ticket", version: 2, ref, title: "Typed", state: "open"}
+  let restored = "### WRK-3 · P2 · Typed\n"
+  (base / "work/tickets").mkdir()
+  reverted.mkdir()
+  let record = base / "work/tickets/typed.json"
+  record.write(json.encode(ticket)?)
+  (base / "work/tickets/check.json").write(json.encode({kind: "gate", version: 1, id: "check"})?)
+  let queue = reverted / "TODO.md"
+  queue.write(restored)
+  owner_gate.validate_changes(base, reverted, "fixture/usr", revision)
+  for text in ["", "### WRK-4 · P2 · Typed\n", restored + "### WRK-5 · P2 · New\n"] {
+    queue.write(text)
+    assert try { owner_gate.validate_changes(base, reverted, "fixture/usr", revision)? } is Err(_)
+  }
+  queue.write(restored)
+  let evidence: Map[Any] = {kind: "evidence", ticket: ref}
+  for prior in [ticket.set("state", "closed").set("resolution", "accepted"), evidence] {
+    record.write(json.encode(prior)?)
+    assert try { owner_gate.validate_changes(base, reverted, "fixture/usr", revision)? } is Err(_)
+  }
+  record.write(json.encode(ticket)?)
+  (reverted / "work/tickets").mkdir()
+  (reverted / "work/tickets/renamed.json").write(json.encode(ticket)?)
+  assert try { owner_gate.validate_changes(base, reverted, "fixture/usr", revision)? } is Err(_)
+}
+
 proc rejects(source: Str, expected: Str) {
   let result = api.decode_catalog(p"catalog.toml", source)
   assert result is Err(_), f"accepted invalid catalog; expected {expected}"
@@ -403,7 +434,7 @@ test tag_order_and_documented_tag_set [env, error] {
 }
 use rule
 
-test new_blockers_and_scope_are_enforced [fs, error] { |ctx|
+test new_blockers_and_scope_are_enforced [fs, process, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate-ratchet")?
   let before = root / "before"
   let after = root / "after"
@@ -431,7 +462,7 @@ test new_blockers_and_scope_are_enforced [fs, error] { |ctx|
   assert [row for row in suffix if "malformed" in row.message].len() == 1
 }
 
-test examples_and_completed_work_are_not_blockers [fs, error] { |ctx|
+test examples_and_completed_work_are_not_blockers [fs, process, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate-negative")?
   (root / "docs").mkdir()
   (root / "src").mkdir()
@@ -451,7 +482,7 @@ The task was waiting for owner approval last year.
   assert owner_gate.check(root, "acme/demo")?.is_empty()
 }
 
-test active_work_and_structured_references [fs, error] { |ctx|
+test active_work_and_structured_references [fs, process, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate")?
   (root / "work/decisions").mkdir()
   (root / "work/decisions/one.json").write("{\"id\":\"STUF-235/limits\",\"answers\":[]}")
@@ -478,7 +509,7 @@ The owner approved this last year.
   assert rule.find("owner-gate")?.fixer == false
 }
 
-test duplicate_and_unreadable_records_are_reported [fs, error] { |ctx|
+test duplicate_and_unreadable_records_are_reported [fs, process, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate-duplicate")?
   (root / "work/decisions").mkdir()
   (root / "work/decisions/a.json").write("{\"id\":\"STUF-1/a\"}")
@@ -491,7 +522,7 @@ test duplicate_and_unreadable_records_are_reported [fs, error] { |ctx|
   assert [row for row in rows if "invalid decision record" in row.message].len() == 1
 }
 
-test active_answer_history_is_unverified [fs, error] { |ctx|
+test active_answer_history_is_unverified [fs, process, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate-answer")?
   (root / "work/decisions").mkdir()
   (root / "work/decisions/one.json").write("{\"id\":\"STUF-1/a\",\"answers\":[{}]}")
@@ -500,7 +531,7 @@ test active_answer_history_is_unverified [fs, error] { |ctx|
   assert rows.len() == 1 and "status unverified" in rows[0].message
 }
 
-test backlog_and_roadmap_share_a_decision [fs, error] { |ctx|
+test backlog_and_roadmap_share_a_decision [fs, process, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate-todo")?
   (root / "work/decisions").mkdir()
   (root / "docs").mkdir()
@@ -517,7 +548,7 @@ test backlog_and_roadmap_share_a_decision [fs, error] { |ctx|
   assert [row for row in rows if "not found" in row.message].len() == 1
 }
 
-test owner_gate_regressions_are_scoped_and_counted [fs, error] { |ctx|
+test owner_gate_regressions_are_scoped_and_counted [fs, process, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate-regression")?
   let before = root / "before"
   let after = root / "after"
@@ -534,6 +565,90 @@ test owner_gate_regressions_are_scoped_and_counted [fs, error] { |ctx|
   (after / "work/decisions/bad.json").write("{")
   let invalid = owner_gate.regressions(before, after, "acme/demo")?
   assert [row for row in invalid if "invalid decision" in row.message].len() == 1
+}
+
+test owner_gate_scans_versioned_surfaces_and_reports_coverage_gaps [fs, process, env, net, time, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-surfaces")?
+  let before = root / "before"
+  let after = root / "after"
+  for tree in [before, after] {
+    (tree / "src").mkdir()
+    assert (run.capture --bytes git -C $tree init -q).status.ok
+    (tree / "src/fixture.rs").write(b"\xff")
+    (tree / "TODO.md").write("Normal work.\n")
+    assert (run.capture --bytes git -C $tree add .).status.ok
+    (tree / "local.rs").write(b"\xff")
+  }
+  (after / "work/decisions").mkdir()
+  (after / "work/decisions/local.json").write("{")
+  owner_gate.validate_changes(before, after, "acme/demo", "1111111111111111111111111111111111111111")
+  let gaps = owner_gate.check(after, "acme/demo")?
+  assert gaps.len() == 1 and gaps[0].code == "unscannable"
+  assert owner_gate.regressions(before, after, "acme/demo")?.is_empty()
+  (after / "src/fixture.rs").write(b"\xfe")
+  assert owner_gate.regressions(before, after, "acme/demo")?.len() == 1
+  (after / "src/fixture.rs").write("// Waiting for owner approval\n")
+  let gate = owner_gate.regressions(before, after, "acme/demo")?
+  assert gate.len() == 1 and gate[0].code == "missing-reference"
+  (after / "TODO.md").write("x".repeat(1048577)? + "\nWaiting for owner approval\n")
+  owner_gate.validate_changes(before, after, "acme/demo", "1111111111111111111111111111111111111111")
+  assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].len() == 1
+  (before / "TODO.md").write((after / "TODO.md").read_bytes()?)
+  assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].is_empty()
+  (after / "TODO.md").write("y".repeat(1048577)?)
+  assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].len() == 1
+}
+
+test owner_gate_checks_tracked_links_without_following_untrusted_paths [fs, process, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-links")?
+  (root / "src").mkdir()
+  assert (run.capture --bytes git -C $root init -q).status.ok
+  (root / "src/target.xsh").write("# Waiting for owner approval\n")
+  let link = root / "src/alias.xsh"
+  link.symlink(to: p"target.xsh")
+  assert (run.capture --bytes git -C $root add .).status.ok
+  let rows = owner_gate.check(root, "acme/demo")?
+  assert [row for row in rows if row.code == "missing-reference"].len() == 1
+  link.remove()
+  link.symlink(to: p"../../outside.xsh")
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  assert (run.capture --bytes git -C $root add src/alias.xsh).status.ok
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  link.remove()
+  (root / "src/untracked.xsh").write("# normal\n")
+  link.symlink(to: p"untracked.xsh")
+  assert (run.capture --bytes git -C $root add src/alias.xsh).status.ok
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  link.remove()
+  (root / "src/indirect.xsh").symlink(to: p"target.xsh")
+  assert (run.capture --bytes git -C $root add src/indirect.xsh).status.ok
+  link.symlink(to: p"indirect.xsh")
+  assert (run.capture --bytes git -C $root add src/alias.xsh).status.ok
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  link.remove()
+  link.symlink(to: p"target.xsh")
+  assert (run.capture --bytes git -C $root add src/alias.xsh).status.ok
+  (root / "src/indirect.xsh").remove()
+  (root / "src/indirect.xsh").write("normal\n")
+  (root / "AGENTS.md").symlink(to: p"src/target.xsh")
+  assert (run.capture --bytes git -C $root add AGENTS.md).status.ok
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  (root / "AGENTS.md").remove()
+  (root / "AGENTS.md").write("normal\n")
+  (root / "nested").mkdir()
+  (root / "nested/file.xsh").write("normal\n")
+  assert (run.capture --bytes git -C $root add nested/file.xsh).status.ok
+  let outside = test.temp_dir(ctx, name: "owner-gate-outside")?
+  (outside / "file.xsh").write("normal\n")
+  (root / "nested/file.xsh").remove()
+  (root / "nested").remove()
+  (root / "nested").symlink(to: outside)
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
+  (root / "nested").remove()
+  (root / "inside").mkdir()
+  (root / "inside/file.xsh").write("normal\n")
+  (root / "nested").symlink(to: p"inside")
+  assert try { owner_gate.check(root, "acme/demo")? } is Err(_)
 }
 
 test changed_decision_trees_use_the_pinned_reader [fs, process, env, net, time, error] { |ctx|

@@ -4,6 +4,7 @@ use provenance
 
 type Ref = {repo: Str, id: Str}
 type Object = Map[Str, Any]
+type Tested = {source_revision: Str, scope: List[Str]}
 
 const a = Ref(repo: "example/alpha", id: "ALP-1")
 const b = Ref(repo: "example/bravo", id: "BRA-1")
@@ -195,6 +196,20 @@ test owner_scope_and_exact_decision_bytes_are_bound [fs, process, env, net, erro
   assert provenance.replay(code, [commit(root, a.repo, {})?]) is Err(_)
 }
 
+# Add the exact source files covered by a public receipt. CI checkouts are shallow, so fetch when absent.
+proc tested_inputs(root: Path, source: provenance.Source, receipt: Str) -> Result[provenance.Source, Error] {
+  let proof = json.decode(receipt)?.require(Tested)?
+  let {source_revision: revision, scope, ..} = proof
+  let directory = source.directory
+  let origin = fs.gitroot()?
+  let object = f"{revision}^{{commit}}"
+  let local = run.status git -C $origin cat-file -e $object
+  let remote = if local.ok { origin.display() } else { f"https://github.com/{source.repo}.git" }
+  run git -C $directory fetch -q --depth=1 --no-tags $remote $revision
+  run git -C $directory checkout -q FETCH_HEAD -- @scope
+  commit(root, source.repo, {})
+}
+
 test independently_verified_prerequisite_closure [fs, process, env, net, error, io] { |ctx|
   let root = ctx.temp_root
   let code = reader()?
@@ -208,12 +223,23 @@ test independently_verified_prerequisite_closure [fs, process, env, net, error, 
     assert work_reader.verified_tickets(reviewed.repo, files.set(name, files.get(name)? + " ")) is Err(_)
   }
   assert work_reader.verified_tickets("example/other", files) is Err(_)
-  let bravo = commit(root, reviewed.repo, files)?
+  let absent = commit(root, reviewed.repo, files)?
+  assert provenance.replay(code, [alpha, absent])?.projection.get("packets")?.require(List[Object])?.is_empty()
+  let bravo = tested_inputs(root, absent, files.get("replay.json")?)?
   let ready = provenance.replay(code, [alpha, bravo])?
   let packets = ready.projection.get("packets")?.require(List[Object])?
   assert packets.len() == 1
   assert packets[0].get("ticket")?.require(Object)?.get("ref")?.require(Ref)? == a
   assert packets[0].get("inputs")?.require(List[provenance.Binding])? == ready.bundle.inputs
+  let input = fp"{bravo.directory}/fleet/xsh-runtime.toml"
+  let original = input.read_text()?
+  input.write(original + "\n")
+  run git -C ${bravo.directory} add fleet/xsh-runtime.toml
+  let drifted = commit(root, reviewed.repo, {})?
+  assert provenance.replay(code, [alpha, drifted])?.projection.get("packets")?.require(List[Object])?.is_empty()
+  assert provenance.replay(code, [alpha, drifted], ready.bundle) is Err(_)
+  input.write(original)
+  run git -C ${bravo.directory} add fleet/xsh-runtime.toml
   let forged = commit(root, reviewed.repo, {"replay.json": files.get("replay.json")? + " "})?
   let untrusted = provenance.replay(code, [alpha, forged])?
   assert untrusted.projection.get("ready")?.require(List[Object])?.len() == 1
@@ -230,6 +256,28 @@ test independently_verified_prerequisite_closure [fs, process, env, net, error, 
   assert rows.len() == 1
   let readiness = rows[0].get("readiness")?.require(Object)?
   assert readiness.get("reasons")?.require(List[Object])?[0].get("code")? is "dependency-unaccepted"
+}
+
+# The command line imports every fleet command; its `work` command runs only modules the walk reaches elsewhere.
+test receipt_scope_covers_every_module_the_gates_run [fs, error] {
+  let root = fs.gitroot()?
+  var pending = ["xsh/ci/work_replay.xsh", "xsh/work-pilot/provenance_test.xsh", "xsh/work-pilot/replay_cli.xsh", "xsh/fleet/work_packet.xsh"]
+  var seen: Set[Str] = set.empty()
+  while !pending.is_empty() {
+    let name = pending[0]
+    pending = pending[1..]
+    continue when name in seen
+    seen = seen.add(name)
+    assert name in work_gate.scope or fp"{name}".parent().display() in work_gate.scope, f"{name} is outside the receipt scope"
+    for line in (root / name).lines()? {
+      let parts = rx"^use ([a-z0-9_.]+)".captures(line)
+      continue when parts.is_empty() or parts[1].starts_with("stdlib.")
+      let module = parts[1].replace(".", with: "/")
+      let sibling = fp"{fp"{name}".parent()}/{module}.xsh".display()
+      pending += [if (root / sibling).exists() { sibling } else { f"xsh/{module}.xsh" }]
+    }
+  }
+  assert "xsh/fleet/intent.xsh" in seen
 }
 
 test registered_gate_requires_an_exact_successful_push {
@@ -268,11 +316,7 @@ test reconstruct_open_ticket_and_reject_untrusted_closures [fs, process, env, ne
   let root = ctx.temp_root
   let directory = root / "stuff"
   let ref = Ref(repo: reviewed.repo, id: "STUF-287")
-  let scope = [
-    ".github/workflows/ci.yml", "fleet/xsh", "fleet/xsht", "fleet/xsh-runtime.toml",
-    "xsh/ci/work_replay.xsh", "xsh/fleet/work_reader.xsh", "xsh/fleet/work_gate.xsh",
-    "xsh/fleet/work_packet.xsh", "xsh/work-pilot", "fleet/fleet",
-  ]
+  let scope = work_gate.scope
   let gate = {kind: "gate", version: 1, id: "typed-local", scope, targets: ["linux-aarch64"], tool: "fleet/xsh xsh/ci/work_replay.xsh"}
   let campaign = {kind: "campaign", version: 1, id: "typed-work-tracking", objective: "Check", disposition: "active",
     required_tickets: [ref], scope, gate_ids: [gate.id]}
