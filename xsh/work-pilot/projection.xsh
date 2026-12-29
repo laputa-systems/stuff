@@ -10,7 +10,7 @@ type Report = {body: Object, exit_code: Int, triage: List[Object]?}
 
 type Ticket = {id: Str, status: Str, row: Object, untriaged: Bool}
 
-enum SnapshotVersion: Str { Legacy = "work-snapshot/1", Compact = "work-snapshot/2" }
+enum SnapshotVersion: Str { Legacy = "work-snapshot/1", Compact = "work-snapshot/2", Decisions = "work-snapshot/3" }
 
 type Snapshot = {version: SnapshotVersion, tickets: Map[Str, Ticket]}
 
@@ -90,10 +90,24 @@ pure ticket(value: Any, repo: Str, version: SnapshotVersion) -> Result[Ticket] {
   fail "unknown readiness status" unless status in ["ready", "blocked", "not-eligible"]
   var untriaged = false
   for raw_reason in readiness.get("reasons")?.require(List[Any])? {
-    let reason = record(raw_reason, ["code"], ["ref"])?
+    let reason = if version == Decisions {
+      let item = record(raw_reason, ["code", "ref", "decision_id", "fingerprint"])?
+      let _ = reference(item.get("ref")?)?
+      let id = item.get("decision_id")?.require(Str?)?
+      let fingerprint = item.get("fingerprint")?.require(Str?)?
+      if let identity = id {
+        fail "invalid decision ID" unless rx"^[A-Z]{3,4}-[1-9][0-9]*/[a-z0-9][a-z0-9._-]*$".matches(identity)
+      }
+      if let digest = fingerprint {
+        fail "invalid decision fingerprint" unless id != null and rx"^[0-9a-f]{64}$".matches(digest)
+      }
+      item
+    } else {
+      record(raw_reason, ["code"], ["ref"])?
+    }
     let code = text(reason.get("code")?)?
     let affected = reason.get("ref") ?? null
-    if version == Compact and code == "untriaged" {
+    if version != Legacy and code == "untriaged" {
       let affected_ref = reference(affected)?
       fail "invalid untriaged reason" unless status == "not-eligible" and affected_ref == ref
       untriaged = true
@@ -116,7 +130,7 @@ pure collect_tickets(value: List[Any], repo: Str, version: SnapshotVersion) -> R
   Ok(tickets)
 }
 
-proc read_snapshot(file: Path, expected: Project) -> Result[Snapshot] {
+proc read_snapshot(file: Path, expected: Project, with_decisions: Bool) -> Result[Snapshot] {
   let stat = fs.stat(file, follow_symlinks: false)
   if let Err(problem) = stat {
     fail "missing_snapshot" when problem is NotFound
@@ -130,6 +144,7 @@ proc read_snapshot(file: Path, expected: Project) -> Result[Snapshot] {
   let raw_schema = envelope.get("schema") ?? null
   guard let _ = raw_schema.require(Str) else { fail "corrupt_snapshot" }
   guard let version = raw_schema.require(SnapshotVersion) else { fail "unknown_snapshot_schema" }
+  fail "unknown_snapshot_schema" when version == Decisions and !with_decisions
   let parsed = try {
     let row = record(raw, ["schema", "repo", "revision", "tickets"])?
     let repo = repository(row.get("repo")?)?
@@ -172,7 +187,7 @@ proc read_manifest(file: Path) -> Result[List[Project]] {
 }
 
 ## Read the explicitly listed local snapshots and project their reader-supplied decisions.
-export proc project_manifest(manifest: Path) [fs, error] -> Result[Report, Error] {
+export proc project_manifest(manifest: Path, with_decisions = false) [fs, error] -> Result[Report, Error] {
   guard let declarations = read_manifest(manifest) else {
     return Ok({body: response([], [], [], [], [{code: "invalid_manifest"}]), exit_code: 2, triage: null})
   }
@@ -198,7 +213,7 @@ export proc project_manifest(manifest: Path) [fs, error] -> Result[Report, Error
     }
 
     let entry = entries[0]
-    let snapshot = read_snapshot(fp"{directory}/{entry.file}", entry)
+    let snapshot = read_snapshot(fp"{directory}/{entry.file}", entry, with_decisions)
     if let Err(problem) = snapshot {
       errors = errors + [{repo, code: problem.message}]
       continue
@@ -206,7 +221,7 @@ export proc project_manifest(manifest: Path) [fs, error] -> Result[Report, Error
 
     projects = projects + [{repo, revision: entry.revision}]
     let verified = snapshot?
-    if verified.version == Compact and triage == null {
+    if verified.version != Legacy and triage == null {
       triage = []
     }
 

@@ -22,14 +22,14 @@ proc reader() -> Result[Str] {
 }
 
 proc commit(root: Path, repo: Str, records: Map[Str, Str]) -> Result[provenance.Source] {
-  let directory = root / repo.split("/")[1]
-  let tickets = directory / "work/tickets"
+  let directory = fp"{root}/{repo.split("/")[1]}"
+  let tickets = fp"{directory}/work/tickets"
   if !directory.exists() {
     run git init -q $directory
     run git -C $directory remote add origin "https://github.com/${repo}.git"
     tickets.mkdir()
   }
-  for {key, value} in records { (tickets / key).write(value) }
+  for {key, value} in records { fp"{tickets}/{key}".write(value) }
   run git -C $directory add work
   run git -C $directory -c user.name=Fixture -c "user.email=test@example.invalid" commit -qm records
   let revision = (run.text git -C $directory rev-parse HEAD).trim()
@@ -64,12 +64,12 @@ test stale_export_cannot_follow_a_changed_dependency [fs, process, env, error, i
   let alpha = primary(root, [b])?
   let bravo = prerequisite(root, b, first, [])?
   let changed = prerequisite(root, b, second, [])?
-  (bravo.directory / "work/tickets/proof.json").write("dirty checkout")
+  fp"{bravo.directory}/work/tickets/proof.json".write("dirty checkout")
   let ready = provenance.replay(code, [alpha, bravo])?
   assert !ready.dispatch_authorized
-  let packets = ready.projection.get("packets")?.require(List[Object])?
-  assert packets.len() == 1
-  assert packets[0].get("inputs")?.require(List[provenance.Binding])? == ready.bundle.inputs
+  let rows = ready.projection.get("ready")?.require(List[Object])?
+  assert rows.len() == 1 and rows[0].get("ref")?.require(Ref)? == a
+  assert ready.projection.get("packets")?.require(List[Object])?.is_empty()
   assert ready.bundle.inputs.len() == 2
   assert ready.bundle.inputs[0].revision == alpha.revision
   assert ready.bundle.inputs[1].revision == bravo.revision
@@ -89,6 +89,15 @@ test stale_export_cannot_follow_a_changed_dependency [fs, process, env, error, i
   assert provenance.replay(code, [alpha, changed], mixed) is Err(_)
   let altered = provenance.Bundle(ready.bundle.reader, ready.bundle.inputs, ready.bundle.snapshots.set(a.repo, old + " "))
   assert provenance.replay(code, [alpha, bravo], altered) is Err(_)
+  let free = Ref(repo: a.repo, id: "ALP-2")
+  let ticket = {kind: "ticket", version: 2, ref: free, state: "open", title: "Independent", scope: ["docs"]}
+  let both = commit(root, a.repo, {"free.json": json.encode(ticket)?})?
+  let combined = provenance.replay(code, [both, bravo])?
+  assert combined.projection.get("ready")?.require(List[Object])?.len() == 2
+  let packets = combined.projection.get("packets")?.require(List[Object])?
+  assert packets.len() == 1
+  assert packets[0].get("ticket")?.require(Object)?.get("ref")?.require(Ref)? == free
+  assert packets[0].get("inputs")?.require(List[provenance.Binding])? == combined.bundle.inputs
 }
 
 test transitive_inputs_and_invalid_closures [fs, process, env, error, io] { |ctx|
@@ -99,23 +108,28 @@ test transitive_inputs_and_invalid_closures [fs, process, env, error, io] { |ctx
   let charlie = prerequisite(root, c, first, [])?
   let ready = provenance.replay(code, [alpha, bravo, charlie])?
   assert ready.bundle.inputs.len() == 3
-  assert ready.projection.get("packets")?.require(List[Object])?.len() == 1
+  assert ready.projection.get("ready")?.require(List[Object])?.len() == 1
+  assert ready.projection.get("packets")?.require(List[Object])?.is_empty()
   let changed = prerequisite(root, c, second, [])?
   assert provenance.replay(code, [alpha, bravo, changed], ready.bundle) is Err(_)
-  assert provenance.replay(code, [alpha, bravo, changed])?.projection.get("packets")?.require(List[Object])?.is_empty()
+  let stale = provenance.replay(code, [alpha, bravo, changed])?
+  assert stale.projection.get("ready")?.require(List[Object])?.is_empty()
+  assert stale.projection.get("packets")?.require(List[Object])?.is_empty()
   assert provenance.replay(code, [alpha, bravo]) is Err(_)
   assert provenance.replay(code, [alpha, bravo, prerequisite(root, c, first, [a])?]) is Err(_)
   assert provenance.replay(code, [alpha, bravo, changed, charlie]) is Err(_)
   let absent = provenance.Source(repo: c.repo, revision: first, directory: charlie.directory)
   assert provenance.replay(code, [alpha, bravo, absent]) is Err(_)
-  let missing = provenance.Source(repo: c.repo, revision: charlie.revision, directory: root / "absent")
+  let missing = provenance.Source(repo: c.repo, revision: charlie.revision, directory: fp"{root}/absent")
   assert provenance.replay(code, [alpha, bravo, missing]) is Err(_)
   assert provenance.replay(code + " ", [alpha]) is Err(_)
   let independent = primary(root, [])?
   let local = provenance.replay(code, [independent])?
   assert local.bundle.inputs.len() == 1
-  assert local.projection.get("packets")?.require(List[Object])?.len() == 1
-  let link = root / "link"
+  let packets = local.projection.get("packets")?.require(List[Object])?
+  assert packets.len() == 1
+  assert packets[0].get("inputs")?.require(List[provenance.Binding])? == local.bundle.inputs
+  let link = fp"{root}/link"
   link.symlink(to: independent.directory)
   let linked = provenance.Source(repo: a.repo, revision: independent.revision, directory: link)
   assert provenance.replay(code, [linked]) is Err(_)
@@ -130,4 +144,51 @@ test transitive_inputs_and_invalid_closures [fs, process, env, error, io] { |ctx
   assert provenance.replay(code, [unexpected]) is Err(_)
   run git -C ${alpha.directory} remote set-url origin https://github.com/example/other.git
   assert provenance.replay(code, [independent]) is Err(_)
+}
+
+test owner_scope_and_exact_decision_bytes_are_bound [fs, process, env, error, io] { |ctx|
+  let root = ctx.temp_root
+  let code = reader()?
+  let id = "ALP-1/hold"
+  let initial = primary(root, [])?
+  let decisions = fp"{initial.directory}/work/decisions"
+  decisions.mkdir()
+  let decision = fp"{decisions}/hold.json"
+  let hold: Object = {
+    version: 1, id, repo: a.repo, question: "Pause this work", kind: "hold", options: [],
+    reason: "Owner hold", risk: "Breaking consumers", recommendation: null,
+    blocked: [a], evidence: [], prerequisites: [], answers: [], fulfillment: [],
+  }
+  let wire = json.encode(hold)?
+  decision.write(wire)
+  let omitted = commit(root, a.repo, {})?
+  assert provenance.replay(code, [omitted]) is Err(_)
+  let ticket = {kind: "ticket", version: 2, ref: a, state: "open", title: "Wait", scope: ["src"], decision_ids: [id]}
+  let linked = commit(root, a.repo, {"ticket.json": json.encode(ticket)?})?
+  let prior = provenance.replay(code, [linked])?
+  assert prior.projection.get("packets")?.require(List[Object])?.is_empty()
+  let rows = prior.projection.get("blocked")?.require(List[Object])?
+  let readiness = rows[0].get("readiness")?.require(Object)?
+  let reason = readiness.get("reasons")?.require(List[Object])?[0]
+  assert reason.get("code")? is "owner-hold"
+  assert reason.get("decision_id")?.require(Str)? == id
+  assert rx"^[0-9a-f]{64}$".matches(reason.get("fingerprint")?.require()?)
+  let snapshot = json.decode(prior.bundle.snapshots.get(a.repo)?)?.require(Object)?
+  assert snapshot.get("schema")? is "work-snapshot/3"
+  assert rows == snapshot.get("tickets")?.require(List[Object])?
+  decision.write(wire + "\n")
+  let edited = commit(root, a.repo, {})?
+  let fresh = provenance.replay(code, [edited])?
+  assert prior.bundle.inputs[0].catalog_sha256 != fresh.bundle.inputs[0].catalog_sha256
+  assert provenance.replay(code, [edited], prior.bundle) is Err(_)
+  assert provenance.replay(code, [linked], prior.bundle)? == prior
+  decision.write(json.encode(hold.set("blocked", [b]))?)
+  let out_of_scope = commit(root, a.repo, {})?
+  let refused = provenance.replay(code, [out_of_scope])?
+  let blocked = refused.projection.get("blocked")?.require(List[Object])?
+  let status = blocked[0].get("readiness")?.require(Object)?
+  assert status.get("reasons")?.require(List[Object])?[0].get("code")? is "owner-decision-scope"
+  assert refused.projection.get("packets")?.require(List[Object])?.is_empty()
+  decision.write("{}")
+  assert provenance.replay(code, [commit(root, a.repo, {})?]) is Err(_)
 }

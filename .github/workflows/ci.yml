@@ -68,6 +68,18 @@ jobs:
       - name: Verify dependency snapshot provenance
         working-directory: candidate
         run: sh fleet/xsht test xsh/work-pilot/provenance_test.xsh
+      - name: Revalidate the committed work projection
+        working-directory: candidate
+        env:
+          FLEET_WORK_READER_CHECKOUT: ${{ github.workspace }}/decision-reader
+        run: |
+          report="$RUNNER_TEMP/work.json"
+          sh fleet/fleet work > "$report"
+          sh fleet/fleet work --verify "$report" > "$report.replay"
+          cmp "$report" "$report.replay"
+          printf '\n' >> "$report"
+          if sh fleet/fleet work --verify "$report" > "$report.rejected"; then exit 1; fi
+          test ! -s "$report.rejected"
 
   changes:
     runs-on: ubuntu-26.04-arm
