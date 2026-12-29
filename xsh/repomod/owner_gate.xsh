@@ -2,6 +2,7 @@
 use finding
 use fleet.work_gate
 use fleet.work_reader
+use git_reads
 
 type Decision = {id: Str, answers: List[Any]?, blocked: List[Ref]?}
 type Ref = {repo: Str, id: Str}
@@ -13,7 +14,9 @@ type Ticket = {ref: Ref, readiness: Readiness}
 type Snapshot = {tickets: List[Ticket]}
 enum RecordKind { Decisions, Tickets }
 
-enum GateIssue: Str { LinkedDecisions = "linked-decisions", UnexpectedEntry = "unexpected-entry", Duplicate = "duplicate", Invalid = "invalid", LinkedDocument = "linked-document", MissingReference = "missing-reference", MalformedReference = "malformed-reference", MissingDecision = "missing-decision", AnswerHistory = "answer-history" }
+enum GateIssue: Str { LinkedDecisions = "linked-decisions", UnexpectedEntry = "unexpected-entry", Duplicate = "duplicate", Invalid = "invalid", LinkedDocument = "linked-document", MissingReference = "missing-reference", MalformedReference = "malformed-reference", MissingDecision = "missing-decision", AnswerHistory = "answer-history", Unscannable = "unscannable" }
+
+pure issue_code(issue: GateIssue) -> Str { f"{issue}" }
 
 pure report(repository: Str, file: Str, issue: GateIssue, message: Str, line: Int? = null) -> finding.Finding {
   finding.Finding(repository:, rule: "owner-gate", file:, message:, severity: "info", fixable: false, kind: "violation", line:, column: null, code: f"{issue}")
@@ -45,17 +48,28 @@ pure references(line: Str) -> List[Str] {
   }
 }
 
+proc surface_names(root: Path) -> Result[List[Str], Error] {
+  return git_reads.listed(root) when (root / ".git").exists()
+  Ok([(entry.path.relative_to(root)?).display() for entry in fs.walk(root, hidden: true)? if entry.kind == "file"])
+}
+
 ## Report candidate blockers and locally unverified decision references.
-export proc check(root: Path, repository: Str) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc check(root: Path, repository: Str) [fs, process, error] -> Result[List[finding.Finding], Error] {
   var rows: List[finding.Finding] = []
   var ids: Set[Str] = set.empty()
   var answered: Set[Str] = set.empty()
   var blocked: Map[List[Ref]] = {}
+  let scan_root = root.resolve()?
+  let names = surface_names(scan_root)?
+  let versioned = set.from(names)
+  let git_tree = (scan_root / ".git").exists()
+  let decisions_present = ![name for name in names if name == "work" or name == "work/decisions" or name.starts_with("work/decisions/")].is_empty()
   let directory = root / "work/decisions"
-  if ((root / "work").is_symlink() ?? false) or (directory.is_symlink() ?? false) {
+  if (!git_tree or decisions_present) and (((root / "work").is_symlink() ?? false) or (directory.is_symlink() ?? false)) {
     rows += [report(repository, "work/decisions", .LinkedDecisions, "linked decision directory is unverified")]
-  } else if directory.exists() {
+  } else if (!git_tree or decisions_present) and directory.exists() {
     for entry in fs.children(directory)? {
+      continue when (scan_root / ".git").exists() and f"work/decisions/{entry.name}" not in versioned and [name for name in names if name.starts_with(f"work/decisions/{entry.name}/")].is_empty()
       if entry.kind != "file" or ! entry.name.ends_with(".json") {
         rows += [report(repository, f"work/decisions/{entry.name}", .UnexpectedEntry, "unexpected decision entry")]
         continue
@@ -76,24 +90,30 @@ export proc check(root: Path, repository: Str) [fs, error] -> Result[List[findin
     }
   }
   for name in ["TODO.md", "AGENTS.md", "docs/roadmap.md", "docs/handoff.md"] {
+    continue when (scan_root / ".git").exists() and name not in versioned
     let file = root / name
     if (file.parent().is_symlink() ?? false) or (file.is_symlink() ?? false) {
       rows += [report(repository, name, .LinkedDocument, "linked work document is unverified")]
     }
   }
-  let scan_root = root.resolve()?
-  for entry in fs.walk(scan_root, hidden: true)? {
-    continue unless entry.kind == "file" and entry.size <= 1048576
-    let name = (entry.path.relative_to(scan_root)?).display()
+  for name in names {
     let markdown = name.ends_with(".md")
     let source = ![suffix for suffix in [".xsh", ".rs", ".py", ".sh", ".toml", ".yaml", ".yml", ".ini", ".conf", ".zig", ".c", ".h", ".go"] if name.ends_with(suffix)].is_empty()
     continue unless markdown or source
-    let file = entry.path
+    let file = scan_root / name
+    fail f"policy surface is not a regular file: {name}" unless file.kind()? == "file"
+    let data = file.read_bytes()?
+    let decoded = data.utf8()
+    if data.len() > 1048576 or decoded is Err(_) {
+      rows += [report(repository, name, .Unscannable, "policy surface is oversized or not UTF-8; coverage unverified")]
+      continue
+    }
+    let text = decoded?
     var number = 0
     var historical_level = 0
     var fenced = false
     var ticket = ""
-    for line in file.read_text()?.split("\n") {
+    for line in text.split("\n") {
       number += 1
       let item = line.trim()
       if markdown and (item.starts_with("```") or item.starts_with("~~~")) {
@@ -158,7 +178,7 @@ proc enforceable(root: Path, rows: List[finding.Finding]) -> Result[List[finding
 
 proc key(root: Path, row: finding.Finding) -> Result[Str, Error] {
   let name = row.file ?? ""
-  let detail = if let number = row.line { (root / name).read_text()?.split("\n")[number - 1].trim() } else { "" }
+  let detail = if let number = row.line { (root / name).read_text()?.split("\n")[number - 1].trim() } else if row.code == issue_code(.Unscannable) { (root / name).read_bytes()?.sha256().hex() } else { "" }
   Ok(f"{name}\n{row.code ?? ""}\n{detail}")
 }
 
@@ -188,11 +208,15 @@ export proc regressions(previous: Path, current: Path, repository: Str) -> Resul
 proc record_files(root: Path, kind: RecordKind) -> Result[Map[Str], Error] {
   let name = match kind { Decisions => "decisions", Tickets => "tickets" }
   let directory = root / "work" / name
+  let paths = surface_names(root.resolve()?)?
+  let relevant = [path for path in paths if path == "work" or path == f"work/{name}" or path.starts_with(f"work/{name}/")]
+  return Ok({}) when relevant.is_empty() and (root / ".git").exists()
   fail "linked work directory" when (root / "work").is_symlink() ?? false
   fail "linked decision directory" when directory.is_symlink() ?? false
   var files: Map[Str] = {}
   return Ok(files) unless directory.exists()
   for entry in fs.children(directory)? {
+    continue when (root / ".git").exists() and f"work/{name}/{entry.name}" not in paths and [path for path in paths if path.starts_with(f"work/{name}/{entry.name}/")].is_empty()
     fail "unexpected decision entry" unless entry.kind == "file" and entry.name.ends_with(".json")
     files = files.set(entry.name, entry.path.read_text()?)
   }
@@ -201,6 +225,7 @@ proc record_files(root: Path, kind: RecordKind) -> Result[Map[Str], Error] {
 
 proc todo_ids(root: Path) -> Result[Set[Str], Error] {
   let file = root / "TODO.md"
+  return Ok(set.empty()) when (root / ".git").exists() and "TODO.md" not in surface_names(root.resolve()?)?
   fail "linked work queue" when file.is_symlink() ?? false
   var ids: Set[Str] = set.empty()
   return Ok(ids) unless file.exists()
