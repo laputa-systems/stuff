@@ -5,7 +5,11 @@ use fleet_policy
 use owner_gate
 use stdlib.git
 
-cli main(base: Str, root = p".") [fs, process, env, time, error, io] {
+cli main(base: Str, root = p".", xsh_links = "") [fs, process, env, time, error, io] {
+  if xsh_links != "" {
+    audit.verify_xsh_links(root, fp"{xsh_links}")
+    print "Verified both XSH products against the supplied Crabc build evidence."
+  }
   if let Ok(previous) = e"FLEET_POLICY_BASE_TREE" {
     let checkout = fp"{previous}"
     let repository = e"GITHUB_REPOSITORY"?
