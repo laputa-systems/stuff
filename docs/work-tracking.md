@@ -358,29 +358,24 @@ acceptance transition; expired artifacts and unauthenticated inputs remain unver
 
 ## Rollout
 
-1. **Read-only proof in usr.** Validate fixture records and emit compact `work ready`
-   and `work show` JSON with exact ticket, prerequisites, safe scope, gate and necessary
-   references. Test determinism, missing/cyclic dependencies, paused campaigns and stale
-   evidence. Use XSH and actual pinned usr tools. Do not convert live tickets or claim
-   operational scheduling from this proof.
-2. **Shadow one substantial XSH campaign.** Import existing IDs and constraints, compare
-   every open/closed status and edge against the current `todo`/fleet oracle, and replay
-   ready/blocked/acceptance decisions on a trusted Linux fixture. Freeze one writer per
-   record during cutover; don't maintain two writable truths. Prove that a worker can
-   receive one packet, choose eligible work and verify it without reading a roadmap.
-3. **Integrate Stuff.** Aggregate reviewed default-branch records and read-only observations
-   with explicit freshness. Preserve portfolio intent, scoped holds and decision provenance.
-   Retire whole-file prose reconciliation only when typed semantic revisions cover the same
-   decisions and failure cases. Add progress views from accepted transitions, not a second
-   event log. Migrate write/verify and any supported claim workflows after the read-only proof.
-4. **Roll out, then delete.** Update usr campaign/orchestration skills to use the typed view,
-   migrate repositories in checked batches, and enforce schemas through the existing tools.
-   Retire legacy mutable Markdown state, duplicate catalog fields and old readers only when
-   consumers, history, and rollback have been verified. Keep the owner Mac and heavier
-   work subject to their existing gates.
+Owner direction, 2026-12-29: convert outstanding execution plans across the fleet
+to the existing structured machinery. The read-only pilot's scope hold is
+superseded for this gated migration, not for owner-answer recording or
+unqualified dispatch. Existing catalog/TODO records remain authoritative until
+each checked cutover. No new tracker, provider, schema solely for migration or
+production deployment authority.
 
-Do not add sprint bureaucracy, custom workflow engines, dashboard requirements or a new
-provider. Use filing a ticket from its title, figuring out why it is blocked, and closing
-it with verified CI proof as the everyday usability tests. A routine transition should
-change one authoritative record and should not require updating a roadmap, a fleet
-catalog entry, or a parallel log.
+The [fleet catalog](../fleet/catalog.toml) and [TODO](../TODO.md) own the graph:
+`typed-work-tracking` (STUF-287), `typed-work-cross-repo` (STUF-288),
+`typed-work-local-migration` (STUF-289), `typed-work-cross-repo-migration`
+(STUF-291), and `typed-work-ratchet` (STUF-290). Use the existing fleet
+readiness and ticket dependency views, not an additional queue here.
+
+Preserve stable IDs, scopes, owners, holds and independently authenticated
+acceptance. Compare exact old/new ready and blocked packets, refuse missing,
+stale, cyclic and inaccessible inputs, and bind cross-repository snapshots to
+all dependency revisions. A batch has one writer and a proven rollback point;
+keep private sources local. Remove superseded mutable roadmaps and readers
+only after qualification and actual adoption. Markdown retains design,
+rationale and instructions; generated status is not committed by default.
+STUF-285's owner-inbox answer-authority hold remains unchanged.
