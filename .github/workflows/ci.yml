@@ -72,14 +72,7 @@ jobs:
         working-directory: candidate
         env:
           FLEET_WORK_READER_CHECKOUT: ${{ github.workspace }}/decision-reader
-        run: |
-          report="$RUNNER_TEMP/work.json"
-          sh fleet/fleet work > "$report"
-          sh fleet/fleet work --verify "$report" > "$report.replay"
-          cmp "$report" "$report.replay"
-          printf '\n' >> "$report"
-          if sh fleet/fleet work --verify "$report" > "$report.rejected"; then exit 1; fi
-          test ! -s "$report.rejected"
+        run: sh fleet/xsh xsh/ci/work_replay.xsh
 
   changes:
     runs-on: ubuntu-26.04-arm
@@ -112,6 +105,8 @@ jobs:
     if: ${{ needs.changes.outputs.build == 'false' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,19 +121,10 @@ jobs:
           ref: 6d9a1df955b5c229d9985721278147aae0a3e634
           path: .work/usr-tools
           persist-credentials: false
-      - name: Provide the pinned fleet test tools
-        run: |
-          mkdir -p "$RUNNER_TEMP/usr-bin"
-          ln -s "$GITHUB_WORKSPACE/.work/usr-tools/dotfiles/base/.local/bin/workflow-lint" "$RUNNER_TEMP/usr-bin/workflow-lint"
-          ln -s "$GITHUB_WORKSPACE/.work/usr-tools/dotfiles/base/.local/bin/todo" "$RUNNER_TEMP/usr-bin/todo"
-          echo "$RUNNER_TEMP/usr-bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/usr-bin/workflow-lint" --help > /dev/null
-          "$RUNNER_TEMP/usr-bin/todo" --help > /dev/null
-          command -v ast-grep
       - name: Validate the fleet catalog
         run: sh fleet/fleet validate
       - name: Test fleet graph, readiness and dashboard
-        run: sh fleet/xsht test xsh/ci/path_filter_test.xsh xsh/fleet/ xsh/repomod/dependency_ xsh/repomod/fleet_preview_test.xsh xsh/repomod/preview_golden_test.xsh
+        run: sh fleet/xsh xsh/ci/fleet_fast.xsh
 
   rust:
     needs: changes
