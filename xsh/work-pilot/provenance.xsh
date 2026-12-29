@@ -1,6 +1,7 @@
 ##! Reproduce a read-only projection from independently verified source records.
 
 use fleet.work_reader
+use fleet.work_gate
 use projection
 
 type Object = Map[Str, Any]
@@ -76,7 +77,7 @@ proc stage(directory: Path, source: Source) -> Result[Catalog] {
     let project = {kind: "project", version: 1, repo: source.repo, revision: source.revision, capabilities}
     fp"{tickets}/project.json".write(json.encode(project)?)
   }
-  let verified = work_reader.verified_tickets(source.repo, ticket_files) ?? []
+  let verified = work_gate.verified(root, revision, source.repo, ticket_files) ?? []
   Ok(Catalog(tickets:, decisions:, blockers:, verified:, sha256: digest(json.encode(records)?)))
 }
 
@@ -125,7 +126,7 @@ export proc replay(
   reader_code: Str,
   verified: List[Source],
   prior: Bundle? = null,
-) [fs, process, env, error] -> Result[Report, Error] {
+) [fs, process, env, net, error] -> Result[Report, Error] {
   fail "usr work reader digest mismatch" unless digest(reader_code) == work_reader.reader_digest
   fail "empty work source set" when verified.is_empty()
   with scratch = fs.tempdir()? {

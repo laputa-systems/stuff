@@ -514,7 +514,7 @@ test owner_gate_regressions_are_scoped_and_counted [fs, error] { |ctx|
   assert [row for row in invalid if "invalid decision" in row.message].len() == 1
 }
 
-test changed_decision_trees_use_the_pinned_reader [fs, process, env, time, error] { |ctx|
+test changed_decision_trees_use_the_pinned_reader [fs, process, env, net, time, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate-reader")?
   let before = root / "before"
   let after = root / "after"

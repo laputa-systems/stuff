@@ -1,6 +1,7 @@
 ##! Inspect legacy references and validate changed work trees with usr.
 use finding
 use fleet.work_reader
+use fleet.work_gate
 
 type Decision = {id: Str, answers: List[Any]?, blocked: List[Ref]?}
 type Ref = {repo: Str, id: Str}
@@ -10,9 +11,6 @@ type Readiness = {reasons: List[Reason]}
 type Ticket = {ref: Ref, readiness: Readiness}
 type Snapshot = {tickets: List[Ticket]}
 enum RecordKind { Decisions, Tickets }
-enum WorkKind: Str { Project = "project", Campaign = "campaign", Gate = "gate", TicketRecord = "ticket", Evidence = "evidence" }
-enum Resolution: Str { Accepted = "accepted", Cancelled = "cancelled" }
-type WorkRecord = {kind: WorkKind, resolution: Resolution?}
 
 enum GateIssue: Str { LinkedDecisions = "linked-decisions", UnexpectedEntry = "unexpected-entry", Duplicate = "duplicate", Invalid = "invalid", LinkedDocument = "linked-document", MissingReference = "missing-reference", MalformedReference = "malformed-reference", MissingDecision = "missing-decision", AnswerHistory = "answer-history" }
 
@@ -219,13 +217,7 @@ export proc validate_changes(previous: Path, current: Path, repository: Str, rev
     let current_record = json.decode(after.get(name)?)?.require(Blocker)?
     fail "decision retirement requires verified authority" unless old.id == current_record.id and old.blocked == current_record.blocked
   }
-  for {key: name, value: data} in tickets {
-    let record = json.decode(data)?.require(WorkRecord)?
-    if record.kind == .Evidence or record.resolution == .Accepted {
-      fail "unregistered evidence or acceptance" unless name == (if record.kind == .Evidence { "replay.json" } else { "STUF-292.json" })
-      work_reader.verify_replay(repository, tickets)
-    }
-  }
+  let _ = work_gate.verified(current, revision, repository, tickets, old_tickets)?
   let reader = fp"{e"FLEET_WORK_READER_PATH"?}"
   fail "work reader digest mismatch" unless bytes.from_text(reader.read_text()?).sha256().hex() == work_reader.reader_digest
   let directory = current / "work/decisions"
