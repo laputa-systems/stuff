@@ -1,10 +1,10 @@
 # The North Star
 
-**Laputa is a kernel, a small set of native programs, and one typed XSH source tree that builds, configures, runs, updates and repairs the system. XSH decides. Native programs do the heavy work. A running system can build its own successor and safely switch to it.**
+**Laputa is a kernel, a small set of native programs, and one typed XSH source tree that builds, configures, runs, updates and repairs the system. XSH decides and implements. A small native substrate supplies mechanisms that XSH cannot yet express or execute competitively. A running system can build its own successor and safely switch to it.**
 
 **And then further: a self-evolving operating system, written in its own formally specified language, that compiles itself, runs on its own kernel, and builds specialized operating systems for its own workloads.**
 
-The first statement is where the fleet is heading now (owner, 2026-12-22). The second is the full ambition, [Eras 5 and 6](#eras-5-and-6-what-we-want) (owner, 2026-12-25). The [Fleet Creed](charter.md) says how we work, and the [roadmap](roadmap.md) says what is approved now. This page approves no work by itself.
+The first statement is where the fleet is heading now (owner, 2026-12-22; expanded 2026-12-29). The second is the full ambition, [Eras 5 and 6](#eras-5-and-6-what-we-want) (owner, 2026-12-25). The [Fleet Creed](charter.md) says how we work, and the [roadmap](roadmap.md) says what is approved now. This page approves no work by itself.
 
 ## Why
 
@@ -79,9 +79,9 @@ Asterinas is the bridge. It is already Laputa's second kernel, and it separates 
 
 ## Where the line is
 
-This line holds through Era 4. Eras 5 and 6 move it on purpose: a filesystem, a database, a compiler or a kernel in XSH becomes a goal once XSH compiles to native code that earns the place.
+Owner direction, 2026-12-29: the [Rust displacement and standard-library consolidation campaign](roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation) moves the former glue-only boundary for core server, desktop and fleet tooling now. This is scoped work that can precede full Era 5 self-hosting; the remaining compiler and kernel gates still stand.
 
-- **XSH replaces glue, not products.** Build steps, configuration, services, updates and recovery are XSH. Browsers, compilers, codecs, filesystems and databases stay native.
+- **XSH is the ordinary implementation language, not only the glue.** Prefer typed standard-library routines for general reusable capabilities, existing shared libraries for domain contracts, and XSH applications for core product policy and algorithms. Retain a narrow justified native substrate for boot, ABI, resources, security, device operations and measured hot mechanisms. Port admitted engines progressively only with independent correctness, performance and real consumer qualification. Keep optimized Rust implementations as separate oracles when useful; do not rebuild or ship them by default. A native kernel, compiler bootstrap, codec or browser engine is not an unconditional target for rewriting.
 - **The system runs no incidental commands.** It never starts a program only to read or change its own state. Starting a real program, such as a browser or a compiler, is fine.
 - **Large upstreams keep their own build systems for now.** We pin and confine the builds of projects such as Chromium, LLVM and Node. This is today's policy, not a permanent limit: Buildlib may take over more of an upstream's build graph when that shows a clear benefit (owner, 2026-12-22). No such work is planned. Gluon stays our Meson and Ninja.
 - **Foundations stay separate projects.** Laputa's repository holds the whole distribution. XSH, Buildlib, Gluon, Crabc and Kache keep their own repositories because other projects use them.
