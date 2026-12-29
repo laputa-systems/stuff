@@ -218,6 +218,8 @@ jobs:
           ref: c4a531fe0ca2fe6f5f85f17a26170f332034ea39
           path: .work/decision-reader
           persist-credentials: false
+      - name: fetch the revision tested by the accepted replay
+        run: git fetch -q --depth=1 --no-tags origin "$(jq -er .source_revision work/tickets/replay.json)"
       - name: test without a network
         env:
           FLEET_WORK_READER_PATH: ${{ github.workspace }}/.work/decision-reader/tools/work/work.xsh

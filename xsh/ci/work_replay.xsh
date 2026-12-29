@@ -1,5 +1,6 @@
 ##! Require a deterministic work report and refuse tampering without emitting a packet.
 use fleet.claims
+use fleet.work_gate
 use fleet.work_packet
 
 type Ref = {repo: Str, id: Str}
@@ -7,6 +8,7 @@ type Ticket = {ref: Ref, depends_on: List[Ref]}
 type Packet = {ticket: Ticket}
 type Projection = {packets: List[Packet]}
 type Report = {projection: Projection}
+type TicketState = {state: work_gate.State}
 
 proc local_cutover(report: Str) {
   let subject = claims.Subject(repository: "laputa-systems/stuff", number: 725, kind: .Issue)
@@ -30,10 +32,10 @@ proc local_cutover(report: Str) {
       fail "packet emitted without a typed record" when packet is Ok(_)
       continue
     }
-    let record = json.read(file)?.require(Map[Any])?
+    let record = json.read(file)?.require(TicketState)?
     let available = id in ids
     fail "unbound local packet" unless packet is Ok(_) == available
-    if id == "STUF-287" and record.get("state")? is "open" {
+    if id == "STUF-287" and record.state == .Open {
       fail "cutover must leave the first ticket runnable" unless packet is Ok(_)
       fail "premature dependent packet" unless [other for other in ids if other in ["STUF-288", "STUF-289", "STUF-290", "STUF-291"]].is_empty()
     }

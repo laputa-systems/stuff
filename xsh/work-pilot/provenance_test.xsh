@@ -258,6 +258,28 @@ test independently_verified_prerequisite_closure [fs, process, env, net, error, 
   assert readiness.get("reasons")?.require(List[Object])?[0].get("code")? is "dependency-unaccepted"
 }
 
+# The command line imports every fleet command; its `work` command runs only modules the walk reaches elsewhere.
+test receipt_scope_covers_every_module_the_gates_run [fs, error] {
+  let root = fs.gitroot()?
+  var pending = ["xsh/ci/work_replay.xsh", "xsh/work-pilot/provenance_test.xsh", "xsh/work-pilot/replay_cli.xsh", "xsh/fleet/work_packet.xsh"]
+  var seen: Set[Str] = set.empty()
+  while !pending.is_empty() {
+    let name = pending[0]
+    pending = pending[1..]
+    continue when name in seen
+    seen = seen.add(name)
+    assert name in work_gate.scope or fp"{name}".parent().display() in work_gate.scope, f"{name} is outside the receipt scope"
+    for line in (root / name).lines()? {
+      let parts = rx"^use ([a-z_.]+)$".captures(line)
+      continue when parts.is_empty() or parts[1].starts_with("stdlib.")
+      let module = parts[1].replace(".", with: "/")
+      let sibling = fp"{fp"{name}".parent()}/{module}.xsh".display()
+      pending += [if (root / sibling).exists() { sibling } else { f"xsh/{module}.xsh" }]
+    }
+  }
+  assert "xsh/fleet/intent.xsh" in seen
+}
+
 test registered_gate_requires_an_exact_successful_push {
   let repo = {full_name: reviewed.repo}
   let key = work_gate.Run(id: 52616856231, attempt: 1, job: 162821001551)
@@ -294,11 +316,7 @@ test reconstruct_open_ticket_and_reject_untrusted_closures [fs, process, env, ne
   let root = ctx.temp_root
   let directory = root / "stuff"
   let ref = Ref(repo: reviewed.repo, id: "STUF-287")
-  let scope = [
-    ".github/workflows/ci.yml", "fleet/xsh", "fleet/xsht", "fleet/xsh-runtime.toml",
-    "xsh/ci/work_replay.xsh", "xsh/fleet/work_reader.xsh", "xsh/fleet/work_gate.xsh",
-    "xsh/fleet/work_packet.xsh", "xsh/work-pilot", "fleet/fleet",
-  ]
+  let scope = work_gate.scope
   let gate = {kind: "gate", version: 1, id: "typed-local", scope, targets: ["linux-aarch64"], tool: "fleet/xsh xsh/ci/work_replay.xsh"}
   let campaign = {kind: "campaign", version: 1, id: "typed-work-tracking", objective: "Check", disposition: "active",
     required_tickets: [ref], scope, gate_ids: [gate.id]}
