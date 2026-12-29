@@ -1,7 +1,9 @@
 ##! Find possible owner gates without emitting source text.
 
+const pattern = "owner|approv|authoriz|permission|decision|decide|choice|pause|hold|consent|sign.?off|await|pending|block|defer|confirm|review|joshua|go[ -]ahead|green light|manual intervention|provision|needs you|requires action|to[ -]?do|fixme|handoff|milestone|acceptance criteria"
+
 ## A lexical hint that requires independent review.
-export enum Kind { OwnerCandidate, HoldCandidate, DecisionCandidate }
+export enum Kind: Str { OwnerCandidate = "owner-candidate", HoldCandidate = "hold-candidate", DecisionCandidate = "decision-candidate", WorkCandidate = "work-candidate" }
 type Candidate = {path: Str, line: Int, kind: Kind}
 type Receipt = {revision: Str, surface: Str, complete: Bool, candidates: List[Candidate]}
 
@@ -11,38 +13,30 @@ pure category(text: Str) -> Kind {
     .OwnerCandidate
   } else if "pause" in lower or "hold" in lower or "block" in lower or "defer" in lower {
     .HoldCandidate
+  } else if rx"to[ -]?do|fixme|handoff|milestone|acceptance criteria".matches(lower) {
+    .WorkCandidate
   } else {
     .DecisionCandidate
   }
 }
 
-pure candidate(text: Str) -> Bool {
-  let lower = text.lower()
-  "owner" in lower or "approv" in lower or "authoriz" in lower or "permission" in lower or
-    "decision" in lower or "decide" in lower or "choice" in lower or "pause" in lower or
-    "hold" in lower or "consent" in lower or "sign off" in lower or "sign-off" in lower or
-    "signoff" in lower or "sign_off" in lower or "await" in lower or "pending" in lower or "block" in lower or
-    "defer" in lower or "confirm" in lower or "review" in lower or "joshua" in lower or
-    "go-ahead" in lower or "go ahead" in lower or "green light" in lower
-}
-
 ## Scan an already sanitized text export without emitting its contents.
 export proc sanitized(file: Path, revision: Str) [fs, error] -> Result[Receipt, Error] {
+  let matcher = regex.compile(pattern)?
   var line = 0
   let candidates: List[Candidate] = collect {
     for text in file.lines()? {
       line += 1
-      yield Candidate(file.display(), line, category(text)) when candidate(text)
+      yield Candidate(file.display(), line, category(text)) when matcher.matches(text.lower())
     }
   }
   Ok(Receipt(revision:, surface: "sanitized-export", complete: false, candidates:))
 }
 
 proc scan_paths(root: Path, commit: Str, paths: List[Str]) -> Result[List[Candidate], Error] {
-  let pattern = "owner|approv|authoriz|permission|decision|decide|choice|pause|hold|consent|sign.?off|await|pending|block|defer|confirm|review|joshua|go[ -]ahead|green light"
   let sensitive = "password|passwd|secret|credential|api[_-]?key|access[_-]?token|bearer|private[_ -]?key"
   let literals = [f":(literal){name}" for name in paths]
-  let result = try run.capture --text git -C $root grep -z -I -n -i -E -e $pattern --and --not -e $sensitive $commit -- \
+  let result = try run.capture --text GIT_NO_LAZY_FETCH=1 git --no-replace-objects -C $root grep -z -I -n -i -E -e $pattern --and --not -e $sensitive $commit -- \
     @literals \
     ":(exclude,glob)**/.env*" ":(exclude,glob)**/*secret*" ":(exclude,glob)**/*credential*" \
     ":(exclude,glob)**/*private*key*" ":(exclude,glob)**/*settings*" ":(exclude,glob)**/*.pem" \
@@ -74,10 +68,10 @@ proc scan_paths(root: Path, commit: Str, paths: List[Str]) -> Result[List[Candid
 
 ## Scan a pinned Git revision; candidate kinds are hints, not adjudications.
 export proc tracked(root: Path, revision: Str) [process, error] -> Result[Receipt, Error] {
-  let resolved = run.capture --text git -C $root rev-parse --verify --end-of-options (revision + "^{commit}")
+  let resolved = run.capture --text GIT_NO_LAZY_FETCH=1 git --no-replace-objects -C $root rev-parse --verify --end-of-options (revision + "^{commit}")
   fail "revision unavailable" unless resolved.status.ok
   let commit = resolved.stdout.trim()
-  let listing = run.capture --text git -C $root ls-tree -r -z --name-only $commit
+  let listing = run.capture --text GIT_NO_LAZY_FETCH=1 git --no-replace-objects -C $root ls-tree -r -z --name-only $commit
   fail "cannot enumerate tracked files" unless listing.status.ok
   let paths = [name for name in listing.stdout.split("\0") if name != ""]
   var offset = 0

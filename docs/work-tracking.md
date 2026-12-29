@@ -60,6 +60,13 @@ per batch or one follow-up page while budgeting a 1,000-request reserve.
 Concurrent API clients can consume the reserve. Neither command evaluates
 the meaning of the cited text.
 
+Run `fleet/xsh xsh/fleet/decision_census.xsh -- fleet/catalog.toml --inventory FILE`
+against the same private inventory to scan exact Git commits locally.
+Missing remote revisions and unavailable checkouts remain explicit gaps.
+Without the inventory option the scan covers only catalog entries and uses
+local tracking refs. The output includes locations for work obligations
+and possible owner gates. No match is a disposition.
+
 Under decision:STUF-285/authority the inbox stays read-only. The answer
 command only prints a proposal with `authority: none`. It cannot record
 an answer, release a hold or perform a production action. The current reader

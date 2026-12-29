@@ -76,12 +76,12 @@ test sanitized_export_keeps_line_numbers [fs, error] { |ctx|
 test finds_handoff_variants_in_tracked_and_sanitized_sources [fs, process, error] { |ctx|
   let root = ctx.temp_root
   git(root, ["init", "-q"])
-  let content = "// Awaiting review before rollout\nblocked = 'needs confirmation'\nDefer until Joshua gives the go-ahead.\nPending signoff from maintainer.\nAsk Joshua first.\nsign_off = 'required'\n"
+  let content = "// Awaiting review before rollout\nblocked = 'needs confirmation'\nDefer until Joshua gives the go-ahead.\nPending signoff from maintainer.\nAsk Joshua first.\nsign_off = 'required'\nFIXME: follow up\nNeeds you\nManual intervention\nProvision access\n"
   (root / "handoff.txt").write(content)
   git(root, ["add", "."])
   git(root, ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"])
   let tracked = decision_audit.tracked(root, "HEAD")?
   let exported = decision_audit.sanitized(root / "handoff.txt", tracked.revision)?
-  assert [item.line for item in tracked.candidates] == [1, 2, 3, 4, 5, 6]
-  assert [item.line for item in exported.candidates] == [1, 2, 3, 4, 5, 6]
+  assert [item.line for item in tracked.candidates] == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  assert [item.line for item in exported.candidates] == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 }
