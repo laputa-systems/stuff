@@ -217,7 +217,9 @@ in `work/tickets` and `work/decisions`. The source policy runs the pinned usr re
 changed record trees. Separate acceptance artifacts still run the full suite.
 
 On the fast path, `fleet-fast` runs the pinned XSH classifier, fleet and dashboard tests;
-`fleet-policy` and the remaining lint checks still run. The `gate` check requires the fast job to
+`fleet-policy` and the remaining lint checks still run. The two Linux `python-free` jobs
+exercise the launchers against a fixture catalog. They run with the full PR and push
+checks, including on bootstrap, runtime and policy changes. The `gate` check requires the fast job to
 succeed when selected and requires every other job to succeed or be explicitly skipped by the
 filter. A push is filtered only when its first parent is the replaced tip and that tip's push run
 of the same workflow passed. Manual and called workflows run the full suite.
