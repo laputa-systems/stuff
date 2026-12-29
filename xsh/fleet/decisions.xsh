@@ -4,9 +4,8 @@ use checkout
 use decision_sources
 use intent
 use views
+use work_reader
 
-const reader_commit = "c4a531fe0ca2fe6f5f85f17a26170f332034ea39"
-const reader_digest = "06da827c7107a291ae93264f399615bcdebe76b828544c3b2865635a287fab02"
 const stuff = "laputa-systems/stuff"
 
 enum DecisionStatus: Str { Answerable = "answerable-now", Action = "owner-action", Pending = "waiting-on-evidence", Held = "standing-hold", Resolved = "resolved" }
@@ -39,8 +38,8 @@ proc tool(data: intent.Object, root: Path, scratch: Path) -> Result[Scope, Error
     checkout.location(data, "joshuarli/usr")?
   }
   let usr = checkout.validated(directory, "joshuarli/usr")?
-  let code = git(usr, ["show", f"{reader_commit}:tools/work/work.xsh"])?
-  guard bytes.from_text(code).sha256().hex() == reader_digest else { fail "usr work reader digest mismatch" }
+  let code = git(usr, ["show", f"{work_reader.reader_commit}:tools/work/work.xsh"])?
+  guard bytes.from_text(code).sha256().hex() == work_reader.reader_digest else { fail "usr work reader digest mismatch" }
   let reader = scratch / "work.xsh"
   reader.write(code)
   Ok({reader, launcher: root / "fleet/xsh", scratch})
@@ -155,7 +154,7 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
   let managed = [item.key for item in inventory if intent.field(item.value, "management") is "managed"]
   let scratch = fs.tempdir()?
   guard let scope = tool(data, root, scratch.host_path()?) else {
-    fail f"INCOMPLETE — verified work reader unavailable. Fetch joshuarli/usr at {reader_commit}."
+    fail f"INCOMPLETE — verified work reader unavailable. Fetch joshuarli/usr at {work_reader.reader_commit}."
   }
   var rows: List[Decision] = []
   var inputs: List[Input] = []
@@ -217,7 +216,7 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
   let coverage = {complete: false, catalog: inventory.len(), managed: managed.len(), missing, enrolled: names.len(), loaded: inputs.len(),
     unenrolled: [name for name in managed if name not in enrolled].len(), freshness, visibility, observations}
   if machine {
-    print ${json.encode({schema: "stuff.fleet.decisions.v1", coverage, inputs, reader_commit, decisions: selected})?}
+    print ${json.encode({schema: "stuff.fleet.decisions.v1", coverage, inputs, reader_commit: work_reader.reader_commit, decisions: selected})?}
   } else {
     print f"INCOMPLETE · {visibility} · {inputs.len()} of {names.len()} sources loaded · {coverage.freshness}"
     if all {

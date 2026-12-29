@@ -1,4 +1,5 @@
 ##! Verify STUF-292's lifecycle in an isolated Git export and return the unchanged open packet.
+use fleet.work_reader
 use local_gate
 
 const repo = "laputa-systems/stuff"
@@ -25,8 +26,8 @@ proc verify(root: Path) {
   let tree = (run.text git --no-replace-objects rev-parse f"{revision}:work/tickets").trim()
   fail "unreviewed ticket set" unless tree == "4286e016cfc90a4f8c06156268f50e5757f4bc89"
   let usr = e"FLEET_WORK_READER_CHECKOUT"?
-  let code = run.text git --no-replace-objects -C $usr show c4a531fe0ca2fe6f5f85f17a26170f332034ea39:tools/work/work.xsh
-  fail "unverified usr reader" unless bytes.from_text(code).sha256().hex() == "06da827c7107a291ae93264f399615bcdebe76b828544c3b2865635a287fab02"
+  let code = run.text git --no-replace-objects -C $usr show f"{work_reader.reader_commit}:tools/work/work.xsh"
+  fail "unverified usr reader" unless bytes.from_text(code).sha256().hex() == work_reader.reader_digest
   let reader = root / "work.xsh"
   reader.write(code)
   let directory = root / "tickets"

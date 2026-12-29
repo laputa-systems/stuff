@@ -1,7 +1,6 @@
 ##! Inspect legacy references and validate changed work trees with usr.
 use finding
-
-const reader_digest = "06da827c7107a291ae93264f399615bcdebe76b828544c3b2865635a287fab02"
+use fleet.work_reader
 
 type Decision = {id: Str, answers: List[Any]?}
 type Reason = {code: Str}
@@ -171,7 +170,7 @@ export proc validate_changes(previous: Path, current: Path, repository: Str, rev
   fail "cannot remove the complete decision tree without an approved retirement" when ! before.is_empty() and after.is_empty()
   fail "cannot remove the complete ticket tree without a verified retirement" when ! old_tickets.is_empty() and tickets.is_empty()
   let reader = fp"{e"FLEET_WORK_READER_PATH"?}"
-  fail "work reader digest mismatch" unless bytes.from_text(reader.read_text()?).sha256().hex() == reader_digest
+  fail "work reader digest mismatch" unless bytes.from_text(reader.read_text()?).sha256().hex() == work_reader.reader_digest
   let directory = current / "work/decisions"
   if tickets.is_empty() {
     let result = run.capture --text --timeout=30s fleet/xsh $reader -- decisions $directory --source $repository $revision

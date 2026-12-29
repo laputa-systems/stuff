@@ -65,6 +65,9 @@ jobs:
       - name: Verify the pinned reader against owner gate controls
         working-directory: candidate
         run: sh fleet/xsht test --exact-id xsh/repomod/catalog_load_test.xsh::changed_decision_trees_use_the_pinned_reader
+      - name: Verify dependency snapshot provenance
+        working-directory: candidate
+        run: sh fleet/xsht test xsh/work-pilot/provenance_test.xsh
 
   changes:
     runs-on: ubuntu-26.04-arm
@@ -171,7 +174,15 @@ jobs:
         run: |
           cargo build --locked --workspace --tests
           sh fleet/xsht --help > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: joshuarli/usr
+          ref: c4a531fe0ca2fe6f5f85f17a26170f332034ea39
+          path: .work/decision-reader
+          persist-credentials: false
       - name: test without a network
+        env:
+          FLEET_WORK_READER_PATH: ${{ github.workspace }}/.work/decision-reader/tools/work/work.xsh
         run: make test-ci
       - name: mirror seed and fixture contracts (offline)
         run: sh deploy/offline.sh cargo test --locked -p myoci --test mirror
