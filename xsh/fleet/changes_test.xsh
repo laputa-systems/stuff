@@ -1209,6 +1209,12 @@ test a_compare_of_300_files_reads_the_coordination_files_from_the_trees { |ctx|
       {path: "TODO.md", type: "blob", sha: "todo2"},
       {path: "docs", type: "tree", sha: "docs2"},
       {path: "src", type: "tree", sha: "src2"},
+      {path: "work", type: "tree", sha: "work2"},
+    ],
+    work2: [
+      {path: "notes.md", type: "blob", sha: "notes"},
+      {path: "tickets", type: "tree", sha: "tickets"},
+      {path: "tickets/TOOL-1.json", type: "blob", sha: "ticket"},
     ],
     docs1: [
       {path: "guide.md", type: "blob", sha: "guide1"},
@@ -1230,7 +1236,7 @@ test a_compare_of_300_files_reads_the_coordination_files_from_the_trees { |ctx|
   assert rows.len() == 1, ran.stdout
   assert intent.field(rows[0], "count") == 40
   let touched = intent.field(rows[0], "coordination_files").require(List[Str])?
-  assert touched == ["ROADMAP.md", "TODO.md", "docs/plans/roadmap-2027.md"], touched.join(" ")
+  assert touched == ["ROADMAP.md", "TODO.md", "docs/plans/roadmap-2027.md", "work/tickets/TOOL-1.json"], touched.join(" ")
   let next = intent.field(body, "as_of").require(Str)?
   let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", next])?
   assert acked.code == 0, acked.stderr

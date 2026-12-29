@@ -381,6 +381,21 @@ test cli_offline_dirty_failed_and_selection_filters [fs, net, process, env, time
   assert intent.field(lib, "dirty") is true
   assert intent.field(lib, "branch") is "topic"
   assert intent.field(lib, "todo_items") is 1
+  let tickets = w.workspace / "lib/work/tickets"
+  tickets.mkdir()
+  for {name, id, state} in [
+    {name: "staged", id: "LIB-1", state: "open"},
+    {name: "typed", id: "LIB-2", state: "open"},
+    {name: "done", id: "LIB-3", state: "closed"},
+  ] {
+    (tickets / f"{name}.json").write(json.encode({kind: "ticket", ref: {repo: "acme/lib", id}, state})?)
+  }
+  (tickets / "gate.json").write(json.encode({kind: "gate", id: "check"})?)
+  let typed = json_rows(command(w, ctx, ["--offline", "--dirty", "--json"])?)?
+  assert intent.field(typed[0], "todo_items") is 2
+  (tickets / "broken.json").write("{")
+  let unknown = json_rows(command(w, ctx, ["--offline", "--dirty", "--json"])?)?
+  assert intent.field(unknown[0], "todo_items") is null
   let failed = json_rows(command(w, ctx, ["--offline", "--failed", "--json"])?)?
   assert names(failed)? == ["acme/lib", "acme/upstreamed"]
   let both = json_rows(command(w, ctx, ["--offline", "--dirty", "--failed", "--json"])?)?
