@@ -2,13 +2,10 @@
 use dependency_ui as ui
 use fleet.intent
 use fleet_data
-use fleet_docs as docs
 use fleet_markup as markup
 use fleet_portfolio as portfolio
 use fleet_text as text
 use upgrades.graph
-
-const roadmap = "docs/roadmap.md"
 
 pure campaign_tiers(data: fleet_data.Fleet, campaign: portfolio.Campaign) -> List[Int] {
   portfolio.tiers(campaign, data.portfolio)
@@ -42,7 +39,7 @@ pure panel(title: Str, body: Str, count: Int, id: Str) -> Str {
 ## What several campaigns wait for, by how many active campaigns each holds.
 export pure unblocks(data: fleet_data.Fleet) -> Str {
   let rows = portfolio.prerequisites(data.portfolio)
-  return "<p class=\"zero\">No active campaign records a blocker.</p>" + chains(data) when rows.is_empty()
+  return "<p class=\"zero\">No active campaign records a blocker.</p>" when rows.is_empty()
   let held = {row.id: campaign_tiers(data, row) for row in data.portfolio.campaigns}
   let items: List[Str] = collect {
     for row in rows {
@@ -52,7 +49,7 @@ export pure unblocks(data: fleet_data.Fleet) -> Str {
       yield f"<li data-item{markup.tier_attribute(tiers)}><span>{reason}</span>{markup.tier_badges(tiers)}<span class=\"line-detail\">holds {links}</span></li>"
     }
   }
-  ui.scope(f"<ul class=\"lines\">{items.join("")}</ul>", limit: 8, total: rows.len()) + chains(data)
+  ui.scope(f"<ul class=\"lines\">{items.join("")}</ul>", limit: 8, total: rows.len())
 }
 
 pure sources(url: Str) -> Str {
@@ -156,8 +153,8 @@ pure edge(provider: Str, consumer: Str) -> graph.Edge {
     kind: "prerequisite",
     status: "declared",
     product: null,
-    path: roadmap,
-    locator: "Sequence",
+    path: "fleet/catalog.toml",
+    locator: "requires",
     resolved: null,
     revision: null,
     digests: [],
@@ -171,27 +168,9 @@ export pure followers(order: List[Str], edges: List[graph.Edge]) -> Map[Str, Int
   {id: graph.descendants([id], edges).len() - 1 for id in order}
 }
 
-# The Sequence table records order without completion, so its longest chains are named, never called blockers.
-pure chains(data: fleet_data.Fleet) -> Str {
-  let order = [item.id for item in data.docs.sequence]
-  let downstream = followers(order, prerequisite_edges(data))
-  let ranked = data.docs.sequence |> sort-by { {a_held: -(downstream.get(.id) ?? 0), b_id: .id} } |> collect()
-  let items = [
-    f"<li data-item><span><a class=\"mono\" href=\"campaigns.html#sequence-{item.id}\">{ui.escape(item.id)}</a> {text.inline(item.campaign, roadmap)}</span><span class=\"line-detail\">{markup.plural(downstream.get(item.id) ?? 0, "roadmap row comes", "roadmap rows come")} after it</span></li>"
-    for item in ranked[..if ranked.len() < 4 { ranked.len() } else { 4 }]
-    if (downstream.get(item.id) ?? 0) > 0
-  ]
-  return "" when items.is_empty()
-  f"<p class=\"note panel-note\">The roadmap's longest chains start here. It doesn't record which rows are done.</p><ul class=\"lines\">{items.join("")}</ul>"
-}
-
-## Prerequisite relationships between roadmap Sequence rows and between catalogued campaigns.
+## Only the structured campaign graph supplies prerequisites.
 export pure prerequisite_edges(data: fleet_data.Fleet) -> List[graph.Edge] {
   collect {
-    for item in data.docs.sequence {
-      for need in item.requires { yield edge(need, item.id) }
-    }
-
     for campaign in data.portfolio.campaigns {
       for need in campaign.requires { yield edge(need.campaign, campaign.id) unless need.campaign == portfolio.not_shown }
     }
@@ -235,31 +214,20 @@ pure drawing(nodes: List[Node], edges: List[graph.Edge], downstream: Map[Str, In
 pure prerequisites(data: fleet_data.Fleet) -> Result[Str, Error] {
   let edges = prerequisite_edges(data)
   let linked = set.from([name for item in edges for name in [item.provider, item.consumer]])
-  let order = [item.id for item in data.docs.sequence if item.id in linked] + [
-    campaign.id
-    for campaign in data.portfolio.campaigns
-    if campaign.id in linked
-  ]
+  let order = [campaign.id for campaign in data.portfolio.campaigns if campaign.id in linked]
   let cycles = [group for group in graph.components(order, edges)? if group.len() > 1]
   let waves = graph.waves(order, edges, cycles)?
   let downstream = followers(order, edges)
-  let sequenced = set.from([item.id for item in data.docs.sequence])
   var filled: Map[Int, Int] = {}
   let nodes: List[Node] = collect {
     for id in order {
       let wave = waves.get(id)?
       let row = filled.get(wave) ?? 0
-      yield Node(id:, anchor: (if id in sequenced { "sequence-" } else { "campaign-" }) + id, wave:, row:)
+      yield Node(id:, anchor: "campaign-" + id, wave:, row:)
       filled = filled.set(wave, row + 1)
     }
   }
 
-  let known = {campaign.id: true for campaign in data.portfolio.campaigns if ! campaign.requires.is_empty()}
-  let note = if known.is_empty() {
-    " No catalogued campaign records a prerequisite campaign, so every edge below comes from the roadmap's Sequence table."
-  } else {
-    ""
-  }
   let loops = if cycles.is_empty() {
     ""
   } else {
@@ -268,39 +236,39 @@ pure prerequisites(data: fleet_data.Fleet) -> Result[Str, Error] {
       tone: .ToneBad,
     )
   }
-  let ranked = data.docs.sequence |> sort-by { {a_held: -(downstream.get(.id) ?? 0), b_id: .id} } |> collect()
+  let ranked = [campaign for campaign in data.portfolio.campaigns if campaign.id in linked or ! campaign.requires.is_empty()]
+    |> sort-by { {a_held: -(downstream.get(.id) ?? 0), b_id: .id} }
+    |> collect()
   let rows: List[markup.Row] = [
     markup.Row(
       cells: [
-        f"<span class=\"mono\">{ui.escape(item.id)}</span>",
-        text.inline(item.campaign, roadmap),
-        text.inline(item.prerequisites, roadmap),
+        markup.campaign(item.id),
+        [need_text(need) for need in item.requires].join("; "),
         f"{downstream.get(item.id) ?? 0}",
-        f"<details><summary>acceptance</summary>{text.inline(item.acceptance, roadmap)}</details>",
+        ui.escape(item.next),
       ],
-      tiers: [],
-      id: f"sequence-{item.id}",
+      tiers: campaign_tiers(data, item),
+      id: f"prerequisite-{item.id}",
       href: "",
     )
     for item in ranked
   ]
   let table = markup.table(
     [
-      markup.column("ID"),
       markup.column("Campaign"),
-      markup.column("Prerequisites, as written"),
-      markup.numeric("Waiting on it"),
-      markup.column("Accepted when"),
+      markup.column("Recorded prerequisites"),
+      markup.numeric("Dependent campaigns"),
+      markup.column("Next proof"),
     ],
     rows,
-    "Roadmap sequence",
+    "Catalog prerequisites",
   )?
-  let intro = f"<p class=\"note\">Arrows run from a prerequisite to what needs it. The [Sequence](roadmap) table doesn't record which rows are finished, so read a chain as order, not as a blocker.{note}</p>"
+  let intro = "<p class=\"note\">Arrows run from a prerequisite to what needs it. The fleet catalog supplies every edge. The graph shows declared relationships; the readiness view distinguishes unmet start prerequisites, later gates, assignments and other blockers.</p>"
+  let diagram = if nodes.is_empty() { "<p class=\"zero\">No visible campaign prerequisite edges.</p>" } else { drawing(nodes, edges, downstream) }
   Ok(
     ui.panel(
       "Cross-repository prerequisites",
-      intro.replace("[Sequence](roadmap)", with: text.link("Sequence", "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"))
-        + loops + drawing(nodes, edges, downstream) + ui.scope(table, search: "Filter prerequisites", limit: 12, total: rows.len()),
+      intro + loops + diagram + ui.scope(table, search: "Filter prerequisites", limit: 12, total: rows.len()),
       meta: markup.plural(edges.len(), "prerequisite", "prerequisites"),
       panel_id: "prerequisites",
     ),
