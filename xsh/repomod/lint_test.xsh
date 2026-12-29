@@ -84,14 +84,28 @@ proc checkout(directory: Path, files: Map[Str]) -> Result[Path] {
   Ok(directory)
 }
 
-proc lint(ctx: Ctx, base: Str, ambient: Path, catalog: Path, root: Path, rules: List[Str]) -> Result[Linted] {
+proc lint(ctx: Ctx, base: Str, ambient: Path, catalog: Path, root: Path, rules: List[Str], strict = false) -> Result[Linted] {
   let selected: List[Str] = collect { for rule in rules { yield @["--rule", rule] } }
+  let strict_flag = if strict { ["--strict"] } else { [] }
   let ran = env ({REPOMOD_CATALOG: f"{ambient}", GITHUB_API_URL: base, GH_ENTERPRISE_TOKEN: "test-token"}) {
     run.capture --text --timeout=60s ${ctx.xsh_bin} ${ctx.file.parent() / "cli.xsh"} lint --json --catalog $catalog \
-      --repo acme/demo --checkout $root @selected
+      --repo acme/demo --checkout $root @selected @strict_flag
   }?
   let rows = if ran.stdout == "" { [] } else { json.decode(ran.stdout)?.require(List[finding.Finding])? }
   Ok({code: ran.status.exit_code()?, rows, stderr: ran.stderr})
+}
+
+test owner_gate_is_informational_even_in_strict_lint [fs, net, process, env, time, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "lint-owner-gate")?
+  let port_file = root / "port"
+  let server = spawn run ${ctx.xsh_bin} ${ctx.file.parent() / "lint_fake.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let base = f"http://127.0.0.1:{await_port(port_file)?}"
+  let demo = checkout(root / "demo", {"TODO.md": "- [ ] Waiting for owner approval.\n"})?
+  let catalog = fleet(root / "fleet", {})?
+  let result = lint(ctx, base, catalog, catalog, demo, ["owner-gate"], strict: true)?
+  assert result.code == 0, result.stderr
+  assert result.rows.len() == 1 and result.rows[0].severity == "info"
 }
 
 test the_policy_beside_the_selected_catalog_decides_the_findings [fs, net, process, env, time, error] { |ctx|
