@@ -383,7 +383,7 @@ proc legacy_at(directory: Path, repository: Str, branch: Str, revision: Str) -> 
 
 pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
   var errors = []
-  var blocked = false
+  var unverifiable = false
   for entry in issues {
     if ! entry.key.starts_with(source.prefix + "-") {
       errors = [@errors, f"{entry.key}: fleet-todo marker is outside backlog Prefix {source.prefix}"]
@@ -447,7 +447,7 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     continue when issue.closed
     if entry.key in source.closed_typed or f"<!-- fleet-work: {entry.key} -->" in issue.body {
       errors += [f"{entry.key}: typed closure or removal is not authenticated; issue left open"]
-      blocked = true
+      unverifiable = true
       continue
     }
     continue unless source.allow_absent_closures
@@ -455,7 +455,7 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     actions = [@actions, Action(.Close, entry.key, issue.number, close, labels: null)]
   }
 
-  Plan(actions:, errors:, blocked:)
+  Plan(actions:, errors:, blocked: unverifiable)
 }
 
 proc repository_labels(connection: github.Client, route: Str) -> Result[Map[Str, Str]] {

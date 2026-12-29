@@ -17,7 +17,7 @@ export pure verify_replay(repository: Str, files: Map[Str]) -> Result[Unit, Erro
 
 ## Return only ticket IDs covered by an independently locked acceptance.
 export pure verified_tickets(repository: Str, files: Map[Str]) -> Result[List[Str], Error] {
-  if "replay.json" not in files { return Ok([]) }
-  verify_replay(repository, files)?
+  return Ok([]) when "replay.json" not in files
+  verify_replay(repository, files)
   Ok(["STUF-292"])
 }

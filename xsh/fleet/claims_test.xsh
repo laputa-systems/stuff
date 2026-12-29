@@ -1015,7 +1015,7 @@ proc mirror(fake: github.Client, catalog: intent.Object, apply: Bool) -> Result[
 test typed_migration_preserves_mirror_and_claim { |ctx|
   guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
   let usr = e"FLEET_WORK_READER_CHECKOUT" ?? f"{e"HOME"?}/usr"
-  guard fp"{usr}/.git".exists()? else { return test.skip("needs the pinned usr reader checkout") }
+  guard fp"{usr}/.git".exists() else { return test.skip("needs the pinned usr reader checkout") }
   let root = test.temp_dir(ctx, name: "typed-mirror")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?

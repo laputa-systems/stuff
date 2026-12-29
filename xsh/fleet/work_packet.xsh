@@ -1,6 +1,7 @@
 ##! Bind a verified local work projection to an existing GitHub reservation.
 use claims
 use github
+use work_gate
 use work_reader
 
 type Object = Map[Str, Any]
@@ -12,7 +13,6 @@ type View = {packets: List[Packet]}
 type Report = {projection: View}
 type Commit = {sha: Str}
 type Head = {object: Commit}
-type Gate = {id: Str, tool: Str, targets: List[Str]}
 type Campaign = {id: Str, objective: Str, required_tickets: List[Ref]}
 const repository = "laputa-systems/stuff"
 const campaign = "typed-work-tracking"
@@ -51,9 +51,8 @@ export proc select(report: Str, id: Str, revision: Str, held: Object) -> Result[
   fail "no registered local campaign" unless ticket.campaign == campaign
   let project = record(revision, campaign)?.require(Campaign)?
   fail "ticket is outside the reserved campaign" unless project.id == campaign and ref in project.required_tickets
-  let checks = [record(revision, name)?.require(Gate)? for name in ticket.gate_ids]
-  fail "verification gate not registered" when checks.is_empty() or [check.id for check in checks] != ticket.gate_ids
-  let proof = [record(revision, dep.id)?.get("acceptance")? for dep in ticket.depends_on]
+  let checks = [work_gate.checked_gate(revision, id)?]
+  let proof = [record(revision, f"{dep.id}-receipt")? for dep in ticket.depends_on]
   Ok({
     schema: "stuff.work-packet.v1", ticket: packet.ticket, objective: project.objective,
     checks, proof, reservation: held, inputs: packet.inputs, reader: packet.reader,

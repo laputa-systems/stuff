@@ -12,10 +12,10 @@ proc decoded(body: Str) -> Result[intent.Object, Error] { api.decode_catalog(p"c
 
 test typed_tickets_do_not_gain_a_second_writer [fs, net, env, process, time, error] { |ctx|
   let base = ctx.temp_root / "base"
-  let head = ctx.temp_root / "changed"
+  let updated = ctx.temp_root / "changed"
   let revision = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   let legacy = "### WRK-4 · P2 · Legacy\n"
-  for root in [base, head] {
+  for root in [base, updated] {
     let directory = root / "work/tickets"
     directory.mkdir()
     (directory / "typed.json").write(json.encode({
@@ -23,13 +23,13 @@ test typed_tickets_do_not_gain_a_second_writer [fs, net, env, process, time, err
     })?)
     (root / "TODO.md").write(legacy)
   }
-  owner_gate.validate_changes(base, head, "fixture/usr", revision)
+  owner_gate.validate_changes(base, updated, "fixture/usr", revision)
   for row in ["### WRK-3 · P1 · Typed", "### WRK-5 · P3 · New"] {
-    (head / "TODO.md").write(legacy + row)
-    assert try { owner_gate.validate_changes(base, head, "fixture/usr", revision)? } is Err(_)
+    (updated / "TODO.md").write(legacy + row)
+    assert try { owner_gate.validate_changes(base, updated, "fixture/usr", revision)? } is Err(_)
   }
-  (head / "TODO.md").write("Use work/tickets for WRK-3.\n")
-  owner_gate.validate_changes(base, head, "fixture/usr", revision)
+  (updated / "TODO.md").write("Use work/tickets for WRK-3.\n")
+  owner_gate.validate_changes(base, updated, "fixture/usr", revision)
 }
 
 proc rejects(source: Str, expected: Str) {

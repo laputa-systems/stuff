@@ -1,7 +1,7 @@
 ##! Reproduce a read-only projection from independently verified source records.
 
-use fleet.work_reader
 use fleet.work_gate
+use fleet.work_reader
 use projection
 
 type Object = Map[Str, Any]
@@ -109,10 +109,10 @@ pure verified_closure(ticket: Row, rows: List[Row], catalogs: Map[Str, Catalog])
   while index < pending.len() {
     let dependency = pending[index]
     index += 1
-    if dependency in seen { continue }
+    continue when dependency in seen
     seen += [dependency]
     let catalog = catalogs.get(dependency.repo.lower())?
-    if dependency.id not in catalog.verified { return Ok(false) }
+    return Ok(false) when dependency.id not in catalog.verified
     let matches = [row for row in rows if row.ref == dependency]
     fail "ambiguous work dependency" unless matches.len() == 1
     pending += matches[0].depends_on
@@ -176,7 +176,7 @@ export proc replay(
     let bound = [
       packet.set("inputs", inputs).set("reader", bundle.reader)
       for packet in packets
-      if verified_closure(packet.get("ticket")?.require(Row)?, rows, catalogs)?
+      if verified_closure(packet.get("ticket")?.require()?, rows, catalogs)?
     ]
     return Ok(Report(bundle:, projection: report.body.set("packets", bound), dispatch_authorized: false))
   }

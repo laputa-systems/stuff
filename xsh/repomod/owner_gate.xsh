@@ -1,7 +1,7 @@
 ##! Inspect legacy references and validate changed work trees with usr.
 use finding
-use fleet.work_reader
 use fleet.work_gate
+use fleet.work_reader
 
 type Decision = {id: Str, answers: List[Any]?, blocked: List[Ref]?}
 type Ref = {repo: Str, id: Str}
@@ -86,7 +86,7 @@ export proc check(root: Path, repository: Str) [fs, error] -> Result[List[findin
     continue unless entry.kind == "file" and entry.size <= 1048576
     let name = (entry.path.relative_to(scan_root)?).display()
     let markdown = name.ends_with(".md")
-    let source = ([suffix for suffix in [".xsh", ".rs", ".py", ".sh", ".toml", ".yaml", ".yml", ".ini", ".conf", ".zig", ".c", ".h", ".go"] if name.ends_with(suffix)]).len() > 0
+    let source = ![suffix for suffix in [".xsh", ".rs", ".py", ".sh", ".toml", ".yaml", ".yml", ".ini", ".conf", ".zig", ".c", ".h", ".go"] if name.ends_with(suffix)].is_empty()
     continue unless markdown or source
     let file = entry.path
     var number = 0
@@ -204,7 +204,7 @@ proc todo_ids(root: Path) -> Result[Set[Str], Error] {
   fail "linked work queue" when file.is_symlink() ?? false
   var ids: Set[Str] = set.empty()
   return Ok(ids) unless file.exists()
-  for line in file.read_text()?.lines() {
+  for line in file.lines()? {
     let ticket = rx"^###\s+([A-Z]{3,4}-[1-9][0-9]*)\b".captures(line.trim())
     if !ticket.is_empty() { ids = ids.add(ticket[1]) }
   }

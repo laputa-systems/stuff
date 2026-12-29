@@ -27,7 +27,8 @@ proc local_cutover(report: Str) {
     let file = fp"work/tickets/{id}.json"
     let record = json.read(file)?.require(Map[Any])?
     let packet = work_packet.select(report, id, revision, held)
-    fail "unbound local packet" unless (packet is Ok(_)) == (id in ids)
+    let available = id in ids
+    fail "unbound local packet" unless packet is Ok(_) == available
     if id == "STUF-287" and record.get("state")? is "open" {
       fail "cutover must leave the first ticket runnable" unless packet is Ok(_)
       fail "premature dependent packet" unless [other for other in ids if other in ["STUF-288", "STUF-289", "STUF-290", "STUF-291"]].is_empty()

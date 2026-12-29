@@ -50,6 +50,21 @@ pure registration(id: Str) -> Result[Gate] {
     step: "Verify dependency snapshot provenance", number: 9, dependencies: [Ref(repo: repository, id: "STUF-287")]))
 }
 
+pure definition(gate: Gate) -> Object {
+  {kind: "gate", version: 1, id: gate.id, scope, targets: [target], tool: gate.tool}
+}
+
+## Before dispatch, require the same gate, scope and dependencies as the receipt verifier.
+export proc checked_gate(revision: Str, id: Str) -> Result[Object, Error] {
+  let gate = registration(id)?
+  let ticket = record(p".", revision, id)?.require(OpenTicket)?
+  fail "unregistered ticket scope or dependencies" unless ticket.scope == scope and ticket.gate_ids == [gate.id]
+    and ticket.depends_on == gate.dependencies and ticket.state == .Open
+  let expected = definition(gate)
+  fail "unregistered verification gate" unless record(p".", revision, gate.id)? == expected
+  Ok(expected)
+}
+
 ## Authenticate the exact attempt and job pair, including the checkout and registered step.
 export pure check(id: Str, key: Run, revision: Str, raw_attempt: Any, raw_job: Any) -> Result[Unit, Error] {
   let gate = registration(id)?
@@ -125,7 +140,7 @@ export proc reconstruct(root: Path, revision: Str, id: Str, key: Run, files: Map
     and open_record.ref == ref and open_record.state == .Open and open_record.resolution == null and open_record.acceptance == null
     and open_record.campaign == campaign and open_record.scope == scope and open_record.depends_on == gate.dependencies
     and open_record.gate_ids == [gate.id] and open_record.capabilities.is_empty()
-  let registered: Object = {kind: "gate", version: 1, id: gate.id, scope, targets: [target], tool: gate.tool}
+  let registered = definition(gate)
   fail "unregistered tool, scope or target" unless record(root, revision, gate.id)? == registered
   let project = record(root, revision, campaign)?.require(Campaign)?
   fail "inactive work campaign" unless project.id == campaign and project.disposition == .Active and ref in project.required_tickets and gate.id in project.gate_ids

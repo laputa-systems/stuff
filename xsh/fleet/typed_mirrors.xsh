@@ -37,7 +37,7 @@ export proc load(catalog: intent.Object, directory: Path, repository: Str, revis
     reader.write(code)
     let tickets = root / "tickets"
     tickets.mkdir()
-    var names: List[Str] = []
+    var names = []
     for line in tree.lines() {
       let fields = line.split("\t")
       fail "unexpected work tree entry" unless fields.len() == 2 and rx"^100644 blob [a-f0-9]{40}$".matches(fields[0])
@@ -58,7 +58,7 @@ export proc load(catalog: intent.Object, directory: Path, repository: Str, revis
     let snapshot = json.decode(result.stdout)?.require(Snapshot)?
     fail "unexpected work snapshot" unless snapshot.schema == .Compact and snapshot.repo == repository and snapshot.revision == revision
     var rows: List[Ticket] = []
-    var ids: List[Str] = []
+    var ids = []
     for row in snapshot.tickets {
       fail "invalid typed ticket identity" unless row.ref.repo == repository and rx"^[A-Z]{3,4}-[1-9][0-9]*$".matches(row.ref.id)
       fail "duplicate typed ticket ID" when row.ref.id in ids

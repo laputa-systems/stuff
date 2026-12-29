@@ -294,7 +294,7 @@ cli main work(sources = "", verify = "", packet = "", claimant = "") with {
 } {
   let root = process.script_path()?.resolve()?.parent().parent().parent()
   fail "run from the Stuff checkout root" unless p".".resolve()? == root
-  fail "use --packet ID and --as CLAIMANT together" when (packet == "") != (claimant == "")
+  fail "use --packet ID and --as CLAIMANT together" when packet.is_empty() != claimant.is_empty()
   fail "work packet needs a verified local report" when packet != "" and (sources != "" or verify == "")
   let inputs = if sources == "" { [] } else { ["--sources", sources] }
   let prior = if verify == "" { [] } else { ["--verify", verify] }

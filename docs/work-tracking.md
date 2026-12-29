@@ -450,7 +450,7 @@ The [fleet catalog](../fleet/catalog.toml) owns portfolio sequencing.
 have one writable record each in `work/tickets/`. The
 [source before migration](https://github.com/laputa-systems/stuff/blob/cb1fbe765cdc752431bc6ddb38ac365ca6854d7b/TODO.md#stuf-287--p0--qualify-the-first-live-structured-ticket-cutover)
 preserves the original acceptance terms. File new tickets using
-[usr intake](https://github.com/joshuarli/usr/blob/7593ec3e97991164148e161577bb8fc35dc9aa1e/tools/work/README.md).
+[usr intake](https://github.com/joshuarli/usr/blob/45e25307c7220ab271e5b1ff7177ee1fb164e599/tools/work/README.md).
 The Git writer needs a clean work catalog, an exact HEAD and, for edits, the
 ticket fingerprint. Keep the existing ID when migrating a ticket.
 
