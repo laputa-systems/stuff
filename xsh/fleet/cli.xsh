@@ -980,7 +980,7 @@ proc perform(operation: Operation, request: Request) -> Result[claims.Outcome] {
   let connection = if operation == Show { github.client() } else { token_client()? }
   let target = match request.target {
     GitHubTarget(numeric) => numeric,
-    TicketIssue(ticket) => todo_issues.resolve(connection, ticket.repository, ticket.id)?,
+    TicketIssue(ticket) => todo_issues.resolve(connection, api.load_catalog(catalog_file()), ticket.repository, ticket.id)?,
   }
   if operation == Show {
     return Ok(claims.show(connection, target, request.claimant, clock())?)
