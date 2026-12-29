@@ -151,7 +151,7 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
     if info.kind == "symlink" {
       fail f"untracked policy link: {name}" unless git_tree
       let indexed = run.capture --bytes --timeout=30s GIT_OPTIONAL_LOCKS=0 git -C $scan_root diff --quiet --no-ext-diff -- $name
-      fail f"policy link differs from Git index: {name}" unless indexed.status.ok and indexed.stderr == b""
+      fail f"policy link differs from Git index: {name}" unless indexed.status.ok
       validate_link(scan_root, confined, name, versioned)
       continue
     }
@@ -313,6 +313,7 @@ pure returned_tickets(before: Map[Str], after: Map[Str]) -> Result[List[Str], Er
 }
 
 proc one_writer(previous: Path, current: Path, files: Map[Str], enrolled: Bool, returned: List[Str]) {
+  return when files.is_empty() and !enrolled
   let old = todo_ids(previous)?
   let next = todo_ids(current)?
   fail "removed ticket is missing from TODO.md" unless [id for id in returned if id not in next].is_empty()

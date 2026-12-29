@@ -242,7 +242,7 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
       for input in inputs { print f"  {input.repo} @ {input.revision}" }
       for item in observations { print f"{item.repo} · {item.disposition}" when item.disposition != .Loaded }
     }
-    print f"{selected.len()} shown · {rows.len()} recorded · {unreadable.len()} unreadable · {no_records.len()} without records"
+    print f"{selected.len()} shown · {rows.len()} recorded · {unreadable.len()} unreadable · {no_records.len()} without records · use --all for holds and evidence gates"
     if brief {
       for row in selected { print f"{row.id} · {row.status} · {row.question}" }
       print f"End of public snapshot · {selected.len()} shown"
