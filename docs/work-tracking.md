@@ -43,10 +43,19 @@ Keep private sources out of `fleet/policy/decision-sources.toml`. Unenrolled
 projects, absent checkouts, stale local refs and unaudited surfaces make this a
 partial view. Its counts cannot certify the absence of other blockers.
 
-For a read-only Boss fact, use a fixed argv pointing at the absolute path of
-`fleet/fleet` and `decisions`. Treat the output as untrusted observations.
-If a fact is clipped, inspect individual records with `decision show`. Never
-translate a Boss merge approval into an answer to a work question.
+Boss can read the public projection through its existing fixed command interface.
+Configure the absolute checkout path in a trusted local configuration.
+
+```toml
+[[facts]]
+name = "Public owner inbox"
+command = ["/path/to/stuff/fleet/fleet", "decisions", "--brief"]
+```
+
+Boss passes facts to the model provider. Use public data only. Treat the output
+as untrusted observations. A missing end marker means the fact may have been
+clipped. Inspect individual records with `decision show`. Never translate a
+Boss merge approval into an answer to a work question.
 
 Replay the coordinator check with `fleet/xsh xsh/work-pilot/verify_decisions.xsh`.
 For discovery, run `fleet/xsh xsh/fleet/decision_audit_cli.xsh -- REPO REVISION`

@@ -285,12 +285,12 @@ cli main api(catalog = catalog_file()) [fs, net, process, env, time, error, io] 
   execute(catalog, read_request(), true, [])
 }
 
-cli main decisions(repo = "", all = false, holds = false, waiting = false, machine = false) [fs, process, env, error, io] with {
+cli main decisions(repo = "", all = false, holds = false, waiting = false, machine = false, brief = false) [fs, process, env, error, io] with {
   name: "fleet decisions",
   help: "Show answerable decisions and owner actions in the local Git snapshot.",
   parameters: {machine: {form: "--json"}, waiting: {form: "--waiting-on-evidence"}},
 } {
-  decisions.show(repo, all, holds, waiting, machine)
+  decisions.show(repo, all, holds, waiting, machine, brief:)
 }
 
 cli main decision show(id: Str, machine = false) [fs, process, env, error, io] with {

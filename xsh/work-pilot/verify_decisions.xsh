@@ -26,8 +26,11 @@ let inbox = json.decode(query(["decisions", "--json"])?)?.require(View)?
 assert inbox.decisions == [row for row in rows if row.status == .Answerable or row.status == .Action]
 let human = query(["decisions"])?
 assert "INCOMPLETE" in human
+let brief = query(["decisions", "--brief"])?
+assert "INCOMPLETE" in brief and f"End of public snapshot · {inbox.decisions.len()} shown" in brief
 for row in inbox.decisions {
   assert row.id in human and row.question in human
+  assert row.id in brief and row.question in brief
 }
 let held = json.decode(query(["decisions", "--holds", "--json"])?)?.require(View)?
 assert held.decisions == [row for row in rows if row.status == .Held]
@@ -45,5 +48,6 @@ refuse(["decision", "answer", "STUF-284/repair", "allow"])
 refuse(["decision", "show", "STUF-999999/missing"])
 refuse(["decisions", "--repo", "example/private"])
 refuse(["decisions", "--holds", "--all"])
+refuse(["decisions", "--brief", "--json"])
 assert all == query(["decisions", "--all", "--json"])?
 print f"verified {rows.len()} records across {portfolio.coverage.loaded}/{portfolio.coverage.enrolled} enrolled sources, no authority issued"

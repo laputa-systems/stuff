@@ -98,7 +98,8 @@ proc render(row: Decision) {
 }
 
 ## The fleet consumes usr's statuses. A partial portfolio cannot grant work authority.
-export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool, id = "", option = "") [fs, process, env, error, io] {
+export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool, id = "", option = "", brief = false) [fs, process, env, error, io] {
+  fail "choose one output format" when brief and machine
   guard [value for value in [all, holds, waiting] if value].len() <= 1 else { fail "choose only one status filter" }
   let root = process.script_path()?.resolve()?.parent().parent().parent()
   let file = root / "fleet/catalog.toml"
@@ -155,6 +156,11 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
     for input in inputs { print f"  {input.repo} @ {input.revision}" }
     for name in missing { print f"Unavailable or invalid source — {name}" }
     print f"{selected.len()} shown · {rows.len()} recorded · use --all for holds and evidence gates"
-    for row in selected { render(row) }
+    if brief {
+      for row in selected { print f"{row.id} · {row.status} · {row.question}" }
+      print f"End of public snapshot · {selected.len()} shown"
+    } else {
+      for row in selected { render(row) }
+    }
   }
 }
