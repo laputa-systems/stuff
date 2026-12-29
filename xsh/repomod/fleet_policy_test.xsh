@@ -127,3 +127,38 @@ test new_consumer_compares_against_its_actual_base [fs, process, env, error] { |
   assert extra.status.ok
   assert dependency_convergence.source_regressions(repo, prior, root)?[0].file == "new.py"
 }
+
+test upgrade_only_the_exact_pre_reader_workflow [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "consumer"
+  init(root)
+  let file = root / path
+  file.parent().mkdir()
+  let revision = git.commit_id(p".", "HEAD")?
+  let pin = actions_pins.parse(p"fleet/policy/actions.toml".read_text()?)?.get("actions/checkout")?
+  let old = p"fleet/policy/fleet-policy.pre-reader".read_text()?.replace("DEFAULT_BRANCH", with: "master").replace("STUFF_REVISION", with: revision).replace("CHECKOUT_REVISION", with: pin.sha)
+  file.write(old)
+  assert fleet_policy.check(root, repo, false)?[0].fixable
+  let current = fleet_policy.plan(root, repo, false)?.get(path)?
+  assert "FLEET_WORK_READER_PATH:" in current
+  assert f"ref: {revision}" in current and f"ref: {work_reader.reader_commit}" in current
+  file.write(current)
+  assert fleet_policy.check(root, repo, false)?.is_empty()
+  for changed in [
+    old.replace("contents: read", with: "contents: write"),
+    old.replace(revision, with: "0000000000000000000000000000000000000000"),
+    old.replace("branches: [master]", with: "branches: [main]"),
+  ] {
+    file.write(changed)
+    assert ! fleet_policy.check(root, repo, false)?[0].fixable
+    assert fleet_policy.plan(root, repo, false) is Err(_)
+  }
+  let key = f"actions/checkout@{pin.version}"
+  let lock = file.parent() / "actions.lock"
+  file.write(old.replace(pin.sha, with: pin.version))
+  let data = f"version: v0.0.3\nworkflows:\n  {path}: ['{key}']\ndependencies:\n  '{key}':\n    commit: sha1-{pin.sha}\n"
+  lock.write(data)
+  assert fleet_policy.check(root, repo, false)?[0].fixable
+  lock.write(data.replace(pin.sha, with: "0000000000000000000000000000000000000000"))
+  assert ! fleet_policy.check(root, repo, false)?[0].fixable
+  assert fleet_policy.plan(root, repo, false) is Err(_)
+}
