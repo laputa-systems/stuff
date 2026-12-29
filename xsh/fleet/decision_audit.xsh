@@ -36,7 +36,7 @@ export proc sanitized(file: Path, revision: Str) [fs, error] -> Result[Receipt, 
 proc scan_paths(root: Path, commit: Str, paths: List[Str]) -> Result[List[Candidate], Error] {
   let sensitive = "password|passwd|secret|credential|api[_-]?key|access[_-]?token|bearer|private[_ -]?key"
   let literals = [f":(literal){name}" for name in paths]
-  let result = try run.capture --text GIT_NO_LAZY_FETCH=1 git --no-replace-objects -C $root grep -z -I -n -i -E -e $pattern --and --not -e $sensitive $commit -- \
+  let result = try run.capture --bytes GIT_NO_LAZY_FETCH=1 git --no-replace-objects -C $root grep -z -I -n -i -E -e $pattern --and --not -e $sensitive $commit -- \
     @literals \
     ":(exclude,glob)**/.env*" ":(exclude,glob)**/*secret*" ":(exclude,glob)**/*credential*" \
     ":(exclude,glob)**/*private*key*" ":(exclude,glob)**/*settings*" ":(exclude,glob)**/*.pem" \
@@ -51,7 +51,7 @@ proc scan_paths(root: Path, commit: Str, paths: List[Str]) -> Result[List[Candid
   let status = found.status.exit_code()?
   fail "git grep failed" unless status == 0 or status == 1
   let candidates: List[Candidate] = collect {
-    for row in found.stdout.split("\n") {
+    for row in found.stdout.decode_lossy().split("\n") {
       if row != "" {
         let parts = row.split("\0", maxsplit: 2)
         fail "unexpected git grep output" unless parts.len() == 3

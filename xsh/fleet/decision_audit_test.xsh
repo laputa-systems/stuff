@@ -24,6 +24,20 @@ test scans_the_revision_without_emitting_source [fs, process, error] { |ctx|
   assert receipt.candidates[0].kind == .OwnerCandidate
 }
 
+test non_utf8_content_preserves_exact_locations [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  git(root, ["init", "-q"])
+  (root / "café.md").write(b"Notes\n\xff needs owner approval\nowner password \xff\n")
+  git(root, ["add", "."])
+  git(root, ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"])
+  let receipt = decision_audit.tracked(root, "HEAD")?
+  assert receipt.candidates.len() == 1
+  let candidate = receipt.candidates[0]
+  assert candidate.path == "café.md" and candidate.line == 2
+  assert candidate.kind == .OwnerCandidate
+  assert "approval" not in json.encode(receipt)?
+}
+
 test unavailable_revision_is_an_error [fs, process, error] { |ctx|
   git(ctx.temp_root, ["init", "-q"])
   assert decision_audit.tracked(ctx.temp_root, "missing") is Err(_)
