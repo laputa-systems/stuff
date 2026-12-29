@@ -176,105 +176,7 @@ in sc4. Keep licensing report-only.
   types in 2.0.0-rc.3. The local workspace check and hosted Linux checks
   passed. Keep registry patches local so standalone fixtures build offline.
 
-**Rust displacement**
-
-Use [the crate census](dependency-inventory.md#rust-displacement) to separate
-application ports from kernel, ABI and test obligations. The inventory pins
-can lag the default branches. Reconcile the retired ext4 manifest on the
-next Asterinas refresh. [usr hook replay](https://github.com/joshuarli/usr/pull/469)
-provides a comparison harness. The installed caller still uses Rust.
-
-Move application logic and orchestration into XSH behind typed interfaces.
-Start with usr hooks, the Stats agent and a Stuff inventory command. Inside
-XSH, separate tools and build-time generators from the runtime. For each
-port use unchanged inputs, compare behavior and cost, move the normal caller,
-then delete the superseded code, dependencies and build steps. Count Rust
-source, required build tools and shipped executables separately. Retain
-native runtime, ABI, compiler, codec, cryptographic and measured hot paths
-where justified. Compare the actual dependency and execution closures.
-Apply the same retirement test to XWeb application ports independently of
-the scripting rule. No blanket language ban or release waiver follows.
-
-**Native floor and performance oracles (owner direction, 2026-12-29).**
-
-Distinguish native mechanism from today's native implementation. Keep the
-practically irreducible substrate native: kernel and boot ABI, allocator,
-resource ownership and unsafe host interfaces, compiler/verifier bootstrap,
-hardware-facing I/O and timing, audited cryptography and proven isolation
-mechanisms. Retain existing native codecs, SIMD and other hot kernels where
-the measured cost or a missing language capability warrants it, but record
-the specific kernel, evidence, blocker and reassessment trigger. Performance
-alone is not a permanent exemption for an application. Prefer an XSH
-application over narrowly shared native mechanisms, and upstream generic
-language/runtime/codegen improvements before adding an application-specific
-native shortcut. Keep existing producer holds and independent release gates.
-
-For each port or split, preserve an exact incumbent source revision, toolchain,
-options, fixtures and outputs as an independent correctness **and performance**
-oracle. Distinguish production-retained Rust, transitional Rust awaiting
-qualification, oracle-only Rust and generated/vendor/test code. The census
-must not confuse an oracle retained outside the shipped closure with a
-production dependency. A Rust caller or ABI may justify a temporary adapter,
-not a permanent exemption for its entire implementation.
-
-1. **Feature parity first.** Freeze the admitted incumbent contract; compare
-   complete observable results, errors, side effects and relevant security
-   properties against unchanged inputs. Retain independent upstream oracles
-   where they exist. Keep the incumbent default until the cutover gates pass.
-2. **Performance campaign after parity.** Use readiness-qualified,
-   interleaved runs on the same host, architecture, corpus, options and
-   equivalent completed work. Measure CPU time/instructions, latency
-   distributions, allocations and bytes, peak RSS, cold/warm startup,
-   binary/dependency closure and build cost where relevant. Separate
-   interpreted, native and hybrid XSH, preparation and execution, and
-   library and CLI boundaries. Instrumentation is separate from timing.
-   Record per-workload ratios against the frozen optimized Rust oracle;
-   investigate the largest generic gaps with native/hybrid profiles.
-   Preserve cancellation, validation, resource limits and output fidelity.
-3. **Production parity target.** Aim for Rust-equivalent or better performance
-   on admitted representative workloads. A workload-specific owner-approved
-   exception may accept a bounded residual gap when operational budgets and
-   closure savings justify it. Do not redefine completed work, discard
-   expensive fixtures, or silently move a whole application back into a
-   native primitive to obtain a green result.
-4. **Adopt and retire.** Switch actual callers and prove recovery, then remove
-   the incumbent from ordinary runtime/build/release closures and delete
-   redundant code and exclusive dependencies. Preserve the pinned oracle as
-   a separately built comparison artifact/source checkout where it remains
-   valuable; do not require its Rust build for normal XSH application use.
-   Record continuing oracle cost separately from product maintenance.
-
-**Defuddle: flagship post-parity performance workload.**
-[Defuddle for Rust](https://github.com/joshuarli/defuddle-rs) is a good
-independent reference: static HTML extraction, metadata, CSS selectors,
-sanitization, site adapters and Markdown, without fetching or a browser.
-Start in its existing repository (XSH implementation and separate Rust
-oracle); no new repository or tier change is needed. Pin its exact source
-and upstream fixture revision at campaign admission. Preserve its
-[existing extraction corpus and bench contract](https://github.com/joshuarli/defuddle-rs/blob/master/docs/performance.md)
-(168 fixtures at the documented baseline), with HTML-only and HTML+Markdown
-modes, and close the existing CLI/WASM and attribution gaps as applicable.
-Use the current XSH HTML and URL APIs first; assess HTML5 tree construction,
-arena node representation, selector caching/traversal, mutable tree edits,
-text normalization, JSON-LD and Markdown against the real pipeline. If an
-API is missing, prefer a reusable XSH library or generic runtime improvement,
-not a Defuddle-specific native implementation. Qualify static extraction
-and each CLI contract (stdin/file, archive, images, metadata, errors) before
-performance hillclimbing, keeping the WASM adapter separately gated.
-
-Use the existing Rust fixture harness as the correctness oracle, compare
-canonical outputs (excluding timing-only fields), and add held-out malformed,
-large, deep and adapter-specific documents. Compare the unchanged optimized
-Rust binary with interpreted, compiled and hybrid XSH on Linux amd64/arm64
-and macOS arm64 where supported. Keep the original Rust baseline stable;
-record separately any incumbent improvements. Run the post-parity
-performance campaign against the whole corpus and the largest phase gaps;
-target parity with the high-performance Rust implementation, not merely
-improvement over interpreted XSH. Feed generic findings to XSH, with
-Defuddle as the downstream acceptance workload. Follow existing campaign
-admission and promotion rules; this does not override project holds or
-displace current usr-hook, Stats, Stuff or compiler qualification.
-
+**Rust displacement** — [campaign](#campaign-rust-displacement-and-xsh-standard-library-consolidation), owner direction 2026-12-29. Expand beyond orchestration: ordinary core server/desktop application logic in XSH, generic utilities absorbed into typed stdlib routines, narrow justified native floor, optimized Rust retained as independent correctness/performance oracles. RD0 inventory and RD2 usr-hook/Stats/Stuff pilots are active; begin the independent RD1 library parity lanes, then performance hillclimb each after parity. Preserve current construction priority, managed fd hold, other owner gates and independent compiler work. No game/simulation lanes. The campaign section owns the ordered backlog and acceptance criteria.
 
 **Next proofs by owner**
 
@@ -1850,6 +1752,10 @@ depends on XSH further.
 
 This is the order of primary investment, not a serialization barrier.
 Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
+The [Rust displacement and standard-library consolidation campaign](#campaign-rust-displacement-and-xsh-standard-library-consolidation)
+interleaves RD0–RD7 with items 2–4: protect first consumer retirements and
+library parity lanes alongside the mandatory construction priority; do not
+wait for all native compiler work or census review to complete.
 
 1. **Stuff: close out the backlog.** Resolve 85–95% of it rather than insist on
    zero. Priorities:
@@ -2301,6 +2207,352 @@ owns the phases, correctness requirements and language design questions.
 Compare compiled programs with the interpreter on real workloads, including
 failure behavior. Production use still requires review of the measurements.
 
+
+## Campaign: Rust displacement and XSH standard-library consolidation
+
+### Goal, scope and ownership
+
+Owner direction, 2026-12-29: make XSH the ordinary implementation language for
+first-party core server, desktop and fleet software, not just its glue.
+Concentrate maintained Rust in the minimum justified native substrate. Absorb
+generic utilities into the XSH standard library rather than recreate a fleet of
+single-purpose binaries. Independent product repositories remain appropriate
+when they own an actual application, service or complex domain contract.
+This extends the older glue-only boundary in the fleet and XSH charters;
+reconcile those documents in their owning repositories as an early deliverable,
+without changing unrelated language, kernel or release decisions.
+
+Stuff coordinates the census, ordered queue, policy, consumers and retirement
+receipts. XSH owns public typed interfaces, embedded library implementation,
+compiler/runtime changes and shared performance gates. Buildlib owns bootstrap,
+construction and artifact reuse; Laputa owns installed server and desktop
+acceptance. Each application repository owns its parity and real consumer
+switch. No independent migration framework, second task tracker or new
+repository per utility. Reuse repomod, make deps, make deps-rust, existing
+roadmaps, bench-pyramid and qualification machinery.
+
+Scope is the fleet's core server, desktop, platform, toolchain and their
+required development/operational tools. Porygon, aincrad2, SC4, gamefab,
+simlib and other game/simulation projects are expressly out of this campaign;
+no lanes, speculative optimization or diverted coordinator capacity. Personal
+applications unrelated to core server/desktop are deferred unless a named
+core consumer justifies a reusable capability. Existing independent campaigns,
+owner holds, tiers, deployment permissions and upstream submission restrictions
+remain intact. The December 28 P0 mandatory construction campaign remains
+highest priority; reserve migration delivery capacity alongside it, not by
+taking its critical path hostage.
+
+### End state and disposition model
+
+A capability has one canonical implementation. Classify at component and
+caller granularity, not whole repository or crate when responsibilities differ.
+
+| Disposition | End state | Evidence required |
+| --- | --- | --- |
+| absorb | Typed XSH standard-library routines, optionally a thin XSH applet | Named in-process callers, oracle parity, removal of duplicate algorithm and dependency |
+| port | XSH application in existing owning repository or Laputa | Same real user/service journeys, budgets, caller switch and rollback |
+| split | XSH policy/algorithms over narrow native mechanism | Explicit API and ownership boundary, measured necessity of each remaining native component |
+| native floor | Rust mechanism justified by current boot/ABI/safety/compiler/hardware requirements | Concrete invariant, owner, supported platforms, actual consumers, reassessment trigger |
+| transitional | Incumbent needed pending feature, performance or operational qualification | Exact blocking gate, candidate and next experiment; not a permanent exemption |
+| oracle-only | Frozen optimized reference outside ordinary product closure | Pinned revision, toolchain, corpus, separate build and CI cost |
+| remove | Unused/redundant feature, crate, executable, fork or build path | Consumer inventory, negative dependency/installation proof |
+| external/generated/test | Upstream, generated code, independent test inputs | Provenance and role; separately account any production dependency |
+
+These are campaign dispositions, not new values silently accepted by today's
+crate-reviews schema. Extend that schema and its tests compatibly; keep its
+existing port/split/retain/exclude meanings until a qualified migration.
+Separate intended destination from current lifecycle state (planned,
+parity-qualified, performance-qualified, adopted, retired). A retained oracle
+does not imply a shipped executable. A Rust dependency, ABI or native caller
+can justify a transitional adapter, not all code behind that adapter.
+
+**Library first.** Start with the existing standard-library surface and
+call graph. New pure algorithms, format logic and composition default to
+ordinary checked XSH (including embedded stdlib where appropriate).
+Use existing typed fs/path/text/regex/bytes/json/archive/net/tui and
+stdlib modules instead of exporting a collection of command-shaped APIs.
+Names in the following tables describe responsibilities, not preapproved
+public signatures. Review the actual API before adding a routine; return typed
+records/iterators/results, preserve streaming, effects, error identity and
+cancellation. Do not parse stdout to pass internal data. A standalone port
+or CLI harness is a useful parity/performance exercise, not an end product
+by default. Preserve a thin XSH applet or compatibility executable only for
+a demonstrated external/user contract; no second algorithm, release train
+or automatic requirement to implement all upstream flags. Audit callers,
+replace in-process use, then retire unnecessary executable installations
+and forks. Maintain a qualified upstream oracle separately. In particular,
+the December 19 decision to keep managed fd installed remains in force until
+explicitly superseded; move first-party calls now.
+
+### Native floor: explicit retain, not a blanket exemption
+
+| Family | Keep native for the foreseeable future | Displace or reassess |
+| --- | --- | --- |
+| Asterinas/OSTD | Kernel entry, MMU, scheduling, interrupts, drivers, VFS/XFS, kernel networking, in-kernel types and isolation | OSDK orchestration, host tooling, generators, policy; separate kernel-sovereignty campaign |
+| Crabc | libc ABI, allocator, arch/atomic/syscall primitives, early bootstrap | Host/build tooling and deterministic code generation |
+| Forge | rustc integration, backend, machine code generation, compiler ABI | CLI/configuration/build coordination where not compiler-integrated |
+| XSH | Trusted evaluator, verifier, representation, allocation, resource ownership, host FFI, compiler bootstrap | stdlib algorithms, xsht/xshi policy, generators; revisit frontend/codegen under existing self-hosting evidence |
+| Graviola/rustls/webpki | Reviewed crypto, constant-time kernels, key ownership and certificate verification, required native TLS | Config, credential and connection policy; do not port crypto or weaken verification for LOC reduction |
+| Smolith/xsh-net/xsh-fs/rustix | Descriptors, sockets, readiness, bounded I/O, rooted filesystem, unsafe ABI and resource primitives | Protocol/application policy, parsing, retries, framing above verified boundaries; rustix only for actual Rust callers |
+| Tinyland, ALSA/DMA-BUF/evdev | DRM/Wayland buffer and input ownership, device operations, real-time timing, compositor rendering | Launchers, file clients, menus, session/desktop policy, high-level input configuration |
+| Harfrust, codecs, media/graphics | Existing qualified shaping, compression, decode, render/SIMD kernels | Format/container logic, metadata, selection, playlists and UI; hot algorithms reassess by equal work |
+| Isolation/virtualization | KVM/HVF ABI, guest-memory and slot ownership, isolation enforcement, native VMM mechanisms | Device model/control policy only through qualified XVMM/CTRS/Laputa campaigns; never widen trust boundary to speed a port |
+
+No permanent application exemption solely because it is fast, complex,
+security-sensitive or currently written in Rust. Keep proven safety mechanisms
+native where XSH cannot express or qualify their invariants; re-evaluate
+temporary performance kernels after compiler improvements. Keep the native
+floor small: never move a whole application into a bespoke Rust stdlib
+operation to claim XSH adoption.
+
+### RD0 — inventory, policy and execution ledger (start now)
+
+Use existing Cargo/LOC/dependency census rather than invent a new one.
+The December 28 baseline reported 1,195 named packages across 86 repositories,
+181 reviewed, three unavailable manifests; refresh pins, reconcile removed
+Asterinas ext4, stale LOC and private inputs before publishing counts.
+Review application/utility closures first, not all kernel test crates before
+a single port. Include Rust in repos not tagged Rust, build.rs/xtask,
+proc macros, generated bindings, vendored/oracle sources, binaries and
+shared libraries, Rust-only CI jobs and Cargo-exclusive dependencies.
+Classify per component within mixed crates. For every candidate record:
+owner, repo/path/source and consumer pins, production roots, intended
+destination, lifecycle, native boundary and rationale, independent oracle
+pin, blockers, tests, resource budgets, cutover and retirement witness.
+Keep private rows local; count repository totals once and mark incomplete
+coverage explicitly.
+
+Extend existing structured policy and repomod checks, not just prose:
+validate exact manifest/component paths, consumer ownership, no overlapping
+or stale exemptions, oracle-only nonreachability from production roots,
+new Rust application/build code on enrolled paths, and regression of
+retired executables/dependencies. Baseline existing Rust; require explicit
+justification for new Rust outside the native floor and exceptions with
+reassessment criteria. Ratchet new violations first, not a fleet-wide
+retroactive ban. Add negative fixtures (new sibling, stale pin, unreachable
+manifest, transitive Rust dependency, fallback pretending adoption).
+Use current required fleet CI and dashboards after tests qualify; avoid
+duplicating legacy-scripting enforcement. Publish aggregate counts of
+first-party Rust LOC, ordinary Rust build units/toolchain time, shipped
+executables and production closures independently of frozen oracle code.
+Review Rust refactoring guidance in usr: security/correctness/compatibility
+and mandatory construction still apply; avoid speculative polishing of
+scheduled-to-retire implementations.
+
+### RD1 — standard-library absorption portfolio (P1, first tranche)
+
+XSH owns these lanes, not a separate standalone port repository for each.
+Pin incumbent and independent upstream references at admission, inspect
+existing implementation, fixtures, callsites and supported platform gates,
+then write the smallest parity slice covering real fleet use. Share generic
+primitives across lanes. First tranche: filesystem/search, fuzzy selection,
+structured queries, archive formats, lexical scanning and document
+processing. Existing Defuddle remains the document application/oracle owner.
+
+| Lane and donor | Canonical destination and scope | First downstream proof and performance witness |
+| --- | --- | --- |
+| RD1-FS: fd | Existing shared fs.discover/path engine: pruning, ignore/glob/name/type filters, symlink/raw path/error semantics, bounded parallel walk | usr sweep, Stuff/Buildlib discovery; same result sets and visited entries, APFS/ext4/XFS, warm/cold, CPU/RSS. Reuse XSH shared filesystem campaign and its existing fd gate, no second walker |
+| RD1-SEARCH: rg | text/regex/bytes + filesystem search; typed match spans, line/context, streaming, ignore-aware traversal, binary/encoding modes actually used | repomod, xsht tooling, usr agent search; literal/regex, hit/no-hit, dense/sparse matches, large file and many-small-file cases, same matches/order contract, SIMD only as generic measured primitive |
+| RD1-QUERY: jaq | JSON/collection query routines, streaming parse/filter/map/reduce/group, nested values, lazy evaluation; jq-compatible parser/evaluator only for admitted interoperability, not a new mandatory DSL | Stuff catalog/registry, Stats, usr scripts; jaq/jq differential fixtures, large arrays/NDJSON, recursion and bounded failure; compare complete output and peak memory |
+| RD1-FUZZY: fz/fzy | Reusable fuzzy scoring, ranking and interactive selection above shared tui; native terminal/PTY resource operations only | xshi completion, Laputa launcher, usr picker; exact rank/tie parity, Unicode, cancellation, 1k/100k/1M candidates, p50/p95 input-to-render |
+| RD1-ZIP: rawzip | archive/bytes: ZIP/ZIP64 reader/writer, indexed/streamed entries, bounded slices and integrity, compression provider separate | Buildlib, Laputa package acquisition, Stuff archives; 100k+ entries, stored/compressed, large offsets, malformed/traversal/CRC/limit cases, allocations/RSS and throughput |
+| RD1-LOC: loc | Source classification and typed line/file counts in reusable source tooling; thin CLI only if necessary | Stuff LOC dashboard, xsht inventory; linebench exact-work corpus CPython/JDK/Linux and held-out mixed-language inputs, parallel scaling, small file overhead, allocations |
+| RD1-DOC: Defuddle | Shared HTML/URL/tree/selector/text/Markdown capabilities in XSH; extraction/site policy in Defuddle application library | Browser tooling, saved-page/agent document ingestion; see RD3-DOC full workload below |
+
+Start with existing fs.discover and its known performance evidence, not a
+literal fd port. The earlier documented APFS and ext4 comparisons beat fd
+for sweep's rules; do not infer full flag parity or remove installed fd
+without the recorded gate. Do not bake benchmark-specific or fleet path
+special cases into APIs.
+
+### RD2 — complete the first real retirements (parallel with RD1)
+
+Protect these delivery lanes from being consumed by compiler work or census
+completion. All stages have independent correctness, performance and
+consumer adoption evidence, not just a candidate build.
+
+| Lane | Ordered work and required end-to-end acceptance |
+| --- | --- |
+| RD2-HOOK: usr-hook | Finish disk, mail, standards and guard replay, existing real-volume three-way comparison; verify exact candidate actually starts, cold/warm hook latency, state/cooldown, exit and error semantics. Move installed callers individually; remove Rust executable and its exclusive Cargo/build/install roots only after all retained callers pass. Preserve pinned oracle. |
+| RD2-STATS | Extend existing STA2/STB2 CPU pilot to every admitted group, decoding, exact u64/delta/reset semantics, retries, scheduling, bounded queues, restart and authenticated receiver history. Shadow under separate registration, compare identical captured inputs and measured resident/peak/private memory against existing 16 MiB budget; Linux both architectures, macOS if supported. Keep Rust SDK/receiver/CLI paths until their separate consumer contracts qualify. |
+| RD2-STUFF | Offline dependency inventory native/hybrid parity first (missing-field diagnostics, interruption, tracebacks, stable output, relocation/reproducibility). Switch actual make deps caller. Then catalog/URL/shard semantics and isolated publication policy in RD5. Do not make registry recovery depend on a live registry or grant live repair authority. |
+| RD2-SMALL | zzz -> Laputa ops/core routine; srv -> shared server utility/application boundary; gdrive -> typed HTTP/OAuth/resumable transfer/checksums; debloat-mac -> usr XSH policy with actual macOS rollback. Qualify each normal invocation, failure and restart before removing incumbent. |
+
+### RD3 — flagship post-parity performance workloads (start parity lanes now)
+
+Use real applications to drive general XSH performance, not just a collection
+of microbenchmarks. RD1 supplies shared library APIs; no duplicate port for
+benchmarking. Preserve optimized Rust implementations even after the shipped
+Rust path disappears.
+
+**RD3-DOC: Defuddle.** Keep implementation and pinned reference in
+[joshuarli/defuddle-rs](https://github.com/joshuarli/defuddle-rs), no tier
+change. Freeze exact source, upstream fixture snapshot and options; resolve
+the existing partial upstream resync explicitly (do not silently expand or
+shrink parity scope). Static HTML only: no fetch, JavaScript or live DOM.
+Use current stdlib.html and URL capabilities, then add generic arena/indexed
+tree representation, selectors, mutable tree edits, text normalization,
+JSON-LD, Markdown and serialization only where measured/needed. Keep
+scoring, site adapters, pruning, sanitization and extraction policy in XSH.
+Cover all admitted HTML/Markdown/metadata/JSON modes, stdin/file, archive,
+image sidecars, errors, debug and extractor selection; isolate WASM contract
+and platform gate. Preserve malformed input and sanitizer security checks.
+Use [performance.md](https://github.com/joshuarli/defuddle-rs/blob/master/docs/performance.md):
+168 fixtures / 1,130,865 bytes at October baseline, HTML 247.56 ms,
+HTML+Markdown 294.21 ms on the documented Mac. These are historical,
+library-only values; remeasure frozen Rust with current approved toolchain,
+not a promised December result. Existing DEFR-11/12 CLI/WASM and attribution
+gaps belong here. Add held-out deep, large, malformed, multi-language and
+adapter-specific cases. Compare complete results excluding timing-only
+fields; baseline HTML-only and HTML+Markdown separately. After parity,
+profile actual compiled/hybrid execution (selectors, scoring, content
+patterns, standardization, allocation and traversal); route reusable
+improvements to XSH. No bespoke native Defuddle core.
+
+**RD3-LOC:** use loc's existing linebench equal-work witnesses (CPython 2.2M
+lines/15 ms, JDK 13M/109 ms, Linux 36M/169 ms, historical warm-cache glibc
+Ryzen 5850U). Re-pin and remeasure static musl, verify exact file/line and
+language counts independently rather than accepting benchmark tolerance as
+semantic parity. Add cold-cache, many tiny files and raw names; measure
+single/multiworker scaling. Retire Stuff's external LOC call when typed
+results qualify. **RD3-QUERY:** preserve jaq/jq corpus, fix benchmark oracle
+and regression verdict gaps before measuring; do not reuse upstream
+mimalloc numbers for this fork. **RD3-ZIP:** preserve rawzip's zero-allocation
+streaming and zero-copy read contract where representable; separately
+measure format traversal from decompression, verify identical archive
+semantics and completed bytes. **RD3-FUZZY:** capture genuine PTY/input
+latency and ranking, not only scoring throughput. **RD3-SEARCH:** compare
+rg's same search scope and output, not a reduced literal-only case.
+
+### RD4 — absorb the remaining generic utilities and XSH's own Rust
+
+Queue after RD1 shared foundations qualify, with named consumers and no
+new executables by default.
+
+| Donor | Target / retirement witness |
+| --- | --- |
+| diff-pretty, fastermod, hi-lite | text/diff/patch/regex/tui routines: typed edits and hunks, syntax colors, dry run and atomic writes; xsht and usr Git/edit journeys, exact rendered/edited results |
+| lz, e, tm, ptytest | shared pager, editing, terminal/PTY/session primitives; use existing less/epsh and xshi work first. tm is a real multiplexer application, not an entire stdlib routine; keep independent Rust PTY oracle. Measure scroll/input, attach/detach, resize, exit and cleanup |
+| ast-grep, shck | shared structured syntax matching/rewriting and diagnostics; prioritize actual fleet language subsets, xsht and repomod; preserve independent parsers where needed, no shell expansion campaign for obsolete callers |
+| rustybench, cargo-mutants | XSH bench/test/report/orchestration with thin Rust adapters where compiler/test integration requires them; preserve independent baselines and mutation semantics |
+| crabtables | typed Linux/netlink enumeration, encode/decode and firewall policy; Laputa/CTRS/XNET use shared protocol and retain kernel enforcement |
+| rust-fontconfig, kbvm | font matching/cache and XKB parsing/state algorithms above native shaping/input; Tinyland/XTty real text/input journeys, cold/warm index and latency; no duplicate font or keyboard service |
+| xsh root, xsht, xshi | inspect src/modules and embedded stdlib: CLI, shlex, close matching, INI/MIME, text/diff/patch, DNS/ELF/JSON/archive semantics, user/group/system policy; prefer checked XSH composition, keep shared host mechanisms native. Reuse agent-first XSHT, shared filesystem and formal campaigns, not a parallel rewrite |
+| build.rs, xtask, generators, proc macros | move deterministic generation, fixture, release and build orchestration to XSH/Buildlib/Freight; retain thin Cargo bootstrap and compiler-integrated macros where needed. Inventory real build inputs, byte-identical generation, native clean bootstrap, incremental and cross-host proofs; no mandatory Rust build just for an XSH app |
+
+Preserve Rust registry declarations and compiler-dependent macros while
+required to bootstrap XSH. Reassess after the relevant bootstrap milestone,
+not by introducing a build cycle. Do not port Rust libraries such as lexopt,
+deser, miniserde and rustix as Rust-shaped APIs; retire their production
+consumers and use XSH typed primitives instead.
+
+### RD5 — substantial core product and control-plane displacement
+
+Admission after relevant RD1/RD2 capability and qualification gates.
+Split at native mechanism boundaries; do not reset existing campaigns or
+force changes to unrelated projects. Work in existing repos.
+
+| Product | XSH scope and acceptance |
+| --- | --- |
+| Stuff registries | Catalog, acquisition, package selection, URL/shard interpretation, publication state machine, inventory, retention and recovery above streaming/atomic storage. Shadow staged generation, interruption/full-disk/corruption/reconstruction proofs for Cargo/npm/PyPI/OCI; preserve WASM edge ABI and live repair authorization. Reclassify stuff-http/store/oci as split rather than permanent application exemptions; worker native adapter transitional. |
+| Gluon | Meson parser/evaluator and Ninja graph semantics, incremental state and scheduler above process primitives; existing pinned Meson 1.12.1/Ninja 1.13.2 plus Rust reference. Real clean/no-op/incremental builds, depfiles/dyndep, cancellation, failure/restart, same executed graph; share Buildlib/Freight, no competing DAG engine. |
+| Kache | Config/admin, cache indexing and publication/GC policy above qualified high-frequency data path. Keep Forge/Kache consolidation, clean oracle, invalidation and five-change Freight gates. Benchmark hot/cold hits, large artifacts, contention and cache safety; never nest wrappers. |
+| CTRS, bctl, Shadowdriver | Docker/OCI client, lifecycle/network/volume/control policy and typed CDP shared with browser tooling. Retain VMM, KVM/HVF and isolation mechanisms; preserve cancellation, VM restore and real browser/container journeys. Do not reopen paused Rustification or override XVMM/XNET campaign decisions. |
+| Tinyland/Laputa | Complete existing devices/audio/seat/privilege migrations, launcher, bar, file/image clients and session policy; retain compositor/device mechanisms. Install/reboot/lock/seat revocation/privilege refusal/recovery and loaded audio proofs, 155 MiB Workstation idle PSS gate until owner changes it. No duplicated desktop frameworks. |
+| Vault, Oxish, ntpd-rs, Hickory | Lease/CLI, SSH session/configuration, time and DNS protocol policy; keep secret erasure, audited crypto, transport, clock discipline and precision-sensitive timing native until separately proven. Failure, auth, timing, malformed input and recovery gates; do not port security-critical kernels for LOC. |
+| Img, Play, Manganese | Core desktop product policy, metadata, image pipeline, playlist/keybindings and browser configuration/navigation/extension policy. Keep qualified codecs, shaping, render, audio and engine internals; respect current browser/Chromium holds and product qualification. |
+| XGit, XSQLite, XLD, XTS, XD/XFX, XVMM, XNET | Existing independent campaigns own implementation and qualification; use shared library and compiled/hybrid performance evidence, not a second rewrite. XGit's native Rust incumbent is a transitional oracle/candidate after its current fallback-free hillclimb, not a reason to reset it. XSQLite storage/query engine and XLD/XTS remain separate product contracts. |
+
+bt, slsk, iphone, yt, personal clients, extra database engines (leveldb-rs,
+Turso) and other non-core candidates remain backlog-only, no active lanes.
+Bring forward only a reusable capability with a named core server/desktop
+consumer; use XSQLite and existing protocol campaigns before proposing a
+second engine. Niceforge/XWeb application migrations stay in their existing
+authorized campaigns, applying the same retirement gates.
+
+### RD6 — native compilation, performance hillclimb and shared ratchets
+
+Feature parity comes first for each admitted slice. Freeze an independent
+optimized Rust baseline: exact source/toolchain/allocator/options, native
+architecture, fixtures and SHA-256 identities, output contract and oracle.
+Pin XSH compiler/runtime/SDK, use the mandatory Buildlib/Forge/Kache/Crabc
+construction stack where applicable; distinguish native Rust oracle from
+upstream Rust reference if the toolchain differs. Never silently slow the
+incumbent or change its feature flags. Record reference updates separately
+and reproduce the original baseline. Test interpreter and compiled/hybrid
+with same behavior, errors, side effects, resource ownership, bounds,
+cancellation, security and tracebacks. A Rust round trip or XSH self-test
+alone is not independent qualification. Close correctness gaps before
+optimization; preserve independent fuzz, upstream and held-out corpora.
+
+After feature parity, explicitly enter a performance hillclimb phase.
+Use readiness-qualified alternating runs, same host/architecture and
+work completed, warm/cold separately, independent output verification,
+minimum five paired completed samples (more for noisy tails), host readiness
+before/after, median/spread and inconclusive on noise. Use native Linux
+amd64/arm64 and macOS arm64 where supported, no cross-host speed ratio.
+Record wall/user/system CPU, instructions, allocation count/bytes, peak
+RSS/PSS/private as appropriate, tail latency, throughput, startup, binary
+size, dependency closure, compilation/preparation and total build cost.
+Measure API/library and CLI separately; instrumentation outside timed
+samples, record boundary crossings and interpreter hotspots, compile
+profile-weighted functions, profile the actual hybrid executable after
+coverage improves. Reuse XSH's current native compilation and
+performance/profiling gates, XLD whole-program regression and XTS
+qualification. No PGO, semantics waiver or speculative compiler diversion.
+
+Suggested ratchets for execution-time ratio XSH / optimized Rust on each
+matched CPU-bound workload: baseline after parity, then <=5x, <=2x, <=1.25x,
+<=1.0x (target parity or better). Use actual workload-specific memory,
+tail-latency, startup, safety and throughput budgets independently; never
+average away a severe regression. These are milestones, not claims or
+automatic permission to switch. An owner-approved bounded exception may
+allow earlier adoption on a measured operationally sufficient workload;
+keep the performance campaign open. Preserve the pinned oracle outside
+normal build/install/runtime closure even after adoption. Route minimal
+reproducers to XSH for generic fixes: compact records/unboxed scalars,
+inferred ownership/COW, slices, streaming, Unicode/regex, graph traversal,
+parallel tasks, terminal/PTY, bounded I/O, native-to-interpreted boundaries,
+startup and incremental compilation. Add each accepted gain to existing
+permanent gates; remeasure unaffected portfolio workloads and actual
+consumers. Use existing compiler/runtime work instead of duplicating it.
+Small independent lanes should not wait for all compiler features.
+
+### RD7 — execution order, admission and completion
+
+| Order | Dispatch and dependency |
+| --- | --- |
+| 0 | Stuff RD0 refresh and structured disposition changes; XSH reconcile charter and existing API/caller inventory. No census-completion barrier. |
+| 1 | Keep RD2-HOOK/STATS/STUFF delivery protected. Start RD1-FS/SEARCH, QUERY, ZIP, FUZZY, LOC and DOC parity slices in parallel where owners/capacity permit; only shared XSH coordinator merges common API/runtime changes. |
+| 2 | RD3 performance lanes enter only after their own feature-parity acceptance; XLD/XTS compiler work continues independently. Adopt qualified stdlib slices immediately in real callers rather than waiting for entire tool parity. |
+| 3 | RD2-SMALL and RD4 utility/internal/build-time slices; retire dependency closures as soon as each qualifies. |
+| 4 | RD5 control planes by named dependency readiness and core server/desktop benefit; no speculative batch rewrites, no gaming/simulation. |
+| 5 | RD6 performance ratchets and RD7 retirement/accounting run continuously; revisit temporary retained native kernels after measured language improvements. |
+
+Coordinator dispatches small non-overlapping worktrees, pins exact current
+source/fixtures at admission, records path ownership, consumer and gate
+before coding, uses cheap parallel implementation/review lanes with
+escalation for core architecture/security, and keeps current host admission
+and disk/production protection. Shared compiler work is a dependency, not
+permission to stop useful independent parity or caller migrations.
+Each repo records its own next runnable unit in its existing roadmap;
+Stuff's ledger is the cross-fleet authoritative index, not another copy
+of each project's plan. Report blocker, owner, next proof and actual
+adopted/retired counts, not just PRs or native coverage.
+
+A lane closes only with independent parity, performance qualification or
+explicit bounded owner exception, normal caller cutover and fallback/rollback
+proof, before/after source and artifact/dependency/build/install closure
+comparison on exact pins, removal of redundant implementation and
+exclusive ordinary Rust inputs, and repomod regression checks. A frozen
+oracle is retained separately; no normal build depends on it. Preserve
+managed tool installs explicitly held by the owner. No missing manifest,
+new XSH wrapper that invokes Rust, candidate release, green microbenchmark,
+or undocumented fallback is proof of retirement. Campaign completion is a
+qualified core server/desktop generation plus fleet core tooling with all
+admitted application logic in XSH or a documented native-floor/temporary
+exception, and an ongoing measured parity portfolio. Do not claim a finite
+Rust-free fleet or delete independent references.
 
 ## Campaign: Fleet virtualization foundation
 
