@@ -1648,6 +1648,7 @@ objective = "Existing Make names, callsite semantics and tests remain intact. Di
 next = "Reconcile TASK-F1 against current owning records. Legacy prerequisite: Buildlib TASK1. Verify historical acceptance or admit first remaining ticket; no inferred completion."
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence"
+requires = { start = ["sequence-buildlib-task1"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.sequence-task-f2]
@@ -1786,17 +1787,17 @@ objective = "Paired job runs establish an end-to-end win with unchanged required
 next = "Reconcile GHA2 against current owning records. Legacy prerequisite: CI1; GHA1 canary for adoption. Verify historical acceptance or admit first remaining ticket; no inferred completion."
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence"
-requires = { start = ["sequence-ci1","sequence-gha1"] }
+requires = { start = ["sequence-ci1"], adopted = ["sequence-gha1"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.sequence-gha3]
 repositories = ["laputa-systems/buildlib","laputa-systems/stuff"]
 scope = "GHA3: GitHub Actions; owned surface: repomod workflow rules and consumer rollout"
-objective = "Report-only inventory and pass/fail fixtures converge before enforcement; no blind fixer or unmeasured default."
+objective = "Report-only inventory and pass/fail fixtures converge before enforcement; no blind fixer or unmeasured default. Any selected runner tweak separately requires the GHA2 paired workload gate."
 next = "Reconcile GHA3 against current owning records. Legacy prerequisite: GHA1; GHA2 for any selected tweaks. Verify historical acceptance or admit first remaining ticket; no inferred completion."
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence"
-requires = { start = ["sequence-gha1","sequence-gha2"] }
+requires = { start = ["sequence-gha1"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.sequence-os5]
@@ -1978,6 +1979,7 @@ objective = "`platform-support` reports no unrestricted resolution or excluded O
 next = "Reconcile PL2 against current owning records. Legacy prerequisite: PL1. Verify historical acceptance or admit first remaining ticket; no inferred completion."
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence"
+requires = { start = ["sequence-pl1"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.sequence-pl3]
@@ -1987,6 +1989,7 @@ objective = "`platform-support` reports no excluded runner, target or glibc trip
 next = "Reconcile PL3 against current owning records. Legacy prerequisite: PL1. Verify historical acceptance or admit first remaining ticket; no inferred completion."
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence"
+requires = { start = ["sequence-pl1"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.sequence-pl4]
@@ -1996,6 +1999,7 @@ objective = "That repository's `platform-support` findings are zero and its CI p
 next = "Reconcile PL4 against current owning records. Legacy prerequisite: PL1. Verify historical acceptance or admit first remaining ticket; no inferred completion."
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence"
+requires = { start = ["sequence-pl1"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.sequence-pl5]
@@ -2005,6 +2009,7 @@ objective = "Each registry's acquisition rejects excluded wheel tags, npm platfo
 next = "Reconcile PL5 against current owning records. Legacy prerequisite: PL1. Verify historical acceptance or admit first remaining ticket; no inferred completion."
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence"
+requires = { start = ["sequence-pl1"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.sequence-pl6]
@@ -2014,6 +2019,7 @@ objective = "`platform-support` reports no committed symlink, case collision, ex
 next = "Reconcile PL6 against current owning records. Legacy prerequisite: PL1. Verify historical acceptance or admit first remaining ticket; no inferred completion."
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence"
+requires = { start = ["sequence-pl1"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.sequence-pl7]
@@ -2322,3 +2328,21 @@ priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Select one unheld core consumer after reviewing current CTRS/bctl/XNET/XVMM and Laputa service campaigns"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+
+[campaigns.sequence-pl1]
+repositories = ["laputa-systems/stuff","joshuarli/usr"]
+scope = "Legacy PL1 predecessor: machine-readable platform floor and corresponding repomod rule; preserve current owner revisions and explicit legacy exceptions"
+objective = "Verify current platform-support implementation and exact policy/standard agreement, native fixtures and existing acceptance evidence"
+disposition = "proposed"
+plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-platform-floor"
+next = "Reconcile PL1 historical gate against current fleet/policy/platforms.toml and usr platform standard; do not reimplement already-shipped rule"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-platform-floor", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
+
+[campaigns.sequence-buildlib-task1]
+repositories = ["laputa-systems/buildlib"]
+scope = "Legacy TASK1 predecessor: Buildlib task runner pilot, not a new task engine"
+objective = "Verify existing task/plan/run contract, native pinned runtime, lint/clean pilot and exact historical acceptance"
+disposition = "proposed"
+plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims"
+next = "Review Buildlib #109 and current task runner; record actual historical evidence before admitting TASK-F1"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
