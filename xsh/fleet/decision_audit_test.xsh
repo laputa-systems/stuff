@@ -29,6 +29,21 @@ test unavailable_revision_is_an_error [fs, process, error] { |ctx|
   assert decision_audit.tracked(ctx.temp_root, "missing") is Err(_)
 }
 
+test chunked_scan_preserves_exact_paths_without_duplicates [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  git(root, ["init", "-q"])
+  for index in range(257) {
+    (root / f"file-{index}.txt").write("ordinary text\n")
+  }
+  (root / "question:one.txt").write("Owner approval required.\n")
+  git(root, ["add", "."])
+  git(root, ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"])
+  let receipt = decision_audit.tracked(root, "HEAD")?
+  assert receipt.candidates.len() == 1
+  assert receipt.candidates[0].path == "question:one.txt"
+  assert receipt.candidates[0].line == 1
+}
+
 test sanitized_export_keeps_line_numbers [fs, error] { |ctx|
   let file = ctx.temp_root / "export.txt"
   file.write("Ordinary work.\nOwner approval required.\nPaused for evidence.\n")
