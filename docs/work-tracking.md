@@ -21,7 +21,9 @@ this view grants no dispatch authority.
 ## Owner inbox
 
 Run these public commands from Stuff. The first command lists answerable decisions and
-owner actions, ordered by distinct blocked references and then stable ID.
+owner actions, ordered by distinct blocked references and then stable ID. Each line
+shows the question, recommended option when present and direct blockers. Use
+`decision show` for the rationale, alternatives, evidence and fulfillment history.
 
 ```sh
 fleet/fleet decisions
@@ -42,7 +44,9 @@ in both namespaces. The public view only reads reviewed local sources.
 
 Each coverage observation identifies the catalog status, remote pin when
 queried, local tracking revision and checkout dirtiness when available.
-A null local revision or dirty flag means unknown. A different local revision
+A null local revision or dirty flag means unknown. The machine projection separates
+unreadable trees from repositories with no records and lists local changes,
+unknown checkouts and divergent revisions. A different local revision
 means the local snapshot differs from the remote input. A missing record tree
 does not establish the absence of owner gates. Neither projection certifies
 branches, issue discussions, private access outside the caller's credentials,

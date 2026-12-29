@@ -119,6 +119,13 @@ a provider or public artifact. An incomplete view grants no permission.
 For migrated scopes use the typed work packet and current claim. Do not
 reconstruct execution order or acceptance from a roadmap.
 
+Within existing contracts, agents decide implementation, tests, specification
+parity, link and temporary-file safety, and routine UI behavior. Reserve
+production and destructive changes, deployment, releases, access, spending,
+security policy, cryptographic acceptance and substantial product or architecture
+changes for the owner. Preserve existing holds and decisions. Recommendations
+carry no authority to act.
+
 Include the [Fleet Creed](docs/charter.md) in campaign briefs and delegated
 work packets, including sessions that do not open Stuff. Managed repositories
 link to the creed rather than copy it. Core projects keep their own

@@ -106,6 +106,18 @@ pure rank(row: Decision) -> Rank {
   Rank(-row.blocked.len(), row.id)
 }
 
+pure summary(row: Decision) -> Str {
+  let blocks = [if item.repo == row.repo { item.id } else { f"{item.repo}#{item.id}" } for item in row.blocked]
+  let choice = if let option = row.recommendation {
+    f" · recommend {option}"
+  } else if row.status == .Action {
+    " · action"
+  } else if row.status != .Answerable {
+    f" · {row.status}"
+  } else { "" }
+  f"{row.id}{choice} · {row.question} · blocks {blocks.join(", ")}"
+}
+
 proc render(row: Decision) {
   print f"\n{row.id} · {row.status} · {row.repo}"
   print $row.question
@@ -118,6 +130,7 @@ proc render(row: Decision) {
   print f"Risk — {row.risk}"
   for id in row.prerequisites { print f"  Requires decision {id}" }
   for source in row.evidence { print f"  {source.ref} @ {source.revision} ({source.status})" }
+  for source in row.fulfillment { print f"  Fulfillment · {source.ref} @ {source.revision} ({source.status})" }
   match row.status {
     Answerable => { print "The answer command prepares an unsigned proposal. The work stays blocked." }
     Action => { print "Record fulfillment separately after the owner acts." }
@@ -213,7 +226,13 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
   }
   let visibility = if owner { "restricted" } else { "public" }
   let freshness = if owner { "GitHub default revisions checked, semantic coverage unverified" } else { "local Git snapshot, remote freshness and semantic coverage unverified" }
+  let unreadable = [item.repo for item in observations if item.disposition == .Invalid]
+  let no_records = [item.repo for item in observations if item.disposition == .Empty]
+  let local_changes = [item.repo for item in observations if item.dirty == true]
+  let checkout_unknown = [item.repo for item in observations if item.dirty == null or item.local == null]
+  let divergent = [item.repo for item in observations if item.remote != null and item.local != null and item.remote != item.local]
   let coverage = {complete: false, catalog: inventory.len(), managed: managed.len(), missing, enrolled: names.len(), loaded: inputs.len(),
+    unreadable, no_records, local_changes, checkout_unknown, divergent,
     unenrolled: [name for name in managed if name not in enrolled].len(), freshness, visibility, observations}
   if machine {
     print ${json.encode({schema: "stuff.fleet.decisions.v1", coverage, inputs, reader_commit: work_reader.reader_commit, decisions: selected})?}
@@ -223,10 +242,14 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
       for input in inputs { print f"  {input.repo} @ {input.revision}" }
       for item in observations { print f"{item.repo} · {item.disposition}" when item.disposition != .Loaded }
     }
-    print f"{selected.len()} shown · {rows.len()} recorded · use --all for holds and evidence gates"
+    print f"{selected.len()} shown · {rows.len()} recorded · {unreadable.len()} unreadable · {no_records.len()} without records"
     if brief {
       for row in selected { print f"{row.id} · {row.status} · {row.question}" }
       print f"End of public snapshot · {selected.len()} shown"
+    } else if id == "" and filter == .Inbox {
+      let detail = if owner { " --owner" } else { "" }
+      print f"Read-only · fleet/fleet decision show ID{detail} for options, risks and evidence"
+      for row in selected { print (summary(row)) }
     } else {
       for row in selected { render(row) }
     }
