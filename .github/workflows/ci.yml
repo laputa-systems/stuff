@@ -219,9 +219,7 @@ jobs:
           path: .work/decision-reader
           persist-credentials: false
       - name: fetch the revision tested by the accepted replay
-        run: |
-          revision=$(jq -er '.source_revision | select(test("^[0-9a-f]{40}$"))' work/tickets/replay.json)
-          git fetch -q --depth=1 --no-tags origin "$revision"
+        run: git fetch -q --depth=1 --no-tags origin "$(jq -er '.source_revision | select(test("^[0-9a-f]{40}$"))' work/tickets/replay.json)"
       - name: test without a network
         env:
           FLEET_WORK_READER_PATH: ${{ github.workspace }}/.work/decision-reader/tools/work/work.xsh
