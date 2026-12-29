@@ -4,6 +4,7 @@ public = [
   "joshuarli/big-pile-of-zig",
   "joshuarli/crabc",
   "joshuarli/ctrs",
+  "joshuarli/gdrive",
   "laputa-systems/laputa",
   "laputa-systems/stuff",
   "laputa-systems/tinyland",
