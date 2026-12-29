@@ -5,10 +5,12 @@ use work_reader
 const repository = "laputa-systems/stuff"
 const campaign = "typed-work-tracking"
 const target = "linux-aarch64"
-const scope = [
+## Files whose change makes a receipt stale: everything the registered gates run.
+export const scope = [
   ".github/workflows/ci.yml", "fleet/xsh", "fleet/xsht", "fleet/xsh-runtime.toml",
   "xsh/ci/work_replay.xsh", "xsh/fleet/work_reader.xsh", "xsh/fleet/work_gate.xsh",
   "xsh/fleet/work_packet.xsh", "xsh/work-pilot", "fleet/fleet",
+  "xsh/fleet/cli.xsh", "xsh/fleet/claims.xsh", "xsh/fleet/github.xsh", "xsh/fleet/intent.xsh",
 ]
 type Ref = {repo: Str, id: Str}
 type Object = Map[Str, Any]
@@ -16,9 +18,11 @@ type Gate = {id: Str, tool: Str, step: Str, number: Int, dependencies: List[Ref]
 enum JobStatus: Str { Completed = "completed", Pending = "queued" }
 enum Outcome: Str { Pass = "success", Skip = "skipped", Fail = "failure", Aborted = "cancelled" }
 enum Event: Str { Push = "push", Pull = "pull_request" }
-enum WorkKind: Str { Project = "project", CampaignRecord = "campaign", GateRecord = "gate", Ticket = "ticket", Evidence = "evidence" }
+## Closed set of typed work record kinds.
+export enum WorkKind: Str { Project = "project", CampaignRecord = "campaign", GateRecord = "gate", Ticket = "ticket", Evidence = "evidence" }
 enum Resolution: Str { Accepted = "accepted", Cancelled = "cancelled" }
-enum State: Str { Open = "open", Closed = "closed" }
+## Ticket lifecycle states.
+export enum State: Str { Open = "open", Closed = "closed" }
 enum Disposition: Str { Active = "active", Paused = "paused", Retired = "retired" }
 type WorkRecord = {kind: WorkKind, resolution: Resolution?}
 type OpenTicket = {
@@ -27,6 +31,7 @@ type OpenTicket = {
 }
 type Campaign = {id: Str, disposition: Disposition, required_tickets: List[Ref], gate_ids: List[Str]}
 type Pointer = {id: Str, reference: Str, source_revision: Str}
+type Inputs = {scope: List[Str], input_digest: Str}
 type Repository = {full_name: Str}
 type Attempt = {
   id: Int, run_attempt: Int, workflow_id: Int, path: Str, event: Event, head_branch: Str,
@@ -107,10 +112,10 @@ proc git(root: Path, args: List[Str]) -> Result[Str, Error] {
   Ok(result.stdout)
 }
 
-proc digest(root: Path, revision: Str, required = true) -> Result[Str, Error] {
-  let listing = git(root, ["ls-tree", "-r", revision, "--", @scope])?
+proc digest(root: Path, revision: Str, inputs: List[Str], required = true) -> Result[Str, Error] {
+  let listing = git(root, ["ls-tree", "-r", revision, "--", @inputs])?
   if required {
-    for item in scope {
+    for item in inputs {
       fail f"missing gate input {item}" unless f"\t{item}\n" in listing or f"\t{item}/" in listing
     }
   }
@@ -132,7 +137,7 @@ export proc reconstruct(root: Path, revision: Str, id: Str, key: Run, files: Map
   # The checkout, shell and fleet-policy steps precede the independent changes job.
   let policy = workflow.split("\n  changes:")[0]
   fail "unreviewed checkout or gate commands" unless bytes.from_text(policy).sha256().hex() == "aba88297e1889d090f565c7cae48d13f902f2cd482eb8c3e6fe477ea91041284"
-  let input_digest = digest(root, revision)?
+  let input_digest = digest(root, revision, scope)?
   let ticket = record(root, revision, id)?
   let ref = Ref(repo: repository, id:)
   let open_record = ticket.require(OpenTicket)?
@@ -198,8 +203,14 @@ export pure matches(proposal: Proposal, id: Str, files: Map[Str], fresh: Bool, p
 
 ## Require independently reconstructed receipts. Historical closures survive later source changes.
 export proc verified(root: Path, revision: Str, repo: Str, files: Map[Str], prior: Map[Str]? = null) -> Result[List[Str], Error] {
-  var current = work_reader.verified_tickets(repo, files)?
-  var allowed = if current.is_empty() { [] } else { ["STUF-292.json", "replay.json"] }
+  let locked = work_reader.verified_tickets(repo, files)?
+  var allowed = []
+  var current = []
+  if !locked.is_empty() {
+    allowed = ["STUF-292.json", "replay.json"]
+    let tested = json.decode(files.get("replay.json")?)?.require(Inputs)?
+    if digest(root, revision, tested.scope, required: false)? == tested.input_digest { current = locked }
+  }
   for id in ["STUF-287", "STUF-288"] {
     let name = f"{id}.json"
     continue when name not in files
@@ -207,7 +218,7 @@ export proc verified(root: Path, revision: Str, repo: Str, files: Map[Str], prio
     continue unless ticket.require(WorkRecord)?.resolution == .Accepted
     fail "unregistered acceptance repository" unless repo == repository
     let proposal = receipt(root, id, files)?
-    let fresh = digest(root, revision, required: false)? == proposal.evidence.get("input_digest")? and
+    let fresh = digest(root, revision, scope, required: false)? == proposal.evidence.get("input_digest")? and
       [dep for dep in registration(id)?.dependencies if dep.id not in current].is_empty()
     matches(proposal, id, files, fresh, prior)
     allowed += [name, f"{id}-receipt.json"]

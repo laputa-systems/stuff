@@ -32,6 +32,37 @@ test typed_tickets_do_not_gain_a_second_writer [fs, net, env, process, time, err
   owner_gate.validate_changes(base, updated, "fixture/usr", revision)
 }
 
+test rollback_returns_only_open_tickets_with_their_ids [fs, net, env, process, time, error] { |ctx|
+  let base = ctx.temp_root / "base"
+  let reverted = ctx.temp_root / "reverted"
+  let revision = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let ref = {repo: "fixture/usr", id: "WRK-3"}
+  let ticket: Map[Any] = {kind: "ticket", version: 2, ref, title: "Typed", state: "open"}
+  let restored = "### WRK-3 · P2 · Typed\n"
+  (base / "work/tickets").mkdir()
+  reverted.mkdir()
+  let record = base / "work/tickets/typed.json"
+  record.write(json.encode(ticket)?)
+  (base / "work/tickets/check.json").write(json.encode({kind: "gate", version: 1, id: "check"})?)
+  let queue = reverted / "TODO.md"
+  queue.write(restored)
+  owner_gate.validate_changes(base, reverted, "fixture/usr", revision)
+  for text in ["", "### WRK-4 · P2 · Typed\n", restored + "### WRK-5 · P2 · New\n"] {
+    queue.write(text)
+    assert try { owner_gate.validate_changes(base, reverted, "fixture/usr", revision)? } is Err(_)
+  }
+  queue.write(restored)
+  let evidence: Map[Any] = {kind: "evidence", ticket: ref}
+  for prior in [ticket.set("state", "closed").set("resolution", "accepted"), evidence] {
+    record.write(json.encode(prior)?)
+    assert try { owner_gate.validate_changes(base, reverted, "fixture/usr", revision)? } is Err(_)
+  }
+  record.write(json.encode(ticket)?)
+  (reverted / "work/tickets").mkdir()
+  (reverted / "work/tickets/renamed.json").write(json.encode(ticket)?)
+  assert try { owner_gate.validate_changes(base, reverted, "fixture/usr", revision)? } is Err(_)
+}
+
 proc rejects(source: Str, expected: Str) {
   let result = api.decode_catalog(p"catalog.toml", source)
   assert result is Err(_), f"accepted invalid catalog; expected {expected}"
