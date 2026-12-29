@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 291
+Next: 292
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -63,16 +63,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** STUF-287
 
-### STUF-289 · P0 · Convert remaining fleet roadmap queues in checked repository batches
+### STUF-289 · P0 · Convert repository-local roadmap queues in checked batches
 
 - **Area:** Work tracking
 - **Where:** fleet/catalog.toml; existing repository-local TODO/work records; docs/work-tracking.md
 - **Problem:** Portfolio catalog import does not discover every project-local campaign, and historical sequence tables do not establish completion.
-- **Recommendation:** Inventory all managed default branches and roadmap/TODO/work records at exact pins (private sources local only). Reuse stable IDs and existing campaign owners. Reconcile every outstanding item into the existing structured queue or explicitly documented non-work rationale/hold; do not copy completed history into active work. Preserve old anchor links and immutable source provenance. Dispatch disjoint batches through existing claims; migrate local-only batches after STUF-287 and cross-repo batches after STUF-288.
-- **Acceptance:** Per-repository before/after ID, dependency, scope, disposition, owner hold, evidence and readiness comparison; no missing/unmapped active work, no duplicate mutable queue, no unverified acceptance, generated views use authoritative records. Record inaccessible/unreviewed repositories as outstanding; fleet-wide completion requires coverage, not just a successful sample.
+- **Recommendation:** Inventory all managed default branches and roadmap/TODO/work records at exact pins (private sources local only). Reuse stable IDs and existing campaign owners. Reconcile every outstanding item into the existing structured queue or explicitly documented non-work rationale/hold; do not copy completed history into active work. Preserve old anchor links and immutable source provenance. Dispatch disjoint batches through existing claims; migrate local-only batches after STUF-287; pass cross-repository dependency closures to STUF-291.
+- **Acceptance:** Per-repository before/after ID, dependency, scope, disposition, owner hold, evidence and readiness comparison; no missing/unmapped active work, no duplicate mutable queue, no unverified acceptance, generated views use authoritative records. Record inaccessible/unreviewed repositories as outstanding; local-only completion requires coverage, not just a successful sample.
 - **Fix with:** none
 - **Effort:** L
-- **Blocked by:** STUF-288
+- **Blocked by:** STUF-287
 
 ### STUF-290 · P0 · Ratchet structured work and remove superseded Markdown scheduler paths
 
@@ -83,7 +83,18 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Acceptance:** Duplicate execution state, missing prerequisite/evidence, stale source, hidden fallback and held-work dispatch fail the enrolled checks. Ordinary resume uses the existing ready/show packet. Verify stable links, actual agent adoption and rollback; no new framework.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** STUF-289
+- **Blocked by:** STUF-289, STUF-291
+
+### STUF-291 · P0 · Convert cross-repository roadmap dependencies in checked batches
+
+- **Area:** Work tracking
+- **Where:** existing fleet catalog and usr typed work reader
+- **Problem:** Remaining work with dependencies spanning repositories needs verified transitive input provenance; local-only cutover does not establish it.
+- **Recommendation:** Reconcile actual cross-repository edges and accepted receipts from STUF-289 inventory after STUF-288. Use the existing resolver and canonical source records; preserve scoped holds and private sources locally. Do not require all independent local batches to finish before a disjoint cross-repo batch.
+- **Acceptance:** All reviewed cross-repo obligations map once to authoritative records, real ready/blocked packets match verified source revisions and accepted gates, stale inputs and missing records fail closed, old mutable prose retired per qualified batch.
+- **Fix with:** none
+- **Effort:** L
+- **Blocked by:** STUF-288
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
