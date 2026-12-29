@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 284
+Next: 285
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -29,7 +29,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Acceptance:** A full restore into an isolated host, from the S3 copy alone, brings back store data, versions and coordinator state with matching hashes and revisions, with RPO and RTO recorded; a missing coordinator database stops publication instead of reseeding.
 - **Fix with:** durable-state
 - **Effort:** M
-- **Blocked by:** decision:STUF-75/backup
+- **Blocked by:** owner: decision:STUF-75/backup
 
 ### STUF-148 · P1 · Remove OpenSSL from fleet products, images, and ordinary CI
 
@@ -118,7 +118,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Trim the ffmpeg, cups and avahi closures from the staged rootfs or replace them with builds that link no TLS library, then make the attribution audit fail on the tls-and-crypto-libs packages and verify the released guest archive with apk info and readelf NEEDED.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** decision:STUF-182/bctl-hold. The Mac can build and qualify the guest so the cloud limit no longer applies.
+- **Blocked by:** owner: decision:STUF-182/bctl-hold. The Mac can build and qualify the guest so the cloud limit no longer applies.
 
 ### STUF-235 · P2 · Keep the public registry tunnel up when Threadripper runs short of memory
 
@@ -170,6 +170,17 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
+### STUF-284 · P2 · Establish the production gateway prerequisite for npm tarball repair
+
+- **Area:** Registry operations
+- **Where:** docs/roadmap.md#registry-repair-handoff-2026-12-27, docs/PUBLISHING.md
+- **Problem:** The shared tarball repair requires the gateway change from #652. Fake-store results cannot establish the deployed revision or authorize a live write.
+- **Recommendation:** Verify the running revision first. Retain the owner deployment boundary and require a separate decision for a specific repair after a dry run.
+- **Acceptance:** Record the deployed gateway revision and health proof. For a real incident, separately verify the damaged object, original tarball, dry run and recovery plan before requesting authorization.
+- **Fix with:** durable-state
+- **Effort:** S
+- **Blocked by:** owner: decision:STUF-284/gateway and decision:STUF-284/repair
+
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
 - **Area:** repomod · benchmarks
@@ -188,7 +199,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Only if wanted: choose an explicit list of publication functions and a critical regex naming them (push_fix_branch and its refusal checks), never a whole file or the whole inventory. Accept when (1) a hosted job runs the shared gate with that declared scope and fails on a missed mutant, (2) negative controls fail it: delete a refusal test and weaken one refusal branch, (3) the 3x timeout replay selects exactly one mutant, (4) runner cost and wall time are recorded and within a stated budget, and (5) the job is retained by registering the repository in fleet/policy/retention.toml [mutation-lane]. Run it first as advisory, then block only after those controls pass.
 - **Fix with:** test-audit
 - **Effort:** M
-- **Blocked by:** decision:STUF-96/mutation
+- **Blocked by:** owner: decision:STUF-96/mutation
 
 ### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
 
@@ -198,7 +209,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Add `-device virtio-balloon-pci,free-page-reporting=on` and size `-m` to measured need. The change needs a VM restart, which interrupts public reads; do it only with a second serving guest or in an announced window.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** decision:STUF-133/restart
+- **Blocked by:** owner: decision:STUF-133/restart
 
 ### STUF-138 · P3 · File the terminal version gaps in the producers that own them
 
@@ -227,7 +238,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Run the rollout in docs/PUBLISHING.md#containerized-writer on the writer host (lisa) with no push in flight, verify the image, Alpine release and unsigned-upload refusal, then after a clean window remove the old image and the .work/linux/*-writer caches. Roll back with the worktree procedure in the same section.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** decision:STUF-185/writer
+- **Blocked by:** owner: decision:STUF-185/writer
 
 ### STUF-186 · P3 · The OCI mirror inventory still mirrors the glibc manylinux_2_28 images
 
@@ -237,7 +248,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Pick the replacement seed (the musl toolchain index the Linux images build from is the natural one), resolve its lock, rewrite the mirror seed test around the new entries, prove with a fake S3 that removing an entry keeps its published repositories readable, then publish with stuff publish oci.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** decision:STUF-186/seed and decision:STUF-186/publication
+- **Blocked by:** owner: decision:STUF-186/seed and decision:STUF-186/publication
 
 | Mix | Build | CPU ms per 1,000 requests, median (range) | RssAnon MiB |
   | --- | --- | --- | --- |
@@ -302,7 +313,7 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** `sh fleet/repomod tools coverage` exits 0, and `sh fleet/repomod lint --rule owned-tool-support` reports nothing.
 - **Fix with:** single-source-of-truth
 - **Effort:** M
-- **Blocked by:** decision:STUF-249/tags
+- **Blocked by:** owner: decision:STUF-249/tags
 
 ### STUF-258 · P3 · The running container engine can still turn off the host's memory protection
 
@@ -333,7 +344,7 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** No catalog entry is pending, and `fleet/repomod lint` runs on each newly managed repository.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** decision:STUF-249/tags and decision:STUF-261/public-tags; the private entries also require owner disposition.
+- **Blocked by:** owner: decision:STUF-249/tags and decision:STUF-261/public-tags; the private entries also require owner disposition.
 
 ### STUF-282 · P3 · XSH's git.fetch_blobs can fail in a long-lived partial clone, and loc.xsh works around it
 

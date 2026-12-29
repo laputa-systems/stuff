@@ -60,7 +60,7 @@ superseded status ledger. Preserve specifications, decisions and research.
 The owner resumed fleet work after the December 27 stop. Use this queue and the
 [Fleet Creed](charter.md) when older handoffs say nothing is running. Preserve
 project holds, owner-only submissions and deployment decisions. Live registry
-repair still requires separate authorization. The owner handles GPL removal
+repair has its own gate at decision:STUF-284/repair. The owner handles GPL removal
 in sc4. Keep licensing report-only.
 
 **Current assignments**
@@ -250,7 +250,7 @@ On `main` since 26 December, each read once by another agent and tested only aga
 
 Next steps:
 
-- PR 652 changed the gateway too. The repair works on the live store only after the gateway is deployed, which is the owner's step.
+- PR 652 also changed the gateway. See decision:STUF-284/gateway for the deployment prerequisite and decision:STUF-284/repair for a live repair.
 - STUF-271: pi-build's locks on native Linux still need a release run there.
 - For whoever owns repomod: its Python lock reader (`lock_file` in `xsh/repomod/dependency_python.xsh`) calls a valid `uv.lock` without packages broken. A missing `package` list should count as empty.
 
