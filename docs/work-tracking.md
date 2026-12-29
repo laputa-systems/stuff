@@ -49,6 +49,11 @@ separate from the engineering prerequisite and from any owner-only action.
 The source policy validates changed decision trees with the digest-checked
 usr reader, checks typed ticket references in `work/tickets`, and blocks
 new violations in explicit `- **Blocked by:** owner:` fields in `TODO.md`.
+Keep record filenames and identities stable. Each typed ticket named by
+a local decision must list that ID. Removing a blocked edge requires a
+verified retirement. The policy rejects new self-asserted evidence and
+acceptance until a registered verifier authenticates that transition.
+Managed consumer workflows provision the reader at the shared usr pin.
 The broader repomod `owner-gate` findings remain advisory. Review legacy
 prose, historical dispositions and indirect dependencies separately.
 No finding supplies a decision.

@@ -21,10 +21,13 @@ cli main(inventory: Path) {
     fail "rate reserve reached" when remaining < 1025
     let end = if offset + 8 < input.coverage.observations.len() { offset + 8 } else { input.coverage.observations.len() }
     let batch = input.coverage.observations[offset..end]
-    var routes: List[Str] = []
-    for item in batch {
-      fail "invalid repository name" unless rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$".matches(item.repo)
-      routes += [f"repos/{item.repo}/issues?state=all&per_page=100", f"repos/{item.repo}/issues/comments?per_page=100", f"repos/{item.repo}/pulls/comments?per_page=100"]
+    let routes = collect {
+      for item in batch {
+        fail "invalid repository name" unless rx"^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$".matches(item.repo) and item.repo.split("/")[1] not in [".", ".."]
+        yield f"repos/{item.repo}/issues?state=all&per_page=100"
+        yield f"repos/{item.repo}/issues/comments?per_page=100"
+        yield f"repos/{item.repo}/pulls/comments?per_page=100"
+      }
     }
     let replies = github.fetch(connection, routes, body_limit: 10485760)?
     fail "all repository reads failed" when [reply for reply in replies if reply.status == 200].is_empty()

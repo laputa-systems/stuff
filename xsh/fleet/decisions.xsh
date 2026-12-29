@@ -171,7 +171,7 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
     let checked = source_checkout(data, root, name)
     let dirty = if let Ok(path) = checked { dirty_checkout(path) } else { null }
     let reference = if name == stuff { "HEAD" } else { "refs/remotes/origin/HEAD" }
-    var local: Str? = null
+    var local = null
     if let Ok(path) = checked {
       if let Ok(resolved) = git(path, ["rev-parse", "--verify", reference]) { local = resolved.trim() }
     }

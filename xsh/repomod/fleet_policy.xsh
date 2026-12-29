@@ -6,6 +6,7 @@ use ci_workflow
 use dependency_convergence
 use dependency_store
 use finding
+use fleet.work_reader
 use stdlib.git
 use workflow_checks
 use workflow_plan
@@ -34,7 +35,7 @@ proc render(root: Path, revision: Str) -> Result[Str, Error] {
   guard let branch = ci_workflow.default_branch(root)? else { fail "cannot determine the default branch" }
   fail "unsupported default branch" unless rx"^[A-Za-z0-9_][A-Za-z0-9_./-]*$".matches(branch)
   fail "expected an immutable Stuff revision" unless rx"^[0-9a-f]{40}$".matches(revision)
-  let template = (policy / "fleet-policy.yml").read_text()?
+  let template = (policy / "fleet-policy.yml").read_text()?.replace("WORK_READER_REVISION", with: work_reader.reader_commit)
   let checkout = actions_pins.action_ref("actions/checkout", pins.get("actions/checkout")?, (root / lock).kind()? != null)
   Ok(template.replace("DEFAULT_BRANCH", with: branch).replace("STUFF_REVISION", with: revision).replace("actions/checkout@CHECKOUT_REVISION", with: checkout))
 }

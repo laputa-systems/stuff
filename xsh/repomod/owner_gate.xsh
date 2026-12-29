@@ -3,9 +3,11 @@ use finding
 use fleet.work_reader
 
 type Decision = {id: Str, answers: List[Any]?}
-type Reason = {code: Str}
+type Ref = {repo: Str, id: Str}
+type Blocker = {id: Str, blocked: List[Ref]}
+type Reason = {code: Str, decision_id: Str?}
 type Readiness = {reasons: List[Reason]}
-type Ticket = {readiness: Readiness}
+type Ticket = {ref: Ref, readiness: Readiness}
 type Snapshot = {tickets: List[Ticket]}
 enum RecordKind { Decisions, Tickets }
 
@@ -111,7 +113,7 @@ proc enforceable(root: Path, rows: List[finding.Finding]) -> Result[List[finding
       } else if name == "TODO.md" {
         if let number = row.line {
           let lines = (root / name).read_text()?.split("\n")
-          if lines[number - 1].trim().starts_with("- **Blocked by:** owner:") { yield row }
+          yield row when lines[number - 1].trim().starts_with("- **Blocked by:** owner:")
         }
       }
     }
@@ -133,14 +135,15 @@ export proc regressions(previous: Path, current: Path, repository: Str) -> Resul
     let identity = key(previous, row)?
     counts = counts.set(identity, (counts.get(identity) ?? 0) + 1)
   }
-  var added: List[finding.Finding] = []
-  for row in after {
-    let identity = key(current, row)?
-    let remaining = counts.get(identity) ?? 0
-    if remaining > 0 {
-      counts = counts.set(identity, remaining - 1)
-    } else {
-      added += [row]
+  let added = collect {
+    for row in after {
+      let identity = key(current, row)?
+      let remaining = counts.get(identity) ?? 0
+      if remaining > 0 {
+        counts = counts.set(identity, remaining - 1)
+      } else {
+        yield row
+      }
     }
   }
   Ok(added)
@@ -167,8 +170,25 @@ export proc validate_changes(previous: Path, current: Path, repository: Str, rev
   let old_tickets = record_files(previous, .Tickets)?
   let tickets = record_files(current, .Tickets)?
   return Ok(()) when before == after and old_tickets == tickets
-  fail "cannot remove the complete decision tree without an approved retirement" when ! before.is_empty() and after.is_empty()
-  fail "cannot remove the complete ticket tree without a verified retirement" when ! old_tickets.is_empty() and tickets.is_empty()
+  for {key: name, value: prior} in old_tickets {
+    let old = json.decode(prior)?.require(Map[Any])?
+    let current_record = json.decode(tickets.get(name)?)?.require(Map[Any])?
+    for field in ["kind", "ref", "id"] {
+      fail "keep stable work identities" unless (old.get(field) ?? null) == (current_record.get(field) ?? null)
+    }
+  }
+  for {key: name, value: prior} in before {
+    let old = json.decode(prior)?.require(Blocker)?
+    let current_record = json.decode(after.get(name)?)?.require(Blocker)?
+    fail "decision retirement requires verified authority" unless old.id == current_record.id and old.blocked == current_record.blocked
+  }
+  for {key: name, value: data} in tickets {
+    continue when (old_tickets.get(name) ?? "") == data
+    let record = json.decode(data)?.require(Map[Any])?
+    let kind = record.get("kind")?.require(Str)?
+    let resolution = if let Ok(value) = record.get("resolution") { value.require(Str) ?? "" } else { "" }
+    fail "acceptance requires an independent registered verifier" when kind == "evidence" or resolution == "accepted"
+  }
   let reader = fp"{e"FLEET_WORK_READER_PATH"?}"
   fail "work reader digest mismatch" unless bytes.from_text(reader.read_text()?).sha256().hex() == work_reader.reader_digest
   let directory = current / "work/decisions"
@@ -182,9 +202,14 @@ export proc validate_changes(previous: Path, current: Path, repository: Str, rev
   let result = run.capture --text --timeout=30s fleet/xsh $reader -- snapshot-v2 --source $repository $revision $work @options
   fail "pinned work reader rejected the work tree" unless result.status.ok
   let snapshot = json.decode(result.stdout)?.require(Snapshot)?
+  let blockers = [json.decode(data)?.require(Blocker)? for data in after.values()]
   for ticket in snapshot.tickets {
+    for decision in blockers {
+      continue unless ticket.ref in decision.blocked
+      fail "typed ticket omits its owner dependency" unless decision.id in [reason.decision_id for reason in ticket.readiness.reasons]
+    }
     for reason in ticket.readiness.reasons {
-      fail "invalid ticket reference or evidence: {reason.code}" when reason.code in [
+      fail f"invalid ticket reference or evidence: {reason.code}" when reason.code in [
         "campaign-missing", "campaign-scope", "gate-missing", "gate-scope", "dependency-missing",
         "evidence-missing", "evidence-stale", "evidence-ambiguous", "evidence-not-passing",
       ]

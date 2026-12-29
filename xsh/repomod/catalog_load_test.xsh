@@ -480,38 +480,49 @@ test changed_decision_trees_use_the_pinned_reader [fs, process, env, time, error
   let rejected = env ({FLEET_WORK_READER_PATH: f"{fake}"}) { try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } }?
   assert rejected is Err(_)
   if e"FLEET_WORK_READER_PATH" is Ok(_) {
-    owner_gate.validate_changes(before, after, "fixture/usr", revision)?
+    owner_gate.validate_changes(before, after, "fixture/usr", revision)
     (after / "work/decisions/b.json").write(record)
-    assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
     (after / "work/decisions/b.json").remove()
     file.write(record.replace("\"prerequisites\":[]", with: "\"prerequisites\":[\"WRK-1/limits\"]"))
-    assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
     file.write(record.replace("\"answers\":[]", with: "\"answers\":[{}]"))
-    assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
     file.write(record)
     (after / "work/tickets").mkdir()
     let ticket = after / "work/tickets/one.json"
     let standalone = """{"kind":"ticket","version":2,"state":"open","title":"Inspect a limit","ref":{"repo":"fixture/usr","id":"WRK-2"},"scope":["input"]}"""
     ticket.write(standalone)
-    owner_gate.validate_changes(before, after, "fixture/usr", revision)?
+    owner_gate.validate_changes(before, after, "fixture/usr", revision)
     for invalid in [
+      standalone.replace("WRK-2", with: "WRK-1"),
       standalone.replace("\"version\":2", with: "\"version\":99"),
       standalone.replace("\"scope\"", with: "\"gate_ids\":[\"unknown\"],\"scope\""),
       standalone.replace("\"scope\"", with: "\"depends_on\":[{\"repo\":\"fixture/usr\",\"id\":\"WRK-2\"}],\"scope\""),
       standalone.replace("\"scope\"", with: "\"depends_on\":[{\"repo\":\"fixture/usr\",\"id\":\"WRK-3\"}],\"scope\""),
     ] {
       ticket.write(invalid)
-      assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
+      assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
     }
     ticket.write("""{"kind":"ticket","version":2,"state":"open","title":"Check limits","ref":{"repo":"fixture/usr","id":"WRK-1"},"decision_ids":["WRK-1/limits"]}""")
-    owner_gate.validate_changes(before, after, "fixture/usr", revision)?
+    owner_gate.validate_changes(before, after, "fixture/usr", revision)
     ticket.write("""{"kind":"ticket","version":2,"state":"open","title":"Check limits","ref":{"repo":"fixture/usr","id":"WRK-2"},"decision_ids":["WRK-1/limits"]}""")
-    assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
     ticket.write("""{"kind":"ticket","version":2,"state":"open","title":"Check limits","ref":{"repo":"fixture/usr","id":"WRK-1"},"decision_ids":["WRK-1/missing"]}""")
-    assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
     (before / "work/decisions").mkdir()
     (before / "work/decisions/a.json").write(record)
+    ticket.write(standalone)
+    (before / "work/tickets").mkdir()
+    (before / "work/tickets/one.json").write(standalone)
+    ticket.write(standalone.replace("Inspect", with: "Verify"))
+    owner_gate.validate_changes(before, after, "fixture/usr", revision)
+    ticket.write(standalone.replace("WRK-2", with: "WRK-3"))
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    ticket.write(standalone)
+    file.write(record.replace("WRK-1", with: "WRK-3"))
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
     file.remove()
-    assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
   }
 }

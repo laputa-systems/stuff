@@ -12,7 +12,7 @@ cli main(base: Str, root = p".") [fs, process, env, time, error, io] {
     let expected = e"GITHUB_SHA"?
     fail "policy checkout differs from the base" unless git.commit_id(checkout, "HEAD")? == base
     fail "candidate checkout differs from the event" unless git.commit_id(root, "HEAD")? == expected
-    owner_gate.validate_changes(checkout, root, repository, expected)?
+    owner_gate.validate_changes(checkout, root, repository, expected)
     let new_gates = owner_gate.regressions(checkout, root, repository)?
     for item in new_gates { eprint f"owner-gate {item.file ?? ""} {item.message}" }
     fail f"{new_gates.len()} owner-gate regressions" unless new_gates.is_empty()

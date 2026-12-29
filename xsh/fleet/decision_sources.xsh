@@ -12,17 +12,18 @@ type Objects = {commit: Commit, records: Tree?}
 export type Remote = {revision: Str?, files: Map[Str, Str]?}
 
 pure query(batch: List[Str], revisions: Map[Str, Str]) -> Result[Str, Error] {
-  var clauses = []
-  for index, name in batch {
-    let parts = name.split("/")
-    let owner = json.encode(parts[0])?
-    let repo = json.encode(parts[1])?
-    let revision = revisions.get(name)?
-    let oid = json.encode(revision)?
-    let path = json.encode(revision + ":work/decisions")?
-    clauses += [f"r{index}: repository(owner: {owner}, name: {repo}) " +
-      " { commit: object(oid: " + oid + ") { oid } records: object(expression: " + path +
-      ") { ... on Tree { entries { name mode object { ... on Blob { isTruncated text } } } } } }"]
+  let clauses = collect {
+    for index, name in batch {
+      let parts = name.split("/")
+      let owner = json.encode(parts[0])?
+      let repo = json.encode(parts[1])?
+      let revision = revisions.get(name)?
+      let oid = json.encode(revision)?
+      let path = json.encode(revision + ":work/decisions")?
+      yield f"r{index}: repository(owner: {owner}, name: {repo}) " +
+        " { commit: object(oid: " + oid + ") { oid } records: object(expression: " + path +
+        ") { ... on Tree { entries { name mode object { ... on Blob { isTruncated text } } } } } }"
+    }
   }
   Ok("query { " + clauses.join(" ") + " }")
 }

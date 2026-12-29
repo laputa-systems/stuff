@@ -19,7 +19,7 @@ cli main(receipt: Path) {
       Comments => f"repos/{first.repo}/issues/comments?per_page=100"
       ReviewComments => f"repos/{first.repo}/pulls/comments?per_page=100"
     }
-    fail "invalid repository name" unless rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$".matches(first.repo)
+    fail "invalid repository name" unless rx"^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$".matches(first.repo) and first.repo.split("/")[1] not in [".", ".."]
     var page = 1
     while true {
       if requests + 2 > 1000 {
@@ -44,7 +44,7 @@ cli main(receipt: Path) {
         break
       }
       if page == 1 {
-        if first.items != rows {
+        guard first.items == rows else {
           print (json.encode({repo: first.repo, surface: first.surface, page, status: "stale-first-page", complete: false})?)
           break
         }
