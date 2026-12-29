@@ -48,6 +48,18 @@ does not establish the absence of owner gates. Neither projection certifies
 branches, issue discussions, private access outside the caller's credentials,
 or semantic review. Reconcile those sources separately before claiming coverage.
 
+For a restricted audit, set `umask 077` and save the owner JSON in a
+private directory. Run `fleet/xsh xsh/fleet/decision_surfaces.xsh -- FILE`
+against that inventory for local refs, worktree status and execution
+paths at the observed remote revisions. Null inputs mean unavailable,
+and a null dirty flag means unknown. The output contains private names.
+Use `decision_history_cli.xsh` in the same directory for first-page
+GitHub locations and body digests, then pass its JSON lines to
+`decision_history_more.xsh`. The quota checks allow up to 24 list reads
+per batch or one follow-up page while budgeting a 1,000-request reserve.
+Concurrent API clients can consume the reserve. Neither command evaluates
+the meaning of the cited text.
+
 Under decision:STUF-285/authority the inbox stays read-only. The answer
 command only prints a proposal with `authority: none`. It cannot record
 an answer, release a hold or perform a production action. The current reader
