@@ -864,13 +864,15 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/laputa/
 
 [campaigns.toolbox-xsh]
 repositories = ["joshuarli/toolbox"]
-scope = "Incremental retirement of first-party Toolbox Python CLI paths"
-objective = "Prove portable command parity before native disk and Apple video ports"
-disposition = "proposed"
+scope = "Project-local TOOL-42–48: complete disk CLI migration from Python and fio to XSH; TOOL-41 is the separate physical-media gate. No movie work or tier promotion."
+objective = "Ship native XSH disk inspection, scan, benchmark, qualification and shred with fio retained only as a pinned opt-in oracle and legacy verification format"
+disposition = "active"
 eras = [3]
+assignment = "Project-local campaign, outside coordinator dispatch"
 plan = "https://github.com/joshuarli/toolbox/blob/main/docs/roadmap.md#planned-xsh-migration"
-next = "Choose a read-only portable command; leave the Mac-only entry points alone"
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/toolbox/blob/main/docs/roadmap.md#planned-xsh-migration", revision = "7d6b70368ec3f28b2601b577ff99cad4d8a738ae" }] }
+next = "TOOL-42: pin baseline and prove first read-only XSH slice; follow owning TODO dependency graph"
+decision = { reason = "Owner explicitly activated the disk-first XSH migration and fio retirement; retain Tier 3 demand-driven standing and existing fleet holds", source = "owner instruction 2026-12-29" }
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/toolbox/blob/main/docs/roadmap.md#planned-xsh-migration", revision = "d4477dea1174b94dce2190711b226d441e08bac3" }, { ref = "https://github.com/joshuarli/toolbox/blob/main/TODO.md", revision = "d4477dea1174b94dce2190711b226d441e08bac3" }] }
 
 [campaigns.xsh-sx]
 repositories = ["laputa-systems/xsh"]
