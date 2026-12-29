@@ -42,11 +42,11 @@ use mirrored_docs
 use musl_toolchain
 use network_isolation
 use npm_release
-use owner_gate
 use owned_command_selection
 use owned_substitution
 use owned_support
 use ownedpolicy
+use owner_gate
 use platform_support
 use projects
 use pytest_parallel
