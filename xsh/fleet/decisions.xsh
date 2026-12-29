@@ -87,7 +87,7 @@ proc render(row: Decision) {
   print f"\n{row.id} · {row.status} · {row.repo}"
   print $row.question
   print $row.reason
-  print f"Blocks { [f"{item.repo}#{item.id}" for item in row.blocked].join(", ") }"
+  print f"Blocks { [f"{item.repo} · {item.id}" for item in row.blocked].join(", ") }"
   for option in row.options {
     let label = if row.recommendation == option.id { " (recommended)" } else { "" }
     print f"  {option.id} — {option.label}{label}"
@@ -95,6 +95,13 @@ proc render(row: Decision) {
   print f"Risk — {row.risk}"
   for id in row.prerequisites { print f"  Requires decision {id}" }
   for source in row.evidence { print f"  {source.ref} @ {source.revision} ({source.status})" }
+  match row.status {
+    Answerable => { print "The answer command prepares an unsigned proposal. The work stays blocked." }
+    Action => { print "Record fulfillment separately after the owner acts." }
+    Pending => { print "Collect the missing evidence or prerequisite before owner review." }
+    Held => { print "This restriction remains in force until explicitly superseded." }
+    Resolved => { print "Execution and qualification remain separate." }
+  }
 }
 
 ## The fleet consumes usr's statuses. A partial portfolio cannot grant work authority.

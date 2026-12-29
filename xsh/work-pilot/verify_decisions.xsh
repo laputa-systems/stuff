@@ -5,6 +5,10 @@ type Row = {id: Str, repo: Str, status: InboxStatus, question: Str, fingerprint:
 type Coverage = {complete: Bool, loaded: Int, enrolled: Int}
 type View = {coverage: Coverage, decisions: List[Row]}
 type Proposal = {authority: Str, fingerprint: Str, id: Str, option: Str}
+type Why = {code: Str, decision_id: Str?, fingerprint: Str?}
+type Readiness = {status: Str, reasons: List[Why]}
+type Ticket = {readiness: Readiness}
+type ResolvedTickets = {schema: Str, tickets: List[Ticket]}
 
 proc query(argv: List[Str]) -> Result[Str, Error] {
   let result = run.capture --text fleet/fleet @argv
@@ -43,8 +47,32 @@ assert detail.decisions.len() == 1 and detail.decisions[0].id == id
 let proposal = json.decode(query(["decision", "answer", id, "26g"])?)?.require(Proposal)?
 assert proposal.id == id and proposal.option == "26g" and proposal.authority == "none"
 assert proposal.fingerprint == detail.decisions[0].fingerprint
+if let Ok(producer) = e"FLEET_WORK_READER_CHECKOUT" {
+  tempdir root {
+    let tickets = root / "tickets"
+    tickets.mkdir()
+    let repo = "laputa-systems/stuff"
+    let primary = {kind: "ticket", version: 2, ref: {repo, id: "STUF-235"}, state: "open", title: "Host budget", scope: ["TODO.md"], decision_ids: [id]}
+    let independent = {kind: "ticket", version: 2, ref: {repo, id: "STUF-999"}, state: "open", title: "Inert control", scope: ["docs/work-tracking.md"]}
+    (tickets / "primary.json").write(json.encode(primary)?)
+    (tickets / "independent.json").write(json.encode(independent)?)
+    let revision = (run.text git rev-parse HEAD).trim()
+    let reader = fp"{producer}/tools/work/work.xsh"
+    let result = run.capture --text fleet/xsh $reader "--" snapshot-v2 --source $repo $revision $tickets --decisions work/decisions
+    assert result.status.ok
+    let resolution = json.decode(result.stdout)?.require(ResolvedTickets)?
+    assert resolution.schema == "work-snapshot/3" and resolution.tickets.len() == 2
+    let blocked = [ticket for ticket in resolution.tickets if ticket.readiness.status == "blocked"]
+    assert blocked.len() == 1
+    let reasons = blocked[0].readiness.reasons
+    assert reasons.len() == 1 and reasons[0].code == "owner-decision"
+    assert reasons[0].decision_id == id and reasons[0].fingerprint == proposal.fingerprint
+    assert [ticket for ticket in resolution.tickets if ticket.readiness.status == "ready"].len() == 1
+  }
+}
 refuse(["decision", "answer", id, "unknown"])
 refuse(["decision", "answer", "STUF-284/repair", "allow"])
+refuse(["decision", "answer", "STUF-285/authority", "allow"])
 refuse(["decision", "show", "STUF-999999/missing"])
 refuse(["decisions", "--repo", "example/private"])
 refuse(["decisions", "--holds", "--all"])
