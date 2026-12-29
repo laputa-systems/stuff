@@ -23,8 +23,9 @@ proc show(reader: Path, directory: Path, revision: Str, accepted: Bool, status: 
 
 proc verify(root: Path) {
   let revision = (run.text git --no-replace-objects rev-parse HEAD).trim()
-  let tree = (run.text git --no-replace-objects rev-parse f"{revision}:work/tickets").trim()
-  fail "unreviewed ticket set" unless tree == "4286e016cfc90a4f8c06156268f50e5757f4bc89"
+  let files = ["work/tickets/STUF-292.json", "work/tickets/inbox.json", "work/tickets/inbox-linux-arm64.json"]
+  let listing = run.text git --no-replace-objects ls-tree -r $revision -- @files
+  fail "unreviewed replay inputs" unless bytes.from_text(listing).sha256().hex() == "ce3bdf601e9e9b3cd72b17431b53a1b9f5f65ad9ad879771b8f5364d4e6b3f58"
   let usr = e"FLEET_WORK_READER_CHECKOUT"?
   let code = run.text git --no-replace-objects -C $usr show f"{work_reader.reader_commit}:tools/work/work.xsh"
   fail "unverified usr reader" unless bytes.from_text(code).sha256().hex() == work_reader.reader_digest
@@ -32,9 +33,9 @@ proc verify(root: Path) {
   reader.write(code)
   let directory = root / "tickets"
   directory.mkdir()
-  for file in ["STUF-292.json", "inbox.json", "inbox-linux-arm64.json"] {
-    let contents = run.text git --no-replace-objects show f"{tree}:{file}"
-    (directory / file).write(contents)
+  for file in files {
+    let contents = run.text git --no-replace-objects show f"{revision}:{file}"
+    (directory / file.split("/")[2]).write(contents)
   }
   let original = show(reader, directory, revision, false, .Ready, [])?
   let ticket = directory / "STUF-292.json"
