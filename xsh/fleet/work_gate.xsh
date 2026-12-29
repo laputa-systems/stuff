@@ -5,10 +5,12 @@ use work_reader
 const repository = "laputa-systems/stuff"
 const campaign = "typed-work-tracking"
 const target = "linux-aarch64"
-const scope = [
+## Files whose change makes a receipt stale: everything the registered gates run.
+export const scope = [
   ".github/workflows/ci.yml", "fleet/xsh", "fleet/xsht", "fleet/xsh-runtime.toml",
   "xsh/ci/work_replay.xsh", "xsh/fleet/work_reader.xsh", "xsh/fleet/work_gate.xsh",
   "xsh/fleet/work_packet.xsh", "xsh/work-pilot", "fleet/fleet",
+  "xsh/fleet/cli.xsh", "xsh/fleet/claims.xsh", "xsh/fleet/github.xsh", "xsh/fleet/intent.xsh",
 ]
 type Ref = {repo: Str, id: Str}
 type Object = Map[Str, Any]
