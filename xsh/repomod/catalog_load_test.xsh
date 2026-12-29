@@ -417,7 +417,7 @@ test duplicate_and_unreadable_records_are_reported [fs, error] { |ctx|
   (root / "TODO.md").write("- [ ] Waiting for owner approval: decision:STUF-1/a\n- [ ] Waiting for owner approval: decision:STUF-1/a\n")
   let rows = owner_gate.check(root, "acme/demo")?
   assert [row for row in rows if "duplicate decision record" in row.message].len() == 1
-  assert [row for row in rows if "duplicate reference" in row.message].len() == 1
+  assert [row for row in rows if "duplicate reference" in row.message].is_empty()
   assert [row for row in rows if "invalid decision record" in row.message].len() == 1
 }
 
@@ -428,4 +428,21 @@ test active_answer_history_is_unverified [fs, error] { |ctx|
   (root / "AGENTS.md").write("- [ ] Waiting for owner decision: decision:STUF-1/a\n")
   let rows = owner_gate.check(root, "acme/demo")?
   assert rows.len() == 1 and "status unverified" in rows[0].message
+}
+
+test backlog_and_roadmap_share_a_decision [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-todo")?
+  (root / "work/decisions").mkdir()
+  (root / "docs").mkdir()
+  (root / "work/decisions/a.json").write("{\"id\":\"STUF-1/a\",\"answers\":[]}")
+  (root / "TODO.md").write("""
+- **Blocked by:** owner: decision:STUF-1/a
+- **Blocked by:** owner: decide whether to publish
+- **Blocked by:** external: waiting for hardware
+""")
+  (root / "docs/roadmap.md").write("See decision:STUF-1/a and `decision:STUF-2/other`.\n")
+  let rows = owner_gate.check(root, "acme/demo")?
+  assert rows.len() == 2
+  assert [row for row in rows if "no structured" in row.message].len() == 1
+  assert [row for row in rows if "not found" in row.message].len() == 1
 }

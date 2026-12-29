@@ -25,13 +25,14 @@ pure candidate(text: Str) -> Bool {
 
 ## Scan an already sanitized text export without emitting its contents.
 export proc sanitized(file: Path, revision: Str) [fs, error] -> Result[Receipt, Error] {
-  var candidates: List[Candidate] = []
   var line = 0
-  for text in file.lines()? {
-    line += 1
-    candidates += [Candidate(path: file.display(), line: line, kind: category(text))] when candidate(text)
+  let candidates: List[Candidate] = collect {
+    for text in file.lines()? {
+      line += 1
+      yield Candidate(file.display(), line, category(text)) when candidate(text)
+    }
   }
-  Ok(Receipt(revision: revision, surface: "sanitized-export", complete: false, candidates: candidates))
+  Ok(Receipt(revision:, surface: "sanitized-export", complete: false, candidates:))
 }
 
 proc scan_paths(root: Path, commit: Str, paths: List[Str]) -> Result[List[Candidate], Error] {
@@ -52,16 +53,17 @@ proc scan_paths(root: Path, commit: Str, paths: List[Str]) -> Result[List[Candid
   }
   let status = found.status.exit_code()?
   fail "git grep failed" unless status == 0 or status == 1
-  var candidates: List[Candidate] = []
-  for row in found.stdout.split("\n") {
-    if row != "" {
-      let parts = row.split("\0", maxsplit: 2)
-      fail "unexpected git grep output" unless parts.len() == 3
-      let prefix = commit + ":"
-      fail "unexpected git grep revision" unless parts[0].starts_with(prefix)
-      let name = parts[0][prefix.count_chars()..]
-      let number = parts[1].parse_int()?
-      candidates += [Candidate(path: name, line: number, kind: category(parts[2]))]
+  let candidates: List[Candidate] = collect {
+    for row in found.stdout.split("\n") {
+      if row != "" {
+        let parts = row.split("\0", maxsplit: 2)
+        fail "unexpected git grep output" unless parts.len() == 3
+        let prefix = commit + ":"
+        fail "unexpected git grep revision" unless parts[0].starts_with(prefix)
+        let name = parts[0][prefix.count_chars()..]
+        let number = parts[1] as Int
+        yield Candidate(name, number, category(parts[2]))
+      }
     }
   }
   Ok(candidates)
@@ -69,22 +71,23 @@ proc scan_paths(root: Path, commit: Str, paths: List[Str]) -> Result[List[Candid
 
 ## Scan a pinned Git revision; candidate kinds are hints, not adjudications.
 export proc tracked(root: Path, revision: Str) [process, error] -> Result[Receipt, Error] {
-  let resolved = run.capture --text git -C $root rev-parse --verify (revision + "^{commit}")
+  let resolved = run.capture --text git -C $root rev-parse --verify --end-of-options (revision + "^{commit}")
   fail "revision unavailable" unless resolved.status.ok
   let commit = resolved.stdout.trim()
   let listing = run.capture --text git -C $root ls-tree -r -z --name-only $commit
   fail "cannot enumerate tracked files" unless listing.status.ok
   let paths = [name for name in listing.stdout.split("\0") if name != ""]
-  var candidates: List[Candidate] = []
   var offset = 0
-  while offset < paths.len() {
-    let end = if offset + 256 < paths.len() { offset + 256 } else { paths.len() }
-    let batch = paths[offset..end]
-    for name in batch {
-      fail "tracked filename contains a newline" when "\n" in name
+  let candidates: List[Candidate] = collect {
+    while offset < paths.len() {
+      let end = if offset + 256 < paths.len() { offset + 256 } else { paths.len() }
+      let batch = paths[offset..end]
+      for name in batch {
+        fail "tracked filename contains a newline" when "\n" in name
+      }
+      yield @scan_paths(root, commit, batch)?
+      offset = end
     }
-    candidates += scan_paths(root, commit, batch)?
-    offset = end
   }
-  Ok(Receipt(revision: commit, surface: "tracked-text-excluding-sensitive-paths", complete: false, candidates: candidates))
+  Ok(Receipt(revision: commit, surface: "tracked-text-excluding-sensitive-paths", complete: false, candidates:))
 }

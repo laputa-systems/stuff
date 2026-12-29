@@ -3,6 +3,7 @@
 use api
 use changes
 use claims
+use decisions
 use github
 use intent
 use pulls
@@ -20,6 +21,8 @@ const overview = """
   brief     Summarize the fleet
   show      Display complete fleet views
   ready     Display ready campaigns and blockers
+  decisions Show the owner inbox with its coverage limits
+  decision  Inspect an owner decision or prepare an answer
   prs       List open pull requests and what each needs (fleet prs --help)
   changes   Report fleet changes since a cursor (fleet changes --help)
   claim     Claim GitHub issues and pull requests (fleet claim --help)
@@ -280,6 +283,29 @@ cli main api(catalog = catalog_file()) [fs, net, process, env, time, error, io] 
   help: "Read one fleet request on stdin and emit one JSON response.",
 } {
   execute(catalog, read_request(), true, [])
+}
+
+cli main decisions(repo = "", all = false, holds = false, waiting = false, machine = false) [fs, process, env, error, io] with {
+  name: "fleet decisions",
+  help: "Show answerable decisions and owner actions in the local Git snapshot.",
+  parameters: {machine: {form: "--json"}, waiting: {form: "--waiting-on-evidence"}},
+} {
+  decisions.show(repo, all, holds, waiting, machine)
+}
+
+cli main decision show(id: Str, machine = false) [fs, process, env, error, io] with {
+  name: "fleet decision show",
+  help: "Read one decision including its prerequisites.",
+  parameters: {machine: {form: "--json"}},
+} {
+  decisions.show("", false, false, false, machine, id:)
+}
+
+cli main decision answer(id: Str, option: Str) [fs, process, env, error, io] with {
+  name: "fleet decision answer",
+  help: "Prepare an unsigned owner answer proposal. This grants no authority.",
+} {
+  decisions.show("", false, false, false, true, id:, option:)
 }
 
 cli main validate(catalog = catalog_file(), machine = false) [fs, net, process, env, time, error, io] with {

@@ -9,7 +9,7 @@ pure report(repository: Str, file: Str, message: Str, line: Int? = null) -> find
 
 pure waiting(line: Str) -> Bool {
   let text = line.lower()
-  (text.starts_with("- [ ]") or text.starts_with("* [ ]")) and (
+  text.starts_with("- **blocked by:** owner:") or (
     "waiting for owner approval" in text or "awaiting owner approval" in text or
     "owner approval required" in text or "blocked on owner approval" in text or
     "waiting for owner decision" in text or "awaiting owner decision" in text
@@ -17,31 +17,36 @@ pure waiting(line: Str) -> Bool {
 }
 
 pure references(line: Str) -> List[Str] {
-  var ids: List[Str] = []
-  for part in line.split("decision:")[1..] {
-    let match_id = rx"^([A-Za-z][A-Za-z0-9_-]*-[0-9]+/[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)".captures(part)
-    if ! match_id.is_empty() { ids += [match_id[1]] }
+  collect {
+    for part in line.split("decision:")[1..] {
+      let match_id = rx"^([A-Z]{3,4}-[1-9][0-9]*/[a-z0-9](?:[a-z0-9._-]*[a-z0-9_-])?)".captures(part)
+      yield match_id[1] unless match_id.is_empty()
+    }
   }
-  ids
 }
 
 ## Report candidate blockers and locally unverified decision references.
 export proc check(root: Path, repository: Str) [fs, error] -> Result[List[finding.Finding], Error] {
   var rows: List[finding.Finding] = []
-  var ids: List[Str] = []
-  var answered: List[Str] = []
+  var ids: Set[Str] = set.empty()
+  var answered: Set[Str] = set.empty()
   let directory = root / "work/decisions"
-  if directory.exists()? {
+  if ((root / "work").is_symlink() ?? false) or (directory.is_symlink() ?? false) {
+    rows += [report(repository, "work/decisions", "linked decision directory is unverified")]
+  } else if directory.exists() {
     for entry in fs.children(directory)? {
-      continue unless entry.kind == "file" and entry.name.ends_with(".json")
+      if entry.kind != "file" or ! entry.name.ends_with(".json") {
+        rows += [report(repository, "work/decisions", "unexpected decision entry")]
+        continue
+      }
       let decoded = try { json.decode(entry.path.read_text()?)?.require(Decision)? }
       if let Ok(record) = decoded {
         if record.id in ids {
           rows += [report(repository, "work/decisions", "duplicate decision record ID")]
         }
-        ids += [record.id]
+        ids = ids.add(record.id)
         if let history = record.answers {
-          if ! history.is_empty() { answered += [record.id] }
+          if ! history.is_empty() { answered = answered.add(record.id) }
         }
       } else {
         rows += [report(repository, "work/decisions", "invalid decision record; resolution unverified")]
@@ -50,8 +55,12 @@ export proc check(root: Path, repository: Str) [fs, error] -> Result[List[findin
   }
   for name in ["TODO.md", "AGENTS.md", "docs/roadmap.md", "docs/handoff.md"] {
     let file = root / name
-    continue unless file.exists()?
-    var seen: List[Str] = []
+    if (file.parent().is_symlink() ?? false) or (file.is_symlink() ?? false) {
+      rows += [report(repository, name, "linked work document is unverified")]
+      continue
+    }
+    continue unless file.exists()
+    continue unless file.is_file()
     var number = 0
     var historical_level = 0
     for line in file.read_text()?.split("\n") {
@@ -66,15 +75,17 @@ export proc check(root: Path, repository: Str) [fs, error] -> Result[List[findin
         }
       }
       continue when historical_level > 0
-      let active = line.trim().starts_with("- [ ]") or line.trim().starts_with("* [ ]")
-      continue unless active
+      let item = line.trim()
+      continue when item.starts_with("- [x]") or item.starts_with("* [x]")
+      let active = item.starts_with("- [ ]") or item.starts_with("* [ ]") or item.starts_with("- **Blocked by:**")
       let refs = references(line)
-      if waiting(line.trim()) and refs.is_empty() {
+      if active and waiting(item) and refs.is_empty() {
         rows += [report(repository, name, "active owner blocker has no structured decision reference", line: number)]
       }
+      if "decision:" in item and refs.is_empty() and active {
+        rows += [report(repository, name, "malformed decision reference", line: number)]
+      }
       for id in refs {
-        if id in seen { rows += [report(repository, name, "duplicate reference in active owner blockers", line: number)] }
-        seen += [id]
         if id not in ids { rows += [report(repository, name, "decision reference not found locally; external scope unverified", line: number)] }
         if id in answered { rows += [report(repository, name, "active reference has answer history; current status unverified", line: number)] }
       }

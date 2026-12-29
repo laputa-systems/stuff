@@ -1,6 +1,7 @@
 ##! Reject newly observed nonpreferred provider uses against a specified inventory revision.
 use dependency_convergence as audit
 use deps
+use owner_gate
 use stdlib.git
 
 cli main(base: Str, root = p".") [fs, process, env, time, error, io] {
@@ -10,6 +11,11 @@ cli main(base: Str, root = p".") [fs, process, env, time, error, io] {
     let expected = e"GITHUB_SHA"?
     fail "policy checkout differs from the base" unless git.commit_id(checkout, "HEAD")? == base
     fail "candidate checkout differs from the event" unless git.commit_id(root, "HEAD")? == expected
+    if let Ok(gates) = owner_gate.check(root, repository) {
+      for item in gates { eprint f"owner-gate (report only) {item.file ?? ""} {item.message}" }
+    } else {
+      eprint "owner-gate (report only) coverage unavailable"
+    }
     let violations = audit.source_regressions(repository, checkout, root)?
     for item in violations { eprint f"{item.rule} {item.file ?? ""} {item.message}" }
     fail f"{violations.len()} source policy regressions" unless violations.is_empty()

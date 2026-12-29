@@ -27,6 +27,24 @@ test scans_the_revision_without_emitting_source [fs, process, error] { |ctx|
 test unavailable_revision_is_an_error [fs, process, error] { |ctx|
   git(ctx.temp_root, ["init", "-q"])
   assert decision_audit.tracked(ctx.temp_root, "missing") is Err(_)
+  assert decision_audit.tracked(ctx.temp_root, "--help") is Err(_)
+}
+
+test planted_gate_locations_survive_across_surfaces [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  git(root, ["init", "-q"])
+  (root / "roadmap.md").write("Awaiting owner review.\n")
+  (root / "feature.rs").write("// do not enable until approved\n")
+  (root / "catalog.toml").write("pause = 'awaiting decision'\n")
+  (root / "handoff.md").write("Requires sign-off.\n")
+  (root / "ticket.json").write("{\"decision_ids\":[\"ABC-1/send\"]}\n")
+  git(root, ["add", "."])
+  git(root, ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"])
+  let receipt = decision_audit.tracked(root, "HEAD")?
+  assert [item.path for item in receipt.candidates] == ["catalog.toml", "feature.rs", "handoff.md", "roadmap.md", "ticket.json"]
+  let comment = root / "pr-comment.txt"
+  comment.write("Please wait for owner consent.\n")
+  assert decision_audit.sanitized(comment, receipt.revision)?.candidates.len() == 1
 }
 
 test chunked_scan_preserves_exact_paths_without_duplicates [fs, process, error] { |ctx|

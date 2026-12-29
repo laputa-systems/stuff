@@ -61,6 +61,16 @@ jobs:
       - name: Verify the read-only work pilot
         id: work-pilot
         run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-release .work/work-pilot-usr
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: joshuarli/usr
+          ref: c4a531fe0ca2fe6f5f85f17a26170f332034ea39
+          path: .work/decision-reader
+          persist-credentials: false
+      - name: Replay the owner inbox against the committed Stuff records
+        env:
+          FLEET_WORK_READER_CHECKOUT: .work/decision-reader
+        run: fleet/xsh xsh/work-pilot/verify_decisions.xsh
       - name: Type-check the developer tool scripts
         working-directory: scripts
         env:

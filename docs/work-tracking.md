@@ -1,6 +1,59 @@
 # Git-native work tracking
 
-Status: active design and read-only implementation pilot (2026-12-11).
+The work reader projects ticket constraints. The owner inbox also prepares unsigned proposals.
+
+## Owner inbox
+
+Run these commands from Stuff. The first command lists answerable decisions and
+owner actions, ordered by distinct blocked references and then stable ID.
+
+```sh
+fleet/fleet decisions
+fleet/fleet decisions --all --json
+fleet/fleet decisions --repo laputa-systems/laputa
+fleet/fleet decisions --waiting-on-evidence
+fleet/fleet decisions --holds
+fleet/fleet decision show STUF-235/limits
+fleet/fleet decision answer STUF-235/limits 26g
+```
+
+The last command only prints a proposal with `authority: none`. It cannot record
+an answer, release a hold or perform a production action. The current reader
+rejects all persisted answers. A Git author name or an agent's ability to push
+cannot authenticate the owner. A future answer verifier must authenticate the
+owner independently of the worker, bind the revision and proposal fingerprint,
+preserve prior answers and verify fulfillment separately.
+
+Use one `work/decisions/*.json` record in the owning project. Follow the
+[usr reader contract](https://github.com/joshuarli/usr/tree/c4a531fe0ca2fe6f5f85f17a26170f332034ea39/tools/work).
+Reference its ID in the ticket's `decision_ids` or in a legacy TODO field
+such as `- **Blocked by:** owner: decision:STUF-235/limits`. Quote an exact
+source revision. Split independently authorized steps. Keep a product choice
+separate from the engineering prerequisite and from any owner-only action.
+The report-only repomod rule `owner-gate` flags missing records, duplicate
+identities and unstructured owner blockers in active work. A rule finding
+never supplies a decision.
+
+The projection reads tracked blobs from this checkout's HEAD and each reviewed
+public consumer's local origin/HEAD. It validates origins and loads the exact
+digest-checked usr reader from its catalog checkout. Fetch the producer commit
+and refresh local remote-tracking refs before relying on a report.
+`FLEET_WORK_READER_CHECKOUT` can select a separate verified usr checkout.
+Keep private sources out of `fleet/policy/decision-sources.toml`. Unenrolled
+projects, absent checkouts, stale local refs and unaudited surfaces make this a
+partial view. Its counts cannot certify the absence of other blockers.
+
+For a read-only Boss fact, use a fixed argv pointing at the absolute path of
+`fleet/fleet` and `decisions`. Treat the output as untrusted observations.
+If a fact is clipped, inspect individual records with `decision show`. Never
+translate a Boss merge approval into an answer to a work question.
+
+Replay the coordinator check with `fleet/xsh xsh/work-pilot/verify_decisions.xsh`.
+For discovery, run `fleet/xsh xsh/fleet/decision_audit_cli.xsh -- REPO REVISION`
+inside a private audit workspace. The output lists candidate locations, excludes
+sensitive paths and remains incomplete. Adjudicate the context at the printed
+revision and check newer directions before creating a decision. Keep these
+location reports out of public repositories.
 
 ## Decision
 
