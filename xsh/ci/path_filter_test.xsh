@@ -661,6 +661,10 @@ test test_aggregate_exits_nonzero_unless_every_job_passed { |ctx|
     {entries: ["changes=failure", "build=skipped"], skipped_ok: "true", ok: false},
     {entries: ["changes=success", "build=cancelled"], skipped_ok: "true", ok: false},
     {entries: ["changes=success", "build="], skipped_ok: "true", ok: false},
+    {entries: ["changes=success", "fleet-policy=success", "python-free=skipped"], skipped_ok: "true", ok: true},
+    {entries: ["changes=success", "python-free=skipped"], skipped_ok: "false", ok: false},
+    {entries: ["changes=success", "python-free=cancelled"], skipped_ok: "false", ok: false},
+    {entries: ["changes=success", "python-free="], skipped_ok: "false", ok: false},
     {entries: ["changes=success", "oops"], skipped_ok: "true", ok: false},
   ]
   for case in cases {
