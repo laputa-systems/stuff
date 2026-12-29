@@ -92,6 +92,12 @@ test consumer_uses_pinned_policy_and_both_event_commits [fs, process, error] { |
   assert ! wrong.status.ok and "differs from the event" in wrong.stderr, wrong.stderr
   let ok = run.capture --text env @vars GITHUB_SHA=$base ${ctx.xsh_bin} $cli $base --root $root
   assert ok.status.ok, ok.stderr
+  (root / "TODO.md").write("- **Blocked by:** owner: select a release\n")
+  let blocked = commit(root)?
+  let owner = run.capture --text env @vars GITHUB_SHA=$blocked ${ctx.xsh_bin} $cli $base --root $root
+  assert ! owner.status.ok and "owner-gate" in owner.stderr, owner.stderr
+  (root / "TODO.md").remove()
+  let _ = commit(root)?
   (root / "new.py").write("print(2)\n")
   let fake = root / "fleet/policy/convergence.toml"
   fake.parent().mkdir()
