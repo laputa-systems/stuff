@@ -381,6 +381,54 @@ test tag_order_and_documented_tag_set [env, error] {
 use owner_gate
 use rule
 
+test new_blockers_and_scope_are_enforced [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-ratchet")?
+  let before = root / "before"
+  let after = root / "after"
+  before.mkdir()
+  (after / "work/decisions").mkdir()
+  (after / "docs").mkdir()
+  (after / "src").mkdir()
+  (after / "work/decisions/a.json").write("""{"id":"STUF-1/a","blocked":[{"repo":"acme/demo","id":"STUF-1"}]}""")
+  (after / "work/decisions/b.json").write("""{"id":"STUF-1/b","blocked":[{"repo":"acme/demo","id":"STUF-1"}]}""")
+  (after / "TODO.md").write("### STUF-1 · task\n- **Blocked by:** owner: decision:STUF-1/a, owner: decision:STUF-1/b\n")
+  assert owner_gate.regressions(before, after, "acme/demo")?.is_empty()
+  (after / "docs/roadmap.md").write("Pending owner approval to publish.\n")
+  (after / "AGENTS.md").write("Awaiting owner decision to proceed.\n")
+  (after / "src/example.rs").write("// Requires owner approval before enabling.\n")
+  let missing = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in missing if "no structured" in row.message].len() == 3
+  (after / "TODO.md").write("### STUF-2 · task\n- **Blocked by:** owner: decision:STUF-1/a, owner: decision:STUF-1/b\n")
+  let wrong = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in wrong if "containing ticket" in row.message].len() == 2
+  (after / "TODO.md").write("### STUF-1 · task\n- **Blocked by:** owner: decision:STUF-1/a, owner: decision:STUF-1/b!bad\n")
+  let malformed = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in malformed if "malformed" in row.message].len() == 1
+  (after / "TODO.md").write("### STUF-1 · task\n- **Blocked by:** owner: decision:STUF-1/a.bad!\n")
+  let suffix = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in suffix if "malformed" in row.message].len() == 1
+}
+
+test examples_and_completed_work_are_not_blockers [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-negative")?
+  (root / "docs").mkdir()
+  (root / "src").mkdir()
+  (root / "docs/handoff.md").write("""
+## History
+- [ ] Waiting for owner approval for the old release.
+## Current
+- [x] Waiting for owner decision on the completed task.
+> Waiting for owner approval in an example.
+```
+Waiting for owner approval in a fixture.
+```
+Assign an owner to review the implementation.
+The task was waiting for owner approval last year.
+""")
+  (root / "src/example.rs").write("let example = \"Waiting for owner approval\";\n")
+  assert owner_gate.check(root, "acme/demo")?.is_empty()
+}
+
 test active_work_and_structured_references [fs, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate")?
   (root / "work/decisions").mkdir()
@@ -455,7 +503,8 @@ test owner_gate_regressions_are_scoped_and_counted [fs, error] { |ctx|
   after.mkdir()
   (before / "TODO.md").write("- **Blocked by:** owner: legacy decision\n")
   (after / "TODO.md").write("- **Blocked by:** owner: legacy decision\n- [ ] Waiting for owner approval\n")
-  assert owner_gate.regressions(before, after, "acme/demo")?.is_empty()
+  let waiting = owner_gate.regressions(before, after, "acme/demo")?
+  assert waiting.len() == 1 and "no structured" in waiting[0].message
   (after / "TODO.md").write("- **Blocked by:** owner: legacy decision\n- **Blocked by:** owner: new decision\n")
   let added = owner_gate.regressions(before, after, "acme/demo")?
   assert added.len() == 1 and "no structured" in added[0].message
