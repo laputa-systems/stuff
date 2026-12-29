@@ -2,12 +2,35 @@
 use fleet.api
 use fleet.intent
 use fleet.views
+use owner_gate
 use selection
 
 const head = "version = 3\n[workspace]\nroot = '/tmp/repos'\npersonal_owner = 'me'\n"
 const basic = "[repos.acme]\ntool = ['tool']\n"
 
 proc decoded(body: Str) -> Result[intent.Object, Error] { api.decode_catalog(p"catalog.toml", head + body) }
+
+test typed_tickets_do_not_gain_a_second_writer [fs, net, env, process, time, error] { |ctx|
+  let base = ctx.temp_root / "base"
+  let head = ctx.temp_root / "changed"
+  let revision = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let legacy = "### WRK-4 · P2 · Legacy\n"
+  for root in [base, head] {
+    let directory = root / "work/tickets"
+    directory.mkdir()
+    (directory / "typed.json").write(json.encode({
+      kind: "ticket", version: 2, ref: {repo: "fixture/usr", id: "WRK-3"}, title: "Typed", state: "open",
+    })?)
+    (root / "TODO.md").write(legacy)
+  }
+  owner_gate.validate_changes(base, head, "fixture/usr", revision)
+  for row in ["### WRK-3 · P1 · Typed", "### WRK-5 · P3 · New"] {
+    (head / "TODO.md").write(legacy + row)
+    assert try { owner_gate.validate_changes(base, head, "fixture/usr", revision)? } is Err(_)
+  }
+  (head / "TODO.md").write("Use work/tickets for WRK-3.\n")
+  owner_gate.validate_changes(base, head, "fixture/usr", revision)
+}
 
 proc rejects(source: Str, expected: Str) {
   let result = api.decode_catalog(p"catalog.toml", source)
@@ -378,7 +401,6 @@ test tag_order_and_documented_tag_set [env, error] {
     assert decoded(body) is Ok(_), f"documented tag {tag} rejected"
   }
 }
-use owner_gate
 use rule
 
 test new_blockers_and_scope_are_enforced [fs, error] { |ctx|

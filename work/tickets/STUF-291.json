@@ -1,0 +1,28 @@
+{
+  "kind": "ticket",
+  "version": 1,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-291"
+  },
+  "title": "Convert cross-repository roadmap dependencies in checked batches",
+  "priority": "P0",
+  "campaign": "typed-work-tracking",
+  "scope": [
+    "fleet/catalog.toml",
+    "xsh/fleet",
+    "xsh/work-pilot",
+    "work"
+  ],
+  "gate_ids": [],
+  "capabilities": [],
+  "depends_on": [
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-288"
+    }
+  ],
+  "state": "open",
+  "resolution": null,
+  "acceptance": null
+}

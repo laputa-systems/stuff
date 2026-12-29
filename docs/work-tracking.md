@@ -445,11 +445,40 @@ unqualified dispatch. Existing catalog/TODO records remain authoritative until
 each checked cutover. No new tracker, provider, schema solely for migration or
 production deployment authority.
 
-The [fleet catalog](../fleet/catalog.toml) and [TODO](../TODO.md) own the graph:
-`typed-work-tracking` (STUF-287), `typed-work-cross-repo` (STUF-288),
-`typed-work-local-migration` (STUF-289), `typed-work-cross-repo-migration`
-(STUF-291), and `typed-work-ratchet` (STUF-290). Use the existing fleet
-readiness and ticket dependency views, not an additional queue here.
+The [fleet catalog](../fleet/catalog.toml) owns portfolio sequencing.
+[STUF-287 through STUF-291](../work/tickets/typed-work-tracking.json)
+have one writable record each in `work/tickets/`. The
+[source before migration](https://github.com/laputa-systems/stuff/blob/cb1fbe765cdc752431bc6ddb38ac365ca6854d7b/TODO.md#stuf-287--p0--qualify-the-first-live-structured-ticket-cutover)
+preserves the original acceptance terms. File new tickets using
+[usr intake](https://github.com/joshuarli/usr/blob/7593ec3e97991164148e161577bb8fc35dc9aa1e/tools/work/README.md).
+The Git writer needs a clean work catalog, an exact HEAD and, for edits, the
+ticket fingerprint. Keep the existing ID when migrating a ticket.
+
+From a clean checkout at current main, set `CLAIMANT` to the existing holder of
+[issue 725](https://github.com/laputa-systems/stuff/issues/725). Use an ignored
+local file for the query. Recompute it when any source advances.
+
+```sh
+mkdir -p .work/tmp
+fleet/fleet work > .work/tmp/query.json
+fleet/fleet work --verify .work/tmp/query.json --packet STUF-287 --as "$CLAIMANT"
+```
+
+Packet selection fails on changed bytes, missing evidence, an expired or foreign
+reservation, an unregistered check or an external source. A packet carries the
+ticket, scope, gate identities, prerequisite receipts and expiry. Treat these
+values as data. Never run a command taken from a ticket. Numeric GitHub claims
+survive the migration. A closed or missing typed record cannot silently close an
+open mirror. Resolve its evidence before retiring the mirror.
+
+For a registered gate, run
+`fleet/xsh xsh/fleet/work_gate_cli.xsh -- ID RUN ATTEMPT JOB` at the exact tested
+main revision. Review the resulting ticket and evidence together and commit
+them to `ID.json` and `ID-receipt.json` in `work/tickets/`. The preceding checker
+reconstructs the receipt from the public main push and scoped Git objects.
+Changes to gate inputs leave historical facts intact and disqualify stale
+prerequisites for new packets. Revert the migration commit as a unit before
+resuming a legacy writer, then compare IDs, readiness and reservations again.
 
 Preserve stable IDs, scopes, owners, holds and independently authenticated
 acceptance. Compare exact old/new ready and blocked packets, refuse missing,

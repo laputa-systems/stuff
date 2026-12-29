@@ -5,6 +5,7 @@ use fleet.work_gate
 
 type Decision = {id: Str, answers: List[Any]?, blocked: List[Ref]?}
 type Ref = {repo: Str, id: Str}
+type WorkIdentity = {ref: Ref?}
 type Blocker = {id: Str, blocked: List[Ref]}
 type Reason = {code: Str, decision_id: Str?}
 type Readiness = {reasons: List[Reason]}
@@ -198,12 +199,40 @@ proc record_files(root: Path, kind: RecordKind) -> Result[Map[Str], Error] {
   Ok(files)
 }
 
+proc todo_ids(root: Path) -> Result[Set[Str], Error] {
+  let file = root / "TODO.md"
+  fail "linked work queue" when file.is_symlink() ?? false
+  var ids: Set[Str] = set.empty()
+  return Ok(ids) unless file.exists()
+  for line in file.read_text()?.lines() {
+    let ticket = rx"^###\s+([A-Z]{3,4}-[1-9][0-9]*)\b".captures(line.trim())
+    if !ticket.is_empty() { ids = ids.add(ticket[1]) }
+  }
+  Ok(ids)
+}
+
+proc one_writer(previous: Path, current: Path, files: Map[Str], enrolled: Bool) {
+  return Ok(()) when files.is_empty()
+  let old = todo_ids(previous)?
+  let next = todo_ids(current)?
+  if enrolled {
+    fail "file new work in work/tickets" when ![id for id in next if id not in old].is_empty()
+  }
+  for raw in files.values() {
+    if let ref = json.decode(raw)?.require(WorkIdentity)?.ref {
+      fail f"{ref.id} has two writable records" when ref.id in next
+    }
+  }
+  Ok()
+}
+
 ## Validate a changed decision tree with the pinned usr reader.
 export proc validate_changes(previous: Path, current: Path, repository: Str, revision: Str) {
   let before = record_files(previous, .Decisions)?
   let after = record_files(current, .Decisions)?
   let old_tickets = record_files(previous, .Tickets)?
   let tickets = record_files(current, .Tickets)?
+  one_writer(previous, current, tickets, !old_tickets.is_empty())
   return Ok(()) when before == after and old_tickets == tickets
   for {key: name, value: prior} in old_tickets {
     let old = json.decode(prior)?.require(Map[Any])?
