@@ -883,12 +883,12 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blo
 
 [campaigns.typed-work-tracking]
 repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
-scope = "Owner-authorized migration of outstanding fleet and repository-local execution plans to existing structured campaign and ticket machinery; no new tracker, owner-answer writer or deployment authority"
-objective = "Single authoritative Git work record, deterministic dependencies and gates, verified acceptance and rollback; generated views replace mutable roadmap queues"
+scope = "STUF-287: first owner-authorized live repository-local typed ticket cutover; no new tracker, owner-answer writer or deployment authority"
+objective = "One real single-repository campaign has a single authoritative Git work record, deterministic dependencies/gates, authenticated acceptance and rollback"
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
-next = "STUF-287: finish single-repository typed cutover gates, preserve IDs/holds and authenticated receipts; then cross-repo freshness and bounded fleet migration. Existing catalog and todo remain authoritative until each checked cutover."
+next = "STUF-287: qualify live single-repository cutover; preserve IDs, holds, authenticated receipts, one writer and rollback. Reject cross-repo closure until STUF-288; current catalog/todo stay authoritative until qualified."
 assignment = "Existing Git-native work tracking campaign"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
@@ -2024,3 +2024,47 @@ next = "Reconcile PL7 against current owning records. Legacy prerequisite: build
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
+
+[campaigns.typed-work-cross-repo]
+repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
+scope = "STUF-288: full verified dependency revision set and snapshot provenance; no new resolver"
+objective = "A1/B1 ready, old A1/B1 paired with B2 blocked, fresh A1/B2 blocked; missing/cyclic/stale inputs fail closed"
+disposition = "active"
+priority = 1
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
+next = "Bind exact dependency revisions and snapshot bytes in the existing usr resolver/Stuff projection"
+requires = { start = ["typed-work-tracking"] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md#rollout", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
+
+[campaigns.typed-work-local-migration]
+repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
+scope = "STUF-289: all outstanding local-only roadmap/TODO execution records; private sources stay local"
+objective = "Per-repo exact-pin inventory, stable IDs, scope, holds, edges, evidence and readiness comparison; one mutable authoritative queue; inaccessible/unreviewed entries remain outstanding"
+disposition = "active"
+priority = 1
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
+next = "Reconcile all managed repository default branches; convert bounded local-only batches and preserve provenance"
+requires = { start = ["typed-work-tracking"] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md#rollout", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
+
+[campaigns.typed-work-cross-repo-migration]
+repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
+scope = "STUF-291: outstanding cross-repository execution dependencies; use existing resolver"
+objective = "Verified transitive source revisions, actual gates and acceptance, one authoritative work record, negative stale/missing proof"
+disposition = "active"
+priority = 1
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
+next = "Convert disjoint cross-repo batches after STUF-288; use inventory and existing owners"
+requires = { start = ["typed-work-cross-repo"] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md#rollout", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
+
+[campaigns.typed-work-ratchet]
+repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
+scope = "STUF-290: remove old mutable queues and readers after each qualified migration; existing CI/skills"
+objective = "Enrolled duplicate/stale/missing/held-work controls fail; ordinary resume uses ready/show, generated views, preserved historical links, rollback; fleet-wide coverage accounted"
+disposition = "active"
+priority = 1
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
+next = "Finish rollout, use existing repomod policy to enforce single source, retire old readers; no new scheduler"
+requires = { start = ["typed-work-local-migration","typed-work-cross-repo-migration"] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md#rollout", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
