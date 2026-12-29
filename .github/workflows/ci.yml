@@ -116,6 +116,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
+        with:
+          tools: ast-grep
+          lock: .github/tools.lock.json
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: joshuarli/usr
+          ref: 6d9a1df955b5c229d9985721278147aae0a3e634
+          path: .work/usr-tools
+          persist-credentials: false
+      - name: Provide the pinned fleet test tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/usr-bin"
+          ln -s "$GITHUB_WORKSPACE/.work/usr-tools/dotfiles/base/.local/bin/workflow-lint" "$RUNNER_TEMP/usr-bin/workflow-lint"
+          ln -s "$GITHUB_WORKSPACE/.work/usr-tools/dotfiles/base/.local/bin/todo" "$RUNNER_TEMP/usr-bin/todo"
+          echo "$RUNNER_TEMP/usr-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/usr-bin/workflow-lint" --help > /dev/null
+          "$RUNNER_TEMP/usr-bin/todo" --help > /dev/null
+          command -v ast-grep
       - name: Validate the fleet catalog
         run: sh fleet/fleet validate
       - name: Test fleet graph, readiness and dashboard
