@@ -2,6 +2,7 @@
 
 use fleet.github
 use fleet.intent
+use fleet_policy
 use sync
 
 ## A selected pull request and its observed head.
@@ -148,7 +149,7 @@ pure pull_reason(current: intent.Object, sha: Str) -> Str? {
 ## Why this exact head must not merge, or null when it may. Every check must have completed
 ## without failing and at least one must have passed. A skipped check counts as optional unless
 ## it is the whole outcome of an expected workflow.
-export pure gate_reason(head: Head, sha: Str) -> Result[Str?, Error] {
+export pure gate_reason(head: Head, sha: Str, policy_required = false) -> Result[Str?, Error] {
   let blocked = pull_reason(head.pull, sha)
   return Ok(blocked) when blocked != null
 
@@ -175,6 +176,20 @@ export pure gate_reason(head: Head, sha: Str) -> Result[Str?, Error] {
     return Ok(f"{path} has not run on this head") unless path in latest
   }
 
+  if policy_required {
+    guard let run_row = latest.get(fleet_policy.path) else { return Ok("missing the required fleet-policy workflow") }
+    let suite: Int = field(run_row, "check_suite_id").require()?
+    let path = text(run_row, "path")
+    if suite <= 0 or text(run_row, "event") != "pull_request" or text(run_row, "head_sha") != sha or
+      (path != fleet_policy.path and ! path.starts_with(f"{fleet_policy.path}@refs/")) or text(run_row, "conclusion") != "success" {
+      return Ok("fleet-policy workflow did not pass on this pull request head")
+    }
+    let jobs = [item for item in rows(head.checks, "check_runs")? if text(item, "name") == "fleet-policy"]
+    if jobs.len() != 1 or text(jobs[0], "head_sha") != sha or text(jobs[0], "conclusion") != "success" or
+      field(object(field(jobs[0], "app")), "id") != 15368 or field(object(field(jobs[0], "check_suite")), "id") != suite {
+      return Ok("fleet-policy check does not uniquely match the required workflow suite")
+    }
+  }
   return Ok("head has no CI checks") when state == null
   let passed = [item for item in rows(head.checks, "check_runs")? if field(item, "conclusion") is "success"]
   let status_count: Int = field(head.statuses, "total_count").require()?
@@ -249,7 +264,9 @@ proc ineligible(connection: github.Client, repository: Str, pull: Pull) -> Resul
     runs: replies[2].value.require()?,
     expected: expected_workflows(connection, repository, pull.sha, base)?,
   )
-  gate_reason(head, pull.sha)
+  let repository_data = object(field(object(field(current, "base")), "repo"))
+  let private = field(repository_data, "private") is true
+  gate_reason(head, pull.sha, policy_required: fleet_policy.eligible(repository, private)?)
 }
 
 proc submit(connection: github.Client, repository: Str, pull: Pull) -> Outcome {
