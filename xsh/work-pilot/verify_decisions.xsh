@@ -1,6 +1,7 @@
 ##! Replay the installed fleet reader against public Git snapshots on a coordinator checkout.
 const id = "STUF-235/limits"
-type Row = {id: Str, repo: Str, status: Str, question: Str, fingerprint: Str}
+enum InboxStatus: Str { Answerable = "answerable-now", Action = "owner-action", Evidence = "waiting-on-evidence", Held = "standing-hold", Resolved = "resolved" }
+type Row = {id: Str, repo: Str, status: InboxStatus, question: Str, fingerprint: Str}
 type Coverage = {complete: Bool, loaded: Int, enrolled: Int}
 type View = {coverage: Coverage, decisions: List[Row]}
 type Proposal = {authority: Str, fingerprint: Str, id: Str, option: Str}
@@ -22,16 +23,16 @@ let portfolio = json.decode(all)?.require(View)?
 assert !portfolio.coverage.complete and portfolio.coverage.loaded > 0
 let rows = portfolio.decisions
 let inbox = json.decode(query(["decisions", "--json"])?)?.require(View)?
-assert inbox.decisions == [row for row in rows if row.status in ["answerable-now", "owner-action"]]
+assert inbox.decisions == [row for row in rows if row.status == .Answerable or row.status == .Action]
 let human = query(["decisions"])?
 assert "INCOMPLETE" in human
 for row in inbox.decisions {
   assert row.id in human and row.question in human
 }
 let held = json.decode(query(["decisions", "--holds", "--json"])?)?.require(View)?
-assert held.decisions == [row for row in rows if row.status == "standing-hold"]
+assert held.decisions == [row for row in rows if row.status == .Held]
 let pending = json.decode(query(["decisions", "--waiting-on-evidence", "--json"])?)?.require(View)?
-assert pending.decisions == [row for row in rows if row.status == "waiting-on-evidence"]
+assert pending.decisions == [row for row in rows if row.status == .Evidence]
 let local = json.decode(query(["decisions", "--repo", "laputa-systems/stuff", "--all", "--json"])?)?.require(View)?
 assert local.decisions == [row for row in rows if row.repo == "laputa-systems/stuff"]
 let detail = json.decode(query(["decision", "show", id, "--json"])?)?.require(View)?

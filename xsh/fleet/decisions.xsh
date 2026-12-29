@@ -10,11 +10,13 @@ const stuff = "laputa-systems/stuff"
 
 enum DecisionStatus: Str { Answerable = "answerable-now", Action = "owner-action", Pending = "waiting-on-evidence", Held = "standing-hold", Resolved = "resolved" }
 enum Filter { Inbox, All, EvidenceOnly, Holds }
+enum DecisionKind: Str { Choice = "decision", OwnerAction = "action", StandingHold = "hold" }
+enum EvidenceStatus: Str { Ready = "ready", Awaited = "pending", Stale = "stale", Unavailable = "unavailable" }
 type Blocked = {repo: Str, id: Str}
 type Option = {id: Str, label: Str}
-type Evidence = {ref: Str, revision: Str, status: Str}
+type Evidence = {ref: Str, revision: Str, status: EvidenceStatus}
 type Decision = {
-  id: Str, repo: Str, question: Str, kind: Str, options: List[Option], reason: Str, risk: Str,
+  id: Str, repo: Str, question: Str, kind: DecisionKind, options: List[Option], reason: Str, risk: Str,
   recommendation: Str?, blocked: List[Blocked], evidence: List[Evidence], status: DecisionStatus,
   fingerprint: Str, prerequisites: List[Str], answers: List[Str], fulfillment: List[Evidence], version: Int,
 }
