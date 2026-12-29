@@ -1,0 +1,28 @@
+{
+  "kind": "ticket",
+  "version": 1,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-289"
+  },
+  "title": "Convert repository-local roadmap queues in checked batches",
+  "priority": "P0",
+  "campaign": "typed-work-tracking",
+  "scope": [
+    "fleet/catalog.toml",
+    "work",
+    "xsh/repomod",
+    "xsh/fleet"
+  ],
+  "gate_ids": [],
+  "capabilities": [],
+  "depends_on": [
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-287"
+    }
+  ],
+  "state": "open",
+  "resolution": null,
+  "acceptance": null
+}

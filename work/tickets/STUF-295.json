@@ -1,0 +1,1 @@
+{"kind":"ticket","version":2,"ref":{"repo":"laputa-systems/stuff","id":"STUF-295"},"title":"SLIM-TURSO · Specialize Turso for fleet consumers","state":"open","scope":["docs/roadmap.md","fleet/catalog.toml"],"decision_ids":["STUF-295/specialization"]}

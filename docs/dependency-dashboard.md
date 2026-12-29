@@ -395,6 +395,23 @@ the evidence fields and rejects unknown provider labels even for filtered
 rows. Consumer acceptance, exceptions and retirement require review by
 the owning project. This check does not authorize a provider switch.
 
+To replay one Linux XSH observation, use a separate directory for each
+native job. Acquire the evidence independently of the candidate checkout.
+Save the GitHub Actions job response as `job.json`, its complete timestamped
+log as `native.log`, and `dev/crabc.lock` from the job's exact revision as
+`crabc.lock`. Put the downloaded executables there as `xsh` and `xsht`.
+Use the job artifacts for a dry run and published binaries for a release.
+
+```sh
+sh fleet/xsh xsh/repomod/convergence_check.xsh -- origin/main --xsh-links DIR
+```
+
+The optional check binds both observed digests to the same successful job,
+build class, source revision, target, Crabc pin and linker records with
+positive archive member counts. It trusts the supplied job evidence.
+It cannot authenticate the workflow, establish native runner identity,
+or replace ELF inspection. A dry run remains a CI observation.
+
 ## Curated roles
 
 `fleet/dependency-roles.toml` is curated user data. Each table is a role with an `ecosystem`, an

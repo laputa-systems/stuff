@@ -198,6 +198,16 @@ export pure everything(table: Table) -> List[Str] {
   [f"{group}=true" for group in table.groups]
 }
 
+## Returns whether only the catalog's campaign table changed.
+export pure campaign_only(before: Str, after: Str) -> Result[Bool, Error] {
+  let old = toml.decode(before)?.require(Map[Any])?
+  let new = toml.decode(after)?.require(Map[Any])?
+  return false when "campaigns" not in old or "campaigns" not in new
+  let _ = old.get("campaigns")?.require(Map[Any])?
+  let _ = new.get("campaigns")?.require(Map[Any])?
+  json.encode(old.remove("campaigns"))? == json.encode(new.remove("campaigns"))?
+}
+
 ## Reads GitHub's event name.
 export pure event_of(name: Str) -> Event {
   match name {
@@ -343,7 +353,11 @@ proc basis(repository: Str, workflow: Str) -> Basis {
   let merged = try run.capture --text git rev-parse --verify --quiet "HEAD^2"
   let event = event_of(e"GITHUB_EVENT_NAME" ?? "")
   let ref = ref_kind(e"GITHUB_REF" ?? "")
-  match plan(event, ref, e"CHANGES_BEFORE" ?? "", merged is Ok(_), first_parent()) {
+  let parent = first_parent()
+  if event == PullRequestEvent and parent != (e"CHANGES_BASE" ?? "") {
+    return RunAllGroups(NotOnTheReplacedTip)
+  }
+  match plan(event, ref, e"CHANGES_BEFORE" ?? "", merged is Ok(_), parent) {
     RunAll(reason) => RunAllGroups(reason)
     BaseOfMerge => Since("HEAD^1")
     PushedOnto(tip) => {
@@ -364,14 +378,32 @@ proc print_lines(lines: List[Str]) [io] {
 # A move is listed under both of its paths, so a file moved out of a covered
 # directory still counts.
 proc changed(base: Str, head: Str) -> Result[List[Str]] {
-  git("diff", "--name-only", "--no-renames", base, head)?.lines()
+  let result = run.capture --text git diff --name-only -z --no-renames $base $head
+  guard result.status.ok and result.stdout.ends_with("\0") else { fail "incomplete or empty diff" }
+  [path for path in result.stdout.split("\0") if path != ""]
+}
+
+proc mapped_paths(base: Str, paths: List[Str]) -> Result[List[Str]] {
+  fail "empty diff" when paths.is_empty()
+  return paths when "fleet/catalog.toml" not in paths
+  let before = git("show", f"{base}:fleet/catalog.toml")?
+  let after = git("show", "HEAD:fleet/catalog.toml")?
+  if campaign_only(before, after) { [p for p in paths if p != "fleet/catalog.toml"] } else { paths }
 }
 
 proc mapping(table: Table, source: Basis) {
   match source {
     Since(base) => {
       match changed(base, "HEAD") {
-        Ok(paths) => print_lines(report(table, paths))
+        Ok(paths) => {
+          match mapped_paths(base, paths) {
+            Ok(mapped) => print_lines(report(table, mapped))
+            Err(failure) => {
+              eprint f"ci_changes: {describe(DiffFailed(failure.message))}; running everything"
+              print_lines(everything(table))
+            }
+          }
+        }
         Err(failure) => {
           eprint f"ci_changes: {describe(DiffFailed(failure.message))}; running everything"
           print_lines(everything(table))

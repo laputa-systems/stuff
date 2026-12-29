@@ -1,6 +1,5 @@
 ##! Dependency insight fixtures.
 use dependency_convergence as convergence
-use dependency_convergence_view as convergence_view
 use dependency_graph as graph
 use dependency_insights as insights
 use dependency_load as load
@@ -150,21 +149,87 @@ test provider_ratchet_tracks_scope_and_ignores_mirrors_as_ownership [fs, error] 
   assert convergence.comparable(old, old.set(name, current), [name]) == [name]
 }
 
+test bind_xsh_observations_to_the_packaged_bytes_and_native_job [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "XSH proof")?
+  let policy = root / "fleet/policy"
+  policy.mkdir(true)
+  (policy / "platforms.toml").write("platform_pairs = ['linux/arm64']")
+  let revision = "1234567890123456789012345678901234567890"
+  let runtime = "abcdefabcdefabcdefabcdefabcdefabcdefabcd"
+  let sysroot = bytes.from_text("archive").sha256().hex()
+  let triple = "aarch64-unknown-linux-musl"
+  let url = f"https://github.com/joshuarli/crabc/releases/download/release-{runtime}/crabc-static-{triple}.tar.xz"
+  let job = "https://github.com/laputa-systems/xsh/actions/runs/123/job/456"
+  json.write(root / "job.json", {id: 456, run_id: 123, html_url: job, head_sha: revision, workflow_name: "Crabc release dry run", name: f"Package {triple}", conclusion: "success"})
+  (root / "crabc.lock").write(f"{triple} {url} 7 {sysroot} {runtime}\n")
+  var rows = "targets = []\n"
+  var log = f"time [crabc-install target={triple}] {url}\ntime [docker-dist target={triple}] docker run -e XSH_SOURCE_REVISION={revision}\n"
+  for binary in ["xsh", "xsht"] {
+    (root / binary).write(binary)
+    let digest = hash.sha256(root / binary)?.hex()
+    rows += f"""[[artifacts]]
+repository = "laputa-systems/xsh"
+binary = "{binary}"
+revision = "{revision}"
+target = "linux-arm64"
+sha256 = "{digest}"
+linkage = "static PIE"
+runtime = "Crabc"
+source = "https://github.com/laputa-systems/xsh/blob/{revision}/dev/crabc.lock"
+build_class = "ci"
+runtime_revision = "{runtime}"
+sysroot_sha256 = "{sysroot}"
+job = "{job}"
+"""
+    log += f"time [verify-crabc-link target={triple}] {binary} sha256={digest} libc.a members=1 trace=/out/{binary}.crabc-link-trace\n"
+  }
+  (policy / "convergence.toml").write(rows)
+  let transcript = root / "native.log"
+  transcript.write(log)
+  convergence.verify_xsh_links(root, root)
+  for field in [sysroot, runtime, "static PIE", "linux-arm64", "ci"] {
+    let altered = match field {
+      "ci" => "release"
+      "static PIE" => "dynamic"
+      else => "wrong"
+    }
+    (policy / "convergence.toml").write(rows.replace(field, with: altered))
+    assert convergence.verify_xsh_links(root, root) is Err(_), field
+  }
+  (policy / "convergence.toml").write(rows)
+  for part in [revision, runtime, triple, "sha256=", "members=1", "/xsht.crabc-link-trace"] {
+    transcript.write(log.replace(part, with: "wrong"))
+    assert convergence.verify_xsh_links(root, root) is Err(_), part
+  }
+  transcript.write(log + log)
+  assert convergence.verify_xsh_links(root, root) is Err(_)
+  transcript.write(log)
+  (root / "xsht").write("other")
+  assert convergence.verify_xsh_links(root, root) is Err(_)
+  (root / "xsht").write("xsht")
+  let metadata = root / "job.json"
+  let original = metadata.read_text()?
+  for part in ["success", "Crabc release dry run", revision, "/job/456"] {
+    metadata.write(original.replace(part, with: "other"))
+    assert convergence.verify_xsh_links(root, root) is Err(_), part
+  }
+}
+
 test validate_every_artifact_before_filtering [fs, error] {
   let source = p"fleet/policy/convergence.toml".read_text()?
   let platforms = ["linux/amd64", "linux/arm64", "darwin/arm64"]
-  assert convergence_view.decode_policy(source, platforms) is Ok(_)
+  assert convergence.decode_policy(source, platforms) is Ok(_)
   for field in ["sysroot_sha256", "runtime_revision", "job", "build_class"] {
     let broken = source.replace(f"{field} = \"", with: f"{field} = \"!")
-    assert convergence_view.decode_policy(broken, platforms) is Err(_), field
+    assert convergence.decode_policy(broken, platforms) is Err(_), field
   }
   let cross_repo = source.replace("laputa-systems/xsh/actions/", with: "laputa-systems/stuff/actions/")
-  assert convergence_view.decode_policy(cross_repo, platforms) is Err(_)
+  assert convergence.decode_policy(cross_repo, platforms) is Err(_)
   for pattern in ["linux-arm64", "dynamic", "musl", "sha256 = \"", "revision = \"", "https://github.com/"] {
     let broken = source.replace(pattern, with: pattern + "!")
-    assert convergence_view.decode_policy(broken, platforms) is Err(_), pattern
+    assert convergence.decode_policy(broken, platforms) is Err(_), pattern
   }
-  assert convergence_view.decode_policy(source + "\ncrypto = 'typo'\n", platforms) is Err(_)
+  assert convergence.decode_policy(source + "\ncrypto = 'typo'\n", platforms) is Err(_)
 }
 
 test version_order {

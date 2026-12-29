@@ -1,0 +1,8 @@
+{
+  "kind": "gate",
+  "version": 1,
+  "id": "inbox-linux-arm64",
+  "scope": [".github/workflows/lint.yml", "fleet/xsh", "fleet/xsh-runtime.toml", "xsh/work-pilot/verify_decisions.xsh", "xsh/fleet/decisions.xsh", "work/decisions"],
+  "targets": ["linux-aarch64"],
+  "tool": "fleet/xsh xsh/work-pilot/verify_decisions.xsh"
+}

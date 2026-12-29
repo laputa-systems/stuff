@@ -1,0 +1,338 @@
+use fleet.work_gate
+use fleet.work_reader
+use provenance
+
+type Ref = {repo: Str, id: Str}
+type Object = Map[Str, Any]
+
+const a = Ref(repo: "example/alpha", id: "ALP-1")
+const b = Ref(repo: "example/bravo", id: "BRA-1")
+const c = Ref(repo: "example/charlie", id: "CHA-1")
+const first = "1111111111111111111111111111111111111111"
+const second = "2222222222222222222222222222222222222222"
+const digest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+const reviewed = Ref(repo: "laputa-systems/stuff", id: "STUF-292")
+
+proc reader() -> Result[Str] {
+  if let Ok(file) = e"FLEET_WORK_READER_PATH" {
+    return fp"{file}".read_text()
+  }
+  let checkout = env.get_or("FLEET_WORK_READER_CHECKOUT", f"{e"HOME"?}/usr")?
+  let object = f"{work_reader.reader_commit}:tools/work/work.xsh"
+  let code = run.text GIT_NO_LAZY_FETCH=1 git -C $checkout show $object
+  Ok(code)
+}
+
+proc commit(root: Path, repo: Str, records: Map[Str, Str]) -> Result[provenance.Source] {
+  let directory = fp"{root}/{repo.split("/")[1]}"
+  let tickets = fp"{directory}/work/tickets"
+  if !directory.exists() {
+    run git init -q $directory
+    run git -C $directory remote add origin "https://github.com/${repo}.git"
+    tickets.mkdir()
+  }
+  for {key, value} in records { fp"{tickets}/{key}".write(value) }
+  run git -C $directory add work
+  run git -C $directory -c user.name=Fixture -c "user.email=test@example.invalid" commit -qm "test: record fixture"
+  let revision = (run.text git -C $directory rev-parse HEAD).trim()
+  Ok(provenance.Source(repo:, revision:, directory:))
+}
+
+proc primary(root: Path, dependencies: List[Ref]) -> Result[provenance.Source] {
+  let ticket = {kind: "ticket", version: 2, ref: a, state: "open", title: "Build alpha", scope: ["src"], depends_on: dependencies}
+  commit(root, a.repo, {"ticket.json": json.encode(ticket)?})
+}
+
+proc prerequisite(root: Path, ref: Ref, revision: Str, dependencies: List[Ref]) -> Result[provenance.Source] {
+  let scope = ["src"]
+  let campaign = {kind: "campaign", version: 1, id: "test", objective: "Check", disposition: "active",
+    required_tickets: [ref], scope, gate_ids: ["linux"]}
+  let gate = {kind: "gate", version: 1, id: "linux", scope, targets: ["linux"], tool: "check"}
+  let capabilities: List[Str] = []
+  let acceptance = {source_revision: first, input_digest: digest, evidence_ids: ["proof"]}
+  let ticket = {kind: "ticket", version: 1, ref, title: "Prerequisite", priority: "P1", campaign: "test",
+    state: "closed", resolution: "accepted", scope, gate_ids: ["linux"], depends_on: dependencies, capabilities, acceptance}
+  let evidence = {kind: "evidence", version: 1, id: "proof", ticket: ref, gate: "linux", input_digest: digest,
+    source_revision: revision, scope, target: "linux", tool: "check", result: "pass", reference: f"sha256:{digest}"}
+  commit(root, ref.repo, {
+    "campaign.json": json.encode(campaign)?, "gate.json": json.encode(gate)?,
+    "ticket.json": json.encode(ticket)?, "proof.json": json.encode(evidence)?,
+  })
+}
+
+test stale_export_cannot_follow_a_changed_dependency [fs, process, env, net, error, io] { |ctx|
+  let root = ctx.temp_root
+  let code = reader()?
+  let alpha = primary(root, [b])?
+  let bravo = prerequisite(root, b, first, [])?
+  let changed = prerequisite(root, b, second, [])?
+  fp"{bravo.directory}/work/tickets/proof.json".write("dirty checkout")
+  let ready = provenance.replay(code, [alpha, bravo])?
+  assert !ready.dispatch_authorized
+  let rows = ready.projection.get("ready")?.require(List[Object])?
+  assert rows.len() == 1 and rows[0].get("ref")?.require(Ref)? == a
+  assert ready.projection.get("packets")?.require(List[Object])?.is_empty()
+  assert ready.bundle.inputs.len() == 2
+  assert ready.bundle.inputs[0].revision == alpha.revision
+  assert ready.bundle.inputs[1].revision == bravo.revision
+  assert provenance.replay(code, [bravo, alpha], ready.bundle)? == ready
+  assert provenance.replay(code, [alpha, changed], ready.bundle) is Err(_)
+  let fresh = provenance.replay(code, [alpha, changed])?
+  assert fresh.projection.get("packets")?.require(List[Object])?.is_empty()
+  let blocked = fresh.projection.get("blocked")?.require(List[Object])?
+  assert blocked[0].get("ref")?.require(Ref)? == a
+  let status = blocked[0].get("readiness")?.require(Object)?
+  assert status.get("status")? is "blocked"
+  assert status.get("reasons")?.require(List[Object])?[0].get("code")? is "dependency-unaccepted"
+  let stale = blocked[1].get("readiness")?.require(Object)?
+  assert stale.get("reasons")?.require(List[Object])?[0].get("code")? is "evidence-stale"
+  let old = ready.bundle.snapshots.get(a.repo)?
+  let mixed = provenance.Bundle(fresh.bundle.reader, fresh.bundle.inputs, fresh.bundle.snapshots.set(a.repo, old))
+  assert provenance.replay(code, [alpha, changed], mixed) is Err(_)
+  let altered = provenance.Bundle(ready.bundle.reader, ready.bundle.inputs, ready.bundle.snapshots.set(a.repo, old + " "))
+  assert provenance.replay(code, [alpha, bravo], altered) is Err(_)
+  let free = Ref(repo: a.repo, id: "ALP-2")
+  let ticket = {kind: "ticket", version: 2, ref: free, state: "open", title: "Independent", scope: ["docs"]}
+  let both = commit(root, a.repo, {"free.json": json.encode(ticket)?})?
+  let combined = provenance.replay(code, [both, bravo])?
+  assert combined.projection.get("ready")?.require(List[Object])?.len() == 2
+  let packets = combined.projection.get("packets")?.require(List[Object])?
+  assert packets.len() == 1
+  assert packets[0].get("ticket")?.require(Object)?.get("ref")?.require(Ref)? == free
+  assert packets[0].get("inputs")?.require(List[provenance.Binding])? == combined.bundle.inputs
+}
+
+test transitive_inputs_and_invalid_closures [fs, process, env, net, error, io] { |ctx|
+  let root = ctx.temp_root
+  let code = reader()?
+  let alpha = primary(root, [b])?
+  let bravo = prerequisite(root, b, first, [c])?
+  let charlie = prerequisite(root, c, first, [])?
+  let ready = provenance.replay(code, [alpha, bravo, charlie])?
+  assert ready.bundle.inputs.len() == 3
+  assert ready.projection.get("ready")?.require(List[Object])?.len() == 1
+  assert ready.projection.get("packets")?.require(List[Object])?.is_empty()
+  let changed = prerequisite(root, c, second, [])?
+  assert provenance.replay(code, [alpha, bravo, changed], ready.bundle) is Err(_)
+  let stale = provenance.replay(code, [alpha, bravo, changed])?
+  assert stale.projection.get("ready")?.require(List[Object])?.is_empty()
+  assert stale.projection.get("packets")?.require(List[Object])?.is_empty()
+  assert provenance.replay(code, [alpha, bravo]) is Err(_)
+  assert provenance.replay(code, [alpha, bravo, prerequisite(root, c, first, [a])?]) is Err(_)
+  assert provenance.replay(code, [alpha, bravo, changed, charlie]) is Err(_)
+  let absent = provenance.Source(repo: c.repo, revision: first, directory: charlie.directory)
+  assert provenance.replay(code, [alpha, bravo, absent]) is Err(_)
+  let missing = provenance.Source(repo: c.repo, revision: charlie.revision, directory: fp"{root}/absent")
+  assert provenance.replay(code, [alpha, bravo, missing]) is Err(_)
+  assert provenance.replay(code + " ", [alpha]) is Err(_)
+  let independent = primary(root, [])?
+  let local = provenance.replay(code, [independent])?
+  assert local.bundle.inputs.len() == 1
+  let packets = local.projection.get("packets")?.require(List[Object])?
+  assert packets.len() == 1
+  assert packets[0].get("inputs")?.require(List[provenance.Binding])? == local.bundle.inputs
+  let link = fp"{root}/link"
+  link.symlink(to: independent.directory)
+  let linked = provenance.Source(repo: a.repo, revision: independent.revision, directory: link)
+  assert provenance.replay(code, [linked]) is Err(_)
+  let held = {kind: "ticket", version: 2, ref: a, state: "open", title: "Wait", scope: ["src"], decision_ids: ["ALP-1/hold"]}
+  let waiting = commit(root, a.repo, {"ticket.json": json.encode(held)?})?
+  let stopped = provenance.replay(code, [waiting])?
+  assert stopped.projection.get("packets")?.require(List[Object])?.is_empty()
+  let rows = stopped.projection.get("blocked")?.require(List[Object])?
+  let status = rows[0].get("readiness")?.require(Object)?
+  assert status.get("reasons")?.require(List[Object])?[0].get("code")? is "owner-decision"
+  let unexpected = commit(root, a.repo, {"extra.txt": "not a record"})?
+  assert provenance.replay(code, [unexpected]) is Err(_)
+  run git -C ${alpha.directory} remote set-url origin https://github.com/example/other.git
+  assert provenance.replay(code, [independent]) is Err(_)
+}
+
+test owner_scope_and_exact_decision_bytes_are_bound [fs, process, env, net, error, io] { |ctx|
+  let root = ctx.temp_root
+  let code = reader()?
+  let id = "ALP-1/hold"
+  let initial = primary(root, [])?
+  let decisions = fp"{initial.directory}/work/decisions"
+  decisions.mkdir()
+  let decision = fp"{decisions}/hold.json"
+  let hold: Object = {
+    version: 1, id, repo: a.repo, question: "Pause this work", kind: "hold", options: [],
+    reason: "Owner hold", risk: "Breaking consumers", recommendation: null,
+    blocked: [a], evidence: [], prerequisites: [], answers: [], fulfillment: [],
+  }
+  let wire = json.encode(hold)?
+  decision.write(wire)
+  let omitted = commit(root, a.repo, {})?
+  assert provenance.replay(code, [omitted]) is Err(_)
+  let ticket = {kind: "ticket", version: 2, ref: a, state: "open", title: "Wait", scope: ["src"], decision_ids: [id]}
+  let linked = commit(root, a.repo, {"ticket.json": json.encode(ticket)?})?
+  let prior = provenance.replay(code, [linked])?
+  assert prior.projection.get("packets")?.require(List[Object])?.is_empty()
+  let rows = prior.projection.get("blocked")?.require(List[Object])?
+  let readiness = rows[0].get("readiness")?.require(Object)?
+  let reason = readiness.get("reasons")?.require(List[Object])?[0]
+  assert reason.get("code")? is "owner-hold"
+  assert reason.get("decision_id")?.require(Str)? == id
+  assert rx"^[0-9a-f]{64}$".matches(reason.get("fingerprint")?.require()?)
+  let snapshot = json.decode(prior.bundle.snapshots.get(a.repo)?)?.require(Object)?
+  assert snapshot.get("schema")? is "work-snapshot/3"
+  assert rows == snapshot.get("tickets")?.require(List[Object])?
+  decision.write(wire + "\n")
+  let edited = commit(root, a.repo, {})?
+  let fresh = provenance.replay(code, [edited])?
+  assert prior.bundle.inputs[0].catalog_sha256 != fresh.bundle.inputs[0].catalog_sha256
+  assert provenance.replay(code, [edited], prior.bundle) is Err(_)
+  assert provenance.replay(code, [linked], prior.bundle)? == prior
+  decision.write(json.encode(hold.set("blocked", [b]))?)
+  let out_of_scope = commit(root, a.repo, {})?
+  let refused = provenance.replay(code, [out_of_scope])?
+  let blocked = refused.projection.get("blocked")?.require(List[Object])?
+  let status = blocked[0].get("readiness")?.require(Object)?
+  assert status.get("reasons")?.require(List[Object])?[0].get("code")? is "owner-decision-scope"
+  assert refused.projection.get("packets")?.require(List[Object])?.is_empty()
+  decision.write("{}")
+  assert provenance.replay(code, [commit(root, a.repo, {})?]) is Err(_)
+}
+
+test independently_verified_prerequisite_closure [fs, process, env, net, error, io] { |ctx|
+  let root = ctx.temp_root
+  let code = reader()?
+  let alpha = primary(root, [reviewed])?
+  var files: Map[Str] = {}
+  for name in ["inbox.json", "inbox-linux-arm64.json", "STUF-292.json", "replay.json"] {
+    files = files.set(name, fp"{fs.gitroot()?}/work/tickets/{name}".read_text()?)
+  }
+  assert work_reader.verified_tickets(reviewed.repo, files)? == [reviewed.id]
+  for name in files.keys() {
+    assert work_reader.verified_tickets(reviewed.repo, files.set(name, files.get(name)? + " ")) is Err(_)
+  }
+  assert work_reader.verified_tickets("example/other", files) is Err(_)
+  let bravo = commit(root, reviewed.repo, files)?
+  let ready = provenance.replay(code, [alpha, bravo])?
+  let packets = ready.projection.get("packets")?.require(List[Object])?
+  assert packets.len() == 1
+  assert packets[0].get("ticket")?.require(Object)?.get("ref")?.require(Ref)? == a
+  assert packets[0].get("inputs")?.require(List[provenance.Binding])? == ready.bundle.inputs
+  let forged = commit(root, reviewed.repo, {"replay.json": files.get("replay.json")? + " "})?
+  let untrusted = provenance.replay(code, [alpha, forged])?
+  assert untrusted.projection.get("ready")?.require(List[Object])?.len() == 1
+  assert untrusted.projection.get("packets")?.require(List[Object])?.is_empty()
+  let ticket = json.decode(files.get("STUF-292.json")?)?.require(Object)?
+  let stale = ticket.set("state", "open").remove("resolution").remove("acceptance")
+  let changed = commit(root, reviewed.repo, {"STUF-292.json": json.encode(stale)?, "replay.json": files.get("replay.json")?})?
+  assert provenance.replay(code, [alpha, changed], ready.bundle) is Err(_)
+  let fresh = provenance.replay(code, [alpha, changed])?
+  let fresh_packets = fresh.projection.get("packets")?.require(List[Object])?
+  assert [packet for packet in fresh_packets if packet.get("ticket")?.require(Object)?.get("ref")?.require(Ref)? == a].is_empty()
+  let blocked = fresh.projection.get("blocked")?.require(List[Object])?
+  let rows = [row for row in blocked if row.get("ref")?.require(Ref)? == a]
+  assert rows.len() == 1
+  let readiness = rows[0].get("readiness")?.require(Object)?
+  assert readiness.get("reasons")?.require(List[Object])?[0].get("code")? is "dependency-unaccepted"
+}
+
+test registered_gate_requires_an_exact_successful_push {
+  let repo = {full_name: reviewed.repo}
+  let key = work_gate.Run(id: 52616856231, attempt: 1, job: 162821001551)
+  let attempt = {
+    id: key.id, run_attempt: 1, workflow_id: 401988875, path: ".github/workflows/ci.yml",
+    event: "push", head_branch: "main", head_sha: first, status: "completed", conclusion: "success",
+    repository: repo, head_repository: repo,
+  }
+  let checkout = {number: 2, name: "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", status: "completed", conclusion: "success"}
+  let step = {...checkout, number: 10, name: "Revalidate the committed work projection"}
+  let job = {
+    id: key.job, run_id: key.id, run_attempt: 1, head_sha: first, name: "fleet-policy",
+    status: "completed", conclusion: "success", labels: ["ubuntu-26.04-arm"], steps: [checkout, step],
+  }
+  let id = "STUF-287"
+  assert work_gate.check(id, key, first, attempt, job) is Ok(_)
+  assert work_gate.check("STUF-288", key, first, attempt, job) is Err(_)
+  let closure = {...step, number: 9, name: "Verify dependency snapshot provenance"}
+  assert work_gate.check("STUF-288", key, first, attempt, {...job, steps: [checkout, closure]}) is Ok(_)
+  assert work_gate.check("STUF-289", key, first, attempt, job) is Err(_)
+  assert work_gate.check(id, key, second, attempt, job) is Err(_)
+  assert work_gate.check(id, key, first, {...attempt, event: "pull_request"}, job) is Err(_)
+  assert work_gate.check(id, key, first, {...attempt, head_repository: {full_name: "example/stuff"}}, job) is Err(_)
+  assert work_gate.check(id, key, first, {...attempt, workflow_id: 1}, job) is Err(_)
+  assert work_gate.check(id, key, first, {...attempt, conclusion: "cancelled"}, job) is Err(_)
+  assert work_gate.check(id, key, first, attempt, {...job, run_attempt: 2}) is Err(_)
+  assert work_gate.check(id, key, first, attempt, {...job, labels: ["ubuntu-26.04"]}) is Err(_)
+  assert work_gate.check(id, key, first, attempt, {...job, steps: [step]}) is Err(_)
+  assert work_gate.check(id, key, first, attempt, {...job, steps: [checkout, step, step]}) is Err(_)
+  assert work_gate.check(id, key, first, attempt, {...job, steps: [checkout, {...step, conclusion: "skipped"}]}) is Err(_)
+}
+
+test reconstruct_open_ticket_and_reject_untrusted_closures [fs, process, env, net, error, io] { |ctx|
+  let root = ctx.temp_root
+  let directory = root / "stuff"
+  let ref = Ref(repo: reviewed.repo, id: "STUF-287")
+  let scope = [
+    ".github/workflows/ci.yml", "fleet/xsh", "fleet/xsht", "fleet/xsh-runtime.toml",
+    "xsh/ci/work_replay.xsh", "xsh/fleet/work_reader.xsh", "xsh/fleet/work_gate.xsh",
+    "xsh/fleet/work_packet.xsh", "xsh/work-pilot", "fleet/fleet",
+  ]
+  let gate = {kind: "gate", version: 1, id: "typed-local", scope, targets: ["linux-aarch64"], tool: "fleet/xsh xsh/ci/work_replay.xsh"}
+  let campaign = {kind: "campaign", version: 1, id: "typed-work-tracking", objective: "Check", disposition: "active",
+    required_tickets: [ref], scope, gate_ids: [gate.id]}
+  let ticket: Object = {
+    kind: "ticket", version: 1, ref, title: "Check", priority: "P0", campaign: campaign.id,
+    state: "open", scope, gate_ids: [gate.id], depends_on: [], capabilities: [], resolution: null, acceptance: null,
+  }
+  let files: Map[Str] = {
+    "typed-local.json": json.encode(gate)?, "typed-work-tracking.json": json.encode(campaign)?,
+    "STUF-287.json": json.encode(ticket)?,
+  }
+  let initial = commit(root, ref.repo, files)?
+  for item in scope {
+    let file = directory / item
+    file.parent().mkdir()
+    file.write(if item == scope[0] { (fs.gitroot()? / item).read_text()? } else { "# fixture\n" })
+  }
+  run git -C $directory add .
+  let source = commit(root, ref.repo, {})?
+  let key = work_gate.Run(id: 123, attempt: 1, job: 456)
+  assert work_gate.reconstruct(directory, initial.revision, ref.id, key, files) is Err(_)
+  let result = work_gate.reconstruct(directory, source.revision, ref.id, key, files)?
+  let tree = run.text git -C $directory ls-tree -r ${source.revision} -- @scope
+  assert result.evidence.get("input_digest")? == bytes.from_text(tree).sha256().hex()
+  assert result.evidence.get("reference")? is "https://github.com/laputa-systems/stuff/actions/runs/123/job/456#step:10:1"
+  assert result.ticket.get("resolution")? is "accepted"
+  let resolver = root / "work.xsh"
+  let code = reader()?
+  assert bytes.from_text(code).sha256().hex() == work_reader.reader_digest
+  resolver.write(code)
+  let folder = directory / "work/tickets"
+  let args = ["show", ref.id, "--source", ref.repo, source.revision, folder.display()]
+  let opened = run.text fleet/xsh $resolver "--" @args
+  assert json.decode(opened)?.require(Object)?.get("accepted")? is false
+  let record = folder / "STUF-287.json"
+  let evidence = folder / "STUF-287-receipt.json"
+  record.write(json.encode(result.ticket)?)
+  evidence.write(json.encode(result.evidence)?)
+  let closed = run.text fleet/xsh $resolver "--" @args
+  assert json.decode(closed)?.require(Object)?.get("accepted")? is true
+  evidence.remove()
+  let missing = run.text fleet/xsh $resolver "--" @args
+  assert json.decode(missing)?.require(Object)?.get("accepted")? is false
+  record.write(files.get("STUF-287.json")?)
+  assert (run.text fleet/xsh $resolver "--" @args) == opened
+  let forged = files.set("STUF-287.json", json.encode(result.ticket)?)
+  let candidate = forged.set("STUF-287-receipt.json", json.encode(result.evidence)?)
+  work_gate.matches(result, ref.id, candidate, true, files)
+  work_gate.matches(result, ref.id, candidate, false, candidate)
+  assert work_gate.matches(result, ref.id, candidate, false, files) is Err(_)
+  let renamed = files.set("STUF-287.json", json.encode(ticket.set("title", "Different work"))?)
+  assert work_gate.matches(result, ref.id, candidate, true, renamed) is Err(_)
+  let foreign = json.encode(result.evidence.set("source_revision", second))?
+  assert work_gate.matches(result, ref.id, candidate.set("STUF-287-receipt.json", foreign), true, files) is Err(_)
+  assert work_gate.verified(directory, source.revision, ref.repo, forged) is Err(_)
+  let receipt = json.encode(result.evidence.set("reference", "https://example.org/"))?
+  assert work_gate.verified(directory, source.revision, ref.repo, forged.set("STUF-287-receipt.json", receipt)) is Err(_)
+  let changed = files.set("typed-local.json", json.encode({...gate, tool: "true"})?)
+  assert work_gate.reconstruct(directory, source.revision, ref.id, key, changed) is Err(_)
+  let cancelled = ticket.set("state", "closed").set("resolution", "cancelled")
+  let stale = commit(root, ref.repo, {"STUF-287.json": json.encode(cancelled)?})?
+  assert work_gate.reconstruct(directory, stale.revision, ref.id, key, files) is Err(_)
+}

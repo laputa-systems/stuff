@@ -969,6 +969,10 @@ pure route(world: World, request: Request) -> Result[Served] {
 
   let section = parts[3]
   let rest = parts[4..]
+  if section == "contents" and rest == ["work", "tickets"] {
+    return Ok(answer(next, 200, [])) when intent.field(next.changes, "typed_source") is true
+    return Ok(refuse(next, 404, "Not Found"))
+  }
   if section == "contents" and rest == ["TODO.md"] {
     guard let source = intent.field(next.changes, "todo_source").require(Str) else {
       return Ok(refuse(next, 404, "Not Found"))

@@ -1856,6 +1856,11 @@ unless all of these hold:
 - Every check run, commit status and `pull_request` workflow run on the head has completed, and none
   failed. Runs that end before creating a check, such as a startup failure, count.
 - At least one check passed. A head with no checks, or with only skipped ones, is not qualified.
+- For public consumers enrolled in the dedicated fleet-policy workflow, the
+  single successful GitHub Actions check must belong to the latest successful
+  pull request run of that workflow on the same head. This binds the path and
+  check suite for repomod merges. It does not authenticate the file contents
+  or govern merges made outside repomod.
 - Every expected workflow ran on the head and succeeded. A workflow in the head's tree is expected
   when its `pull_request` trigger always fires for that base and at least one of its jobs has no
   `if`. Path, branch and event-type filters or a condition on every job make a workflow optional, so

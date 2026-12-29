@@ -2,9 +2,25 @@
 
 The work reader projects ticket constraints. The owner inbox also prepares unsigned proposals.
 
+## Verify typed work
+
+From the Stuff root run `fleet/fleet work` to query committed local
+tickets and decisions. To include dependencies, use `--sources FILE`
+with a trusted JSON array of checkouts such as
+`[{"repo":"laputa-systems/stuff","directory":"."}]`. Keep private
+inputs and results local. The reader defaults to the pinned Git object
+in `~/usr`. Set `FLEET_WORK_READER_CHECKOUT` for another checkout.
+
+Save stdout and rerun with the same inputs and `--verify REPORT`
+before using the result. The replay rejects dirty work records, missing
+dependencies, moved heads and altered output. It checks local HEADs,
+so refresh each checkout separately to assess upstream freshness.
+Only independent rows get query packets. Claims remain separate and
+this view grants no dispatch authority.
+
 ## Owner inbox
 
-Run these commands from Stuff. The first command lists answerable decisions and
+Run these public commands from Stuff. The first command lists answerable decisions and
 owner actions, ordered by distinct blocked references and then stable ID.
 
 ```sh
@@ -17,7 +33,41 @@ fleet/fleet decision show STUF-235/limits
 fleet/fleet decision answer STUF-235/limits 26g
 ```
 
-Under decision:STUF-285/authority the inbox stays read-only. The last
+For the restricted view, run `fleet/fleet decisions --owner` in a trusted
+checkout with authenticated GitHub access. Add `--all --json` for the inventory
+or use `fleet/fleet decision show ID --owner`. Keep the result private. The
+owner view refuses `--brief` and reads default-branch decision trees at the
+observed commit IDs for the union of catalog entries and accessible repositories
+in both namespaces. The public view only reads reviewed local sources.
+
+Each coverage observation identifies the catalog status, remote pin when
+queried, local tracking revision and checkout dirtiness when available.
+A null local revision or dirty flag means unknown. A different local revision
+means the local snapshot differs from the remote input. A missing record tree
+does not establish the absence of owner gates. Neither projection certifies
+branches, issue discussions, private access outside the caller's credentials,
+or semantic review. Reconcile those sources separately before claiming coverage.
+
+For a restricted audit, set `umask 077` and save the owner JSON in a
+private directory. Run `fleet/xsh xsh/fleet/decision_surfaces.xsh -- FILE`
+against that inventory for local refs, worktree status and execution
+paths at the observed remote revisions. Null inputs mean unavailable,
+and a null dirty flag means unknown. The output contains private names.
+Use `decision_history_cli.xsh` in the same directory for first-page
+GitHub locations and body digests, then pass its JSON lines to
+`decision_history_more.xsh`. The quota checks allow up to 24 list reads
+per batch or one follow-up page while budgeting a 1,000-request reserve.
+Concurrent API clients can consume the reserve. Neither command evaluates
+the meaning of the cited text.
+
+Run `fleet/xsh xsh/fleet/decision_census.xsh -- fleet/catalog.toml --inventory FILE`
+against the same private inventory to scan exact Git commits locally.
+Missing remote revisions and unavailable checkouts remain explicit gaps.
+Without the inventory option the scan covers only catalog entries and uses
+local tracking refs. The output includes locations for work obligations
+and possible owner gates. No match is a disposition.
+
+Under decision:STUF-285/authority the inbox stays read-only. The answer
 command only prints a proposal with `authority: none`. It cannot record
 an answer, release a hold or perform a production action. The current reader
 rejects all persisted answers. A Git author name or an agent's ability to push
@@ -31,14 +81,41 @@ Reference its ID in the ticket's `decision_ids` or in a legacy TODO field
 such as `- **Blocked by:** owner: decision:STUF-235/limits`. Quote an exact
 source revision. Split independently authorized steps. Keep a product choice
 separate from the engineering prerequisite and from any owner-only action.
-The report-only repomod rule `owner-gate` flags missing records, duplicate
-identities and unstructured owner blockers in active work. A rule finding
-never supplies a decision.
+The source policy validates changed decision trees with the digest-checked
+usr reader, checks typed ticket references in `work/tickets`, and blocks
+new violations in explicit `- **Blocked by:** owner:` fields in `TODO.md`.
+Keep record filenames and identities stable. Each typed ticket named by
+a local decision must list that ID. Removing a blocked edge requires a
+verified retirement. The policy rejects new self-asserted evidence and
+acceptance until a registered verifier authenticates that transition.
+Managed consumer workflows provision the reader at the shared usr pin.
 
-The projection reads tracked blobs from this checkout's HEAD and each reviewed
+STUF-292 verifies one historical Linux ARM64 inbox replay. Its gate fixes
+the GitHub main push, workflow, job, step, exact source and scoped tree.
+With `FLEET_WORK_READER_CHECKOUT` set, reproduce the transition from the
+open record at `20e53c7c` with
+`fleet/xsh xsh/work-pilot/local_packet.xsh -- --closure`. The command
+authenticates the run, exercises missing and stale evidence, verifies
+rollback and emits the two candidate file contents without modifying Git.
+The preceding policy checks those bytes together with the registered
+campaign and gate. This receipt covers only the specified historical
+revision. It cannot qualify later inbox changes or fleet adoption.
+The broader repomod `owner-gate` findings remain advisory. Review legacy
+prose, historical dispositions and indirect dependencies separately.
+No finding supplies a decision.
+
+The public projection reads tracked blobs from this checkout's HEAD and each reviewed
 public consumer's local origin/HEAD. It validates origins and loads the exact
 digest-checked usr reader from its catalog checkout. Fetch the producer commit
 and refresh local remote-tracking refs before relying on a report.
+The public reader disables lazy fetching. For a blobless clone, prefetch
+the reviewed records from that clone before running the offline reader.
+
+```sh
+git ls-tree -r origin/HEAD -- work/decisions work/tickets |
+  awk '{print $3}' | git cat-file --batch-check
+```
+
 `FLEET_WORK_READER_CHECKOUT` can select a separate verified usr checkout.
 Keep private sources out of `fleet/policy/decision-sources.toml`. Unenrolled
 projects, absent checkouts, stale local refs and unaudited surfaces make this a
@@ -63,7 +140,10 @@ For discovery, run `fleet/xsh xsh/fleet/decision_audit_cli.xsh -- REPO REVISION`
 inside a private audit workspace. The output lists candidate locations, excludes
 sensitive paths and remains incomplete. Adjudicate the context at the printed
 revision and check newer directions before creating a decision. Keep these
-location reports out of public repositories.
+location reports out of public repositories. Use a private temporary directory
+with space for the path list and matching lines. The scanner uses scoped scratch
+files because a single file or tree can exceed the runtime capture limit.
+For large results redirect stdout to a private file and use a streaming reader.
 
 ## Decision
 
@@ -365,11 +445,40 @@ unqualified dispatch. Existing catalog/TODO records remain authoritative until
 each checked cutover. No new tracker, provider, schema solely for migration or
 production deployment authority.
 
-The [fleet catalog](../fleet/catalog.toml) and [TODO](../TODO.md) own the graph:
-`typed-work-tracking` (STUF-287), `typed-work-cross-repo` (STUF-288),
-`typed-work-local-migration` (STUF-289), `typed-work-cross-repo-migration`
-(STUF-291), and `typed-work-ratchet` (STUF-290). Use the existing fleet
-readiness and ticket dependency views, not an additional queue here.
+The [fleet catalog](../fleet/catalog.toml) owns portfolio sequencing.
+[STUF-287 through STUF-291](../work/tickets/typed-work-tracking.json)
+have one writable record each in `work/tickets/`. The
+[source before migration](https://github.com/laputa-systems/stuff/blob/cb1fbe765cdc752431bc6ddb38ac365ca6854d7b/TODO.md#stuf-287--p0--qualify-the-first-live-structured-ticket-cutover)
+preserves the original acceptance terms. File new tickets using
+[usr intake](https://github.com/joshuarli/usr/blob/45e25307c7220ab271e5b1ff7177ee1fb164e599/tools/work/README.md).
+The Git writer needs a clean work catalog, an exact HEAD and, for edits, the
+ticket fingerprint. Keep the existing ID when migrating a ticket.
+
+From a clean checkout at current main, set `CLAIMANT` to the existing holder of
+[issue 725](https://github.com/laputa-systems/stuff/issues/725). Use an ignored
+local file for the query. Recompute it when any source advances.
+
+```sh
+mkdir -p .work/tmp
+fleet/fleet work > .work/tmp/query.json
+fleet/fleet work --verify .work/tmp/query.json --packet STUF-287 --as "$CLAIMANT"
+```
+
+Packet selection fails on changed bytes, missing evidence, an expired or foreign
+reservation, an unregistered check or an external source. A packet carries the
+ticket, scope, gate identities, prerequisite receipts and expiry. Treat these
+values as data. Never run a command taken from a ticket. Numeric GitHub claims
+survive the migration. A closed or missing typed record cannot silently close an
+open mirror. Resolve its evidence before retiring the mirror.
+
+For a registered gate, run
+`fleet/xsh xsh/fleet/work_gate_cli.xsh -- ID RUN ATTEMPT JOB` at the exact tested
+main revision. Review the resulting ticket and evidence together and commit
+them to `ID.json` and `ID-receipt.json` in `work/tickets/`. The preceding checker
+reconstructs the receipt from the public main push and scoped Git objects.
+Changes to gate inputs leave historical facts intact and disqualify stale
+prerequisites for new packets. Revert the migration commit as a unit before
+resuming a legacy writer, then compare IDs, readiness and reservations again.
 
 Preserve stable IDs, scopes, owners, holds and independently authenticated
 acceptance. Compare exact old/new ready and blocked packets, refuse missing,

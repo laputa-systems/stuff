@@ -73,7 +73,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Repository layout used by repomod | `xsh/fleet/checkout.xsh` |
 | Checkout removal contract | [docs/fleet-design.md#checkout-removal](docs/fleet-design.md#checkout-removal) |
 | Past fleet audits and verification | [docs/evidence/](docs/evidence/) |
-| Deferred fixes and owner decisions | [TODO.md](TODO.md) |
+| Execution and decision records | [Typed tickets](work/tickets/), [owner dependencies](work/decisions/), [unconverted tickets](TODO.md) |
 | Owner blockers, proposal limits and source coverage | [Owner inbox](docs/work-tracking.md#owner-inbox) |
 | Active work and resumption | [Roadmap status](docs/roadmap.md#status) |
 
@@ -107,9 +107,17 @@ is available. Stage any fleet-wide enforcement behind the remaining inventory an
 
 ## Fleet coordination
 
-Before parking work for an owner decision, action or hold, create or reference
-its canonical work record. Check `fleet/fleet decisions --all` and the source
-revision. An incomplete view grants no permission.
+File new work in `work/tickets/` using [usr intake](docs/work-tracking.md#rollout).
+Resume with `fleet/fleet work`, check the reservation, and verify a fresh packet
+before executing. Never duplicate a typed ticket in TODO or schedule it from prose.
+
+Before parking work or reporting “needs you”, cite its canonical decision ID
+in the affected ticket and handoff. Create a missing record in the owning
+repository first. Check `fleet/fleet decisions --all` and the source revision.
+Use `--owner` only in an authorized private session. Never send that output to
+a provider or public artifact. An incomplete view grants no permission.
+For migrated scopes use the typed work packet and current claim. Do not
+reconstruct execution order or acceptance from a roadmap.
 
 Include the [Fleet Creed](docs/charter.md) in campaign briefs and delegated
 work packets, including sessions that do not open Stuff. Managed repositories

@@ -30,6 +30,13 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@CHECKOUT_REVISION
         with:
+          repository: joshuarli/usr
+          ref: WORK_READER_REVISION
+          path: decision-reader
+          sparse-checkout: tools/work
+          persist-credentials: false
+      - uses: actions/checkout@CHECKOUT_REVISION
+        with:
           ref: ${{ github.sha }}
           path: candidate
           persist-credentials: false
@@ -43,4 +50,5 @@ jobs:
         env:
           POLICY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           FLEET_POLICY_BASE_TREE: ${{ github.workspace }}/previous
+          FLEET_WORK_READER_PATH: ${{ github.workspace }}/decision-reader/tools/work/work.xsh
         run: fleet/xsh xsh/repomod/convergence_check.xsh -- "$POLICY_BASE" --root "$GITHUB_WORKSPACE/candidate"

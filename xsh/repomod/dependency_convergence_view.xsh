@@ -5,7 +5,6 @@ use dependency_links as links
 use dependency_model as model
 use dependency_ownership as ownership
 use dependency_roles as roles
-use dependency_store
 use dependency_ui as ui
 use fleet_data
 use fleet_evidence
@@ -15,47 +14,6 @@ use fleet_migration_view as migration
 use fleet_portfolio as portfolio
 use fleet_progress_view as progress
 use fleet_text as text
-
-type Target = {producer: Str, consumers: List[Str], proof: Str}
-type Artifact = {
-  repository: Str, binary: Str, revision: Str, target: Str, sha256: Str, linkage: Str, runtime: Str?, crypto: Str?, source: Str,
-  build_class: Str?, runtime_revision: Str?, sysroot_sha256: Str?, job: Str?,
-}
-type Policy = {targets: List[Target], artifacts: List[Artifact]}
-type Platforms = {platform_pairs: List[Str]}
-
-## Check all observations before applying repository visibility. Provider labels are display data.
-export pure decode_policy(source: Str, platforms: List[Str]) -> Result[Policy, Error] {
-  let file = "fleet/policy/convergence.toml"
-  let document = toml.decode(source) ?? { fail f"{file}: {.message}" }
-  let policy = document.require(Policy) ?? { fail f"{file}: {.message}" }
-  for item in policy.artifacts {
-    let context = f"{file}: {item.repository} {item.binary} ({item.target})"
-    fail f"{context}: invalid binary" when item.binary.trim() == ""
-    fail f"{context}: invalid target" unless item.target.replace("-", with: "/") in platforms
-    fail f"{context}: invalid sha256" unless rx"^[0-9a-f]{64}$".matches(item.sha256)
-    fail f"{context}: invalid revision" unless rx"^[0-9a-f]{40}$".matches(item.revision)
-    fail f"{context}: invalid source" unless rx"^https://github[.]com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(blob|commit)/[a-f0-9]{40}([/#].*)?$".matches(item.source)
-    fail f"{context}: invalid linkage" unless item.linkage in ["dynamic", "static", "static PIE"]
-    if let runtime = item.runtime {
-      fail f"{context}: invalid runtime" unless runtime in ["musl", "Crabc", "glibc", "libSystem"]
-    }
-    if let kind = item.build_class {
-      fail f"{context}: invalid build class" unless kind in ["local", "agent", "ci", "release"]
-    }
-    if item.runtime == "Crabc" or item.runtime_revision != null or item.sysroot_sha256 != null or item.job != null {
-      fail f"{context}: incomplete Linux provider observation" unless item.runtime != null and item.build_class != null and item.target.starts_with("linux-")
-      fail f"{context}: invalid provider revision" unless rx"^[0-9a-f]{40}$".matches(item.runtime_revision ?? "")
-      fail f"{context}: invalid sysroot digest" unless rx"^[0-9a-f]{64}$".matches(item.sysroot_sha256 ?? "")
-      let job = item.job ?? ""
-      fail f"{context}: invalid producer job" unless job.starts_with(f"https://github.com/{item.repository}/actions/runs/") and rx"^https://github[.]com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[1-9][0-9]*/job/[1-9][0-9]*$".matches(job)
-    }
-    if let crypto = item.crypto {
-      fail f"{context}: invalid crypto" unless crypto in ["Graviola", "OpenSSL", "AWS-LC", "ring", "RustCrypto", "BoringSSL"]
-    }
-  }
-  Ok(policy)
-}
 
 pure row(cells: List[Str], fleet: fleet_data.Fleet, names: List[Str]) -> markup.Row {
   let tiers = set.from([fleet_data.tier(fleet, name) for name in names]).to_list() |> sort |> collect()
@@ -133,7 +91,7 @@ pure providers(policy: List[roles.Role], census: audit.Census, pending: List[aud
   panel("providers", "Provider choices", ["Capability", "Preferred", "Observed", "Disposition", "Consumers and paths"], rows, "Direct declarations · includes build and test")
 }
 
-pure targets(policy: Policy, data: graph.Graph, fleet: fleet_data.Fleet) -> Result[Str, Error] {
+pure targets(policy: audit.Policy, data: graph.Graph, fleet: fleet_data.Fleet) -> Result[Str, Error] {
   let rows: List[markup.Row] = collect {
     for target in policy.targets {
       continue unless target.producer in data.repositories
@@ -172,7 +130,7 @@ pure targets(policy: Policy, data: graph.Graph, fleet: fleet_data.Fleet) -> Resu
   panel("targets", "Consumer qualification", ["Producer", "First consumers", "Observed use", "Required proof", "Campaigns"], rows, "A dependency link alone cannot prove retirement")
 }
 
-pure artifacts(policy: Policy, data: graph.Graph, fleet: fleet_data.Fleet, entries: Map[Str, model.IndexEntry]) -> Result[Str, Error] {
+pure artifacts(policy: audit.Policy, data: graph.Graph, fleet: fleet_data.Fleet, entries: Map[Str, model.IndexEntry]) -> Result[Str, Error] {
   let rows: List[markup.Row] = collect {
     for item in policy.artifacts {
       continue unless item.repository in data.repositories
@@ -278,12 +236,7 @@ pure distribution(data: graph.Graph, fleet: fleet_data.Fleet, entries: Map[Str, 
 
 ## Show only the selected graph and its matched baseline.
 export proc page(root: Path, data: graph.Graph, fleet: fleet_data.Fleet, policy: List[roles.Role], previous: Map[Str, model.RepositoryData], entries: Map[Str, model.IndexEntry]) [fs, error] -> Result[Str, Error] {
-  let file = root / "fleet/policy/convergence.toml"
-  let targets_file = root / "fleet/policy/platforms.toml"
-  dependency_store.refuse_symlinks(file)
-  dependency_store.refuse_symlinks(targets_file)
-  let platforms = toml.decode(targets_file.read_text()?)?.require(Platforms)?
-  let config = decode_policy(file.read_text()?, platforms.platform_pairs)?
+  let config = audit.read_policy(root)?
   let names = [name for name in data.repositories.keys() if "fork" not in (data.tags.get(name) ?? []) and ! portfolio.upstream(fleet.portfolio, name)] |> sort |> collect()
   let current = audit.scan(policy, data.repositories, names)
   let pending = audit.debt(policy, current)

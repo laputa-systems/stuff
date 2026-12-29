@@ -881,6 +881,38 @@ plan = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status
 pause = { scope = "all code mode evaluation work", reason = "The owner resumes it explicitly; the roadmap Status records the next steps in order (wrong-program classification and forgiveness check, then repair hints and token cost, then pre4)", source = "owner instruction, 2026-12-14", resume = "new explicit owner instruction" }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status", revision = "3794f002b0031a3d19dd12bfbb6b40fc2e23dd36" }] }
 
+[campaigns.owner-inbox-census]
+repositories = ["laputa-systems/stuff"]
+scope = "All catalog dispositions and both accessible namespaces, including restricted sources and unmerged work"
+objective = "Every source revision has a reconciled lexical and independent semantic disposition"
+disposition = "active"
+priority = 1
+plan = "https://github.com/laputa-systems/stuff/issues/725"
+next = "Reconcile location receipts with current owner instructions and classify unresolved input gaps"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/1df80ae0c556c4331bdae272db5f06a4483c3e65/docs/work-tracking.md#owner-inbox", revision = "1df80ae0c556c4331bdae272db5f06a4483c3e65" }] }
+
+[campaigns.owner-inbox-migration]
+repositories = ["laputa-systems/stuff", "joshuarli/usr"]
+scope = "Owner records and ticket references in the owning repositories, without answer persistence"
+objective = "Each confirmed dependency has one ID, exact sources and verified blocked work in the authorized projection"
+disposition = "active"
+priority = 1
+plan = "https://github.com/laputa-systems/stuff/issues/725"
+next = "Validate reviewed repository batches with the pinned work reader and replay the projected readiness"
+requires = { qualified = ["owner-inbox-census"] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/1df80ae0c556c4331bdae272db5f06a4483c3e65/docs/work-tracking.md#owner-inbox", revision = "1df80ae0c556c4331bdae272db5f06a4483c3e65" }] }
+
+[campaigns.owner-inbox-enforcement]
+repositories = ["laputa-systems/stuff", "joshuarli/usr"]
+scope = "Repomod, required checks and agent handoffs in qualified scopes"
+objective = "Independent replay rejects unstructured blockers, invalid authority, stale readiness and visibility violations across migrated repositories"
+disposition = "active"
+priority = 1
+plan = "https://github.com/laputa-systems/stuff/issues/725"
+next = "Verify actual consumer enforcement and reconcile unaudited or inaccessible surfaces"
+requires = { qualified = ["owner-inbox-migration"] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/1df80ae0c556c4331bdae272db5f06a4483c3e65/docs/work-tracking.md#owner-inbox", revision = "1df80ae0c556c4331bdae272db5f06a4483c3e65" }] }
+
 [campaigns.typed-work-tracking]
 repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
 scope = "STUF-287: first owner-authorized live repository-local typed ticket cutover; no new tracker, owner-answer writer or deployment authority"
@@ -888,7 +920,7 @@ objective = "One real single-repository campaign has a single authoritative Git 
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
-next = "STUF-287: qualify live single-repository cutover; preserve IDs, holds, authenticated receipts, one writer and rollback. Reject cross-repo closure until STUF-288; current catalog/todo stay authoritative until qualified."
+next = "Resolve STUF-287 with fleet/fleet work and revalidate the local packet under the existing reservation"
 assignment = "Existing Git-native work tracking campaign"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
@@ -1276,7 +1308,7 @@ source = "owner portfolio review 2026-12-20"
 standing = "unclassified"
 
 [policy."laputa-systems/libkrun".management_exclusion]
-reason = "libkrun specialization is paused pending an explicit owner decision (roadmap, 2026-12-17); the shared VM campaign owns any backend comparison"
+reason = "decision:STUF-294/specialization holds libkrun specialization. The shared VM campaign owns backend comparisons."
 source = "owner portfolio review 2026-12-20"
 
 [policy."laputa-systems/omlx"]
@@ -1287,7 +1319,7 @@ tier = 3
 standing = "unclassified"
 
 [policy."laputa-systems/smolvm".management_exclusion]
-reason = "SmolVM specialization is paused pending an explicit owner decision (roadmap, 2026-12-17); bctl runtime-smolvm consumes a pinned smolvm executable, and the shared VM campaign owns any backend comparison"
+reason = "decision:STUF-293/specialization holds SmolVM specialization. bctl runtime-smolvm consumes a pinned executable. The shared VM campaign owns backend comparisons."
 source = "owner portfolio review 2026-12-20"
 
 [campaigns.forge-sovereignty]
