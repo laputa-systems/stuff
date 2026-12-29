@@ -410,7 +410,7 @@ pure expand(template: Str, combo: Combination) -> Result[Str?, Error] {
   }
 
   output += template.byte_slice(previous)
-  let literal = rx"\$\{\{\s*github\.[A-Za-z_][A-Za-z0-9_]*\s*\}\}".replace(output, with: "")
+  let literal = rx"\$\{\{\s*(?:github|inputs)\.[A-Za-z_][A-Za-z0-9_-]*\s*\}\}".replace(output, with: "")
   fail "dynamic name" when r"${{" in literal
   return Ok(null) when literal != output
   Ok(output)

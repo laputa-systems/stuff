@@ -1077,8 +1077,8 @@ can emit the same name.
 
 The rule reports required GitHub Actions checks that no workflow produces, expanding job
 `name:` templates over `strategy.matrix` (including `include` and `exclude`) and falling back to
-the job id. Reusable workflow calls, names containing a GitHub context field
-such as `${{ github.sha }}`, and expression-based matrices such as
+the job id. Reusable workflow calls, names containing context fields such
+as `${{ github.sha }}` or `${{ inputs.runner }}`, and expression-based matrices such as
 `fromJSON` contribute no verified names. If another
 job declares each required name directly, the audit can verify those names.
 Otherwise the call leaves unresolved names unverified and raises an operational
