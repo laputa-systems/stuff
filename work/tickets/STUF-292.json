@@ -1,0 +1,15 @@
+{
+  "kind": "ticket",
+  "version": 1,
+  "ref": {"repo": "laputa-systems/stuff", "id": "STUF-292"},
+  "campaign": "inbox-replay",
+  "title": "Verify the owner inbox replay on Linux ARM64 at d786cb7c1f23716a6c3dcaff22aebcc79743078d",
+  "priority": "P0",
+  "state": "open",
+  "resolution": null,
+  "acceptance": null,
+  "scope": [".github/workflows/lint.yml", "fleet/xsh", "fleet/xsh-runtime.toml", "xsh/work-pilot/verify_decisions.xsh", "xsh/fleet/decisions.xsh", "work/decisions"],
+  "gate_ids": ["inbox-linux-arm64"],
+  "depends_on": [],
+  "capabilities": []
+}
