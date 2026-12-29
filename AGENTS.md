@@ -74,6 +74,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Checkout removal contract | [docs/fleet-design.md#checkout-removal](docs/fleet-design.md#checkout-removal) |
 | Past fleet audits and verification | [docs/evidence/](docs/evidence/) |
 | Deferred fixes and owner decisions | [TODO.md](TODO.md) |
+| Owner blockers, proposal limits and source coverage | [Owner inbox](docs/work-tracking.md#owner-inbox) |
 | Active work and resumption | [Roadmap status](docs/roadmap.md#status) |
 
 ## Invariants
@@ -105,6 +106,10 @@ launcher still imports it. A required native-platform proof stays pending until 
 is available. Stage any fleet-wide enforcement behind the remaining inventory and exceptions.
 
 ## Fleet coordination
+
+Before parking work for an owner decision, action or hold, create or reference
+its canonical work record. Check `fleet/fleet decisions --all` and the source
+revision. An incomplete view grants no permission.
 
 Include the [Fleet Creed](docs/charter.md) in campaign briefs and delegated
 work packets, including sessions that do not open Stuff. Managed repositories

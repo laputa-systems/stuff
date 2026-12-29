@@ -378,3 +378,71 @@ test tag_order_and_documented_tag_set [env, error] {
     assert decoded(body) is Ok(_), f"documented tag {tag} rejected"
   }
 }
+use owner_gate
+use rule
+
+test active_work_and_structured_references [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate")?
+  (root / "work/decisions").mkdir()
+  (root / "work/decisions/one.json").write("{\"id\":\"STUF-235/limits\",\"answers\":[]}")
+  (root / "TODO.md").write("""
+- [ ] Waiting for owner approval to deploy.
+- [ ] Owner approval required: decision:STUF-235/missing
+- [x] Waiting for owner approval on the old release.
+The owner approved this last year.
+- [ ] Assign an owner to the task.
+## History
+- [ ] Waiting for owner approval on the old release.
+### Details
+- [ ] Waiting for owner decision on the old release.
+## Current
+- [x] Waiting for owner decision on a completed task.
+## Unresolved
+- [ ] Waiting for owner decision: decision:STUF-235/limits.
+""")
+  let rows = owner_gate.check(root, "acme/demo")?
+  assert rows.len() == 2
+  assert [row for row in rows if "no structured" in row.message].len() == 1
+  assert [row for row in rows if "unverified" in row.message].len() == 1
+  assert [row for row in rows if row.severity != "info"].is_empty()
+  assert rule.find("owner-gate")?.fixer == false
+}
+
+test duplicate_and_unreadable_records_are_reported [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-duplicate")?
+  (root / "work/decisions").mkdir()
+  (root / "work/decisions/a.json").write("{\"id\":\"STUF-1/a\"}")
+  (root / "work/decisions/b.json").write("{\"id\":\"STUF-1/a\"}")
+  (root / "work/decisions/bad.json").write("{")
+  (root / "TODO.md").write("- [ ] Waiting for owner approval: decision:STUF-1/a\n- [ ] Waiting for owner approval: decision:STUF-1/a\n")
+  let rows = owner_gate.check(root, "acme/demo")?
+  assert [row for row in rows if "duplicate decision record" in row.message].len() == 1
+  assert [row for row in rows if "duplicate reference" in row.message].is_empty()
+  assert [row for row in rows if "invalid decision record" in row.message].len() == 1
+}
+
+test active_answer_history_is_unverified [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-answer")?
+  (root / "work/decisions").mkdir()
+  (root / "work/decisions/one.json").write("{\"id\":\"STUF-1/a\",\"answers\":[{}]}")
+  (root / "AGENTS.md").write("- [ ] Waiting for owner decision: decision:STUF-1/a\n")
+  let rows = owner_gate.check(root, "acme/demo")?
+  assert rows.len() == 1 and "status unverified" in rows[0].message
+}
+
+test backlog_and_roadmap_share_a_decision [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-todo")?
+  (root / "work/decisions").mkdir()
+  (root / "docs").mkdir()
+  (root / "work/decisions/a.json").write("{\"id\":\"STUF-1/a\",\"answers\":[]}")
+  (root / "TODO.md").write("""
+- **Blocked by:** owner: decision:STUF-1/a
+- **Blocked by:** owner: decide whether to publish
+- **Blocked by:** external: waiting for hardware
+""")
+  (root / "docs/roadmap.md").write("See decision:STUF-1/a and `decision:STUF-2/other`.\n")
+  let rows = owner_gate.check(root, "acme/demo")?
+  assert rows.len() == 2
+  assert [row for row in rows if "no structured" in row.message].len() == 1
+  assert [row for row in rows if "not found" in row.message].len() == 1
+}

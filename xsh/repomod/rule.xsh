@@ -46,6 +46,7 @@ use owned_command_selection
 use owned_substitution
 use owned_support
 use ownedpolicy
+use owner_gate
 use platform_support
 use projects
 use pytest_parallel
@@ -641,6 +642,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     entry("binary-release-tags", "Check curated tags for the supported native binary prerelease workflow"),
     entry("release-archive-format", "Require tar.xz release archives"),
     entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
+    entry("owner-gate", "Report active owner blockers and unresolved decision references"),
     entry("licensing", "Report declared licence terms, texts, manifest agreement and scope documentation"),
     @dynamic,
   ]
@@ -806,6 +808,7 @@ export proc check(
     )
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
     "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
+    "owner-gate" => owner_gate.check(directory, repository.name)
     "licensing" => {
       let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
       let inventory = views.inventory(api.load_catalog(catalog)?)?

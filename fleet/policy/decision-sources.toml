@@ -1,0 +1,10 @@
+version = 1
+# Only reviewed public work records may enter this projection.
+public = [
+  "joshuarli/big-pile-of-zig",
+  "joshuarli/crabc",
+  "joshuarli/ctrs",
+  "laputa-systems/laputa",
+  "laputa-systems/stuff",
+  "laputa-systems/tinyland",
+]

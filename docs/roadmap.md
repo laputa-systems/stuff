@@ -60,7 +60,7 @@ superseded status ledger. Preserve specifications, decisions and research.
 The owner resumed fleet work after the December 27 stop. Use this queue and the
 [Fleet Creed](charter.md) when older handoffs say nothing is running. Preserve
 project holds, owner-only submissions and deployment decisions. Live registry
-repair still requires separate authorization. The owner handles GPL removal
+repair has its own gate at decision:STUF-284/repair. The owner handles GPL removal
 in sc4. Keep licensing report-only.
 
 **Current assignments**
@@ -250,11 +250,11 @@ On `main` since 26 December, each read once by another agent and tested only aga
 
 Next steps:
 
-- PR 652 changed the gateway too. The repair works on the live store only after the gateway is deployed, which is the owner's step.
+- PR 652 also changed the gateway. See decision:STUF-284/gateway for the deployment prerequisite and decision:STUF-284/repair for a live repair.
 - STUF-271: pi-build's locks on native Linux still need a release run there.
 - For whoever owns repomod: its Python lock reader (`lock_file` in `xsh/repomod/dependency_python.xsh`) calls a valid `uv.lock` without packages broken. A missing `package` list should count as empty.
 
-Open choice for the owner: [STUF-283](../TODO.md), how many old PyPI generations a publisher keeps. Its copies grow with every publish until something removes them.
+The PyPI generation retention choice is decision:STUF-283/retention. Its copies grow with every publish until something removes them.
 
 The other repos have their own handoffs: usr, Forge, Gluon, ish and python-build in `docs/roadmap.md`.
 
@@ -1229,7 +1229,7 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
     - The production trust-update key ceremony tool: laputa's `docs/CERTIFICATE-TRUST.md` still documents `openssl genpkey`, `pkey` and `pkeyutl` for the offline trust-update signing key.
     - gh's Intel macOS release asset: joshuarli/gh still builds `x86_64-apple-darwin`, which the platform standard excludes.
     - Whether to delete the rooster 0.1.1 mirror hold, which has no fleet consumer, and, on sentry, the stale `~/.local/bin/ig` wrapper and the untracked `~/repos/shadowdriver/ig/` with `instagram.db` that shadowdriver's IG retirement left.
-    - Whether `deploy/oci-mirror.toml` re-seeds or drops the manylinux_2_28 images (STUF-186).
+    - The OCI mirror seed and separate publication choices: decision:STUF-186/seed and decision:STUF-186/publication.
   - **Lane incidents, 2026-12-05:**
     - Lane pl5Standalone ran `docker ps -q | xargs -r docker rm -f` on m1-max and force-removed three running containers (48633f3ac804, cb2fcfcd4a81 and 0f86abadc8a9) that may have belonged to other lanes or sessions. No owner is identified. Lanes now touch only their own named containers.
     - Lane ctrs-wedge's shell helper sent commands to sentry's live engine at 15:55–15:58 UTC: it pulled public.ecr.aws alpine:3.22, re-tagged alpine:3.22 to the same image ID, ran two `--rm` containers and built wedgebox:latest. Nothing was stopped or reconfigured, and the coordinator removed wedgebox:latest.

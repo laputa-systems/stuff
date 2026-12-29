@@ -1274,3 +1274,20 @@ It resolves npm scopes and named Cargo registries using the repository configura
 
 `audit-vuln` and dependency enrichment exclude RustSec informational advisories after fetching their OSV details.
 A failed detail lookup fails the check. Run `deps enrich` to refresh older dashboard cache entries.
+
+# Owner decision advisory
+
+The `owner-gate` repomod rule reports informational findings, including in strict lint.
+It checks unchecked items in `TODO.md`, `AGENTS.md`, `docs/roadmap.md`, and
+`docs/handoff.md` for a small set of explicit owner approval or decision phrases and
+for `decision:STUF-235/limits`-shaped references. Historical, archived, completed,
+and resolved sections are skipped. Local records are JSON objects in
+`work/decisions/*.json` with an `id`; duplicate IDs, duplicate active references,
+invalid records, absent local references and active references with answer history
+are reported for review. An absent local reference can belong to another repository;
+answer history does not establish the current decision. The usr work resolver owns
+that determination. Findings do not include source text or decision IDs.
+
+This conservative scan does not inspect arbitrary prose, code comments, other handoff
+paths, remote sources, or structured catalog fields. It is not an owner-decision census
+or an authorization check.
