@@ -117,24 +117,7 @@ in sc4. Keep licensing report-only.
   types in 2.0.0-rc.3. The local workspace check and hosted Linux checks
   passed. Keep registry patches local so standalone fixtures build offline.
 
-**Rust displacement**
-
-Use [the crate census](dependency-inventory.md#rust-displacement) to separate
-application ports from kernel, ABI and test obligations. The inventory pins
-can lag the default branches. Reconcile the retired ext4 manifest on the
-next Asterinas refresh. [usr hook replay](https://github.com/joshuarli/usr/pull/469)
-provides a comparison harness. The installed caller still uses Rust.
-
-Move application logic and orchestration into XSH behind typed interfaces.
-Start with usr hooks, the Stats agent and a Stuff inventory command. Inside
-XSH, separate tools and build-time generators from the runtime. For each
-port use unchanged inputs, compare behavior and cost, move the normal caller,
-then delete the superseded code, dependencies and build steps. Count Rust
-source, required build tools and shipped executables separately. Retain
-native runtime, ABI, compiler, codec, cryptographic and measured hot paths
-where justified. Compare the actual dependency and execution closures.
-Apply the same retirement test to XWeb application ports independently of
-the scripting rule. No blanket language ban or release waiver follows.
+**Rust displacement** — [campaign contract](#campaign-rust-displacement-and-xsh-standard-library-consolidation) and [structured catalog](../fleet/catalog.toml) (`rust-displacement-*`). Core server/desktop and fleet tooling, library-first, parity then optimized Rust-oracle performance and real retirement. Protect existing construction priority, scoped holds and independent compiler work; no game/simulation lanes.
 
 **Next proofs by owner**
 
@@ -1893,6 +1876,98 @@ authorization are unchanged.
 Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`xsh-native-compilation`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
 
 [Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-xsh-native-compilation).
+
+## Campaign: Rust displacement and XSH standard-library consolidation
+
+**Owner direction, 2026-12-29.** Core server, desktop and fleet tooling:
+XSH implements applications and algorithms, not just orchestration. Absorb
+generic utilities into typed stdlib routines; keep domain policy in existing
+libraries/applications. Reduce maintained Rust to justified native mechanisms.
+No games/simulations, speculative personal clients, tier changes, new
+per-utility repositories or competing compiler/product campaigns.
+
+**Execution authority.** [Fleet catalog](../fleet/catalog.toml), entries
+`rust-displacement-*`, defines the scope, priority, next step and actual
+prerequisite graph. Use `fleet/fleet brief`, `fleet/fleet ready`,
+`fleet/fleet show --json`, and existing ticket claims/acceptance evidence.
+Project-local concrete tasks stay in their existing tracker. Do not
+duplicate readiness, queue state or dependencies in this document.
+The newer [typed work tracker](work-tracking.md) remains read-only until
+its existing adoption gates and explicit owner approval; do not invent a
+second schema or extend that pilot by this campaign.
+
+### Architectural contract
+
+- **Library first.** Reuse existing fs/path/text/regex/bytes/json/archive,
+  HTML/URL, TUI and Git modules. fd/rg share one traversal and typed search;
+  jaq becomes collection/query operations, not a mandatory jq interpreter;
+  rawzip, loc and fz become reusable routines. Defuddle retains extraction
+  and site policy as a domain library; share generic tree/selector/Markdown
+  functions. CLI ports are temporary oracle exercises or thin compatibility
+  projections only when real callers need them.
+- **Small footprint.** Opt-in checked imports for substantial modules;
+  selective preparation/linking, no reverse dependency on Laputa/Buildlib,
+  hidden subprocesses, monolithic loaded runtime or automatic full static
+  runtime per applet. Reuse qualified runtime artifacts; measure unrelated
+  startup, memory, installed bytes and incremental build cost.
+- **Native floor.** Retain Asterinas/OSTD kernel and drivers, Crabc boot/ABI
+  and allocator, Forge compiler integration, XSH evaluator/verifier and
+  resource/FFI bootstrap, Graviola and qualified crypto/TLS, native socket
+  and rooted-fs mechanisms, Tinyland DRM/buffer/input ownership, timing,
+  isolation and qualified shaping/codec/render kernels. Port their host
+  tools, formats, protocols and policy where safe. A measured hot path is
+  transitional unless its precise native invariant justifies retention.
+  No application-sized Rust intrinsic, weaker security, or premature
+  self-hosting/kernel change.
+- **Structured disposition.** Extend existing crate review/repomod schemas
+  compatibly, with independent destination, artifact role, lifecycle,
+  native justification, exact consumer roots and gates; not one flat enum.
+  Separate authored/generated Rust, production/bootstrap/build/oracle and
+  vendored/test code. Join `make deps-rust` with Laputa's
+  [native census](https://github.com/laputa-systems/laputa/blob/master/docs/NATIVE-CENSUS.md),
+  [execution census](https://github.com/laputa-systems/laputa/blob/master/docs/EXECUTION-CENSUS.md),
+  package, install and release roots. Account Base/Server, Developer,
+  Workstation, bootstrap/rescue and host profiles; validate exact pins,
+  exceptions, unknowns, linked providers and negative closure evidence.
+  New unjustified Rust and retired-path regressions become CI ratchets after
+  the policy tests qualify. Do not gate existing pilots on census completion.
+
+### Acceptance contract
+
+1. Pin optimized Rust reference, toolchain, options, fixtures, real consumer
+   and independent output oracle; qualify the admitted feature slice
+   (values, failures, effects, safety, cancellation, bounds and recovery).
+   No invented callsite, full upstream flag clone or self-comparison.
+2. Performance work starts only after accepted parity; the catalog has
+   separate prerequisite-gated lanes for the six stdlib/oracle workloads.
+   Compare interpreted/native/hybrid XSH with optimized Rust at equivalent
+   completed work, same host/architecture and inputs, readiness-qualified
+   interleaved samples (at least five pairs; more for tails), median/spread,
+   CPU/instructions, allocations, memory, startup, throughput, build and
+   closure cost. No cross-host ratio or fixture-specific shortcut.
+   Ratchets: baseline, <=5x, <=2x, <=1.25x, <=1.0x execution-time ratio;
+   target Rust parity or better, independent workload resource gates.
+   An explicit bounded owner exception can allow adoption, not claim parity.
+3. Integrate generic improvements in existing XSH compiler/performance gates,
+   with per-workload/architecture regression witnesses. Profile actual
+   compiled/hybrid programs, not coverage alone. Use existing Defuddle
+   168-fixture HTML/Markdown, loc linebench, jaq/jq, rawzip ZIP64,
+   fz interaction and rg/fd scope oracles; establish fresh matched baselines.
+4. Record actual consumer execution, old/new pins, output and cost receipts,
+   rollback generation, negative fallback proof and verified deletion of
+   exclusive build/install/runtime roots. Keep frozen Rust source/artifacts
+   and independent tests outside ordinary product builds. Generated Rust
+   and linked native XSH runtime still count in their respective closures.
+   A qualified slice may migrate callers before whole-tool parity, but
+   retirement requires every admitted caller; preserve the managed-fd hold.
+5. Protect existing usr-hook, Stats and Stuff inventory delivery. Later
+   application/control-plane records are proposed until scoped admission;
+   recheck existing holds, claims, capacity and prerequisite gates before
+   dispatch. No owner-hold release, live repair, host mutation, publishing or
+   deployment authority follows. P0 mandatory construction and independent
+   compiler qualification continue. Finish with finite justified native
+   residuals per profile, real consumer retirement and ongoing parity
+   ratchets, not a claim that all Rust or independent oracles are gone.
 
 ## Campaign: Fleet virtualization foundation
 
