@@ -21,6 +21,19 @@ const runtime_text = r"""
   for a in "$@"; do printf 'arg=%s\n' "$a"; done
   """
 
+## The portable runtime answers --startup and says where it came from.
+const portable_runtime_text = r"""
+  #!/bin/sh
+  [ "${1:-}" = --startup ] && exit 0
+  echo portable-runtime
+  for a in "$@"; do printf 'arg=%s\n' "$a"; done
+  """
+
+const linux_uname_text = r"""
+  #!/bin/sh
+  case "$1" in -s) echo Linux ;; -m) echo x86_64 ;; esac
+  """
+
 ## Logs the URL, then writes FAKE_ASSET to --output, or fails when FAKE_CURL_FAIL is set. FAKE_CURL_DROP is a
 ## connection that drops once: curl gets past it only when it was told to retry every error.
 const curl_text = r"""
@@ -324,9 +337,48 @@ test xsht_requires_a_verified_runner_beside_the_pinned_interpreter { |ctx|
   assert broken.code == 1 and "the download failed" in broken.stderr
 }
 
+test a_pre_v3_host_runs_the_portable_pin { |ctx|
+  let r = rig(ctx, "entry-portable")?
+  fp"{r.bin}/uname".write(linux_uname_text, mode: 0o755)
+  let cpuinfo = fp"{r.root}/cpuinfo"
+  cpuinfo.write("flags : fpu sse sse2 ssse3 sse4_1 pni lahf_lm cx16\n")
+  let portable_asset = fp"{r.root}/portable-asset"
+  portable_asset.write(portable_runtime_text, mode: 0o644)
+  let portable_digest = hash.sha256(portable_asset.read_bytes()?).hex()
+  let portable_url = "https://example.invalid/xsh-portable-test"
+  (r.root / "fleet/xsh-runtime.toml").write(f"""revision = "feedface"
+
+[targets.x86_64-linux-musl]
+url = "{pinned_url}"
+size = {runtime_text.byte_len()}
+sha256 = "{r.digest}"
+
+[targets_portable.x86_64-linux-musl]
+url = "{portable_url}"
+size = {portable_runtime_text.byte_len()}
+sha256 = "{portable_digest}"
+""")
+  let ran = run_entry(r, ["brief"], {FAKE_ASSET: f"{portable_asset}", SYNC_CPUINFO: f"{cpuinfo}"})?
+  assert ran.code == 0, ran.stderr
+  assert "portable-runtime" in ran.stdout, ran.stdout
+  assert r.log.read_text()? == portable_url + "\n"
+  assert downloads(r)? == 1
+}
+
+test a_pre_v3_host_without_a_portable_pin_is_refused { |ctx|
+  let r = rig(ctx, "entry-portable-missing")?
+  fp"{r.bin}/uname".write(linux_uname_text, mode: 0o755)
+  let cpuinfo = fp"{r.root}/cpuinfo"
+  cpuinfo.write("flags : fpu sse sse2 ssse3 sse4_1 pni lahf_lm cx16\n")
+  let ran = run_entry(r, ["brief"], {SYNC_CPUINFO: f"{cpuinfo}"})?
+  assert ran.code == 1
+  assert "no pinned XSH release for x86_64-linux-musl" in ran.stderr, ran.stderr
+  assert downloads(r)? == 0
+}
+
 type Asset = {url: Str, size: Int, sha256: Str}
 
-type Pin = {revision: Str, targets: Map[Str, Asset], xsht: Map[Str, Asset]}
+type Pin = {revision: Str, targets: Map[Str, Asset], xsht: Map[Str, Asset], targets_portable: Map[Str, Asset], xsht_portable: Map[Str, Asset]}
 
 test runtime_pins_match_ci_and_cover_supported_hosts [fs, error] { |ctx|
   let root = ctx.file.parent().parent().parent()
@@ -344,6 +396,15 @@ test runtime_pins_match_ci_and_cover_supported_hosts [fs, error] { |ctx|
 
     let digest = assets["aarch64-linux-musl"].sha256
     assert f"\nci_{tool}_sha256={digest}\n" in ci
+  }
+  let portable_tag = f"portable-{pin.revision}"
+  let portable_tools: Map[Str, Map[Str, Asset]] = {xsh: pin.targets_portable, xsht: pin.xsht_portable}
+  for {key: tool, value: assets} in portable_tools {
+    assert set.from(assets.keys()) == set.from(["x86_64-linux-musl"])
+    for {key: host, value: asset} in assets {
+      assert asset.url == f"https://github.com/laputa-systems/xsh/releases/download/{portable_tag}/{tool}-{portable_tag}-{host}"
+      assert asset.size > 0 and rx"^[0-9a-f]{64}$".matches(asset.sha256)
+    }
   }
 }
 
