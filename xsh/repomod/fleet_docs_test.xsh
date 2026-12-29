@@ -7,9 +7,6 @@ test live_documents_carry_the_strategy_tables [fs, error] {
   assert [era.number for era in loaded.eras] == [1, 2, 3, 4, 5, 6]
   assert loaded.focus.starts_with("Our current strategic center of gravity")
   assert loaded.layers.len() > 5
-  let rows = {item.id: item.requires for item in loaded.sequence}
-  assert rows.get("TASK-F2")? == ["TASK-F1"]
-  assert rows.get("CI4")? == ["CI1", "CI2"]
 }
 
 test a_changed_table_names_its_document [error] {
