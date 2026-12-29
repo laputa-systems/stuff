@@ -4,7 +4,7 @@ The work reader projects ticket constraints. The owner inbox also prepares unsig
 
 ## Owner inbox
 
-Run these commands from Stuff. The first command lists answerable decisions and
+Run these public commands from Stuff. The first command lists answerable decisions and
 owner actions, ordered by distinct blocked references and then stable ID.
 
 ```sh
@@ -17,7 +17,22 @@ fleet/fleet decision show STUF-235/limits
 fleet/fleet decision answer STUF-235/limits 26g
 ```
 
-Under decision:STUF-285/authority the inbox stays read-only. The last
+For the restricted view, run `fleet/fleet decisions --owner` in a trusted
+checkout with authenticated GitHub access. Add `--all --json` for the inventory
+or use `fleet/fleet decision show ID --owner`. Keep the result private. The
+owner view refuses `--brief` and reads default-branch decision trees at the
+observed commit IDs for the union of catalog entries and accessible repositories
+in both namespaces. The public view only reads reviewed local sources.
+
+Each coverage observation identifies the catalog status, remote pin when
+queried, local tracking revision and checkout dirtiness when available.
+A null local revision or dirty flag means unknown. A different local revision
+means the local snapshot differs from the remote input. A missing record tree
+does not establish the absence of owner gates. Neither projection certifies
+branches, issue discussions, private access outside the caller's credentials,
+or semantic review. Reconcile those sources separately before claiming coverage.
+
+Under decision:STUF-285/authority the inbox stays read-only. The answer
 command only prints a proposal with `authority: none`. It cannot record
 an answer, release a hold or perform a production action. The current reader
 rejects all persisted answers. A Git author name or an agent's ability to push
@@ -35,7 +50,7 @@ The report-only repomod rule `owner-gate` flags missing records, duplicate
 identities and unstructured owner blockers in active work. A rule finding
 never supplies a decision.
 
-The projection reads tracked blobs from this checkout's HEAD and each reviewed
+The public projection reads tracked blobs from this checkout's HEAD and each reviewed
 public consumer's local origin/HEAD. It validates origins and loads the exact
 digest-checked usr reader from its catalog checkout. Fetch the producer commit
 and refresh local remote-tracking refs before relying on a report.
