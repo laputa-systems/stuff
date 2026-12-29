@@ -477,8 +477,11 @@ main revision. Review the resulting ticket and evidence together and commit
 them to `ID.json` and `ID-receipt.json` in `work/tickets/`. The preceding checker
 reconstructs the receipt from the public main push and scoped Git objects.
 Changes to gate inputs leave historical facts intact and disqualify stale
-prerequisites for new packets. Revert the migration commit as a unit before
-resuming a legacy writer, then compare IDs, readiness and reservations again.
+prerequisites for new packets. To resume a legacy writer, restore `TODO.md`,
+`AGENTS.md`, `fleet/catalog.toml` and this document from before the migration and
+delete its records in one commit. Keep the current checkers. They accept the
+removal only for open tickets whose IDs all return to `TODO.md`. Then compare
+IDs, readiness and reservations again.
 
 Preserve stable IDs, scopes, owners, holds and independently authenticated
 acceptance. Compare exact old/new ready and blocked packets, refuse missing,

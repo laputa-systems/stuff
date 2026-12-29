@@ -6,6 +6,7 @@ use fleet.work_reader
 type Decision = {id: Str, answers: List[Any]?, blocked: List[Ref]?}
 type Ref = {repo: Str, id: Str}
 type WorkIdentity = {ref: Ref?}
+type RemovedRecord = {kind: work_gate.WorkKind, ref: Ref?, state: work_gate.State?}
 type Blocker = {id: Str, blocked: List[Ref]}
 type Reason = {code: Str, decision_id: Str?}
 type Readiness = {reasons: List[Reason]}
@@ -211,12 +212,27 @@ proc todo_ids(root: Path) -> Result[Set[Str], Error] {
   Ok(ids)
 }
 
-proc one_writer(previous: Path, current: Path, files: Map[Str], enrolled: Bool) {
-  return Ok(()) when files.is_empty()
+# A rollback may return open tickets to TODO.md. Evidence and closed tickets keep their records.
+pure returned_tickets(before: Map[Str], after: Map[Str]) -> Result[List[Str], Error] {
+  let ids = collect {
+    for {key: name, value: data} in before {
+      continue when name in after
+      let record = json.decode(data)?.require(RemovedRecord)?
+      continue when record.kind == .CampaignRecord or record.kind == .GateRecord
+      fail "only open tickets can return to TODO.md" unless record.kind == .Ticket and record.state == .Open
+      guard let ref = record.ref else { fail "keep stable work identities" }
+      yield ref.id
+    }
+  }
+  Ok(ids)
+}
+
+proc one_writer(previous: Path, current: Path, files: Map[Str], enrolled: Bool, returned: List[Str]) {
   let old = todo_ids(previous)?
   let next = todo_ids(current)?
+  fail "removed ticket is missing from TODO.md" unless [id for id in returned if id not in next].is_empty()
   if enrolled {
-    fail "file new work in work/tickets" when ![id for id in next if id not in old].is_empty()
+    fail "file new work in work/tickets" unless [id for id in next if id not in old and id not in returned].is_empty()
   }
   for raw in files.values() {
     if let ref = json.decode(raw)?.require(WorkIdentity)?.ref {
@@ -232,9 +248,10 @@ export proc validate_changes(previous: Path, current: Path, repository: Str, rev
   let after = record_files(current, .Decisions)?
   let old_tickets = record_files(previous, .Tickets)?
   let tickets = record_files(current, .Tickets)?
-  one_writer(previous, current, tickets, !old_tickets.is_empty())
+  one_writer(previous, current, tickets, !old_tickets.is_empty(), returned_tickets(old_tickets, tickets)?)
   return Ok(()) when before == after and old_tickets == tickets
   for {key: name, value: prior} in old_tickets {
+    continue unless name in tickets
     let old = json.decode(prior)?.require(Map[Any])?
     let current_record = json.decode(tickets.get(name)?)?.require(Map[Any])?
     for field in ["kind", "ref", "id"] {
@@ -246,6 +263,7 @@ export proc validate_changes(previous: Path, current: Path, repository: Str, rev
     let current_record = json.decode(after.get(name)?)?.require(Blocker)?
     fail "decision retirement requires verified authority" unless old.id == current_record.id and old.blocked == current_record.blocked
   }
+  return Ok(()) when after.is_empty() and tickets.is_empty()
   let _ = work_gate.verified(current, revision, repository, tickets, old_tickets)?
   let reader = fp"{e"FLEET_WORK_READER_PATH"?}"
   fail "work reader digest mismatch" unless bytes.from_text(reader.read_text()?).sha256().hex() == work_reader.reader_digest
