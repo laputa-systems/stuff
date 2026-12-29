@@ -29,7 +29,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Acceptance:** A full restore into an isolated host, from the S3 copy alone, brings back store data, versions and coordinator state with matching hashes and revisions, with RPO and RTO recorded; a missing coordinator database stops publication instead of reseeding.
 - **Fix with:** durable-state
 - **Effort:** M
-- **Blocked by:** owner: resume the deferred S3 backup work
+- **Blocked by:** decision:STUF-75/backup
 
 ### STUF-148 · P1 · Remove OpenSSL from fleet products, images, and ordinary CI
 
@@ -76,7 +76,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Native host · naming
 - **Where:** Threadripper and its guest stuff-primary; iac `render/edge/Caddyfile`, `render/stats/stats-edge.Caddyfile` and `units/stats/stats-edge-identity.openrc`; deploy/native/, docs/native-host.md. Lisa is offline and out of scope
 - **Problem:** The guest rename, the canary publication and the ingress-header rename are done, and the 24-hour window after the 2026-12-21 00:41 UTC release is clean: by 2026-12-24 neither reader had answered a read with 5xx. Four things are left. (1) The identity service still runs `stuff-native/identity:1`, which reads only `X-OO-Peer`. Image `:3` is on the host and reads only `X-Stuff-Peer`. (2) No reboot has proved the start order since the fix. The 2026-11-30 and 2026-12-04 boots started `stuff-store` first, but on 2026-12-19 at 20:16 it failed because the Docker daemon was not up, and the registries answered 500 until 00:10. The unit that waits for the daemon (9abf01d5) was installed after that and has not been through a boot. iac's record has that unit since 2026-12-25. (3) The non-Stuff sites still send `X-OO-Ingress`, because Nanoshop requires it (`src/identity/tailnet_gateway.ts` at 2621d37). (4) Old paths are still on the guest: `/root/native-rename-rollback`, five `/etc/{init.d,conf.d}/stuff-native*.pre-*` files, `/var/lib/stuff-native/retired-*`, and five releases older than the live and previous ones. Threadripper still runs `openorange-rollout-watchdog` and has `/opt/openorange-rollout`.
-- **Recommendation:** Each step needs the owner's approval. (1) Caddy sends both peer headers since 2026-12-25. Set identity to `:3` in iac, install the unit and restart `stats-edge-identity`: every tailnet site, publishing included, refuses requests for a few seconds, and public reads are not affected. Going back to `:1` is the rollback. Remove `X-OO-Peer` in a later reload. (2) Restart the guest with [procedure B2](docs/evidence/native-host-observation-20261205.md#b2-stuf-147-planned-guest-reboot). Expect 25 to 45 seconds in which public reads fail too: the R2 replica that B2 mentions was removed on 2026-12-23. Accept when the log shows `stuff-store` starting before the publisher and both readers. (3) Remove the old header from the other sites after Nanoshop accepts `X-Stuff-Ingress`. (4) Delete the old paths with [procedure B3](docs/evidence/native-host-observation-20261205.md#b3-stuf-147-retire-the-rollback-set-and-old-state) after steps 1 and 2. The Engine depot `/var/lib/stuff-native/engine` (521 MiB) needs its own decision.
+- **Recommendation:** Each step needs the owner's approval. (1) decision:STUF-147/identity: Caddy sends both peer headers since 2026-12-25. Set identity to `:3` in iac, install the unit and restart `stats-edge-identity`: every tailnet site, publishing included, refuses requests for a few seconds, and public reads are not affected. Going back to `:1` is the rollback. decision:STUF-147/peer-header covers removing `X-OO-Peer` in a later reload. (2) decision:STUF-147/reboot: restart the guest with [procedure B2](docs/evidence/native-host-observation-20261205.md#b2-stuf-147-planned-guest-reboot). Expect 25 to 45 seconds in which public reads fail too: the R2 replica that B2 mentions was removed on 2026-12-23. Accept when the log shows `stuff-store` starting before the publisher and both readers. (3) decision:STUF-147/ingress: remove the old header from the other sites after Nanoshop accepts `X-Stuff-Ingress`. (4) decision:STUF-147/cleanup: delete the old paths with [procedure B3](docs/evidence/native-host-observation-20261205.md#b3-stuf-147-retire-the-rollback-set-and-old-state) after steps 1 and 2. The Engine depot `/var/lib/stuff-native/engine` (521 MiB) has its own decision:STUF-147/depot.
 - **Fix with:** none
 - **Effort:** M
 
@@ -105,7 +105,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet images / TLS
 - **Where:** chromium-build config/packages*.lock; play docker/linux/Dockerfile; python-build benchmarks/Dockerfile; xgit tools/linux/Dockerfile; gamefab dev/native/ffmpeg.Dockerfile; ctrs examples/devbox/Dockerfile; laputa seed/Dockerfile.host-tools; crabc AArch64 images; iac boxes/image/packages.lock; niceforge smolrunners/sources.lock.json; Stuff docker/musl/Dockerfile; bctl and manganese
 - **Problem:** On any root, these Alpine packages bring a listed TLS library (v3.24, checked with `apk add --simulate` on the fleet root on 2026-12-25). `ca-certificates` and Alpine `python3` bring libcrypto3, python3 also libssl3, and `perf`, `gdb` and `libva-dev` bring python3. `weston` brings GnuTLS through pipewire-libs and libcamera. Remaining users: chromium-build's three builder locks (ca-certificates, cargo, nodejs, python3 and ffmpeg-dev, which also brings mbedTLS), inherited by manganese; play (weston); python-build's benchmark image (python3 and perf); xgit's qualification host (apache2, curl-dev, gnupg and openssh-client-default for Git's own suite); gamefab (ffmpeg, also mbedTLS); ctrs's devbox (docker and python3); laputa's host-tools (ca-certificates); crabc's AArch64 images (ca-certificates, python3 and rustup); Stuff's musl image build stage (gpgme-dev, which brings GnuTLS). Two locks hold the libraries for something that runs outside a test: iac's box image (openssh, curl, tmux and apk-tools) and niceforge's arm64 runner (Alpine nodejs). bctl is in STUF-182. Two repositories lose their packages on the unmerged branches `fix/alpine-roots`: ffmpeg-build (ca-certificates and libva-dev) and vpn (iperf3, replaced by iperf 2).
-- **Recommendation:** Merge the two branches. Owner decisions: whether xgit's Git suite servers, ssh-build's openssh-server and tmux fixture and python-build's benchmark interpreter, which its recorded baselines compare against, stay as named peers. Producer work first: an ffmpeg-build profile with the rawvideo demuxer, the fade filter, libx264 and libmp3lame for gamefab; a compositor for play's tests, from Tinyland or a weston build without PipeWire; and owned sshd, tmux and curl packages for iac. niceforge can take node-build's arm64 Node. Re-resolve chromium-build's locks with its next browser build, taking Python, Node and Cargo from their owned producers and ca-certificates-bundle.
+- **Recommendation:** Merge the two branches. Peer decisions: decision:STUF-181/xgit-peers, decision:STUF-181/ssh-peers and decision:STUF-181/python-peer. Producer work first: an ffmpeg-build profile with the rawvideo demuxer, the fade filter, libx264 and libmp3lame for gamefab; a compositor for play's tests, from Tinyland or a weston build without PipeWire; and owned sshd, tmux and curl packages for iac. niceforge can take node-build's arm64 Node. Re-resolve chromium-build's locks with its next browser build, taking Python, Node and Cargo from their owned producers and ca-certificates-bundle.
 - **Acceptance:** No owned Dockerfile or package lock outside a recorded peer or exemption resolves libssl3, libcrypto3, mbedtls3 or gnutls.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
@@ -118,15 +118,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Trim the ffmpeg, cups and avahi closures from the staged rootfs or replace them with builds that link no TLS library, then make the attribution audit fail on the tls-and-crypto-libs packages and verify the released guest archive with apk info and readelf NEEDED.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** external: the owner paused bctl; resume on the owner's explicit instruction. The Mac can build and qualify the guest so the cloud limit no longer applies.
+- **Blocked by:** decision:STUF-182/bctl-hold. The Mac can build and qualify the guest so the cloud limit no longer applies.
 
 ### STUF-235 · P2 · Keep the public registry tunnel up when Threadripper runs short of memory
 
 - **Area:** Operations · Ingress
 - **Where:** /etc/conf.d/experimental-cgroup on Threadripper (owned by usr); docs/vm-foundation.md#host-resource-admission; deploy/native/edge/tunnel.openrc and caddy.openrc; deploy/native/reader-tunnel.openrc and reader-b-tunnel.openrc
 - **Problem:** On 2026-12-24 the public registries answered 502 and an XSH release build failed fetching crates. cloudflared lost all four connections at 06:22:43 UTC and had them back by 06:23:52. At 06:23:59 earlyoom found 14.86% of memory available and killed a 29 GB `soong_build` that ran in the experimental tree, while three fx builds from a login session ran outside it. Memory pressure is the likely cause, not a proven one: the kernel has no pressure files to confirm the stall. Since 2026-12-25 cloudflared and Caddy have a `memory.low` of 128 MiB, each reader tunnel has a `memory.min` of 64 MiB, and the mount option that carries the engine's 4G to its containers is back. No test under memory pressure has run. The tree's 32G limit is also above what this host can give it: earlyoom acts before the tree is full.
-- **Recommendation:** The owner chooses the tree limit: 26G with memory.high 24G is the [largest round value that fits](docs/vm-foundation.md#host-resource-admission).
-- **Acceptance:** With the floors live, a build fills the tree while the public hostnames keep answering. Run it only when the owner agrees to put this host under memory pressure.
+- **Recommendation:** decision:STUF-235/limits. 26G with memory.high 24G is the [largest round value that fits](docs/vm-foundation.md#host-resource-admission).
+- **Acceptance:** With the floors live, a build fills the tree while the public hostnames keep answering. The live test requires decision:STUF-235/pressure.
 - **Fix with:** none
 - **Effort:** S
 
@@ -188,7 +188,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Only if wanted: choose an explicit list of publication functions and a critical regex naming them (push_fix_branch and its refusal checks), never a whole file or the whole inventory. Accept when (1) a hosted job runs the shared gate with that declared scope and fails on a missed mutant, (2) negative controls fail it: delete a refusal test and weaken one refusal branch, (3) the 3x timeout replay selects exactly one mutant, (4) runner cost and wall time are recorded and within a stated budget, and (5) the job is retained by registering the repository in fleet/policy/retention.toml [mutation-lane]. Run it first as advisory, then block only after those controls pass.
 - **Fix with:** test-audit
 - **Effort:** M
-- **Blocked by:** owner: decide whether a hosted publication mutation check is wanted
+- **Blocked by:** decision:STUF-96/mutation
 
 ### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
 
@@ -198,7 +198,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Add `-device virtio-balloon-pci,free-page-reporting=on` and size `-m` to measured need. The change needs a VM restart, which interrupts public reads; do it only with a second serving guest or in an announced window.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** owner: approve an announced restart window or a second serving guest
+- **Blocked by:** decision:STUF-133/restart
 
 ### STUF-138 · P3 · File the terminal version gaps in the producers that own them
 
@@ -227,7 +227,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Run the rollout in docs/PUBLISHING.md#containerized-writer on the writer host (lisa) with no push in flight, verify the image, Alpine release and unsigned-upload refusal, then after a clean window remove the old image and the .work/linux/*-writer caches. Roll back with the worktree procedure in the same section.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** owner: restart the production writer on lisa
+- **Blocked by:** decision:STUF-185/writer
 
 ### STUF-186 · P3 · The OCI mirror inventory still mirrors the glibc manylinux_2_28 images
 
@@ -237,7 +237,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Pick the replacement seed (the musl toolchain index the Linux images build from is the natural one), resolve its lock, rewrite the mirror seed test around the new entries, prove with a fake S3 that removing an entry keeps its published repositories readable, then publish with stuff publish oci.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** owner: choose the OCI mirror seed and approve its R2 storage
+- **Blocked by:** decision:STUF-186/seed and decision:STUF-186/publication
 
 | Mix | Build | CPU ms per 1,000 requests, median (range) | RssAnon MiB |
   | --- | --- | --- | --- |
@@ -302,7 +302,7 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** `sh fleet/repomod tools coverage` exits 0, and `sh fleet/repomod lint --rule owned-tool-support` reports nothing.
 - **Fix with:** single-source-of-truth
 - **Effort:** M
-- **Blocked by:** owner: approve catalog tags for bun-build and xfx
+- **Blocked by:** decision:STUF-249/tags
 
 ### STUF-258 · P3 · The running container engine can still turn off the host's memory protection
 
@@ -333,7 +333,7 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** No catalog entry is pending, and `fleet/repomod lint` runs on each newly managed repository.
 - **Fix with:** none
 - **Effort:** S
-- **Blocked by:** owner: approve tags for the pending catalog entries
+- **Blocked by:** decision:STUF-249/tags and decision:STUF-261/public-tags; the private entries also require owner disposition.
 
 ### STUF-282 · P3 · XSH's git.fetch_blobs can fail in a long-lived partial clone, and loc.xsh works around it
 
@@ -360,7 +360,7 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Area:** Publishing / recovery
 - **Where:** crates/stuff/src/publish/pypi_restore.rs (`keep`, `keep_wheel`); docs/PUBLISHING.md#rebuild-a-lost-registry
 - **Problem:** Each `stuff publish pypi` and `stuff republish pypi` adds the new generation's manifest and its wheels to `$STUFF_STATE_HOME/pypi/served`, so that `stuff republish pypi --from-local-state` can rebuild a lost registry. Nothing removes a file there. Every publish leaves a manifest that lists all wheels, and a wheel that no later generation serves stays for good. A disk that fills up stops the publish before it promotes. The amount on a real publisher is not measured; normal publishes carry every wheel forward, so the wheels should grow with the registry and the manifests with the number of publishes.
-- **Recommendation:** After a promotion, under the publish lock, keep the manifests of the promoted generation and of those that `stuff rollback` can still name, and remove the other manifests and the wheels that none of the kept ones lists. Never remove anything before the promotion is recorded, or when a kept manifest can't be read. Decide with the owner how many generations to keep, as the kept wheels are the only copy left when a store loses everything.
+- **Recommendation:** After a promotion, under the publish lock, keep the manifests of the promoted generation and of those that `stuff rollback` can still name, and remove the other manifests and the wheels that none of the kept ones lists. Never remove anything before the promotion is recorded, or when a kept manifest can't be read. The retention choice is decision:STUF-283/retention; the kept wheels are the only copy left when a store loses everything.
 - **Acceptance:** Against a fake store, publishes that drop a wheel leave neither its file nor the manifests past the limit, a rebuild after that brings back everything the last generation served, a rollback to a kept generation can still be rebuilt, and a publish stopped at any point removes nothing that the live generation needs.
 - **Fix with:** durable-state
 - **Effort:** S
