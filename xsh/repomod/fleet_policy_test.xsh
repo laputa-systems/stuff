@@ -1,6 +1,7 @@
 ##! Verify the enrollment, generated workflow and event-base comparison on a consumer.
 use actions_pins
 use dependency_convergence
+use fleet.work_reader
 use fleet_policy
 use stdlib.git
 use workflows
@@ -26,6 +27,7 @@ test install_one_pinned_check_and_detect_drift [fs, process, env, error] { |ctx|
   assert files.len() == 1
   let source = files.get(path)?
   let revision = git.commit_id(p".", "HEAD")?
+  assert f"ref: {work_reader.reader_commit}" in source and "FLEET_WORK_READER_PATH:" in source
   assert f"ref: {revision}" in source and "branches: [master]" in source
   assert r"ref: ${{ github.sha }}" in source and r"github.event.pull_request.base.sha || github.event.before" in source
   let file = root / path
@@ -37,6 +39,7 @@ test install_one_pinned_check_and_detect_drift [fs, process, env, error] { |ctx|
   for changed in [
     source.replace("contents: read", with: "contents: write"),
     source.replace(revision, with: "main"),
+    source.replace(work_reader.reader_commit, with: "main"),
     source.replace(revision, with: "0000000000000000000000000000000000000000"),
     source.replace("  pull_request:", with: "  workflow_dispatch:"),
     source.replace("  fleet-policy:", with: "  fleet-policy:\n    if: false"),

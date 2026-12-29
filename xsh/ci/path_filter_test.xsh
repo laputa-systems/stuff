@@ -29,11 +29,12 @@ proc expect_build(paths: List[Str], want: Bool) {
 
 test test_records_that_ci_does_not_read_run_nothing {
   for paths in [
-    ["TODO.md"],
     ["docs/roadmap.md"],
+    ["work/tickets/STUF-287.json"],
+    ["work/decisions/stuf-285-authority.json"],
     ["docs/evidence/fleet-audit.md"],
     ["docs/evidence/engine-baseline-20261217.md"],
-    ["TODO.md", "docs/roadmap.md", "docs/evidence/fleet-audit.md"],
+    ["docs/north-star.md", "docs/stack.md", "docs/evidence/fleet-audit.md"],
     [],
   ] {
     expect_build(paths, false)
@@ -43,6 +44,11 @@ test test_records_that_ci_does_not_read_run_nothing {
 test test_inputs_and_unnamed_paths_run_everything {
   for paths in [
     ["crates/stuff/src/cli.rs"],
+    ["work/receipts/acceptance.json"],
+    ["work/tickets/ticket.json", "fleet/xsh-runtime.toml"],
+    ["work/decisions/choice.json", ".github/workflows/ci.yml"],
+    ["docs/stack.md "],
+    ["TODO.md"],
     ["crates/stuff-worker/pnpm-lock.yaml"],
     ["crates/mycrates/README.md"],
     ["Cargo.lock"],
@@ -108,7 +114,6 @@ test test_every_document_a_job_or_check_reads_is_not_skipped {
     "docs/oci-benchmarks.md",
     "docs/policy-development.md",
     "docs/PUBLISHING.md",
-    "docs/stack.md",
     "crates/mycrates/README.md",
   ] {
     assert changes.groups_of(table, path) == ["build"], path
@@ -283,10 +288,29 @@ proc base_repository(ctx: TestContext) -> Result[Path] {
       "docs/roadmap.md": "plan\n",
       "docs/evidence/old.md": "old\n",
       "docs/fleet.md": "fleet\n",
+      "fleet/catalog.toml": "version = 1\n[repos.a]\nname = 'a'\n[campaigns.old]\npriority = 1\n",
       ".github/ci-changed-paths.txt": "table\n",
     },
   )
   root
+}
+
+test test_only_campaign_catalog_changes_skip_native_suites { |ctx|
+  let root = base_repository(ctx)?
+  let campaign = "version = 1\n[repos.a]\nname = 'a'\n[campaigns.new]\npriority = 2\n"
+  let catalog = merge(root, "campaign", {
+    "fleet/catalog.toml": campaign,
+    "docs/stack.md": "stack\n",
+    "docs/north-star.md": "mission\n",
+    "docs/roadmap.md": "strategy\n",
+  })?
+  let _ = expect_ci(ctx, "campaign", catalog, false, "pull_request")?
+  let mixed = merge(root, "mixed", {"fleet/catalog.toml": campaign.replace("name = 'a'", with: "name = 'b'")})?
+  let _ = expect_ci(ctx, "repository changes", mixed, true, "pull_request")?
+  let malformed = merge(root, "malformed", {"fleet/catalog.toml": "bad = ["})?
+  let _ = expect_ci(ctx, "invalid catalog", malformed, true, "pull_request")?
+  let with_pin = merge(root, "pin", {"fleet/catalog.toml": campaign, "fleet/xsh-runtime.toml": "pin\n"})?
+  let _ = expect_ci(ctx, "campaign with pin", with_pin, true, "pull_request")?
 }
 
 # Merges a branch that applies the files, as GitHub merges a pull request head into its base.
@@ -313,6 +337,7 @@ proc ci(
   tip = "",
   fail_lookup = false,
   unlisted = 0,
+  event_base = "",
 ) -> Result[Capture] {
   let fake = test.temp_dir(ctx, name: "ci-changes-gh")?
   let page: changes.RunPage = changes.RunPage(rows.len() + unlisted, rows)
@@ -338,6 +363,7 @@ esac
       GITHUB_EVENT_NAME: event,
       GITHUB_REF: ref,
       CHANGES_BEFORE: before,
+      CHANGES_BASE: if event_base == "" { at.base } else { event_base },
       FAKE_SHA: tip,
       FAKE_FAIL: if fail_lookup { "yes" } else { "" },
     }) {
@@ -345,6 +371,21 @@ esac
       {status: result.status, stdout: result.stdout, stderr: result.stderr}
     }?
   }?
+}
+
+test test_an_untrusted_base_or_empty_diff_runs_everything { |ctx|
+  let root = base_repository(ctx)?
+  let docs = merge(root, "docs", {"docs/roadmap.md": "more\n"})?
+  let mismatched = ci(ctx, docs, "pull_request", event_base: BEFORE)?
+  assert mismatched.status.ok and mismatched.stdout == "build=true\n"
+  let _ = git(root, "switch", "-q", "-c", "empty")?
+  let _ = git(root, "commit", "-q", "--allow-empty", "-m", "empty")?
+  let head = git(root, "rev-parse", "HEAD")?
+  let _ = git(root, "switch", "-q", "master")?
+  let _ = git(root, "merge", "-q", "--no-ff", "-m", "merge empty", "empty")?
+  let at = Checkout(root:, merge: git(root, "rev-parse", "HEAD")?, base: docs.merge, head:)
+  let found = ci(ctx, at, "pull_request")?
+  assert found.status.ok and found.stdout == "build=true\n"
 }
 
 proc expect_ci(
@@ -367,7 +408,7 @@ proc expect_ci(
 
 test test_a_pull_request_is_diffed_against_the_base_it_merges_into { |ctx|
   let root = base_repository(ctx)?
-  let docs = merge(root, "docs", {"TODO.md": "more\n", "docs/roadmap.md": "more\n"})?
+  let docs = merge(root, "docs", {"docs/roadmap.md": "more\n"})?
   let _ = expect_ci(ctx, "a docs-only pull request", docs, false, "pull_request")?
   let source = merge(root, "source", {"src/lib.rs": "fn main() { 1; }\n"})?
   let _ = expect_ci(ctx, "a source pull request", source, true, "pull_request")?
@@ -400,7 +441,7 @@ test test_a_move_out_of_a_covered_path_counts { |ctx|
 test test_a_pull_request_counts_only_its_own_change_when_the_base_moved_on { |ctx|
   let root = base_repository(ctx)?
   let _ = git(root, "switch", "-q", "-c", "drifted")?
-  commit_files(root, {"TODO.md": "branch\n"})
+  commit_files(root, {"docs/roadmap.md": "branch\n"})
   let _ = git(root, "switch", "-q", "master")?
   commit_files(root, {"src/lib.rs": "fn main() { 2; }\n"})
   let _ = git(root, "merge", "-q", "--no-ff", "-m", "merge drifted", "drifted")?
@@ -415,7 +456,7 @@ test test_a_pull_request_counts_only_its_own_change_when_the_base_moved_on { |ct
 
 test test_a_push_onto_a_passing_tip_is_diffed_and_everything_else_runs_in_full { |ctx|
   let root = base_repository(ctx)?
-  let docs = merge(root, "docs", {"TODO.md": "more\n"})?
+  let docs = merge(root, "docs", {"docs/roadmap.md": "more\n"})?
   let passing = [run_row(number: 4)]
   let failed = [run_row(number: 4, conclusion: "failure")]
   let _ = expect_ci(
@@ -552,7 +593,7 @@ test test_a_push_onto_a_passing_tip_is_diffed_and_everything_else_runs_in_full {
 
 test test_a_failed_lookup_runs_everything_and_says_why { |ctx|
   let root = base_repository(ctx)?
-  let docs = merge(root, "docs", {"TODO.md": "more\n"})?
+  let docs = merge(root, "docs", {"docs/roadmap.md": "more\n"})?
   let found = expect_ci(ctx, "a failed run lookup", docs, true, "push", before: docs.base, fail_lookup: true)?
   assert "fixture API failure" in found.stderr, found.stderr
   let passing = [run_row(number: 4)]
@@ -562,7 +603,7 @@ test test_a_failed_lookup_runs_everything_and_says_why { |ctx|
 
 test test_a_run_list_that_is_not_complete_runs_everything { |ctx|
   let root = base_repository(ctx)?
-  let docs = merge(root, "docs", {"TODO.md": "more\n"})?
+  let docs = merge(root, "docs", {"docs/roadmap.md": "more\n"})?
   let passing = [run_row(number: 4)]
   let found = expect_ci(
     ctx,
@@ -604,7 +645,7 @@ test test_the_command_line_is_checked { |ctx|
 
   let missing = run.capture --text $ctx.xsh_bin $script -- paths /nonexistent/table.txt TODO.md
   assert ! missing.status.ok and missing.stdout == "", missing.stderr
-  let printed = run.capture --text $ctx.xsh_bin $script -- paths $table TODO.md docs/roadmap.md
+  let printed = run.capture --text $ctx.xsh_bin $script -- paths $table docs/roadmap.md
   assert printed.status.ok and printed.stdout == "build=false\n", printed.stderr
   let everything = run.capture --text $ctx.xsh_bin $script -- paths $table TODO.md src/lib.rs
   assert everything.status.ok and everything.stdout == "build=true\n", everything.stderr
@@ -629,4 +670,14 @@ test test_aggregate_exits_nonzero_unless_every_job_passed { |ctx|
       assert result.status.ok == case.ok, f"{case.entries.join(" ")} skipped_ok={case.skipped_ok}: {result.stderr}"
     }
   }
+}
+
+test test_campaign_only_catalog_changes_require_identical_other_fields {
+  let before = "version = 1\n[repos.a]\nname = 'a'\n[campaigns.old]\npriority = 1\n"
+  let campaign = "version = 1\n[repos.a]\nname = 'a'\n[campaigns.new]\npriority = 2\n"
+  assert changes.campaign_only(before, campaign)?
+  assert ! changes.campaign_only(before, campaign.replace("name = 'a'", with: "name = 'b'"))?
+  assert changes.campaign_only(before, "invalid = [") is Err(_)
+  assert changes.campaign_only("[campaigns]\nx = 1\nx = 2", campaign) is Err(_)
+  assert ! changes.campaign_only(before, "version = 1\n[repos.a]\nname = 'a'\n")?
 }

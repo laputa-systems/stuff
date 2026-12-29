@@ -154,8 +154,6 @@ pure needs(job: Object) -> List[Str] {
   field(job, "needs").require(List[Str]) ?? []
 }
 
-# A path filter may skip the job when an always() job needs both it and the filter: that gate fails
-# on a skip the filter did not ask for.
 pure filtered(document: Object, name: Str, job: Object) -> Bool {
   guard let condition = field(job, "if").require(Str) else { return false }
   let found = filter_condition.captures(condition.trim())
@@ -164,7 +162,10 @@ pure filtered(document: Object, name: Str, job: Object) -> Bool {
     let gate = object(entry)
     let run_when = field(gate, "if").require(Str) ?? ""
     let required = needs(gate)
-    return true when always_run.matches(run_when.trim()) and found[1] in required and name in required
+    continue unless always_run.matches(run_when.trim()) and found[1] in required and name in required
+    if let Ok(uses) = field(gate, "uses").require(Str) { return true unless uses.trim() == "" }
+    let steps = field(gate, "steps").require(List[Any]) ?? []
+    return true unless steps.is_empty()
   }
 
   false

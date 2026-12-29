@@ -72,7 +72,7 @@ test supported_and_unsupported_workflows [fs, process, error] {
   }
 }
 
-test path_filtered_job_needs_an_always_run_gate [fs, process, error] {
+test path_filtered_jobs_need_a_nonempty_gate [fs, process, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let root = temp.host_path()? / "repo"
@@ -87,18 +87,27 @@ test path_filtered_job_needs_an_always_run_gate [fs, process, error] {
     steps: []
 """
   write(root, ".github/workflows/ci.yml", head + filter + steps + gate)
-  assert ci.check(root, "acme/demo", [])?.is_empty()
+  let empty = ci.check(root, "acme/demo", [])?
+  assert empty.len() == 1 and "job-level if" in empty[0].message
+  write(root, ".github/workflows/ci.yml", head + filter + steps + gate.replace("    steps: []\n", with: ""))
+  assert ci.check(root, "acme/demo", [])?.len() == 1
+  write(root, ".github/workflows/ci.yml", head + filter + steps + gate.replace("steps: []", with: "uses: ''"))
+  assert ! ci.check(root, "acme/demo", [])?.is_empty()
   let narrowed = "always() && !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push')"
-  write(root, ".github/workflows/ci.yml", head + filter + steps + gate.replace("always()", with: narrowed))
+  let nonempty = gate.replace("steps: []", with: "steps:\n      - run: sh scripts/ci/aggregate.sh changes=success rust=success")
+  write(root, ".github/workflows/ci.yml", head + filter + steps + nonempty.replace("always()", with: narrowed))
+  assert ci.check(root, "acme/demo", [])?.is_empty()
+  let reusable = gate.replace("steps: []", with: "uses: acme/test/.github/workflows/gate.yml@main")
+  write(root, ".github/workflows/ci.yml", head + filter + steps + reusable)
   assert ci.check(root, "acme/demo", [])?.is_empty()
   let rejected = [
     head + filter + steps,
-    head + filter + steps + gate.replace("[changes, rust]", with: "[changes]"),
-    head + filter + steps + gate.replace("always()", with: "success()"),
-    head + filter + steps + gate.replace("always()", with: "!always()"),
-    head + filter + steps + gate.replace("always()", with: "always() && github.event_name == 'push'"),
-    head + filter.replace("== 'true'", with: "== 'true' || true") + steps + gate,
-    head.replace("    needs: changes\n", with: "") + filter + steps + gate,
+    head + filter + steps + nonempty.replace("[changes, rust]", with: "[changes]"),
+    head + filter + steps + nonempty.replace("always()", with: "success()"),
+    head + filter + steps + nonempty.replace("always()", with: "!always()"),
+    head + filter + steps + nonempty.replace("always()", with: "always() && github.event_name == 'push'"),
+    head + filter.replace("== 'true'", with: "== 'true' || true") + steps + nonempty,
+    head.replace("    needs: changes\n", with: "") + filter + steps + nonempty,
   ]
   for source in rejected {
     write(root, ".github/workflows/ci.yml", source)

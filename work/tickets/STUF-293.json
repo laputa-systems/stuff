@@ -1,0 +1,1 @@
+{"kind":"ticket","version":2,"ref":{"repo":"laputa-systems/stuff","id":"STUF-293"},"title":"SLIM-SMOLVM · Specialize SmolVM for fleet consumers","state":"open","scope":["docs/roadmap.md","fleet/catalog.toml"],"decision_ids":["STUF-293/specialization"]}

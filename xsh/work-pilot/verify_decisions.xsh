@@ -22,6 +22,8 @@ proc refuse(argv: List[Str]) {
 }
 
 let all = query(["decisions", "--all", "--json"])?
+refuse(["decisions", "--owner", "--brief"])
+refuse(["decisions", "--repo", "private/fixture", "--json"])
 assert all == query(["decisions", "--all", "--json"])?
 let portfolio = json.decode(all)?.require(View)?
 assert !portfolio.coverage.complete and portfolio.coverage.loaded > 0

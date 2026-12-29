@@ -107,9 +107,13 @@ is available. Stage any fleet-wide enforcement behind the remaining inventory an
 
 ## Fleet coordination
 
-Before parking work for an owner decision, action or hold, create or reference
-its canonical work record. Check `fleet/fleet decisions --all` and the source
-revision. An incomplete view grants no permission.
+Before parking work or reporting “needs you”, cite its canonical decision ID
+in the affected ticket and handoff. Create a missing record in the owning
+repository first. Check `fleet/fleet decisions --all` and the source revision.
+Use `--owner` only in an authorized private session. Never send that output to
+a provider or public artifact. An incomplete view grants no permission.
+For migrated scopes use the typed work packet and current claim. Do not
+reconstruct execution order or acceptance from a roadmap.
 
 Include the [Fleet Creed](docs/charter.md) in campaign briefs and delegated
 work packets, including sessions that do not open Stuff. Managed repositories

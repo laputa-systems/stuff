@@ -21,6 +21,7 @@ const overview = """
   brief     Summarize the fleet
   show      Display complete fleet views
   ready     Display ready campaigns and blockers
+  work      Replay typed Git work inputs without dispatch
   decisions Show the owner inbox with its coverage limits
   decision  Inspect an owner decision or prepare an answer
   prs       List open pull requests and what each needs (fleet prs --help)
@@ -285,23 +286,36 @@ cli main api(catalog = catalog_file()) [fs, net, process, env, time, error, io] 
   execute(catalog, read_request(), true, [])
 }
 
-cli main decisions(repo = "", all = false, holds = false, waiting = false, machine = false, brief = false) [fs, process, env, error, io] with {
-  name: "fleet decisions",
-  help: "Show answerable decisions and owner actions in the local Git snapshot.",
-  parameters: {machine: {form: "--json"}, waiting: {form: "--waiting-on-evidence"}},
+cli main work(sources = "", verify = "") with {
+  name: "fleet work",
+  help: "Replay committed work records from Stuff or --sources FILE. Use --verify REPORT to reject stale or changed output. No dispatch authority.",
 } {
-  decisions.show(repo, all, holds, waiting, machine, brief:)
+  let root = process.script_path()?.resolve()?.parent().parent().parent()
+  fail "run from the Stuff checkout root" unless p".".resolve()? == root
+  let inputs = if sources == "" { [] } else { ["--sources", sources] }
+  let prior = if verify == "" { [] } else { ["--verify", verify] }
+  let result = run.capture --text fleet/xsh xsh/work-pilot/replay_cli.xsh "--" @inputs @prior
+  fail f"work replay failed: {result.stderr}" unless result.status.ok
+  print result.stdout.trim()
 }
 
-cli main decision show(id: Str, machine = false) [fs, process, env, error, io] with {
+cli main decisions(repo = "", all = false, holds = false, waiting = false, machine = false, brief = false, owner = false) [fs, process, env, error, io, net, time] with {
+  name: "fleet decisions",
+  help: "Show public decisions. --owner queries GitHub and includes private records. Never forward owner output.",
+  parameters: {machine: {form: "--json"}, waiting: {form: "--waiting-on-evidence"}},
+} {
+  decisions.show(repo, all, holds, waiting, machine, brief:, owner:)
+}
+
+cli main decision show(id: Str, machine = false, owner = false) [fs, process, env, error, io, net, time] with {
   name: "fleet decision show",
   help: "Read one decision including its prerequisites.",
   parameters: {machine: {form: "--json"}},
 } {
-  decisions.show("", false, false, false, machine, id:)
+  decisions.show("", false, false, false, machine, id:, owner:)
 }
 
-cli main decision answer(id: Str, option: Str) [fs, process, env, error, io] with {
+cli main decision answer(id: Str, option: Str) [fs, process, env, error, io, net, time] with {
   name: "fleet decision answer",
   help: "Prepare an unsigned owner answer proposal. This grants no authority.",
 } {

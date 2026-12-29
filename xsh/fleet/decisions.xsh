@@ -1,11 +1,11 @@
 ##! Project reviewed public decision sources through the pinned usr work reader.
 use api
 use checkout
+use decision_sources
 use intent
 use views
+use work_reader
 
-const reader_commit = "c4a531fe0ca2fe6f5f85f17a26170f332034ea39"
-const reader_digest = "06da827c7107a291ae93264f399615bcdebe76b828544c3b2865635a287fab02"
 const stuff = "laputa-systems/stuff"
 
 enum DecisionStatus: Str { Answerable = "answerable-now", Action = "owner-action", Pending = "waiting-on-evidence", Held = "standing-hold", Resolved = "resolved" }
@@ -22,6 +22,9 @@ type Decision = {
 }
 type Source = {repo: Str, revision: Str, decisions: List[Decision], schema: Str}
 type Input = {repo: Str, revision: Str}
+enum Management: Str { Managed = "managed", PendingReview = "pending", Ignored = "ignored", Uncatalogued = "uncatalogued" }
+enum Disposition: Str { Invalid = "unreadable-or-invalid-records", Empty = "no-records", Loaded = "loaded" }
+type Observation = {repo: Str, catalog: Management, remote: Str?, local: Str?, dirty: Bool?, disposition: Disposition}
 type Scope = {reader: Path, launcher: Path, scratch: Path}
 
 proc git(dir: Path, argv: List[Str]) -> Result[Str, Error] {
@@ -35,8 +38,8 @@ proc tool(data: intent.Object, root: Path, scratch: Path) -> Result[Scope, Error
     checkout.location(data, "joshuarli/usr")?
   }
   let usr = checkout.validated(directory, "joshuarli/usr")?
-  let code = git(usr, ["show", f"{reader_commit}:tools/work/work.xsh"])?
-  guard bytes.from_text(code).sha256().hex() == reader_digest else { fail "usr work reader digest mismatch" }
+  let code = git(usr, ["show", f"{work_reader.reader_commit}:tools/work/work.xsh"])?
+  guard bytes.from_text(code).sha256().hex() == work_reader.reader_digest else { fail "usr work reader digest mismatch" }
   let reader = scratch / "work.xsh"
   reader.write(code)
   Ok({reader, launcher: root / "fleet/xsh", scratch})
@@ -54,6 +57,9 @@ proc load(scope: Scope, directory: Path, name: Str, reference: Str) -> Result[So
   let location = scope.scratch / name
   location.mkdir()
   let manifest = git(directory, ["ls-tree", "-r", revision, "--", "work/decisions"])?
+  if manifest == "" {
+    return Ok(Source(repo: name, revision:, decisions: [], schema: "work-decisions/1"))
+  }
   for entry in manifest.lines() {
     let fields = entry.split("\t")
     guard fields.len() == 2 and rx"^100644 blob [a-f0-9]{40}$".matches(fields[0])
@@ -61,6 +67,23 @@ proc load(scope: Scope, directory: Path, name: Str, reference: Str) -> Result[So
     let contents = git(directory, ["cat-file", "blob", fields[0].words()[2]])?
     (location / fields[1].split("/")[2]).write(contents)
   }
+  decode_source(scope, name, revision)
+}
+
+proc from_remote(scope: Scope, name: Str, source: decision_sources.Remote) -> Result[Source, Error] {
+  guard let revision = source.revision else { fail "missing remote revision" }
+  guard let files = source.files else { fail "missing remote decision tree" }
+  if files.is_empty() {
+    return Ok(Source(repo: name, revision:, decisions: [], schema: "work-decisions/1"))
+  }
+  let location = scope.scratch / name
+  location.mkdir()
+  for entry in files { (location / entry.key).write(entry.value) }
+  decode_source(scope, name, revision)
+}
+
+proc decode_source(scope: Scope, name: Str, revision: Str) -> Result[Source, Error] {
+  let location = scope.scratch / name
   let raw = invoke(scope, ["decisions", location.display(), "--source", name, revision])?
   let source = json.decode(raw)?.require_exact(Source)?
   guard source.repo == name and source.revision == revision and source.schema == "work-decisions/1" else { fail "unexpected decision source" }
@@ -104,8 +127,19 @@ proc render(row: Decision) {
   }
 }
 
+proc source_checkout(data: intent.Object, root: Path, name: Str) -> Result[Path, Error] {
+  let directory = if name == stuff { root } else { checkout.location(data, name)? }
+  checkout.validated(directory, name)
+}
+
+proc dirty_checkout(directory: Path) -> Bool? {
+  guard let status = git(directory, ["status", "--porcelain", "--untracked-files=normal"]) else { return null }
+  status != ""
+}
+
 ## The fleet consumes usr's statuses. A partial portfolio cannot grant work authority.
-export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool, id = "", option = "", brief = false) [fs, process, env, error, io] {
+export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool, id = "", option = "", brief = false, owner = false) [fs, process, env, error, io, net, time] {
+  fail "restricted records cannot be used for provider briefs or proposals" when owner and (brief or option != "")
   fail "choose one output format" when brief and machine
   guard [value for value in [all, holds, waiting] if value].len() <= 1 else { fail "choose only one status filter" }
   let root = process.script_path()?.resolve()?.parent().parent().parent()
@@ -114,32 +148,55 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
   let inventory = views.inventory(data)?
   let policy = codec.read("toml", root / "fleet/policy/decision-sources.toml")?.require_exact(Policy)?
   guard policy.version == 1 else { fail "unknown owner inbox policy" }
-  guard repo == "" or repo in policy.public else { fail "INCOMPLETE — repository unavailable in the public inbox" }
+  let heads: Map[Str, decision_sources.Remote] = if owner { decision_sources.discover(inventory)? } else { {} }
+  let names = if owner { intent.sorted(heads.keys()) } else { policy.public }
+  guard repo == "" or repo in names else { fail "INCOMPLETE — repository unavailable in this inbox" }
   let managed = [item.key for item in inventory if intent.field(item.value, "management") is "managed"]
   let scratch = fs.tempdir()?
   guard let scope = tool(data, root, scratch.host_path()?) else {
-    fail f"INCOMPLETE — verified work reader unavailable. Fetch joshuarli/usr at {reader_commit}."
+    fail f"INCOMPLETE — verified work reader unavailable. Fetch joshuarli/usr at {work_reader.reader_commit}."
   }
   var rows: List[Decision] = []
   var inputs: List[Input] = []
   var missing = []
   var seen: Set[Str] = set.empty()
   var enrolled: Set[Str] = set.empty()
-  for name in policy.public {
-    guard name in managed else { fail f"unknown public decision source {name}" }
+  var observations: List[Observation] = []
+  for name in names {
+    guard owner or name in managed else { fail "unknown public decision source" }
     guard name not in enrolled else { fail "duplicate decision source" }
     enrolled = enrolled.add(name)
-    let directory = if name == stuff { root } else { checkout.location(data, name)? }
-    let checked = checkout.validated(directory, name)
-    guard let path = checked else { missing += [name]; continue }
-    guard let source = load(scope, path, name, if name == stuff { "HEAD" } else { "refs/remotes/origin/HEAD" }) else {
+    let catalog = if let Ok(item) = inventory.get(name) { intent.field(item, "management").require(Management)? } else { Uncatalogued }
+    let remote = if owner { heads.get(name)?.revision } else { null }
+    let checked = source_checkout(data, root, name)
+    let dirty = if let Ok(path) = checked { dirty_checkout(path) } else { null }
+    let reference = if name == stuff { "HEAD" } else { "refs/remotes/origin/HEAD" }
+    var local = null
+    if let Ok(path) = checked {
+      if let Ok(resolved) = git(path, ["rev-parse", "--verify", reference]) { local = resolved.trim() }
+    }
+    let result = if owner { from_remote(scope, name, heads.get(name)?) } else if let Ok(path) = checked {
+      load(scope, path, name, local ?? reference)
+    } else {
+      observations += [Observation(repo: name, catalog:, remote:, local:, dirty:, disposition: .Invalid)]
       missing += [name]
       continue
     }
+    guard let source = result else {
+      observations += [Observation(repo: name, catalog:, remote:, local:, dirty:, disposition: .Invalid)]
+      missing += [name]
+      continue
+    }
+    if source.decisions.is_empty() {
+      observations += [Observation(repo: name, catalog:, remote:, local:, dirty:, disposition: .Empty)]
+      missing += [name]
+      continue
+    }
+    observations += [Observation(repo: name, catalog:, remote:, local:, dirty:, disposition: .Loaded)]
     inputs += [{repo: name, revision: source.revision}]
     for row in source.decisions {
       guard row.id not in seen and row.repo == name else { fail "duplicate or misdirected owner decision" }
-      guard [item for item in row.blocked if item.repo not in policy.public].is_empty() else { fail "unverified visibility of blocked reference" }
+      guard [item for item in row.blocked if item.repo not in names].is_empty() else { fail "unverified visibility of blocked reference" }
       seen = seen.add(row.id)
       rows += [row]
     }
@@ -154,14 +211,18 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
     print (invoke(scope, request)?.trim())
     return
   }
-  let coverage = {complete: false, catalog: inventory.len(), managed: managed.len(), missing, enrolled: policy.public.len(), loaded: inputs.len(),
-    unenrolled: managed.len() - policy.public.len(), freshness: "local Git snapshot, remote freshness and semantic coverage unverified"}
+  let visibility = if owner { "restricted" } else { "public" }
+  let freshness = if owner { "GitHub default revisions checked, semantic coverage unverified" } else { "local Git snapshot, remote freshness and semantic coverage unverified" }
+  let coverage = {complete: false, catalog: inventory.len(), managed: managed.len(), missing, enrolled: names.len(), loaded: inputs.len(),
+    unenrolled: [name for name in managed if name not in enrolled].len(), freshness, visibility, observations}
   if machine {
-    print ${json.encode({schema: "stuff.fleet.decisions.v1", coverage, inputs, reader_commit, decisions: selected})?}
+    print ${json.encode({schema: "stuff.fleet.decisions.v1", coverage, inputs, reader_commit: work_reader.reader_commit, decisions: selected})?}
   } else {
-    print f"INCOMPLETE · {inputs.len()} of {managed.len()} managed repositories loaded · {coverage.freshness}"
-    for input in inputs { print f"  {input.repo} @ {input.revision}" }
-    for name in missing { print f"Unavailable or invalid source — {name}" }
+    print f"INCOMPLETE · {visibility} · {inputs.len()} of {names.len()} sources loaded · {coverage.freshness}"
+    if all {
+      for input in inputs { print f"  {input.repo} @ {input.revision}" }
+      for item in observations { print f"{item.repo} · {item.disposition}" when item.disposition != .Loaded }
+    }
     print f"{selected.len()} shown · {rows.len()} recorded · use --all for holds and evidence gates"
     if brief {
       for row in selected { print f"{row.id} · {row.status} · {row.question}" }

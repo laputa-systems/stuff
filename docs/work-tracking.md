@@ -2,9 +2,25 @@
 
 The work reader projects ticket constraints. The owner inbox also prepares unsigned proposals.
 
+## Verify typed work
+
+From the Stuff root run `fleet/fleet work` to query committed local
+tickets and decisions. To include dependencies, use `--sources FILE`
+with a trusted JSON array of checkouts such as
+`[{"repo":"laputa-systems/stuff","directory":"."}]`. Keep private
+inputs and results local. The reader defaults to the pinned Git object
+in `~/usr`. Set `FLEET_WORK_READER_CHECKOUT` for another checkout.
+
+Save stdout and rerun with the same inputs and `--verify REPORT`
+before using the result. The replay rejects dirty work records, missing
+dependencies, moved heads and altered output. It checks local HEADs,
+so refresh each checkout separately to assess upstream freshness.
+Only independent rows get query packets. Claims remain separate and
+this view grants no dispatch authority.
+
 ## Owner inbox
 
-Run these commands from Stuff. The first command lists answerable decisions and
+Run these public commands from Stuff. The first command lists answerable decisions and
 owner actions, ordered by distinct blocked references and then stable ID.
 
 ```sh
@@ -17,7 +33,34 @@ fleet/fleet decision show STUF-235/limits
 fleet/fleet decision answer STUF-235/limits 26g
 ```
 
-Under decision:STUF-285/authority the inbox stays read-only. The last
+For the restricted view, run `fleet/fleet decisions --owner` in a trusted
+checkout with authenticated GitHub access. Add `--all --json` for the inventory
+or use `fleet/fleet decision show ID --owner`. Keep the result private. The
+owner view refuses `--brief` and reads default-branch decision trees at the
+observed commit IDs for the union of catalog entries and accessible repositories
+in both namespaces. The public view only reads reviewed local sources.
+
+Each coverage observation identifies the catalog status, remote pin when
+queried, local tracking revision and checkout dirtiness when available.
+A null local revision or dirty flag means unknown. A different local revision
+means the local snapshot differs from the remote input. A missing record tree
+does not establish the absence of owner gates. Neither projection certifies
+branches, issue discussions, private access outside the caller's credentials,
+or semantic review. Reconcile those sources separately before claiming coverage.
+
+For a restricted audit, set `umask 077` and save the owner JSON in a
+private directory. Run `fleet/xsh xsh/fleet/decision_surfaces.xsh -- FILE`
+against that inventory for local refs, worktree status and execution
+paths at the observed remote revisions. Null inputs mean unavailable,
+and a null dirty flag means unknown. The output contains private names.
+Use `decision_history_cli.xsh` in the same directory for first-page
+GitHub locations and body digests, then pass its JSON lines to
+`decision_history_more.xsh`. The quota checks allow up to 24 list reads
+per batch or one follow-up page while budgeting a 1,000-request reserve.
+Concurrent API clients can consume the reserve. Neither command evaluates
+the meaning of the cited text.
+
+Under decision:STUF-285/authority the inbox stays read-only. The answer
 command only prints a proposal with `authority: none`. It cannot record
 an answer, release a hold or perform a production action. The current reader
 rejects all persisted answers. A Git author name or an agent's ability to push
@@ -31,11 +74,30 @@ Reference its ID in the ticket's `decision_ids` or in a legacy TODO field
 such as `- **Blocked by:** owner: decision:STUF-235/limits`. Quote an exact
 source revision. Split independently authorized steps. Keep a product choice
 separate from the engineering prerequisite and from any owner-only action.
-The report-only repomod rule `owner-gate` flags missing records, duplicate
-identities and unstructured owner blockers in active work. A rule finding
-never supplies a decision.
+The source policy validates changed decision trees with the digest-checked
+usr reader, checks typed ticket references in `work/tickets`, and blocks
+new violations in explicit `- **Blocked by:** owner:` fields in `TODO.md`.
+Keep record filenames and identities stable. Each typed ticket named by
+a local decision must list that ID. Removing a blocked edge requires a
+verified retirement. The policy rejects new self-asserted evidence and
+acceptance until a registered verifier authenticates that transition.
+Managed consumer workflows provision the reader at the shared usr pin.
 
-The projection reads tracked blobs from this checkout's HEAD and each reviewed
+STUF-292 verifies one historical Linux ARM64 inbox replay. Its gate fixes
+the GitHub main push, workflow, job, step, exact source and scoped tree.
+With `FLEET_WORK_READER_CHECKOUT` set, reproduce the transition from the
+open record at `20e53c7c` with
+`fleet/xsh xsh/work-pilot/local_packet.xsh -- --closure`. The command
+authenticates the run, exercises missing and stale evidence, verifies
+rollback and emits the two candidate file contents without modifying Git.
+The preceding policy checks those bytes together with the registered
+campaign and gate. This receipt covers only the specified historical
+revision. It cannot qualify later inbox changes or fleet adoption.
+The broader repomod `owner-gate` findings remain advisory. Review legacy
+prose, historical dispositions and indirect dependencies separately.
+No finding supplies a decision.
+
+The public projection reads tracked blobs from this checkout's HEAD and each reviewed
 public consumer's local origin/HEAD. It validates origins and loads the exact
 digest-checked usr reader from its catalog checkout. Fetch the producer commit
 and refresh local remote-tracking refs before relying on a report.

@@ -207,19 +207,21 @@ their tests under it too, so a test that needs a download fails there: fetch or 
 before. `worker-runtime` also runs `crates/stuff-worker/test/native.test.mjs` against the native
 application it builds.
 
-`ci.yml` skips the work a change's paths cannot affect. Its `changes` job runs
-`xsh/ci/path_filter.xsh` against `.github/ci-changed-paths.txt`, the one table that maps paths to
-job groups, and every job but `lint.yml` gates on its `build` output. A path the table does not
-name runs everything; so does an edit to a workflow, the table or `.github/tools.lock.json`. Only
-`TODO.md`, `docs/roadmap.md` and `docs/evidence/*.md` are skipped, because nothing in the jobs
-reads them: add a rule only after checking with `rg` that no test, script or check does. The
-`gate` job is the check to require: it passes when every job succeeded or the filter skipped it,
-and fails on a failure, a cancellation or a skip the filter did not ask for. A push to `main`
-is filtered only when its first parent is the commit the push replaced and that commit's push run
-of `ci.yml` succeeded; otherwise, and for a manual run or the macOS call from `release.yml`, every
-job runs. `lint.yml` is not filtered, so prose and link checks still run on documentation edits.
-`xsht test xsh/ci/path_filter_test.xsh` covers the mapping, each push refusal against a fake `gh`,
-and the gate.
+The `ci.yml` and `lint.yml` workflows run the path classifier and table from the preceding
+revision. Unknown paths, pins, classifier and workflow changes run the full suite. The classifier
+also parses both versions of `fleet/catalog.toml` and permits the fast path only when every field
+outside `campaigns` is unchanged. Invalid TOML, an empty or unavailable diff, or a pull request
+whose first parent does not match the event's base runs the full suite. The fast path covers
+`docs/roadmap.md`, `docs/north-star.md`, `docs/stack.md`, dated evidence and JSON records
+in `work/tickets` and `work/decisions`. The source policy runs the pinned usr reader on
+changed record trees. Separate acceptance artifacts still run the full suite.
+
+On the fast path, `fleet-fast` runs the pinned XSH classifier, fleet and dashboard tests;
+`fleet-policy` and the remaining lint checks still run. The `gate` check requires the fast job to
+succeed when selected and requires every other job to succeed or be explicitly skipped by the
+filter. A push is filtered only when its first parent is the replaced tip and that tip's push run
+of the same workflow passed. Manual and called workflows run the full suite.
+`sh fleet/xsht test xsh/ci/path_filter_test.xsh` covers the classifier and gate decisions.
 
 The Linux jobs that execute package managers and native code, `ecosystem-smoke`,
 `mypypi-linux-native` and `pipeline-independence` (which also runs `make test-oci-publish-linux`

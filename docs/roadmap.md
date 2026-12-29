@@ -1007,9 +1007,9 @@ rather than create fleet machinery.
 | SLIM-CURL | Pending consumer/ownership proof; git-build owner | Use actual curl producer revision; build-profile cut first. Pending catalog entry is not an active fork. |
 | SLIM-PI | Demand-driven; Pi-build and usr | No Pi retirement or SDK removal; qualify actual distribution improvement. |
 | SLIM-MEDIA | Existing Play stabilization and FFmpeg-build maintenance | Finish RUST-8 and independent oracle; no new media optimization campaign. |
-| SLIM-SMOLVM | **Paused — owner decision required** | No dispatch. Existing Niceforge integration and CTRS comparison unaffected. |
-| SLIM-KRUN | **Paused — owner decision required** | No dispatch. Existing Niceforge integration unaffected. |
-| SLIM-TURSO | **Paused — owner decision required** | No dispatch. Existing embedded consumers, upstream/NAPI controls and maintenance unaffected. |
+| SLIM-SMOLVM | `decision:STUF-293/specialization` | No dispatch. Existing Niceforge integration and CTRS comparison unaffected. |
+| SLIM-KRUN | `decision:STUF-294/specialization` | No dispatch. Existing Niceforge integration unaffected. |
+| SLIM-TURSO | `decision:STUF-295/specialization` | No dispatch. Existing embedded consumers, upstream/NAPI controls and maintenance unaffected. |
 
 The following prescriptions are the approved planning boundary. Reference
 trees are research evidence, not mandatory checkout pins; use actual
@@ -1312,7 +1312,7 @@ production dependency with the fleet no longer needing FFmpeg.
 
 ### Paused candidates — plans retained, no implementation
 
-**SLIM-SMOLVM (paused pending owner decision).**
+**SLIM-SMOLVM (`decision:STUF-293/specialization`).**
 Reference [5d7b110a](https://github.com/laputa-systems/smolvm/tree/5d7b110ab2a2d994a602f05ab547d113a73e72fb).
 Niceforge consumes a dedicated `feat/macos-arm64` line, not necessarily
 main. Only reopen if Niceforge/CTRS selects sustained ownership and the
@@ -1329,7 +1329,7 @@ for fair CTRS comparison. Reopen only with exact consumed branch, proof of
 need, native KVM runner jobs and lifecycle/recovery controls, then static
 musl and real CI workload qualification.
 
-**SLIM-KRUN (paused pending owner decision).**
+**SLIM-KRUN (`decision:STUF-294/specialization`).**
 Reference [e09efbd9](https://github.com/laputa-systems/libkrun/tree/e09efbd909d0f9ef93863ee9ce23697f8a6a5e98).
 Niceforge has a `niceforge/native` consumer branch. If reopened, coordinate
 as one VMM/SmolVM boundary with one writer per shared ABI; keep KVM/HVF
@@ -1345,7 +1345,7 @@ failure/kill/restart and leak/isolation checks; native HVF where retained.
 No ownership or dispatch until an explicit decision; maintenance fixes to
 the existing runtime are unaffected.
 
-**SLIM-TURSO (paused pending owner decision).**
+**SLIM-TURSO (`decision:STUF-295/specialization`).**
 Reference [1e8dd67e](https://github.com/laputa-systems/turso/tree/1e8dd67ee5e0b9a750568c777d6ef25f065072c3).
 The default tree has 12.78 MB PostgreSQL subtree and 7.77 MB bindings
 among 88 MB tracked. Manganese vendors Turso; the fleet explicitly retains

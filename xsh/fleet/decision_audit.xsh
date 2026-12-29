@@ -7,9 +7,9 @@ type Receipt = {revision: Str, surface: Str, complete: Bool, candidates: List[Ca
 
 pure category(text: Str) -> Kind {
   let lower = text.lower()
-  if "owner" in lower or "approval" in lower or "authorize" in lower or "permission" in lower {
+  if "owner" in lower or "approv" in lower or "authoriz" in lower or "permission" in lower or "joshua" in lower {
     .OwnerCandidate
-  } else if "pause" in lower or "hold" in lower {
+  } else if "pause" in lower or "hold" in lower or "block" in lower or "defer" in lower {
     .HoldCandidate
   } else {
     .DecisionCandidate
@@ -20,7 +20,10 @@ pure candidate(text: Str) -> Bool {
   let lower = text.lower()
   "owner" in lower or "approv" in lower or "authoriz" in lower or "permission" in lower or
     "decision" in lower or "decide" in lower or "choice" in lower or "pause" in lower or
-    "hold" in lower or "consent" in lower or "sign off" in lower or "sign-off" in lower
+    "hold" in lower or "consent" in lower or "sign off" in lower or "sign-off" in lower or
+    "signoff" in lower or "sign_off" in lower or "await" in lower or "pending" in lower or "block" in lower or
+    "defer" in lower or "confirm" in lower or "review" in lower or "joshua" in lower or
+    "go-ahead" in lower or "go ahead" in lower or "green light" in lower
 }
 
 ## Scan an already sanitized text export without emitting its contents.
@@ -36,7 +39,7 @@ export proc sanitized(file: Path, revision: Str) [fs, error] -> Result[Receipt, 
 }
 
 proc scan_paths(root: Path, commit: Str, paths: List[Str]) -> Result[List[Candidate], Error] {
-  let pattern = "owner|approv|authoriz|permission|decision|decide|choice|paused|pause|hold|consent|sign.off"
+  let pattern = "owner|approv|authoriz|permission|decision|decide|choice|pause|hold|consent|sign.?off|await|pending|block|defer|confirm|review|joshua|go[ -]ahead|green light"
   let sensitive = "password|passwd|secret|credential|api[_-]?key|access[_-]?token|bearer|private[_ -]?key"
   let literals = [f":(literal){name}" for name in paths]
   let result = try run.capture --text git -C $root grep -z -I -n -i -E -e $pattern --and --not -e $sensitive $commit -- \

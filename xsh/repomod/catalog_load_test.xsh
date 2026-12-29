@@ -446,3 +446,87 @@ test backlog_and_roadmap_share_a_decision [fs, error] { |ctx|
   assert [row for row in rows if "no structured" in row.message].len() == 1
   assert [row for row in rows if "not found" in row.message].len() == 1
 }
+
+test owner_gate_regressions_are_scoped_and_counted [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-regression")?
+  let before = root / "before"
+  let after = root / "after"
+  before.mkdir()
+  after.mkdir()
+  (before / "TODO.md").write("- **Blocked by:** owner: legacy decision\n")
+  (after / "TODO.md").write("- **Blocked by:** owner: legacy decision\n- [ ] Waiting for owner approval\n")
+  assert owner_gate.regressions(before, after, "acme/demo")?.is_empty()
+  (after / "TODO.md").write("- **Blocked by:** owner: legacy decision\n- **Blocked by:** owner: new decision\n")
+  let added = owner_gate.regressions(before, after, "acme/demo")?
+  assert added.len() == 1 and "no structured" in added[0].message
+  (after / "work/decisions").mkdir()
+  (after / "work/decisions/bad.json").write("{")
+  let invalid = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in invalid if "invalid decision" in row.message].len() == 1
+}
+
+test changed_decision_trees_use_the_pinned_reader [fs, process, env, time, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-reader")?
+  let before = root / "before"
+  let after = root / "after"
+  before.mkdir()
+  (after / "work/decisions").mkdir()
+  let record = """{"version":1,"id":"WRK-1/limits","repo":"fixture/usr","question":"Which limit?","kind":"decision","options":[{"id":"small","label":"Small"}],"reason":"Capacity choice","risk":"Pressure","recommendation":"small","blocked":[{"repo":"fixture/usr","id":"WRK-1"}],"evidence":[{"ref":"proposal","revision":"1111111111111111111111111111111111111111","status":"ready"}],"prerequisites":[],"answers":[],"fulfillment":[]}"""
+  let file = after / "work/decisions/a.json"
+  file.write(record)
+  let revision = "1111111111111111111111111111111111111111"
+  let fake = root / "fake.xsh"
+  fake.write("print \"ok\"\n")
+  let rejected = env ({FLEET_WORK_READER_PATH: f"{fake}"}) { try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } }?
+  assert rejected is Err(_)
+  if e"FLEET_WORK_READER_PATH" is Ok(_) {
+    owner_gate.validate_changes(before, after, "fixture/usr", revision)
+    (after / "work/decisions/b.json").write(record)
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    (after / "work/decisions/b.json").remove()
+    file.write(record.replace("\"prerequisites\":[]", with: "\"prerequisites\":[\"WRK-1/limits\"]"))
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    file.write(record.replace("\"answers\":[]", with: "\"answers\":[{}]"))
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    file.write(record)
+    (after / "work/tickets").mkdir()
+    let ticket = after / "work/tickets/one.json"
+    let standalone = """{"kind":"ticket","version":2,"state":"open","title":"Inspect a limit","ref":{"repo":"fixture/usr","id":"WRK-2"},"scope":["input"]}"""
+    ticket.write(standalone)
+    owner_gate.validate_changes(before, after, "fixture/usr", revision)
+    let fabricated = after / "work/tickets/replay.json"
+    fabricated.write("""{"kind":"evidence","version":1,"result":"pass"}""")
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    fabricated.remove()
+    for invalid in [
+      standalone.replace("WRK-2", with: "WRK-1"),
+      standalone.replace("\"version\":2", with: "\"version\":99"),
+      standalone.replace("\"scope\"", with: "\"gate_ids\":[\"unknown\"],\"scope\""),
+      standalone.replace("\"scope\"", with: "\"depends_on\":[{\"repo\":\"fixture/usr\",\"id\":\"WRK-2\"}],\"scope\""),
+      standalone.replace("\"scope\"", with: "\"depends_on\":[{\"repo\":\"fixture/usr\",\"id\":\"WRK-3\"}],\"scope\""),
+    ] {
+      ticket.write(invalid)
+      assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    }
+    ticket.write("""{"kind":"ticket","version":2,"state":"open","title":"Check limits","ref":{"repo":"fixture/usr","id":"WRK-1"},"decision_ids":["WRK-1/limits"]}""")
+    owner_gate.validate_changes(before, after, "fixture/usr", revision)
+    ticket.write("""{"kind":"ticket","version":2,"state":"open","title":"Check limits","ref":{"repo":"fixture/usr","id":"WRK-2"},"decision_ids":["WRK-1/limits"]}""")
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    ticket.write("""{"kind":"ticket","version":2,"state":"open","title":"Check limits","ref":{"repo":"fixture/usr","id":"WRK-1"},"decision_ids":["WRK-1/missing"]}""")
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    (before / "work/decisions").mkdir()
+    (before / "work/decisions/a.json").write(record)
+    ticket.write(standalone)
+    (before / "work/tickets").mkdir()
+    (before / "work/tickets/one.json").write(standalone)
+    ticket.write(standalone.replace("Inspect", with: "Verify"))
+    owner_gate.validate_changes(before, after, "fixture/usr", revision)
+    ticket.write(standalone.replace("WRK-2", with: "WRK-3"))
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    ticket.write(standalone)
+    file.write(record.replace("WRK-1", with: "WRK-3"))
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    file.remove()
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+  }
+}

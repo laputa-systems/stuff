@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 292
+Next: 296
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
