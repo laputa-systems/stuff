@@ -29,13 +29,14 @@ proc eligible(repository: Str, private: Bool) -> Result[Bool, Error] {
   Ok(repository in dependency_convergence.enrollments(file.read_text()?)?)
 }
 
-proc render(root: Path, revision: Str) -> Result[Str, Error] {
+proc render(root: Path, revision: Str, previous: Bool = false) -> Result[Str, Error] {
   let policy = policy_root()
   let pins = actions_pins.parse((policy / "actions.toml").read_text()?)?
   guard let branch = ci_workflow.default_branch(root)? else { fail "cannot determine the default branch" }
   fail "unsupported default branch" unless rx"^[A-Za-z0-9_][A-Za-z0-9_./-]*$".matches(branch)
   fail "expected an immutable Stuff revision" unless rx"^[0-9a-f]{40}$".matches(revision)
-  let template = (policy / "fleet-policy.yml").read_text()?.replace("WORK_READER_REVISION", with: work_reader.reader_commit)
+  let name = if previous { "fleet-policy.pre-reader" } else { "fleet-policy.yml" }
+  let template = (policy / name).read_text()?.replace("WORK_READER_REVISION", with: work_reader.reader_commit)
   let checkout = actions_pins.action_ref("actions/checkout", pins.get("actions/checkout")?, (root / lock).kind()? != null)
   Ok(template.replace("DEFAULT_BRANCH", with: branch).replace("STUFF_REVISION", with: revision).replace("actions/checkout@CHECKOUT_REVISION", with: checkout))
 }
@@ -58,7 +59,7 @@ export proc conflicts(root: Path, repository: Str) -> Result[List[finding.Findin
   Ok([])
 }
 
-## Require an exact workflow shape and a published policy ancestor. Never replace an existing job.
+## Only an exact predecessor is eligible for a reviewed upgrade.
 export proc check(root: Path, repository: Str, private: Bool) -> Result[List[finding.Finding], Error] {
   return Ok([]) unless eligible(repository, private)
   let file = root / path
@@ -70,7 +71,9 @@ export proc check(root: Path, repository: Str, private: Bool) -> Result[List[fin
   }
   let source = file.read_text()?
   let refs = rx"(?m)^          ref: ([0-9a-f]{40})$".captures(source)
-  if refs.len() == 2 and source == render(root, refs[1])? {
+  let current = refs.len() == 2 and source == render(root, refs[1])?
+  let previous = ! current and refs.len() == 2 and source == render(root, refs[1], previous: true)?
+  if current or previous {
     if (root / lock).kind()? != null {
       let approved = action_lock.read(root, policy_root() / "actions.toml")?
       let pin = approved.pins.get("actions/checkout")?
@@ -84,7 +87,11 @@ export proc check(root: Path, repository: Str, private: Bool) -> Result[List[fin
     if result.status.ok {
       let pinned = run.capture --text git -C $checkout show f"{refs[1]}:fleet/policy/convergence.toml"
       if pinned.status.ok and repository in dependency_convergence.enrollments(pinned.stdout)? {
-        return Ok([])
+        if previous {
+          return Ok([finding.finding(repository, id, path, "upgrade the pinned fleet-policy workflow to include the decision reader", fixable: true)])
+        }
+        let same = run.capture --text git -C $checkout diff --quiet refs[1] HEAD -- fleet/policy/fleet-policy.yml
+        return Ok([]) when same.status.ok
       }
     }
   }
@@ -94,7 +101,7 @@ export proc check(root: Path, repository: Str, private: Bool) -> Result[List[fin
 ## The published-policy guard in fix protects the Stuff revision used for new installations.
 export proc plan(root: Path, repository: Str, private: Bool) -> Result[Map[Str, Str], Error] {
   let rows = check(root, repository, private)?
-  fail "expected one missing fleet-policy workflow" unless rows.len() == 1 and rows[0].fixable
+  fail "expected one fixable fleet-policy workflow" unless rows.len() == 1 and rows[0].fixable
   let checkout = policy_root().parent().parent()
   let source = render(root, git.commit_id(checkout, "HEAD")?)?
   let files: Map[Str, Str] = {".github/workflows/fleet-policy.yml": source}
