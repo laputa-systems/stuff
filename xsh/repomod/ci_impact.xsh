@@ -32,10 +32,11 @@ pure without_excluded(source: Str, job: Str, excluded: List[Str]) -> Result[Str,
 
 ## Wrap a reviewed job while retaining its required check name.
 export pure render(source: Str, job: Str, name: Str, excluded: List[Str], action: Str, checkout: Str) -> Result[Str, Error] {
-  fail "invalid job" unless rx"^[A-Za-z0-9_-]+$".matches(job)
+  fail "invalid job" unless rx"^[A-Za-z0-9_-]+$".matches(job) and job != "changes"
   fail "invalid check name" unless rx"^[A-Za-z0-9 _()-]+$".matches(name)
   fail "no reviewed paths" when excluded.is_empty()
   for item in excluded {
+    fail "work records select the full suite" when item == "work" or item.starts_with("work/")
     fail "invalid reviewed path" unless rx"^[A-Za-z0-9_./-]+$".matches(item) and ! item.starts_with("/") and ".." not in item.split("/") and "." not in item.split("/")
   }
   let data = job_data(source, job)?

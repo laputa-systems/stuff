@@ -245,6 +245,36 @@ test impact_full_job_runs_without_the_excluded_files [error] {
   assert impact_render(impact_source.replace("persist-credentials: false", with: "path: source")) is Err(_)
 }
 
+test impact_rejects_paths_unsafe_in_a_shell_command [error] {
+  for path in ["TODO.md;true", "$" + "(id)", "a b", "../x", "docs/./x", "/etc/x", "docs/*.md", "", "work", "work/tickets/x.json"] {
+    assert impact.render(impact_source, "test", "Test", [path], "filter@v1", "actions/checkout@v1") is Err(_), path
+  }
+  assert impact.render(impact_source, "test", "Test", [], "filter@v1", "actions/checkout@v1") is Err(_)
+  assert impact.render(impact_source.replace("  test:", with: "  changes:"), "changes", "Test", ["TODO.md"], "filter@v1", "actions/checkout@v1") is Err(_)
+}
+
+test impact_rejects_ambiguous_scopes_and_linked_workflows [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
+  let root = base / "repo"
+  setup(root)
+  let entry = "[[repository]]\nname = \"acme/demo\"\nworkflow = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\njob = \"test\"\ncheck = \"Test\"\nexcluded = [\"TODO.md\"]\n"
+  env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
+    for policy in [entry + entry, entry.replace("aaaaaaaa\"", with: "main\"")] {
+      write(base, "fleet/policy/ci-impact.toml", policy)
+      assert impact.scope("acme/demo") is Err(_)
+    }
+    write(base, "fleet/policy/ci-impact.toml", entry)
+    write(base, "elsewhere/ci.yml", impact_source)
+    (root / ".github").mkdir()
+    (root / ".github/workflows").symlink(to: base / "elsewhere")
+    let linked = impact.plan(root, "acme/demo")
+    assert linked is Err(_)
+    if let Err(problem) = linked { assert "unsafe CI path" in problem.message, problem.message }
+  }?
+}
+
 test impact_plan_replays_and_rejects_gate_drift [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }

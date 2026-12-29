@@ -967,8 +967,7 @@ its own revision once, in its first step. Deletion does not catch a step that si
 when a file is absent: before enrolling a repository, inspect build scripts, tests, documentation
 tests and generated data for that case. File extensions alone do not establish that a path is safe.
 A registered consumer whose workflow or table differs from the qualified generation gets a manual
-finding. Paths under `work/` select full CI unless the repository's scope explicitly qualifies them
-and its shared policy verifies the corresponding records.
+finding. A scope can't exclude paths under `work/`: policy checks those records, so they select full CI.
 
 The candidate workflow itself cannot enforce protection against a pull request that removes or
 replaces all checks. Required workflow or independent base-controlled policy must enforce that
