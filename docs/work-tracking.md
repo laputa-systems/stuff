@@ -17,7 +17,8 @@ fleet/fleet decision show STUF-235/limits
 fleet/fleet decision answer STUF-235/limits 26g
 ```
 
-The last command only prints a proposal with `authority: none`. It cannot record
+Under decision:STUF-285/authority the inbox stays read-only. The last
+command only prints a proposal with `authority: none`. It cannot record
 an answer, release a hold or perform a production action. The current reader
 rejects all persisted answers. A Git author name or an agent's ability to push
 cannot authenticate the owner. A future answer verifier must authenticate the

@@ -20,15 +20,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** optimize-ci
 - **Effort:** L
 
-### STUF-285 · P0 · Bind work answers to an independent owner identity
+### STUF-285 · P0 · Keep the owner inbox read-only
 
 - **Area:** Work tracking
 - **Where:** docs/work-tracking.md#owner-inbox, joshuarli/usr tools/work, joshuarli/boss approvals
 - **Problem:** The same worker can use Git and the ordinary GitHub publishing account. The existing paired merge operation authorizes a specific PR and supplies no authority for a work answer.
-- **Recommendation:** Verify a separate owner-only confirmation over the exact proposal and prior history. Keep proposals unsigned until a trusted verifier and its deployment are qualified.
-- **Acceptance:** Reject replay, edits, stale proposals, non-owner claims and forged history. Exercise a simulated authorization without live side effects. Preserve every other prerequisite.
+- **Recommendation:** Keep discovery, verification and unsigned previews available. Answer recording requires a new explicit owner direction and independently authenticated authority.
+- **Acceptance:** Preparing a proposal changes no work records or permissions. A claimed approval cannot release a gate. Other work remains independent.
 - **Fix with:** none
 - **Effort:** M
+- **Blocked by:** owner: decision:STUF-285/authority
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
