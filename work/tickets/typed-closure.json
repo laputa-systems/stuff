@@ -1,0 +1,21 @@
+{
+  "kind": "gate",
+  "version": 1,
+  "id": "typed-closure",
+  "scope": [
+    ".github/workflows/ci.yml",
+    "fleet/xsh",
+    "fleet/xsht",
+    "fleet/xsh-runtime.toml",
+    "xsh/ci/work_replay.xsh",
+    "xsh/fleet/work_reader.xsh",
+    "xsh/fleet/work_gate.xsh",
+    "xsh/fleet/work_packet.xsh",
+    "xsh/work-pilot",
+    "fleet/fleet"
+  ],
+  "targets": [
+    "linux-aarch64"
+  ],
+  "tool": "fleet/xsht test xsh/work-pilot/provenance_test.xsh"
+}

@@ -1,5 +1,6 @@
 ##! Reproduce a read-only projection from independently verified source records.
 
+use fleet.work_gate
 use fleet.work_reader
 use projection
 
@@ -30,7 +31,7 @@ proc git(directory: Path, arguments: List[Str]) -> Result[Str] {
 
 type Ref = {repo: Str, id: Str}
 type Decision = {repo: Str, id: Str, blocked: List[Ref]}
-type Catalog = {tickets: Path, decisions: Path, blockers: List[Decision], sha256: Str}
+type Catalog = {tickets: Path, decisions: Path, blockers: List[Decision], verified: List[Str], sha256: Str}
 
 proc stage(directory: Path, source: Source) -> Result[Catalog] {
   let root = path.absolute(source.directory)?
@@ -53,6 +54,7 @@ proc stage(directory: Path, source: Source) -> Result[Catalog] {
   tickets.mkdir()
   decisions.mkdir()
   var records: Map[Str, Str] = {}
+  var ticket_files: Map[Str] = {}
   for line in tree.lines() {
     let fields = line.split("\t")
     guard fields.len() == 2 and rx"^100644 blob [a-f0-9]{40}$".matches(fields[0])
@@ -63,6 +65,7 @@ proc stage(directory: Path, source: Source) -> Result[Catalog] {
     fail "conflicting work entries" when target.exists()
     target.write(contents)
     records = records.set(fields[1], contents)
+    if parts[1] == "tickets" { ticket_files = ticket_files.set(parts[2], contents) }
   }
   let blockers = [
     json.decode(item.value)?.require(Decision)?
@@ -74,7 +77,8 @@ proc stage(directory: Path, source: Source) -> Result[Catalog] {
     let project = {kind: "project", version: 1, repo: source.repo, revision: source.revision, capabilities}
     fp"{tickets}/project.json".write(json.encode(project)?)
   }
-  Ok(Catalog(tickets:, decisions:, blockers:, sha256: digest(json.encode(records)?)))
+  let verified = work_gate.verified(root, revision, source.repo, ticket_files) ?? []
+  Ok(Catalog(tickets:, decisions:, blockers:, verified:, sha256: digest(json.encode(records)?)))
 }
 
 type Reason = {decision_id: Str?}
@@ -98,14 +102,31 @@ pure complete(rows: List[Object], blockers: List[Decision]) -> Result[Unit] {
   Ok()
 }
 
+pure verified_closure(ticket: Row, rows: List[Row], catalogs: Map[Str, Catalog]) -> Result[Bool] {
+  var pending = ticket.depends_on
+  var seen: List[Ref] = [ticket.ref]
+  var index = 0
+  while index < pending.len() {
+    let dependency = pending[index]
+    index += 1
+    continue when dependency in seen
+    seen += [dependency]
+    let catalog = catalogs.get(dependency.repo.lower())?
+    return Ok(false) when dependency.id not in catalog.verified
+    let matches = [row for row in rows if row.ref == dependency]
+    fail "ambiguous work dependency" unless matches.len() == 1
+    pending += matches[0].depends_on
+  }
+  Ok(true)
+}
+
 ## Resolve all projects together. When replaying a prior export, require identical bytes and inputs.
-## Git binds catalog bytes but cannot authenticate a prerequisite's acceptance receipt.
-## Such rows remain visible in readiness, with packets restricted to independent work.
+## Git binds catalog bytes; every prerequisite also requires independent acceptance verification.
 export proc replay(
   reader_code: Str,
   verified: List[Source],
   prior: Bundle? = null,
-) [fs, process, env, error] -> Result[Report, Error] {
+) [fs, process, env, net, error] -> Result[Report, Error] {
   fail "usr work reader digest mismatch" unless digest(reader_code) == work_reader.reader_digest
   fail "empty work source set" when verified.is_empty()
   with scratch = fs.tempdir()? {
@@ -151,10 +172,11 @@ export proc replay(
     let blocked = report.body.get("blocked")?.require(List[Object])?
     complete(ready + blocked, [decision for catalog in catalogs.values() for decision in catalog.blockers])
     let packets = report.body.get("packets")?.require(List[Object])?
+    let rows = [row.require(Row)? for row in ready + blocked]
     let bound = [
       packet.set("inputs", inputs).set("reader", bundle.reader)
       for packet in packets
-      if packet.get("ticket")?.require(Row)?.depends_on.is_empty()
+      if verified_closure(packet.get("ticket")?.require()?, rows, catalogs)?
     ]
     return Ok(Report(bundle:, projection: report.body.set("packets", bound), dispatch_authorized: false))
   }

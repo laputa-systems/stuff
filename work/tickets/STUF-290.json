@@ -1,0 +1,32 @@
+{
+  "kind": "ticket",
+  "version": 1,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-290"
+  },
+  "title": "Ratchet structured work and remove superseded Markdown scheduler paths",
+  "priority": "P0",
+  "campaign": "typed-work-tracking",
+  "scope": [
+    "xsh/fleet",
+    "xsh/repomod",
+    "docs/work-tracking.md",
+    "AGENTS.md"
+  ],
+  "gate_ids": [],
+  "capabilities": [],
+  "depends_on": [
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-289"
+    },
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-291"
+    }
+  ],
+  "state": "open",
+  "resolution": null,
+  "acceptance": null
+}

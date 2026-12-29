@@ -1,0 +1,51 @@
+{
+  "kind": "campaign",
+  "version": 1,
+  "id": "typed-work-tracking",
+  "objective": "Move execution from duplicate queues into Git records with independently verified acceptance, bounded packets and a single writer per obligation.",
+  "disposition": "active",
+  "required_tickets": [
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-287"
+    },
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-288"
+    },
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-289"
+    },
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-290"
+    },
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-291"
+    }
+  ],
+  "scope": [
+    ".github/workflows/ci.yml",
+    "fleet/xsh",
+    "fleet/xsht",
+    "fleet/xsh-runtime.toml",
+    "xsh/ci/work_replay.xsh",
+    "xsh/fleet/work_reader.xsh",
+    "xsh/fleet/work_gate.xsh",
+    "xsh/fleet/work_packet.xsh",
+    "xsh/work-pilot",
+    "fleet/fleet",
+    "fleet/catalog.toml",
+    "work",
+    "xsh/repomod",
+    "xsh/fleet",
+    "docs/work-tracking.md",
+    "AGENTS.md"
+  ],
+  "gate_ids": [
+    "typed-local",
+    "typed-closure"
+  ]
+}

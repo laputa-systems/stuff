@@ -920,7 +920,7 @@ objective = "One real single-repository campaign has a single authoritative Git 
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
-next = "STUF-287: qualify live single-repository cutover; preserve IDs, holds, authenticated receipts, one writer and rollback. Reject cross-repo closure until STUF-288; current catalog/todo stay authoritative until qualified."
+next = "Resolve STUF-287 with fleet/fleet work and revalidate the local packet under the existing reservation"
 assignment = "Existing Git-native work tracking campaign"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 

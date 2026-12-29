@@ -5,7 +5,7 @@ use fleet_policy
 use owner_gate
 use stdlib.git
 
-cli main(base: Str, root = p".", xsh_links = "") [fs, process, env, time, error, io] {
+cli main(base: Str, root = p".", xsh_links = "") [fs, process, env, net, time, error, io] {
   if xsh_links != "" {
     audit.verify_xsh_links(root, fp"{xsh_links}")
     print "Verified both XSH products against the supplied Crabc build evidence."

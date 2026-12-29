@@ -2,12 +2,35 @@
 use fleet.api
 use fleet.intent
 use fleet.views
+use owner_gate
 use selection
 
 const head = "version = 3\n[workspace]\nroot = '/tmp/repos'\npersonal_owner = 'me'\n"
 const basic = "[repos.acme]\ntool = ['tool']\n"
 
 proc decoded(body: Str) -> Result[intent.Object, Error] { api.decode_catalog(p"catalog.toml", head + body) }
+
+test typed_tickets_do_not_gain_a_second_writer [fs, net, env, process, time, error] { |ctx|
+  let base = ctx.temp_root / "base"
+  let updated = ctx.temp_root / "changed"
+  let revision = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let legacy = "### WRK-4 · P2 · Legacy\n"
+  for root in [base, updated] {
+    let directory = root / "work/tickets"
+    directory.mkdir()
+    (directory / "typed.json").write(json.encode({
+      kind: "ticket", version: 2, ref: {repo: "fixture/usr", id: "WRK-3"}, title: "Typed", state: "open",
+    })?)
+    (root / "TODO.md").write(legacy)
+  }
+  owner_gate.validate_changes(base, updated, "fixture/usr", revision)
+  for row in ["### WRK-3 · P1 · Typed", "### WRK-5 · P3 · New"] {
+    (updated / "TODO.md").write(legacy + row)
+    assert try { owner_gate.validate_changes(base, updated, "fixture/usr", revision)? } is Err(_)
+  }
+  (updated / "TODO.md").write("Use work/tickets for WRK-3.\n")
+  owner_gate.validate_changes(base, updated, "fixture/usr", revision)
+}
 
 proc rejects(source: Str, expected: Str) {
   let result = api.decode_catalog(p"catalog.toml", source)
@@ -378,8 +401,55 @@ test tag_order_and_documented_tag_set [env, error] {
     assert decoded(body) is Ok(_), f"documented tag {tag} rejected"
   }
 }
-use owner_gate
 use rule
+
+test new_blockers_and_scope_are_enforced [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-ratchet")?
+  let before = root / "before"
+  let after = root / "after"
+  before.mkdir()
+  (after / "work/decisions").mkdir()
+  (after / "docs").mkdir()
+  (after / "src").mkdir()
+  (after / "work/decisions/a.json").write("""{"id":"STUF-1/a","blocked":[{"repo":"acme/demo","id":"STUF-1"}]}""")
+  (after / "work/decisions/b.json").write("""{"id":"STUF-1/b","blocked":[{"repo":"acme/demo","id":"STUF-1"}]}""")
+  (after / "TODO.md").write("### STUF-1 · task\n- **Blocked by:** owner: decision:STUF-1/a, owner: decision:STUF-1/b\n")
+  assert owner_gate.regressions(before, after, "acme/demo")?.is_empty()
+  (after / "docs/roadmap.md").write("Pending owner approval to publish.\n")
+  (after / "AGENTS.md").write("Awaiting owner decision to proceed.\n")
+  (after / "src/example.rs").write("// Requires owner approval before enabling.\n")
+  let missing = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in missing if "no structured" in row.message].len() == 3
+  (after / "TODO.md").write("### STUF-2 · task\n- **Blocked by:** owner: decision:STUF-1/a, owner: decision:STUF-1/b\n")
+  let wrong = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in wrong if "containing ticket" in row.message].len() == 2
+  (after / "TODO.md").write("### STUF-1 · task\n- **Blocked by:** owner: decision:STUF-1/a, owner: decision:STUF-1/b!bad\n")
+  let malformed = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in malformed if "malformed" in row.message].len() == 1
+  (after / "TODO.md").write("### STUF-1 · task\n- **Blocked by:** owner: decision:STUF-1/a.bad!\n")
+  let suffix = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in suffix if "malformed" in row.message].len() == 1
+}
+
+test examples_and_completed_work_are_not_blockers [fs, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-negative")?
+  (root / "docs").mkdir()
+  (root / "src").mkdir()
+  (root / "docs/handoff.md").write("""
+## History
+- [ ] Waiting for owner approval for the old release.
+## Current
+- [x] Waiting for owner decision on the completed task.
+> Waiting for owner approval in an example.
+```
+Waiting for owner approval in a fixture.
+```
+Assign an owner to review the implementation.
+The task was waiting for owner approval last year.
+""")
+  (root / "src/example.rs").write("let example = \"Waiting for owner approval\";\n")
+  assert owner_gate.check(root, "acme/demo")?.is_empty()
+}
 
 test active_work_and_structured_references [fs, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate")?
@@ -455,7 +525,8 @@ test owner_gate_regressions_are_scoped_and_counted [fs, error] { |ctx|
   after.mkdir()
   (before / "TODO.md").write("- **Blocked by:** owner: legacy decision\n")
   (after / "TODO.md").write("- **Blocked by:** owner: legacy decision\n- [ ] Waiting for owner approval\n")
-  assert owner_gate.regressions(before, after, "acme/demo")?.is_empty()
+  let waiting = owner_gate.regressions(before, after, "acme/demo")?
+  assert waiting.len() == 1 and "no structured" in waiting[0].message
   (after / "TODO.md").write("- **Blocked by:** owner: legacy decision\n- **Blocked by:** owner: new decision\n")
   let added = owner_gate.regressions(before, after, "acme/demo")?
   assert added.len() == 1 and "no structured" in added[0].message
@@ -465,7 +536,7 @@ test owner_gate_regressions_are_scoped_and_counted [fs, error] { |ctx|
   assert [row for row in invalid if "invalid decision" in row.message].len() == 1
 }
 
-test changed_decision_trees_use_the_pinned_reader [fs, process, env, time, error] { |ctx|
+test changed_decision_trees_use_the_pinned_reader [fs, process, env, net, time, error] { |ctx|
   let root = test.temp_dir(ctx, name: "owner-gate-reader")?
   let before = root / "before"
   let after = root / "after"

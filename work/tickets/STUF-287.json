@@ -1,0 +1,31 @@
+{
+  "kind": "ticket",
+  "version": 1,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-287"
+  },
+  "title": "Qualify the first live structured ticket cutover",
+  "priority": "P0",
+  "campaign": "typed-work-tracking",
+  "scope": [
+    ".github/workflows/ci.yml",
+    "fleet/xsh",
+    "fleet/xsht",
+    "fleet/xsh-runtime.toml",
+    "xsh/ci/work_replay.xsh",
+    "xsh/fleet/work_reader.xsh",
+    "xsh/fleet/work_gate.xsh",
+    "xsh/fleet/work_packet.xsh",
+    "xsh/work-pilot",
+    "fleet/fleet"
+  ],
+  "gate_ids": [
+    "typed-local"
+  ],
+  "capabilities": [],
+  "depends_on": [],
+  "state": "open",
+  "resolution": null,
+  "acceptance": null
+}
