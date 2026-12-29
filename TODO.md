@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 285
+Next: 286
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -19,6 +19,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Cut runner minutes first, since they set the shared queue: work that runs without need (xsh above all), then the list slowest first, one repository per lane, each with a P0 ticket in its own backlog and before/after evidence from ci-campaign. Cut per-shard serial setup to about 90 s warm before sharding; measured warm setup is mostly the per-job container image and cache restore (img x86_64: image 34 s and store 12 s of 63 s; asterinas still spends about 88 s starting its container in each job), while buildlib's per-invocation decisions take milliseconds (`tools cache-key` 11.8 ms), so cut image pulls before tuning orchestration (kache has built its Linux image once per run since 2026-12-19); balance shards by recorded duration; Python shards through pytest-parallel, never pytest-xdist. The next cut in big-pile-of-zig is splitting its 1,298 ZXSH tests, which run in one process. Keep every required check and its failure path. Close when every sufficient repository's critical job is at or under about 8 minutes at p90 and CI5's regression gate holds it there.
 - **Fix with:** optimize-ci
 - **Effort:** L
+
+### STUF-285 · P0 · Bind work answers to an independent owner identity
+
+- **Area:** Work tracking
+- **Where:** docs/work-tracking.md#owner-inbox, joshuarli/usr tools/work, joshuarli/boss approvals
+- **Problem:** The same worker can use Git and the ordinary GitHub publishing account. The existing paired merge operation authorizes a specific PR and supplies no authority for a work answer.
+- **Recommendation:** Verify a separate owner-only confirmation over the exact proposal and prior history. Keep proposals unsigned until a trusted verifier and its deployment are qualified.
+- **Acceptance:** Reject replay, edits, stale proposals, non-owner claims and forged history. Exercise a simulated authorization without live side effects. Preserve every other prerequisite.
+- **Fix with:** none
+- **Effort:** M
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
@@ -79,6 +89,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Each step needs the owner's approval. (1) decision:STUF-147/identity: Caddy sends both peer headers since 2026-12-25. Set identity to `:3` in iac, install the unit and restart `stats-edge-identity`: every tailnet site, publishing included, refuses requests for a few seconds, and public reads are not affected. Going back to `:1` is the rollback. decision:STUF-147/peer-header covers removing `X-OO-Peer` in a later reload. (2) decision:STUF-147/reboot: restart the guest with [procedure B2](docs/evidence/native-host-observation-20261205.md#b2-stuf-147-planned-guest-reboot). Expect 25 to 45 seconds in which public reads fail too: the R2 replica that B2 mentions was removed on 2026-12-23. Accept when the log shows `stuff-store` starting before the publisher and both readers. (3) decision:STUF-147/ingress: remove the old header from the other sites after Nanoshop accepts `X-Stuff-Ingress`. (4) decision:STUF-147/cleanup: delete the old paths with [procedure B3](docs/evidence/native-host-observation-20261205.md#b3-stuf-147-retire-the-rollback-set-and-old-state) after steps 1 and 2. The Engine depot `/var/lib/stuff-native/engine` (521 MiB) has its own decision:STUF-147/depot.
 - **Fix with:** none
 - **Effort:** M
+- **Blocked by:** owner: decision:STUF-147/identity, owner: decision:STUF-147/reboot, owner: decision:STUF-147/cleanup, owner: decision:STUF-147/ingress, owner: decision:STUF-147/peer-header, owner: decision:STUF-147/depot
 
 ### STUF-150 · P2 · Decide catalog policy for remaining fork workflow actions
 
@@ -129,6 +140,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Acceptance:** With the floors live, a build fills the tree while the public hostnames keep answering. The live test requires decision:STUF-235/pressure.
 - **Fix with:** none
 - **Effort:** S
+- **Blocked by:** owner: decision:STUF-235/limits, owner: decision:STUF-235/pressure
 
 ### STUF-264 · P2 · Qualify repomod lint after its three repeated-work fixes
 
@@ -179,7 +191,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Acceptance:** Record the deployed gateway revision and health proof. For a real incident, separately verify the damaged object, original tarball, dry run and recovery plan before requesting authorization.
 - **Fix with:** durable-state
 - **Effort:** S
-- **Blocked by:** owner: decision:STUF-284/gateway and decision:STUF-284/repair
+- **Blocked by:** owner: decision:STUF-284/gateway, owner: decision:STUF-284/repair
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
