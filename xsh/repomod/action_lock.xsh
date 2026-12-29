@@ -46,7 +46,10 @@ export pure parse_action_ref(raw: Any, lockable: Bool) -> ActionRef? {
 }
 
 ## Return the repository action key used for policy and lock lookup.
-export pure action_name(reference: ActionRef) -> Str { reference.name.split("/")[..2].join("/").lower() }
+export pure action_name(reference: ActionRef) -> Str {
+  let name = reference.name.lower()
+  if name == "laputa-systems/buildlib/ci-filter" { name } else { name.split("/")[..2].join("/") }
+}
 
 ## Return the full original invocation text.
 export pure spec(reference: ActionRef) -> Str { f"{reference.name}@{reference.ref}" }

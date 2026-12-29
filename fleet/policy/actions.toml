@@ -73,6 +73,11 @@ channel = "v0"
 version = "v0.17.0"
 sha = "e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660"
 
+[actions."laputa-systems/buildlib/ci-filter"]
+channel = "v0"
+version = "v0"
+sha = "ca2ea43506119fe466f95f15ca18f49a98d0bda5"
+
 [actions."leanprover/lean-action"]
 channel = "v1"
 version = "v1.8.0"
