@@ -1,0 +1,36 @@
+{
+  "kind": "ticket",
+  "version": 1,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-288"
+  },
+  "title": "Bind cross-repository readiness to the full verified dependency revision set",
+  "priority": "P0",
+  "campaign": "typed-work-tracking",
+  "scope": [
+    ".github/workflows/ci.yml",
+    "fleet/xsh",
+    "fleet/xsht",
+    "fleet/xsh-runtime.toml",
+    "xsh/ci/work_replay.xsh",
+    "xsh/fleet/work_reader.xsh",
+    "xsh/fleet/work_gate.xsh",
+    "xsh/fleet/work_packet.xsh",
+    "xsh/work-pilot",
+    "fleet/fleet"
+  ],
+  "gate_ids": [
+    "typed-closure"
+  ],
+  "capabilities": [],
+  "depends_on": [
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-287"
+    }
+  ],
+  "state": "open",
+  "resolution": null,
+  "acceptance": null
+}

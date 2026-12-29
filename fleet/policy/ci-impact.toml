@@ -1,6 +1,5 @@
 [[repository]]
 name = "laputa-systems/freight"
-baseline = "eca705ba75005dc5f5f1b511e3af361f010bd011"
 workflow = "eca705ba75005dc5f5f1b511e3af361f010bd011"
 job = "test"
 check = "test"
@@ -8,7 +7,6 @@ excluded = ["TODO.md", "docs/charter.md", "docs/roadmap.md"]
 
 [[repository]]
 name = "laputa-systems/fastermod"
-baseline = "af7d94c8c24ad43b921ae62a44a79bb81661fe44"
 workflow = "af7d94c8c24ad43b921ae62a44a79bb81661fe44"
 job = "ci"
 check = "CI"

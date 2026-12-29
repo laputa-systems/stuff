@@ -3,6 +3,7 @@ use ci_impact as impact
 use ci_workflow as ci
 
 const prefix = "on:\n  pull_request:\njobs:\n  ci:\n    runs-on: ubuntu-26.04-arm\n    steps:\n"
+const impact_source = "name: ci\non: [pull_request, push]\njobs:\n  test:\n    name: Test\n    runs-on: ubuntu-26.04\n    steps:\n      - uses: actions/checkout@v1\n        with:\n          persist-credentials: false\n      - run: make test\n"
 const fake_gh = r"""#!/bin/sh
 set -eu
 if [ "$*" = 'auth token' ]; then printf 'fixture-token\n'; exit 0; fi
@@ -218,21 +219,30 @@ test plans_locked_workflow_without_touching_repository [fs, process, env, error]
   assert (base / "scratch").glob("*")?.is_empty()
 }
 
+pure impact_render(source: Str) {
+  impact.render(source, "test", "Test", ["TODO.md", "docs/roadmap.md"], "laputa-systems/buildlib/ci-filter@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "actions/checkout@v1")
+}
+
 test impact_preserves_required_check_and_fails_closed [error] {
-  let source = "name: ci\non: [pull_request, push]\njobs:\n  test:\n    name: Test\n    runs-on: ubuntu-26.04\n    steps:\n      - run: make test\n"
-  let action = "laputa-systems/buildlib/ci-filter@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-  let checkout = "actions/checkout@cccccccccccccccccccccccccccccccccccccccc"
-  let result = impact.render(source, "test", "Test", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ["TODO.md"], action, checkout)?
+  let result = impact_render(impact_source)?
   assert "  test:\n    name: Test\n" in result
-  assert "  impact-test:\n    name: Test (full)\n" in result
+  assert r"""  impact-test:
+    name: Test (full)
+    needs: changes
+    if: ${{ needs.changes.outputs.build != 'false' }}
+""" in result
   assert "needs: [changes, impact-test]" in result
-  assert "needs.changes.result == 'success'" in result
-  assert "needs.changes.outputs.clean == 'true'" in result
-  assert "needs.changes.outputs.build == 'false'" in result
-  assert "needs.impact-test.result != 'success'" in result
-  assert "needs.impact-test.result == 'skipped'" in result
-  assert "fetch-depth: 0" in result
-  assert impact.render(source.replace("  test:\n", with: "  test:\n    if: false\n"), "test", "Test", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ["TODO.md"], action, checkout) is Err(_)
+  assert r"skippable: ${{ needs.changes.result == 'success' && needs.changes.outputs.build == 'false' && 'impact-test' || '' }}" in result
+  assert impact_render(impact_source.replace("  test:\n", with: "  test:\n    if: false\n")) is Err(_)
+}
+
+test impact_full_job_runs_without_the_excluded_files [error] {
+  let result = impact_render(impact_source)?
+  assert "persist-credentials: false\n      - name: Remove the files that cannot select this job\n        run: rm -f -- TODO.md docs/roadmap.md\n      - run: make test\n" in result
+  let checkout = "      - uses: actions/checkout@v1\n"
+  assert impact_render(impact_source.replace(checkout, with: "      - run: cat TODO.md\n" + checkout)) is Err(_)
+  assert impact_render(impact_source + checkout) is Err(_)
+  assert impact_render(impact_source.replace("persist-credentials: false", with: "path: source")) is Err(_)
 }
 
 test impact_plan_replays_and_rejects_gate_drift [fs, process, env, error] {
@@ -241,13 +251,11 @@ test impact_plan_replays_and_rejects_gate_drift [fs, process, env, error] {
   let base = temp.host_path()?
   let root = base / "repo"
   setup(root)
-  let source = "name: ci\non: [pull_request, push]\njobs:\n  test:\n    name: Test\n    runs-on: ubuntu-26.04\n    steps:\n      - run: make test\n"
-  write(root, ".github/workflows/ci.yml", source)
+  write(root, ".github/workflows/ci.yml", impact_source)
   git(root, ["add", "."])
   git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "workflow"])
-  let baseline = (run.text git -C $root rev-parse HEAD).trim()
-  let policy = f"[[repository]]\nname = \"acme/demo\"\nbaseline = \"{baseline}\"\nworkflow = \"{baseline}\"\njob = \"test\"\ncheck = \"Test\"\nexcluded = [\"TODO.md\"]\n"
-  write(base, "fleet/policy/ci-impact.toml", policy)
+  let reviewed = (run.text git -C $root rev-parse HEAD).trim()
+  write(base, "fleet/policy/ci-impact.toml", f"[[repository]]\nname = \"acme/demo\"\nworkflow = \"{reviewed}\"\njob = \"test\"\ncheck = \"Test\"\nexcluded = [\"TODO.md\"]\n")
   write(base, "fleet/policy/actions.toml", "[actions.\"actions/checkout\"]\nchannel='v1'\nversion='v1'\nsha='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n[actions.\"laputa-systems/buildlib/ci-filter\"]\nchannel='v0'\nversion='v0'\nsha='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'\n")
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
     let changes = impact.plan(root, "acme/demo")?
@@ -255,46 +263,16 @@ test impact_plan_replays_and_rejects_gate_drift [fs, process, env, error] {
     for item in changes { write(root, item.key, item.value) }
     assert impact.qualified(root, "acme/demo")?
     assert (impact.plan(root, "acme/demo")?).is_empty()
-    git(root, ["add", "."])
-    git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "generated"])
     write(root, "Makefile", "test:\n\tfalse\n")
     git(root, ["add", "."])
     git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "product"])
-    assert impact.stale(root, "acme/demo")?
-    let stale = ci.check(root, "acme/demo", [])?
-    assert stale.len() == 1 and "re-review" in stale[0].message and ! stale[0].fixable
-    let reviewed = (run.text git -C $root rev-parse HEAD).trim()
-    write(base, "fleet/policy/ci-impact.toml", policy.replace(f"baseline = \"{baseline}\"", with: f"baseline = \"{reviewed}\""))
-    let refreshed = impact.plan(root, "acme/demo")?
-    assert refreshed.len() == 1
-    write(root, ".github/workflows/ci.yml", refreshed.get(".github/workflows/ci.yml")?)
-    assert impact.qualified(root, "acme/demo")?
-    assert ! impact.stale(root, "acme/demo")?
-    write(root, ".github/workflows/ci.yml", refreshed.get(".github/workflows/ci.yml")? + "\n# drift\n")
+    assert (ci.check(root, "acme/demo", [])?).is_empty()
+    write(root, ".github/workflows/ci.yml", changes.get(".github/workflows/ci.yml")? + "\n# drift\n")
     assert (impact.plan(root, "acme/demo")?).is_empty()
+    let drift = ci.check(root, "acme/demo", [])?
+    assert drift.len() == 1 and "requalify" in drift[0].message and ! drift[0].fixable
+    write(root, ".github/workflows/ci.yml", changes.get(".github/workflows/ci.yml")?)
     write(root, ".github/ci-changed-paths.txt", "@groups build\n* -\n")
     assert ! impact.qualified(root, "acme/demo")?
   }?
-}
-
-test impact_boundary_detects_product_inputs_with_reviewed_records [fs, process, error] {
-  let temp = fs.tempdir()?
-  defer { temp.close() }
-  let root = temp.host_path()? / "repo"
-  setup(root)
-  for item in ["docs/north-star.md", "docs/roadmap.md", "docs/stack.md", "fleet/catalog.toml"] { write(root, item, "before\n") }
-  git(root, ["add", "."])
-  git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "baseline"])
-  let baseline = (run.text git -C $root rev-parse HEAD).trim()
-  for item in ["docs/north-star.md", "docs/roadmap.md", "docs/stack.md"] { write(root, item, "after\n") }
-  git(root, ["add", "."])
-  git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "records"])
-  let exclusions = [":(exclude)docs/north-star.md", ":(exclude)docs/roadmap.md", ":(exclude)docs/stack.md"]
-  let clean = run.status git -C $root diff --quiet $baseline HEAD -- . @exclusions
-  assert clean.ok
-  write(root, "fleet/catalog.toml", "after\n")
-  git(root, ["add", "."])
-  git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "product"])
-  let dirty = run.status git -C $root diff --quiet $baseline HEAD -- . @exclusions
-  assert ! dirty.ok
 }

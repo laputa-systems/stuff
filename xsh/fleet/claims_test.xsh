@@ -1,5 +1,6 @@
 ##! Claim protocol behavior against a loopback GitHub stand-in.
 
+use api
 use cache
 use claims
 use github
@@ -1011,6 +1012,125 @@ proc mirror(fake: github.Client, catalog: intent.Object, apply: Bool) -> Result[
   Ok(mirror_run(fake, catalog, ["acme/tool"], apply)?.repositories[0])
 }
 
+test typed_migration_preserves_mirror_and_claim { |ctx|
+  guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
+  let usr = e"FLEET_WORK_READER_CHECKOUT" ?? f"{e"HOME"?}/usr"
+  guard fp"{usr}/.git".exists() else { return test.skip("needs the pinned usr reader checkout") }
+  let root = test.temp_dir(ctx, name: "typed-mirror")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+  let catalog = todo_checkout(root)?
+  let directory = fp"{root}/tool"
+  let injected = todo_text.replace("Missing proof.", with: "Missing proof. <!-- fleet-work: ABC-1 -->")
+  let _ = publish_todo(fake, root, injected)?
+  let created = mirror(fake, catalog, true)?
+  assert created.create == ["ABC-1"] and created.failed.is_empty()
+  let target = todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1")?
+  let initial = intent.field(issue_document(fake, target.number)?, "body").require(Str)?
+  assert "&lt;!-- fleet-work: ABC-1 -->" in initial and "<!-- fleet-work: ABC-1 -->" not in initial
+  let _ = claims.acquire(fake, target, alice, claims.default_lease, no_lane(), now)?
+  let work = directory / "work/tickets"
+  work.mkdir()
+  let ticket = work / "ABC-1.json"
+  ticket.write("""{"kind":"ticket","version":2,"ref":{"repo":"acme/tool","id":"ABC-1"},"state":"open","title":"Fix it","priority":"P2"}""")
+  (directory / "TODO.md").write(empty_todo)
+  let _ = fixture_git(directory, ["add", "TODO.md", "work/tickets"])?
+  let _ = fixture_git(directory, ["commit", "-m", "Move ticket"])?
+  let _ = publish_head(fake, directory)?
+  control(fake, {changes: {todo_source: empty_todo, typed_source: true}})
+  env ({FLEET_WORK_READER_CHECKOUT: usr}) {
+    let migrated = mirror(fake, catalog, true)?
+    assert migrated.failed.is_empty() and migrated.close.is_empty() and migrated.create.is_empty(), migrated.failed.join(";")
+    assert migrated.update == ["ABC-1"]
+    assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1")? == target
+    assert stored(fake, target.number)?.claimant == alice
+    let issue_row = issue_document(fake, target.number)?
+    assert "Canonical ticket: ABC-1" in intent.field(issue_row, "body").require(Str)?
+    let before = mirror_writes(fake)?
+    (directory / "TODO.md").write(todo_text)
+    assert ! mirror(fake, catalog, true)?.failed.is_empty()
+    assert mirror_writes(fake)? == before
+    let _ = fixture_git(directory, ["add", "TODO.md"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Duplicate ID"])?
+    let _ = publish_head(fake, directory)?
+    assert ! mirror(fake, catalog, true)?.failed.is_empty()
+    assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1") is Err(_)
+    assert mirror_writes(fake)? == before
+    let _ = fixture_git(directory, ["rm", "TODO.md"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Retire TODO"])?
+    let _ = publish_head(fake, directory)?
+    control(fake, {issues: {"acme/tool#99": mirror_seed(99, "ABC-2", "OWNER")}})
+    let retired = mirror(fake, catalog, true)?
+    assert retired.failed.is_empty() and retired.close.is_empty(), retired.failed.join(";")
+    assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1")? == target
+    assert intent.field(issue_document(fake, 99)?, "state") is "open"
+    let settled = mirror_writes(fake)?
+    control(fake, {legacy: [{repository: "acme/tool", ref: "refs/heads/main", sha: "0000000000000000000000000000000000000000", message: ""}]})
+    assert ! mirror(fake, catalog, true)?.failed.is_empty()
+    assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1") is Err(_)
+    assert mirror_writes(fake)? == settled
+    let _ = publish_head(fake, directory)?
+    env ({FLEET_WORK_READER_CHECKOUT: f"{root}/missing-usr"}) {
+      assert ! mirror(fake, catalog, true)?.failed.is_empty()
+      assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1") is Err(_)
+      assert mirror_writes(fake)? == settled
+    }
+    let original = ticket.read_text()?
+    ticket.write("{\"kind\":\"ticket\",\"unexpected\":true}")
+    let _ = fixture_git(directory, ["add", "work/tickets"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Invalid typed record"])?
+    let _ = publish_head(fake, directory)?
+    assert ! mirror(fake, catalog, true)?.failed.is_empty()
+    assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1") is Err(_)
+    assert mirror_writes(fake)? == settled
+    ticket.write(original)
+    let _ = fixture_git(directory, ["add", "work/tickets"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Restore typed record"])?
+    let _ = publish_head(fake, directory)?
+    let extra = work / "duplicate.json"
+    extra.write(ticket.read_text()?)
+    let _ = fixture_git(directory, ["add", "work/tickets"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Duplicate typed ID"])?
+    let _ = publish_head(fake, directory)?
+    assert ! mirror(fake, catalog, true)?.failed.is_empty()
+    assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1") is Err(_)
+    assert mirror_writes(fake)? == settled
+    let _ = fixture_git(directory, ["rm", "work/tickets/duplicate.json"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Remove duplicate"])?
+    let _ = publish_head(fake, directory)?
+    ticket.write("""{"kind":"ticket","version":2,"ref":{"repo":"acme/tool","id":"ABC-1"},"state":"open","title":"Fix it"}""")
+    let _ = fixture_git(directory, ["add", "work/tickets"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Remove priority"])?
+    let _ = publish_head(fake, directory)?
+    let unprioritized = mirror(fake, catalog, true)?
+    assert unprioritized.failed.is_empty() and unprioritized.relabel == ["ABC-1"]
+    assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1")? == target
+    assert "claimed" in seen(fake)?.marks.get(f"acme/tool#{target.number}")?
+    let _ = fixture_git(directory, ["rm", "work/tickets/ABC-1.json"])?
+    (directory / "TODO.md").write(empty_todo)
+    let _ = fixture_git(directory, ["add", "TODO.md"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Lose typed record"])?
+    let _ = publish_head(fake, directory)?
+    control(fake, {changes: {todo_source: empty_todo}})
+    let missing = mirror(fake, catalog, true)?
+    assert "ABC-1" not in missing.close
+    assert ! missing.failed.is_empty()
+    assert intent.field(issue_document(fake, target.number)?, "state") is "open"
+    work.mkdir()
+    ticket.write("""{"kind":"ticket","version":2,"ref":{"repo":"acme/tool","id":"ABC-1"},"state":"closed","resolution":"cancelled","title":"Fix it","priority":"P2"}""")
+    let _ = fixture_git(directory, ["add", "work/tickets/ABC-1.json"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Close typed ticket"])?
+    let _ = publish_head(fake, directory)?
+    control(fake, {changes: {todo_source: empty_todo, typed_source: true}})
+    let closed = mirror(fake, catalog, true)?
+    assert closed.close.is_empty() and ! closed.failed.is_empty()
+    assert intent.field(issue_document(fake, target.number)?, "state") is "open"
+    let _ = claims.release(fake, target, alice, now + 1)?
+  }
+}
+
 test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |ctx|
   guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
   let root = test.temp_dir(ctx, name: "todo-sync")?
@@ -1220,7 +1340,7 @@ test todo_sync_refuses_duplicate_markers_across_pages_and_ignores_untrusted_issu
   assert rejected.failed.len() == 1 and "duplicate fleet-todo" in rejected.failed[0]
   assert "#20" in rejected.failed[0] and "#21" in rejected.failed[0] and ! ("#30" in rejected.failed[0])
   assert mirror_writes(fake)?.is_empty()
-  assert todo_issues.resolve(fake, "acme/tool", "ABC-1") is Err(_)
+  assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1") is Err(_)
   control(
     fake,
     {
@@ -1338,13 +1458,14 @@ test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |c
     "POST /repos/acme/tool/issues",
   ]
   assert mirror_writes(fake)? == writes
-  let foreign = todo_issues.resolve(fake, "acme/tool", "ABCD-1")
+  let foreign = todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABCD-1")
   assert foreign is Err(_)
   if let Err(problem) = foreign {
     assert "outside backlog Prefix ABC" in problem.message
   }
 
-  assert todo_issues.resolve(fake, "acme/tool", "ABC-1")? == issue(21)
+  assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1")? == issue(21)
+  assert todo_issues.resolve(fake, api.load_catalog(fp"{root}/missing.toml"), "acme/tool", "ABC-1")? == issue(21)
   let repeated = mirror(fake, catalog, true)?
   assert repeated.unchanged == ["ABC-1"] and repeated.relabel.is_empty() and repeated.applied.is_empty()
   assert mirror_writes(fake)? == writes

@@ -956,31 +956,24 @@ undeterminable triggers as operational findings.
 For the explicitly reviewed single-job consumers in `fleet/policy/ci-impact.toml`, the same rule
 can plan a change-aware workflow and its action lock. The original required check name becomes an
 aggregate; the original job runs under a distinct name. The aggregate requires the classifier to
-succeed and accepts a skipped test job only when both the classifier and the reviewed input
-boundary permit the skip. The classifier uses the exact ci-filter subaction SHA in `actions.toml`;
-its table and workflow changes select the full suite, as do unknown paths and uncertain comparisons.
+succeed and accepts a skipped test job only when the classifier found no product change. The
+classifier uses the exact ci-filter subaction SHA in `actions.toml`; its table and workflow
+changes select the full suite, as do unknown paths and uncertain comparisons.
 
-Each scope names the original workflow revision, a reviewed product-input baseline, and exact
-paths whose contents none of the workflow's product jobs consume. The generated guard compares
-the checkout with that baseline, excluding only those paths and the generated workflow, table and
-action lock. Any other change, failed comparison, or missing baseline selects the full suite. A
-product change therefore keeps selecting full CI until the input boundary is reviewed again and
-the baseline and generated workflow are updated together. Repomod reports a stale product baseline.
-After reviewing the complete product tree and its consumers, update that repository's `baseline`
-in `fleet/policy/ci-impact.toml` to the reviewed commit, leaving `workflow` at the original
-reviewed workflow revision. The `gha-test-workflow` fixer then regenerates the baseline in an
-otherwise exact qualified workflow; a modified workflow or table is a manual finding. Preview the
-file plan before publishing it. Requalification must inspect all job
-inputs and retain paths used by build scripts, tests, documentation tests and generated data;
-file extensions alone do not establish that a path is safe. Registered consumers whose generated
-workflow or table differs from the qualified generation get a manual finding.
-Paths under `work/` select full CI unless the repository's scope explicitly qualifies them and
-its shared policy verifies the corresponding records.
+Each scope names the original workflow revision and the exact paths that no step of the job
+reads. The generated job deletes those files right after its checkout, so a step that starts to
+need one fails in the next full run. The generator therefore accepts only a job that checks out
+its own revision once, in its first step. Deletion does not catch a step that silently does less
+when a file is absent: before enrolling a repository, inspect build scripts, tests, documentation
+tests and generated data for that case. File extensions alone do not establish that a path is safe.
+A registered consumer whose workflow or table differs from the qualified generation gets a manual
+finding. Paths under `work/` select full CI unless the repository's scope explicitly qualifies them
+and its shared policy verifies the corresponding records.
 
 The candidate workflow itself cannot enforce protection against a pull request that removes or
 replaces all checks. Required workflow or independent base-controlled policy must enforce that
 boundary; merge validation should compare the proposed workflow and table with the qualified
-generation. The reviewed ci-filter pin is a trial of an unreleased Buildlib commit, not a release.
+generation. The reviewed ci-filter pin is a commit on Buildlib's main branch that no release tag covers yet.
 
 `workflow-script-checkout` reports workflow steps that execute or source a repository script
 or use a workspace-relative `uses: ./path` action before checkout in the same job. It reads

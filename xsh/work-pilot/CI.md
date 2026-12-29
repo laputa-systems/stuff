@@ -1,7 +1,7 @@
 # Linux CI verification
 
 The Stuff `lint` job on `ubuntu-26.04-arm` downloads the Linux ARM64 archive
-from XSH `release-5490e600653dcc7ff29de5d278e29ed51073e8ac` and checks it
+from the XSH release in [the runtime manifest](../../fleet/xsh-runtime.toml) and checks it
 against the pinned digest from the release's `SHA256SUMS` before extraction.
 
 ## Exact-pin verification
@@ -25,8 +25,9 @@ The verifier checks runner and workflow identity, native ELF machine, and
 the individual pinned SHA-256 digests of the XSH and XSHT release binaries.
 It records both binary digests for the acceptance receipt.
 
-The verifier checks the usr pin and raw fixture digests, then runs focused
-XSH check, format, lint, and the three pilot test suites. It also runs the
+The verifier checks the usr pin and raw fixture digests, then runs a focused
+type check, lints the full fleet and Worker module graph for unused exports,
+and runs the three pilot test suites. It also runs the
 portfolio CLI twice on each raw v2 snapshot with independently pinned
 revisions and checks the byte-stable reports, stale and missing inputs, and
 the absence of dispatch authority. The

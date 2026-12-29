@@ -11,6 +11,7 @@ use repomod.version
 use todo_check
 use todo_issues
 use views
+use work_packet
 
 const json_token = rx"\x22(?:\\.|[^\\\x22])*\x22|[,:]|[^\x22,:]+"
 const overview = """
@@ -21,7 +22,7 @@ const overview = """
   brief     Summarize the fleet
   show      Display complete fleet views
   ready     Display ready campaigns and blockers
-  work      Replay typed Git work inputs without dispatch
+  work      Resolve typed Git records or resume a claimed work packet
   decisions Show the owner inbox with its coverage limits
   decision  Inspect an owner decision or prepare an answer
   prs       List open pull requests and what each needs (fleet prs --help)
@@ -286,17 +287,24 @@ cli main api(catalog = catalog_file()) [fs, net, process, env, time, error, io] 
   execute(catalog, read_request(), true, [])
 }
 
-cli main work(sources = "", verify = "") with {
+cli main work(sources = "", verify = "", packet = "", claimant = "") with {
   name: "fleet work",
-  help: "Replay committed work records from Stuff or --sources FILE. Use --verify REPORT to reject stale or changed output. No dispatch authority.",
+  help: "Resolve committed work in Stuff or --sources FILE. --verify REPORT rejects stale or changed output. --packet ID --as CLAIMANT requires --verify and a current local campaign claim.",
+  parameters: {claimant: {form: "--as CLAIMANT"}},
 } {
   let root = process.script_path()?.resolve()?.parent().parent().parent()
   fail "run from the Stuff checkout root" unless p".".resolve()? == root
+  fail "use --packet ID and --as CLAIMANT together" when packet.is_empty() != claimant.is_empty()
+  fail "work packet needs a verified local report" when packet != "" and (sources != "" or verify == "")
   let inputs = if sources == "" { [] } else { ["--sources", sources] }
   let prior = if verify == "" { [] } else { ["--verify", verify] }
   let result = run.capture --text fleet/xsh xsh/work-pilot/replay_cli.xsh "--" @inputs @prior
   fail f"work replay failed: {result.stderr}" unless result.status.ok
-  print result.stdout.trim()
+  if packet == "" {
+    print result.stdout.trim()
+  } else {
+    print ${json.encode(work_packet.current(result.stdout, packet, claimant)?)?}
+  }
 }
 
 cli main decisions(repo = "", all = false, holds = false, waiting = false, machine = false, brief = false, owner = false) [fs, process, env, error, io, net, time] with {
@@ -980,7 +988,7 @@ proc perform(operation: Operation, request: Request) -> Result[claims.Outcome] {
   let connection = if operation == Show { github.client() } else { token_client()? }
   let target = match request.target {
     GitHubTarget(numeric) => numeric,
-    TicketIssue(ticket) => todo_issues.resolve(connection, ticket.repository, ticket.id)?,
+    TicketIssue(ticket) => todo_issues.resolve(connection, api.load_catalog(catalog_file()), ticket.repository, ticket.id)?,
   }
   if operation == Show {
     return Ok(claims.show(connection, target, request.claimant, clock())?)
