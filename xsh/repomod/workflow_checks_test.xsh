@@ -48,6 +48,17 @@ test github_context_names_do_not_hide_or_supply_literal_checks [fs, error] {
   assert workflow_checks.produced_check_names(root, required: ["fleet-policy"])? == null
 }
 
+test input_names_do_not_hide_or_supply_literal_checks [fs, error] {
+  let root = fs.tempdir()?.host_path()?
+  write(root, "gate.yml", "jobs: {fleet-policy: {}}")
+  write(root, "probe.yml", r"jobs: {probe: {name: 'capability probe (${{ inputs.runner }})'}}")
+  assert workflow_checks.produced_check_names(root, required: ["fleet-policy"])? == set.from(["fleet-policy"])
+  assert workflow_checks.produced_check_names(root, required: ["fleet-policy", "probe"])? == null
+  assert workflow_checks.produced_check_names(root, required: ["capability probe ()"])? == null
+  write(root, "gate.yml", r"jobs: {fleet-policy: {name: '${{ inputs.runner }}'}}")
+  assert workflow_checks.produced_check_names(root, required: ["fleet-policy"])? == null
+}
+
 test reusable_jobs_never_supply_a_required_name [fs, error] {
   let root = fs.tempdir()?.host_path()?
   write(root, "release.yml", "jobs: {release: {uses: ./.github/workflows/ci.yml}}")
