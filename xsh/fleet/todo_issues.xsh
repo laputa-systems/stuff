@@ -5,8 +5,10 @@ use checkout
 use claims
 use github
 use intent
+use typed_mirrors
 
 const marker = rx"<!-- fleet-todo: ([A-Z]{3,4}-[1-9][0-9]*) -->"
+const work_marker = rx"<!-- fleet-work: ([A-Z]{3,4}-[1-9][0-9]*) -->"
 const ticket_target = rx"^([^/\s#]+/[^/\s#]+)#([A-Z]{3,4}-[1-9][0-9]*)$"
 const field_labels: Map[Str, Str] = {
   area: "Area",
@@ -33,9 +35,9 @@ enum MirrorLabel: Str {
 
 error SyncError = Interrupted
 
-type Ticket = {id: Str, title: Str, body: Str, priority: MirrorLabel?, priority_text: Str}
+type Ticket = {id: Str, title: Str, body: Str, priority: MirrorLabel?, priority_text: Str, allow_unprioritized: Bool}
 
-type Backlog = {prefix: Str, tickets: List[Ticket]}
+type Backlog = {prefix: Str, tickets: List[Ticket], allow_absent_closures: Bool, closed_typed: List[Str]}
 
 type Issue = {number: Int, title: Str, body: Str, closed: Bool, ambiguous: Bool, priorities: List[Str]}
 
@@ -54,7 +56,7 @@ enum Verb: Str {
     Unchanged = "unchanged",
 }
 
-type Plan = {actions: List[Action], errors: List[Str]}
+type Plan = {actions: List[Action], errors: List[Str], blocked: Bool}
 
 ## Work confirmed by GitHub before a successful or interrupted apply.
 export type Applied = {action: Str, id: Str?, issue: Int?}
@@ -126,11 +128,11 @@ pure render_ticket(repository: Str, branch: Str, id: Str, row: intent.Object) ->
 
   let anchor = rx"[!-,./:;<=>?@\[\\\]\^`{|}~·‘’“”–—…]".replace(title.lower(), with: "").replace(" ", with: "-")
   let source = f"https://github.com/{repository}/blob/{branch}/TODO.md#{anchor}"
-  let rendered = marker.replace(fields.join("\n"), with: r"""&lt;!-- fleet-todo: ${1} -->""")
+  let rendered = work_marker.replace(marker.replace(fields.join("\n"), with: r"""&lt;!-- fleet-todo: ${1} -->"""), with: r"""&lt;!-- fleet-work: ${1} -->""")
   let body = rendered + f"\n\n[TODO.md]({source})\n\n"
     + "Edit TODO.md, not this issue; fleet todo sync overwrites it.\n\n"
     + f"<!-- fleet-todo: {id} -->"
-  Ok(Ticket(id:, title:, body:, priority: priority_label(priority_text), priority_text:))
+  Ok(Ticket(id:, title:, body:, priority: priority_label(priority_text), priority_text:, allow_unprioritized: false))
 }
 
 proc read_todo(args: List[Str]) -> Result[intent.Object] {
@@ -149,9 +151,34 @@ proc backlog(repository: Str, branch: Str, source: Str) -> Result[Backlog] {
     fail "todo list returned an invalid Prefix" unless rx"^[A-Z]{3,4}$".matches(prefix)
     let rows = intent.field(listed, "tickets").require(List[intent.Object])?
     let ids = [text_at(row, "id")? for row in rows]
+    let unique_ids = ids |> unique-by .
+    fail "duplicate mutable ticket ID" unless unique_ids.len() == ids.len()
     let tickets = [render_ticket(repository, branch, id, read_todo(["show", "--json", id])?)? for id in ids]
-    Backlog(prefix, tickets)
+    Backlog(prefix, tickets, allow_absent_closures: true, closed_typed: [])
   }
+}
+
+pure typed_ticket(repository: Str, branch: Str, row: typed_mirrors.Ticket) -> Ticket {
+  let id = row.ref.id
+  let priority_text = if let value = row.priority { f"{value}" } else { "" }
+  let title = if priority_text == "" { f"{id} · {row.title}" } else { f"{id} · {priority_text} · {row.title}" }
+  let source = f"https://github.com/{repository}/tree/{branch}/work/tickets"
+  let body = f"Canonical ticket: {id}\n\n[Work records]({source})\n\nEdit the canonical work record, not this issue; fleet todo sync overwrites it.\n\n<!-- fleet-work: {id} -->\n<!-- fleet-todo: {id} -->"
+  Ticket(id:, title:, body:, priority: priority_label(priority_text), priority_text:, allow_unprioritized: true)
+}
+
+pure combine(repository: Str, branch: Str, legacy: Backlog?, typed: List[typed_mirrors.Ticket]) -> Result[Backlog] {
+  let prefixes = [row.ref.id.split("-")[0] for row in typed] |> unique-by .
+  fail "ambiguous typed ticket prefixes" when prefixes.len() > 1
+  fail "typed work has no ticket prefix" when legacy == null and prefixes.is_empty()
+  let prefix = if let found = legacy { found.prefix } else { prefixes[0] }
+  fail "typed and TODO prefixes differ" when ! prefixes.is_empty() and prefixes[0] != prefix
+  let old = if let found = legacy { found.tickets } else { [] }
+  let ids = [ticket.id for ticket in old]
+  fail "duplicate mutable ticket ID" unless [row for row in typed if row.ref.id in ids].is_empty()
+  let open = [typed_ticket(repository, branch, row) for row in typed if row.state == .Open]
+  let closed = [row.ref.id for row in typed if row.state == .Closed]
+  Ok(Backlog(prefix:, tickets: old + open, allow_absent_closures: legacy != null, closed_typed: closed))
 }
 
 pure blocked(reply: github.Reply) -> Bool {
@@ -291,7 +318,26 @@ export pure parse_target(value: Str) -> Result[TicketTarget?, Error] {
 }
 
 ## Resolve exactly one trusted mirrored issue as the numeric target for the claim protocol.
-export proc resolve(connection: github.Client, repository: Str, id: Str) -> Result[claims.Target, Error] {
+export proc resolve(connection: github.Client, catalog: Result[intent.Object, Error], repository: Str, id: Str) -> Result[claims.Target, Error] {
+  let typed_reply = github.send_serial(connection, "GET", f"repos/{repository}/contents/work/tickets")?
+  if typed_reply.status != 404 {
+    let _ = checked(typed_reply)?.require(List[intent.Object])?
+    let data = catalog?
+    let repo = checked(github.send_serial(connection, "GET", f"repos/{repository}")?)?.require(intent.Object)?
+    let branch = text_at(repo, "default_branch")?
+    let directory = checkout.validated(checkout.location(data, repository)?, repository)?
+    let revision = published_revision(connection, directory, repository, branch)?
+    let rows = typed_mirrors.load(data, directory, repository, revision)?
+    guard let typed = rows else { fail "typed work source differs from GitHub" }
+    let legacy = legacy_at(directory, repository, branch, revision)?
+    let source = combine(repository, branch, legacy, typed)?
+    fail f"{id}: no open ticket" unless [row for row in source.tickets if row.id == id].len() == 1
+    let issues = mirrored(connection, repository, viewer(connection)?)?.get(id) ?? []
+    if let problem = conflict(id, issues) { fail problem }
+    fail f"{repository}#{id} has no mirrored issue" when issues.is_empty()
+    fail f"{repository}#{id} is mirrored by closed issue #{issues[0].number}" when issues[0].closed
+    return Ok(claims.Target(repository, issues[0].number))
+  }
   let document = checked(github.send_serial(connection, "GET", f"repos/{repository}/contents/TODO.md")?)?.require(intent.Object)?
   fail "TODO.md has an unsupported encoding" unless text_at(document, "encoding")? == "base64"
   let source = text_at(document, "content")?.replace("\n", with: "").base64_decode()?.utf8()?
@@ -312,8 +358,32 @@ export proc resolve(connection: github.Client, repository: Str, id: Str) -> Resu
   Ok(claims.Target(repository, issues[0].number))
 }
 
+proc published_revision(connection: github.Client, directory: Path, repository: Str, branch: Str) -> Result[Str] {
+  let reference = f"refs/remotes/origin/{branch}"
+  let head = env ({GIT_NO_REPLACE_OBJECTS: "1"}) { checkout.git(directory, ["rev-parse", "--verify", "--end-of-options", reference + "^{commit}"])? }?
+  fail f"cannot read {reference}: {head.stderr.trim()}" unless head.ok
+  let revision = head.stdout.trim()
+  fail "invalid published revision" unless rx"^[0-9a-f]{40}$".matches(revision)
+  let branch_path = branch.replace("%", with: "%25").replace("#", with: "%23")
+  let remote = checked(github.send_serial(connection, "GET", f"repos/{repository}/git/ref/heads/{branch_path}")?)?
+  let target = intent.object_at(remote.require()?, "object")?
+  let remote_sha = text_at(target, "sha")?
+  fail f"origin/{branch} at {revision} does not match GitHub branch head {remote_sha}" unless revision == remote_sha
+  Ok(revision)
+}
+
+proc legacy_at(directory: Path, repository: Str, branch: Str, revision: Str) -> Result[Backlog?] {
+  let entry = env ({GIT_NO_REPLACE_OBJECTS: "1"}) { checkout.git(directory, ["ls-tree", "--name-only", "-z", revision, "--", "TODO.md"])? }?
+  fail f"cannot inspect TODO.md at {revision}: {entry.stderr.trim()}" unless entry.ok
+  return Ok(null) when entry.stdout == ""
+  let contents = env ({GIT_NO_REPLACE_OBJECTS: "1"}) { checkout.git(directory, ["show", f"{revision}:TODO.md"])? }?
+  fail f"cannot read TODO.md at {revision}: {contents.stderr.trim()}" unless contents.ok
+  Ok(backlog(repository, branch, contents.stdout)?)
+}
+
 pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
   var errors = []
+  var blocked = false
   for entry in issues {
     if ! entry.key.starts_with(source.prefix + "-") {
       errors = [@errors, f"{entry.key}: fleet-todo marker is outside backlog Prefix {source.prefix}"]
@@ -326,7 +396,7 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
 
   var actions: List[Action] = []
   for ticket in source.tickets {
-    guard let label = ticket.priority else {
+    if ticket.priority == null and (ticket.priority_text != "" or ! ticket.allow_unprioritized) {
       errors = [@errors, f"{ticket.id}: invalid priority {ticket.priority_text}; expected P0–P4"]
       continue
     }
@@ -334,7 +404,8 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     let existing = issues.get(ticket.id) ?? []
     let content: intent.Object = {title: ticket.title, body: ticket.body}
     if existing.is_empty() {
-      let labels = Labels(add: [.Todo, label], remove: [])
+      let add = if let label = ticket.priority { [Todo, label] } else { [Todo] }
+      let labels = Labels(add:, remove: [])
       actions = [@actions, Action(.Create, ticket.id, null, content, labels:)]
       continue
     }
@@ -359,8 +430,8 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
       actions = [@actions, Action(.Reopen, ticket.id, current.number, reopen, labels: null)]
     }
 
-    let remove = [name for name in current.priorities if priority_label(name.upper()) != label]
-    let add = if remove.len() == current.priorities.len() { [label] } else { [] }
+    let remove = [name for name in current.priorities if priority_label(name.upper()) != ticket.priority]
+    let add = if let label = ticket.priority { if remove.len() == current.priorities.len() { [label] } else { [] } } else { [] }
     if ! add.is_empty() or ! remove.is_empty() {
       let labels = Labels(add:, remove:)
       actions = [@actions, Action(.Relabel, ticket.id, current.number, {}, labels:)]
@@ -373,13 +444,18 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
   for entry in issues {
     continue when entry.key in ids or ! entry.key.starts_with(source.prefix + "-") or conflict(entry.key, entry.value) != null
     let issue = entry.value[0]
-    if ! issue.closed {
-      let close: intent.Object = {state: "closed", state_reason: "completed"}
-      actions = [@actions, Action(.Close, entry.key, issue.number, close, labels: null)]
+    continue when issue.closed
+    if entry.key in source.closed_typed or f"<!-- fleet-work: {entry.key} -->" in issue.body {
+      errors += [f"{entry.key}: typed closure or removal is not authenticated; issue left open"]
+      blocked = true
+      continue
     }
+    continue unless source.allow_absent_closures
+    let close: intent.Object = {state: "closed", state_reason: "completed"}
+    actions = [@actions, Action(.Close, entry.key, issue.number, close, labels: null)]
   }
 
-  Plan(actions:, errors:)
+  Plan(actions:, errors:, blocked:)
 }
 
 proc repository_labels(connection: github.Client, route: Str) -> Result[Map[Str, Str]] {
@@ -587,38 +663,26 @@ proc repository_report(
   }
 
   let directory = checkout.validated(location, repository)?
-  let reference = f"refs/remotes/origin/{branch}"
-  let head = checkout.git(directory, ["rev-parse", "--verify", "--end-of-options", reference + "^{commit}"])?
-  fail f"cannot read {reference}: {head.stderr.trim()}" unless head.ok
-  let revision = head.stdout.trim()
+  let revision = published_revision(connection, directory, repository, branch)?
   report.revision = revision
   let branch_path = branch.replace("%", with: "%25").replace("#", with: "%23")
-  let remote = checked(github.send_serial(connection, "GET", f"repos/{repository}/git/ref/heads/{branch_path}")?)?
-  let target = intent.object_at(remote.require()?, "object")?
-  let remote_sha = text_at(target, "sha")?
-  if revision != remote_sha {
-    report.failed = [f"origin/{branch} at {revision} does not match GitHub branch head {remote_sha}"]
-    return Ok(RepoRun(report, false))
-  }
-
-  let entry = checkout.git(directory, ["ls-tree", "--name-only", "-z", revision, "--", "TODO.md"])?
-  fail f"cannot inspect TODO.md at {revision}: {entry.stderr.trim()}" unless entry.ok
-  if entry.stdout == "" {
+  let typed = typed_mirrors.load(catalog, directory, repository, revision)?
+  let legacy = legacy_at(directory, repository, branch_path, revision)?
+  if legacy == null and typed == null {
     report.skipped = "no TODO.md"
     return Ok(reconcile(connection, report, login, apply, managed))
   }
 
-  let contents = checkout.git(directory, ["show", f"{revision}:TODO.md"])?
-  fail f"cannot read TODO.md at {revision}: {contents.stderr.trim()}" unless contents.ok
-  let source = backlog(repository, branch_path, contents.stdout)?
+  let source = if let rows = typed { combine(repository, branch_path, legacy, rows)? } else if let found = legacy { found } else { fail "missing backlog" }
   let found = plan(source, with_created(connection, repository, login, mirrored(connection, repository, login)?)?)
+  report.failed = found.errors
+  return Ok(RepoRun(report, false)) when found.blocked
   report.create = [action.id for action in found.actions if action.verb == .Create]
   report.update = [action.id for action in found.actions if action.verb == .Update]
   report.reopen = [action.id for action in found.actions if action.verb == .Reopen]
   report.relabel = [action.id for action in found.actions if action.verb == .Relabel]
   report.close = [action.id for action in found.actions if action.verb == .Close]
   report.unchanged = [action.id for action in found.actions if action.verb == .Unchanged]
-  report.failed = found.errors
   Ok(reconcile(connection, report, login, apply, managed, found.actions))
 }
 
