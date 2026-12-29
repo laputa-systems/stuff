@@ -361,7 +361,7 @@ sha256 = "{portable_digest}"
   let ran = run_entry(r, ["brief"], {FAKE_ASSET: f"{portable_asset}", SYNC_CPUINFO: f"{cpuinfo}"})?
   assert ran.code == 0, ran.stderr
   assert "portable-runtime" in ran.stdout, ran.stdout
-  assert (r.log.read_text()?) == portable_url + "\n"
+  assert r.log.read_text()? == portable_url + "\n"
   assert downloads(r)? == 1
 }
 
