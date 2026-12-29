@@ -17,6 +17,10 @@ repository = "joshuarli/big-pile-of-zig"
 rules = ["compile-cache", "legacy-scripting"]
 
 [[ratchets]]
+repository = "joshuarli/boss"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
 repository = "joshuarli/crabc"
 rules = ["compile-cache", "legacy-scripting"]
 
