@@ -396,6 +396,17 @@ test cli_offline_dirty_failed_and_selection_filters [fs, net, process, env, time
   (tickets / "broken.json").write("{")
   let unknown = json_rows(command(w, ctx, ["--offline", "--dirty", "--json"])?)?
   assert intent.field(unknown[0], "todo_items") is null
+  let work = w.workspace / "lib/work"
+  (tickets / "broken.json").remove()
+  (tickets / "linked.json").symlink(to: p"typed.json")
+  let linked_record = json_rows(command(w, ctx, ["--offline", "--dirty", "--json"])?)?
+  assert intent.field(linked_record[0], "todo_items") is null
+  (tickets / "linked.json").remove()
+  let outside = test.temp_dir(ctx, name: "outside-work")?
+  work.rename(to: outside / "work")
+  work.symlink(to: outside / "work")
+  let linked = json_rows(command(w, ctx, ["--offline", "--dirty", "--json"])?)?
+  assert intent.field(linked[0], "todo_items") is null
   let failed = json_rows(command(w, ctx, ["--offline", "--failed", "--json"])?)?
   assert names(failed)? == ["acme/lib", "acme/upstreamed"]
   let both = json_rows(command(w, ctx, ["--offline", "--dirty", "--failed", "--json"])?)?

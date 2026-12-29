@@ -3,6 +3,7 @@
 use forge_remotes
 use github
 use intent
+use work_gate
 
 ## Local status and whether the checkout passed its Git and origin checks.
 export type Local = {
@@ -13,7 +14,7 @@ export type Local = {
 
 const todo = "^### ([A-Z][A-Z0-9]*-[0-9]+) · P[0-9]+ · .+$"
 type TicketRef = {id: Str}
-type WorkRecord = {kind: Str, ref: TicketRef?, state: Str?}
+type WorkRecord = {kind: work_gate.WorkKind, ref: TicketRef?, state: work_gate.State?}
 const github_problem = "origin does not match the catalogued GitHub repository"
 
 pure repository_of(suffix: Str) -> Str {
@@ -218,7 +219,7 @@ proc open_tickets(directory: Path) -> Result[List[Str], Error] {
       continue unless entry.path.ext() == "json"
       fail "work record is not a regular file" unless entry.kind == "file"
       let record = json.decode(entry.path.read_text()?)?.require(WorkRecord)?
-      continue unless record.kind == "ticket" and record.state == "open"
+      continue unless record.kind == .Ticket and record.state == .Open
       guard let ref = record.ref else { fail "ticket has no identity" }
       yield ref.id
     }
@@ -353,7 +354,7 @@ export proc read(
     }
   }
   let typed = open_tickets(directory)
-  let todo_items = if let Ok(ids) = typed { [@listed, @[id for id in ids if id not in listed]].len() } else { null }
+  let todo_items = if let Ok(ids) = typed { [@listed, @ids] |> unique-by . |> count() } else { null }
 
   let row: intent.Object = {
     local: label,
