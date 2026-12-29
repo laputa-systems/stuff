@@ -4,6 +4,7 @@ use provenance
 
 type Ref = {repo: Str, id: Str}
 type Object = Map[Str, Any]
+type Tested = {source_revision: Str, scope: List[Str]}
 
 const a = Ref(repo: "example/alpha", id: "ALP-1")
 const b = Ref(repo: "example/bravo", id: "BRA-1")
@@ -195,6 +196,20 @@ test owner_scope_and_exact_decision_bytes_are_bound [fs, process, env, net, erro
   assert provenance.replay(code, [commit(root, a.repo, {})?]) is Err(_)
 }
 
+# Add the exact source files covered by a public receipt. CI checkouts are shallow, so fetch when absent.
+proc tested_inputs(root: Path, source: provenance.Source, receipt: Str) -> Result[provenance.Source, Error] {
+  let proof = json.decode(receipt)?.require(Tested)?
+  let {source_revision: revision, scope, ..} = proof
+  let directory = source.directory
+  let origin = fs.gitroot()?
+  let object = f"{revision}^{{commit}}"
+  let local = run.status git -C $origin cat-file -e $object
+  let remote = if local.ok { origin.display() } else { f"https://github.com/{source.repo}.git" }
+  run git -C $directory fetch -q --depth=1 --no-tags $remote $revision
+  run git -C $directory checkout -q FETCH_HEAD -- @scope
+  commit(root, source.repo, {})
+}
+
 test independently_verified_prerequisite_closure [fs, process, env, net, error, io] { |ctx|
   let root = ctx.temp_root
   let code = reader()?
@@ -208,12 +223,23 @@ test independently_verified_prerequisite_closure [fs, process, env, net, error, 
     assert work_reader.verified_tickets(reviewed.repo, files.set(name, files.get(name)? + " ")) is Err(_)
   }
   assert work_reader.verified_tickets("example/other", files) is Err(_)
-  let bravo = commit(root, reviewed.repo, files)?
+  let absent = commit(root, reviewed.repo, files)?
+  assert provenance.replay(code, [alpha, absent])?.projection.get("packets")?.require(List[Object])?.is_empty()
+  let bravo = tested_inputs(root, absent, files.get("replay.json")?)?
   let ready = provenance.replay(code, [alpha, bravo])?
   let packets = ready.projection.get("packets")?.require(List[Object])?
   assert packets.len() == 1
   assert packets[0].get("ticket")?.require(Object)?.get("ref")?.require(Ref)? == a
   assert packets[0].get("inputs")?.require(List[provenance.Binding])? == ready.bundle.inputs
+  let input = fp"{bravo.directory}/fleet/xsh-runtime.toml"
+  let original = input.read_text()?
+  input.write(original + "\n")
+  run git -C ${bravo.directory} add fleet/xsh-runtime.toml
+  let drifted = commit(root, reviewed.repo, {})?
+  assert provenance.replay(code, [alpha, drifted])?.projection.get("packets")?.require(List[Object])?.is_empty()
+  assert provenance.replay(code, [alpha, drifted], ready.bundle) is Err(_)
+  input.write(original)
+  run git -C ${bravo.directory} add fleet/xsh-runtime.toml
   let forged = commit(root, reviewed.repo, {"replay.json": files.get("replay.json")? + " "})?
   let untrusted = provenance.replay(code, [alpha, forged])?
   assert untrusted.projection.get("ready")?.require(List[Object])?.len() == 1
