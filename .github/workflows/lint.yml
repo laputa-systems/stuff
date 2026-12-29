@@ -25,10 +25,23 @@ jobs:
     runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || github.sha }}
+          path: .ci-base
+          persist-credentials: false
+      - id: paths
+        env:
+          CHANGES_BEFORE: ${{ github.event.before }}
+          CHANGES_BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: sh .ci-base/fleet/xsh .ci-base/xsh/ci/path_filter.xsh -- ci .ci-base/.github/ci-changed-paths.txt "$GITHUB_REPOSITORY" .github/workflows/lint.yml >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
@@ -106,7 +119,14 @@ jobs:
           runtime: node@26.14.0
           install: false
       - name: lint
+        if: ${{ steps.paths.outputs.build != 'false' }}
         run: make lint
+      - name: lint fleet and TypeScript
+        if: ${{ steps.paths.outputs.build == 'false' }}
+        run: make repomod-lint ts-lint
+      - name: check tickets
+        if: ${{ steps.paths.outputs.build == 'false' }}
+        run: sh fleet/fleet todo check
       - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
