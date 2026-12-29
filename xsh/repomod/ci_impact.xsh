@@ -64,6 +64,8 @@ export pure render(source: Str, job: Str, name: Str, baseline: Str, excluded: Li
           mode: aggregate
           needs: ${{ toJSON(needs) }}
           skippable: ${{ needs.changes.result == 'success' && needs.changes.outputs.build == 'false' && needs.changes.outputs.clean == 'true' && 'impact-JOB' || '' }}
+      - if: ${{ needs.changes.result != 'success' || (needs.impact-JOB.result != 'success' && !(needs.changes.outputs.build == 'false' && needs.changes.outputs.clean == 'true' && needs.impact-JOB.result == 'skipped')) }}
+        run: exit 1
 """.replace("JOB", with: job).replace("NAME", with: name).replace("ACTION", with: action)
   let replacement = changed + f"  impact-{job}:\n    name: {name} (full)\n" + condition
   let output = source.replace(marker, with: replacement) + gate
@@ -108,11 +110,32 @@ export proc plan(root: Path, repository: Str) [fs, process, env, error] -> Resul
   let revision = f"{selected.workflow}:{relative}"
   let original = run.capture --text git -C $root show $revision
   return Ok({}) unless original.status.ok
-  return Ok({}) unless file.read_text()? == original.stdout
+  let source = file.read_text()?
   let table = "@groups build\n.github/** *\n" + [f"{item} -\n" for item in selected.excluded].join("")
-  return Ok({}) when (root / ".github/ci-changed-paths.txt").exists()
   let refs = references()?
-  Ok({[relative]: render(original.stdout, selected.job, selected.check, selected.baseline, selected.excluded, refs[0], refs[1])?, ".github/ci-changed-paths.txt": table})
+  let desired = render(original.stdout, selected.job, selected.check, selected.baseline, selected.excluded, refs[0], refs[1])?
+  let mapping = root / ".github/ci-changed-paths.txt"
+  if source == original.stdout {
+    return Ok({}) when mapping.exists()
+    return Ok({[relative]: desired, ".github/ci-changed-paths.txt": table})
+  }
+  return Ok({}) unless mapping.is_file() and mapping.read_text()? == table
+  let matches = rx"git diff --quiet ([0-9a-f]{40}) HEAD --".captures(source)
+  return Ok({}) when matches.is_empty()
+  let prior = render(original.stdout, selected.job, selected.check, matches[1], selected.excluded, refs[0], refs[1])?
+  return Ok({}) unless source == prior and source != desired
+  Ok({[relative]: desired})
+}
+
+## Detect product changes since the reviewed input baseline.
+export proc stale(root: Path, repository: Str) [fs, process, env, error] -> Result[Bool, Error] {
+  guard let selected = scope(repository)? else { return Ok(false) }
+  let excluded = [@selected.excluded, ".github/ci-changed-paths.txt", ".github/workflows/ci.yml", ".github/workflows/actions.lock"]
+  let paths = [f":(exclude){item}" for item in excluded]
+  let result = run.capture --text git -C $root diff --quiet $selected.baseline HEAD -- . @paths
+  let status = result.status.exit_code()?
+  fail "cannot compare the reviewed input baseline" when status != 0 and status != 1
+  Ok(status == 1)
 }
 
 ## Verify that a registered consumer still uses its reviewed generated gate and table.

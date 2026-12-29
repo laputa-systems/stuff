@@ -965,10 +965,17 @@ paths whose contents none of the workflow's product jobs consume. The generated 
 the checkout with that baseline, excluding only those paths and the generated workflow, table and
 action lock. Any other change, failed comparison, or missing baseline selects the full suite. A
 product change therefore keeps selecting full CI until the input boundary is reviewed again and
-the baseline and generated workflow are updated together. Requalification must inspect all job
+the baseline and generated workflow are updated together. Repomod reports a stale product baseline.
+After reviewing the complete product tree and its consumers, update that repository's `baseline`
+in `fleet/policy/ci-impact.toml` to the reviewed commit, leaving `workflow` at the original
+reviewed workflow revision. The `gha-test-workflow` fixer then regenerates the baseline in an
+otherwise exact qualified workflow; a modified workflow or table is a manual finding. Preview the
+file plan before publishing it. Requalification must inspect all job
 inputs and retain paths used by build scripts, tests, documentation tests and generated data;
 file extensions alone do not establish that a path is safe. Registered consumers whose generated
 workflow or table differs from the qualified generation get a manual finding.
+Paths under `work/` select full CI unless the repository's scope explicitly qualifies them and
+its shared policy verifies the corresponding records.
 
 The candidate workflow itself cannot enforce protection against a pull request that removes or
 replaces all checks. Required workflow or independent base-controlled policy must enforce that

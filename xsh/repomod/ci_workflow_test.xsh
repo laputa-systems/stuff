@@ -229,6 +229,8 @@ test impact_preserves_required_check_and_fails_closed [error] {
   assert "needs.changes.result == 'success'" in result
   assert "needs.changes.outputs.clean == 'true'" in result
   assert "needs.changes.outputs.build == 'false'" in result
+  assert "needs.impact-test.result != 'success'" in result
+  assert "needs.impact-test.result == 'skipped'" in result
   assert "fetch-depth: 0" in result
   assert impact.render(source.replace("  test:\n", with: "  test:\n    if: false\n"), "test", "Test", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ["TODO.md"], action, checkout) is Err(_)
 }
@@ -252,6 +254,23 @@ test impact_plan_replays_and_rejects_gate_drift [fs, process, env, error] {
     assert changes.len() == 2
     for item in changes { write(root, item.key, item.value) }
     assert impact.qualified(root, "acme/demo")?
+    assert (impact.plan(root, "acme/demo")?).is_empty()
+    git(root, ["add", "."])
+    git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "generated"])
+    write(root, "Makefile", "test:\n\tfalse\n")
+    git(root, ["add", "."])
+    git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "product"])
+    assert impact.stale(root, "acme/demo")?
+    let stale = ci.check(root, "acme/demo", [])?
+    assert stale.len() == 1 and "re-review" in stale[0].message and ! stale[0].fixable
+    let reviewed = (run.text git -C $root rev-parse HEAD).trim()
+    write(base, "fleet/policy/ci-impact.toml", policy.replace(f"baseline = \"{baseline}\"", with: f"baseline = \"{reviewed}\""))
+    let refreshed = impact.plan(root, "acme/demo")?
+    assert refreshed.len() == 1
+    write(root, ".github/workflows/ci.yml", refreshed.get(".github/workflows/ci.yml")?)
+    assert impact.qualified(root, "acme/demo")?
+    assert ! impact.stale(root, "acme/demo")?
+    write(root, ".github/workflows/ci.yml", refreshed.get(".github/workflows/ci.yml")? + "\n# drift\n")
     assert (impact.plan(root, "acme/demo")?).is_empty()
     write(root, ".github/ci-changed-paths.txt", "@groups build\n* -\n")
     assert ! impact.qualified(root, "acme/demo")?

@@ -293,7 +293,10 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
     return Ok([finding.finding(repository, id, ".github/workflows/ci.yml", "adopt the reviewed change-aware CI scope", fixable: true)])
   }
   if ci_impact.scope(repository)? != null {
-    return Ok([]) when ci_impact.qualified(root, repository)
+    if ci_impact.qualified(root, repository) {
+      return Ok([finding.finding(repository, id, ".github/workflows/ci.yml", "product inputs changed since review; re-review and refresh the CI impact baseline")]) when ci_impact.stale(root, repository)
+      return Ok([])
+    }
     return Ok([finding.finding(repository, id, ".github/workflows/ci.yml", "change-aware CI differs from its reviewed generation; requalify the input scope")])
   }
   return Ok([]) when supported
