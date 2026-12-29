@@ -60,6 +60,13 @@ per batch or one follow-up page while budgeting a 1,000-request reserve.
 Concurrent API clients can consume the reserve. Neither command evaluates
 the meaning of the cited text.
 
+Run `fleet/xsh xsh/fleet/decision_census.xsh -- fleet/catalog.toml --inventory FILE`
+against the same private inventory to scan exact Git commits locally.
+Missing remote revisions and unavailable checkouts remain explicit gaps.
+Without the inventory option the scan covers only catalog entries and uses
+local tracking refs. The output includes locations for work obligations
+and possible owner gates. No match is a disposition.
+
 Under decision:STUF-285/authority the inbox stays read-only. The answer
 command only prints a proposal with `authority: none`. It cannot record
 an answer, release a hold or perform a production action. The current reader
@@ -101,6 +108,14 @@ The public projection reads tracked blobs from this checkout's HEAD and each rev
 public consumer's local origin/HEAD. It validates origins and loads the exact
 digest-checked usr reader from its catalog checkout. Fetch the producer commit
 and refresh local remote-tracking refs before relying on a report.
+The public reader disables lazy fetching. For a blobless clone, prefetch
+the reviewed records from that clone before running the offline reader.
+
+```sh
+git ls-tree -r origin/HEAD -- work/decisions work/tickets |
+  awk '{print $3}' | git cat-file --batch-check
+```
+
 `FLEET_WORK_READER_CHECKOUT` can select a separate verified usr checkout.
 Keep private sources out of `fleet/policy/decision-sources.toml`. Unenrolled
 projects, absent checkouts, stale local refs and unaudited surfaces make this a
@@ -125,7 +140,10 @@ For discovery, run `fleet/xsh xsh/fleet/decision_audit_cli.xsh -- REPO REVISION`
 inside a private audit workspace. The output lists candidate locations, excludes
 sensitive paths and remains incomplete. Adjudicate the context at the printed
 revision and check newer directions before creating a decision. Keep these
-location reports out of public repositories.
+location reports out of public repositories. Use a private temporary directory
+with space for the path list and matching lines. The scanner uses scoped scratch
+files because a single file or tree can exceed the runtime capture limit.
+For large results redirect stdout to a private file and use a streaming reader.
 
 ## Decision
 
