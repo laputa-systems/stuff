@@ -7,12 +7,14 @@ use dependency_convergence
 use dependency_store
 use finding
 use stdlib.git
+use workflow_checks
 use workflow_plan
 use workflows
 
 const id = "fleet-policy"
 const path = ".github/workflows/fleet-policy.yml"
 const lock = ".github/workflows/actions.lock"
+const integrated = ["laputa-systems/stuff", "laputa-systems/xsh"]
 
 proc policy_root() [env] -> Path {
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
@@ -21,7 +23,7 @@ proc policy_root() [env] -> Path {
 
 proc eligible(repository: Str, private: Bool) -> Result[Bool, Error] {
   # These two consumers integrate the source check directly into their aggregate gate.
-  return Ok(false) when private or repository in ["laputa-systems/stuff", "laputa-systems/xsh"]
+  return Ok(false) when private or repository in integrated
   let file = policy_root() / "convergence.toml"
   Ok(repository in dependency_convergence.enrollments(file.read_text()?)?)
 }
@@ -37,20 +39,31 @@ proc render(root: Path, revision: Str) -> Result[Str, Error] {
   Ok(template.replace("DEFAULT_BRANCH", with: branch).replace("STUFF_REVISION", with: revision).replace("actions/checkout@CHECKOUT_REVISION", with: checkout))
 }
 
-## Require an exact workflow shape and a published policy ancestor. Never replace an existing job.
-export proc check(root: Path, repository: Str, private: Bool) -> Result[List[finding.Finding], Error] {
-  return Ok([]) unless eligible(repository, private)
-  let file = root / path
-  dependency_store.refuse_symlinks(file)
+## Reserve the dedicated check name across consumer workflows.
+export proc conflicts(root: Path, repository: Str) -> Result[List[finding.Finding], Error] {
+  return Ok([]) when repository in integrated
   let files = workflows.files(root, repository, id, false)?
   return Ok(files.problems) unless files.problems.is_empty()
   for other in files.paths {
     continue when other == path
     let source = (root / other).read_text()?
-    if rx"""(?m)^ +(?:fleet-policy:|name: *['"]?fleet-policy['"]? *$)""".matches(source) {
+    guard let claimed = workflow_checks.declares_check(source, id) else {
+      return Ok([finding.finding(repository, id, other, "cannot inspect workflow job names", "operational")])
+    }
+    if claimed {
       return Ok([finding.finding(repository, id, other, "inspect existing fleet-policy job before enrollment")])
     }
   }
+  Ok([])
+}
+
+## Require an exact workflow shape and a published policy ancestor. Never replace an existing job.
+export proc check(root: Path, repository: Str, private: Bool) -> Result[List[finding.Finding], Error] {
+  return Ok([]) unless eligible(repository, private)
+  let file = root / path
+  dependency_store.refuse_symlinks(file)
+  let problems = conflicts(root, repository)?
+  return Ok(problems) unless problems.is_empty()
   if file.kind()? == null {
     return Ok([finding.finding(repository, id, path, "missing the pinned fleet-policy workflow", fixable: true)])
   }

@@ -1071,9 +1071,14 @@ entry in [convergence.toml](../fleet/policy/convergence.toml) requires an
 effective strict `fleet-policy` rule bound to GitHub Actions (app 15368),
 including on branch creation. Losing an enrollment fails Stuff's source
 check. A missing check outside the enrolled set remains migration debt.
-The audit verifies the check name and app. Review the ruleset's bypass list
-and the workflow definition separately because a different Actions workflow
-can emit the same name.
+For dedicated workflows, the source gate and enrollment audit reserve
+`fleet-policy` across job IDs, explicit names and statically expanded matrices.
+Step names do not publish checks. Review bypass actors and the producing
+workflow separately. A name and Actions app ID cannot authenticate a workflow,
+and expressions or reusable workflows can leave names unresolved. A consumer
+that removes the checking job can also prevent it from inspecting the change.
+Closing that gap requires a required workflow controlled outside the consumer
+or an independent publisher bound to the candidate commit.
 
 The rule reports required GitHub Actions checks that no workflow produces, expanding job
 `name:` templates over `strategy.matrix` (including `include` and `exclude`) and falling back to
