@@ -18,3 +18,5 @@ docs/roadmap.md                      -
 docs/north-star.md                   -
 docs/stack.md                        -
 docs/evidence/*.md                   -
+work/tickets/*.json                  -
+work/decisions/*.json                -

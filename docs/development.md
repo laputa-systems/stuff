@@ -212,8 +212,9 @@ revision. Unknown paths, pins, classifier and workflow changes run the full suit
 also parses both versions of `fleet/catalog.toml` and permits the fast path only when every field
 outside `campaigns` is unchanged. Invalid TOML, an empty or unavailable diff, or a pull request
 whose first parent does not match the event's base runs the full suite. The fast path covers
-`docs/roadmap.md`, `docs/north-star.md`, `docs/stack.md` and dated evidence; ticket and decision
-records still run the full suite.
+`docs/roadmap.md`, `docs/north-star.md`, `docs/stack.md`, dated evidence and JSON records
+in `work/tickets` and `work/decisions`. The source policy runs the pinned usr reader on
+changed record trees. Separate acceptance artifacts still run the full suite.
 
 On the fast path, `fleet-fast` runs the pinned XSH classifier, fleet and dashboard tests;
 `fleet-policy` and the remaining lint checks still run. The `gate` check requires the fast job to

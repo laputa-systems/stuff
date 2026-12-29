@@ -46,9 +46,12 @@ Reference its ID in the ticket's `decision_ids` or in a legacy TODO field
 such as `- **Blocked by:** owner: decision:STUF-235/limits`. Quote an exact
 source revision. Split independently authorized steps. Keep a product choice
 separate from the engineering prerequisite and from any owner-only action.
-The report-only repomod rule `owner-gate` flags missing records, duplicate
-identities and unstructured owner blockers in active work. A rule finding
-never supplies a decision.
+The source policy validates changed decision trees with the digest-checked
+usr reader, checks typed ticket references in `work/tickets`, and blocks
+new violations in explicit `- **Blocked by:** owner:` fields in `TODO.md`.
+The broader repomod `owner-gate` findings remain advisory. Review legacy
+prose, historical dispositions and indirect dependencies separately.
+No finding supplies a decision.
 
 The public projection reads tracked blobs from this checkout's HEAD and each reviewed
 public consumer's local origin/HEAD. It validates origins and loads the exact

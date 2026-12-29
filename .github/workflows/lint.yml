@@ -43,35 +43,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: sh .ci-base/fleet/xsh .ci-base/xsh/ci/path_filter.xsh -- ci .ci-base/.github/ci-changed-paths.txt "$GITHUB_REPOSITORY" .github/workflows/lint.yml >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ steps.paths.outputs.build != 'false' }}
         with:
           repository: laputa-systems/buildlib
           ref: e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
           path: .work/buildlib-source
           persist-credentials: false
       - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
+        if: ${{ steps.paths.outputs.build != 'false' }}
         with:
           tools: ast-grep cpython kache
           lock: .github/tools.lock.json
       - name: prove the job runs the locked ast-grep, cpython, kache
+        if: ${{ steps.paths.outputs.build != 'false' }}
         env:
           XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
         run: sh fleet/xsh scripts/devtools_cli.xsh prove ast-grep cpython kache --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
       - id: repomod-kache
+        if: ${{ steps.paths.outputs.build != 'false' }}
         uses: laputa-systems/buildlib/kache-restore@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           target: native-lint
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: ${{ steps.paths.outputs.build != 'false' }}
         with:
           version: 0.13.7
       - name: Install pinned XSH release
+        if: ${{ steps.paths.outputs.build != 'false' }}
         run: sh xsh/work-pilot/verify_linux.sh --install-ci .work/xsh-release
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ steps.paths.outputs.build != 'false' }}
         with:
           repository: joshuarli/usr
           ref: 861ae6b7ecca226b0763070b88682b7322a8670d
           path: .work/work-pilot-usr
           persist-credentials: false
       - name: Verify the read-only work pilot
+        if: ${{ steps.paths.outputs.build != 'false' }}
         id: work-pilot
         run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-release .work/work-pilot-usr
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,11 +93,13 @@ jobs:
           FLEET_WORK_READER_CHECKOUT: .work/decision-reader
         run: fleet/xsh xsh/work-pilot/verify_decisions.xsh
       - name: Type-check the developer tool scripts
+        if: ${{ steps.paths.outputs.build != 'false' }}
         working-directory: scripts
         env:
           XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
         run: xsht check .
       - name: Verify native tool selection, installation and Worker readiness
+        if: ${{ steps.paths.outputs.build != 'false' }}
         working-directory: scripts
         env:
           XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
@@ -108,12 +118,14 @@ jobs:
           echo "$RUNNER_TEMP/usr-bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/usr-bin/workflow-lint" --help > /dev/null
       - name: XSH fleet conformance
+        if: ${{ steps.paths.outputs.build != 'false' }}
         run: |
           xsht check xsh/ crates/stuff-worker/scripts/
           xsht lint xsh/ crates/stuff-worker/scripts/
           xsht test crates/stuff-worker/scripts/worker_test.xsh
           sh xsh/cloud-preflight/smoke.sh "$(command -v xsh)"
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        if: ${{ steps.paths.outputs.build != 'false' }}
         with:
           version: 12.21.0
           runtime: node@26.14.0
@@ -121,13 +133,11 @@ jobs:
       - name: lint
         if: ${{ steps.paths.outputs.build != 'false' }}
         run: make lint
-      - name: lint fleet and TypeScript
-        if: ${{ steps.paths.outputs.build == 'false' }}
-        run: make repomod-lint ts-lint
       - name: check tickets
         if: ${{ steps.paths.outputs.build == 'false' }}
         run: sh fleet/fleet todo check
       - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
+        if: ${{ steps.paths.outputs.build != 'false' }}
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}

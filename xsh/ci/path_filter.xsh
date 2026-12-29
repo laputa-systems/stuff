@@ -353,10 +353,11 @@ proc basis(repository: Str, workflow: Str) -> Basis {
   let merged = try run.capture --text git rev-parse --verify --quiet "HEAD^2"
   let event = event_of(e"GITHUB_EVENT_NAME" ?? "")
   let ref = ref_kind(e"GITHUB_REF" ?? "")
-  if event == PullRequestEvent and first_parent() != (e"CHANGES_BASE" ?? "") {
+  let parent = first_parent()
+  if event == PullRequestEvent and parent != (e"CHANGES_BASE" ?? "") {
     return RunAllGroups(NotOnTheReplacedTip)
   }
-  match plan(event, ref, e"CHANGES_BEFORE" ?? "", merged is Ok(_), first_parent()) {
+  match plan(event, ref, e"CHANGES_BEFORE" ?? "", merged is Ok(_), parent) {
     RunAll(reason) => RunAllGroups(reason)
     BaseOfMerge => Since("HEAD^1")
     PushedOnto(tip) => {
@@ -377,7 +378,9 @@ proc print_lines(lines: List[Str]) [io] {
 # A move is listed under both of its paths, so a file moved out of a covered
 # directory still counts.
 proc changed(base: Str, head: Str) -> Result[List[Str]] {
-  git("diff", "--name-only", "--no-renames", base, head)?.lines()
+  let result = run.capture --text git diff --name-only -z --no-renames $base $head
+  guard result.status.ok and result.stdout.ends_with("\0") else { fail "incomplete or empty diff" }
+  [path for path in result.stdout.split("\0") if path != ""]
 }
 
 proc mapped_paths(base: Str, paths: List[Str]) -> Result[List[Str]] {

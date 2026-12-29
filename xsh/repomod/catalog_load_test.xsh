@@ -491,11 +491,23 @@ test changed_decision_trees_use_the_pinned_reader [fs, process, env, time, error
     file.write(record)
     (after / "work/tickets").mkdir()
     let ticket = after / "work/tickets/one.json"
-    ticket.write("""{"ref":{"repo":"fixture/usr","id":"WRK-1"},"decision_ids":["WRK-1/limits"]}""")
+    let standalone = """{"kind":"ticket","version":2,"state":"open","title":"Inspect a limit","ref":{"repo":"fixture/usr","id":"WRK-2"},"scope":["input"]}"""
+    ticket.write(standalone)
     owner_gate.validate_changes(before, after, "fixture/usr", revision)?
-    ticket.write("""{"ref":{"repo":"fixture/usr","id":"WRK-2"},"decision_ids":["WRK-1/limits"]}""")
+    for invalid in [
+      standalone.replace("\"version\":2", with: "\"version\":99"),
+      standalone.replace("\"scope\"", with: "\"gate_ids\":[\"unknown\"],\"scope\""),
+      standalone.replace("\"scope\"", with: "\"depends_on\":[{\"repo\":\"fixture/usr\",\"id\":\"WRK-2\"}],\"scope\""),
+      standalone.replace("\"scope\"", with: "\"depends_on\":[{\"repo\":\"fixture/usr\",\"id\":\"WRK-3\"}],\"scope\""),
+    ] {
+      ticket.write(invalid)
+      assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
+    }
+    ticket.write("""{"kind":"ticket","version":2,"state":"open","title":"Check limits","ref":{"repo":"fixture/usr","id":"WRK-1"},"decision_ids":["WRK-1/limits"]}""")
+    owner_gate.validate_changes(before, after, "fixture/usr", revision)?
+    ticket.write("""{"kind":"ticket","version":2,"state":"open","title":"Check limits","ref":{"repo":"fixture/usr","id":"WRK-2"},"decision_ids":["WRK-1/limits"]}""")
     assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
-    ticket.write("""{"ref":{"repo":"fixture/usr","id":"WRK-1"},"decision_ids":["WRK-1/missing"]}""")
+    ticket.write("""{"kind":"ticket","version":2,"state":"open","title":"Check limits","ref":{"repo":"fixture/usr","id":"WRK-1"},"decision_ids":["WRK-1/missing"]}""")
     assert (try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? }) is Err(_)
     (before / "work/decisions").mkdir()
     (before / "work/decisions/a.json").write(record)

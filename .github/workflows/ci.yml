@@ -62,6 +62,9 @@ jobs:
       - name: Verify the proposed checker on the same inputs
         working-directory: candidate
         run: sh fleet/xsh xsh/repomod/convergence_check.xsh -- "$POLICY_BASE"
+      - name: Verify the pinned reader against owner gate controls
+        working-directory: candidate
+        run: sh fleet/xsht test --exact-id xsh/repomod/catalog_load_test.xsh::changed_decision_trees_use_the_pinned_reader
 
   changes:
     runs-on: ubuntu-26.04-arm

@@ -1,12 +1,13 @@
-##! Advisory checks for owner decision references in active work items.
+##! Inspect legacy references and validate changed work trees with usr.
 use finding
 
 const reader_digest = "06da827c7107a291ae93264f399615bcdebe76b828544c3b2865635a287fab02"
 
 type Decision = {id: Str, answers: List[Any]?}
-type WorkRef = {repo: Str, id: Str}
-type Ticket = {ref: WorkRef, decision_ids: List[Str]?}
-type ScopedDecision = {id: Str, blocked: List[WorkRef]}
+type Reason = {code: Str}
+type Readiness = {reasons: List[Reason]}
+type Ticket = {readiness: Readiness}
+type Snapshot = {tickets: List[Ticket]}
 enum RecordKind { Decisions, Tickets }
 
 enum GateIssue: Str { LinkedDecisions = "linked-decisions", UnexpectedEntry = "unexpected-entry", Duplicate = "duplicate", Invalid = "invalid", LinkedDocument = "linked-document", MissingReference = "missing-reference", MalformedReference = "malformed-reference", MissingDecision = "missing-decision", AnswerHistory = "answer-history" }
@@ -168,27 +169,27 @@ export proc validate_changes(previous: Path, current: Path, repository: Str, rev
   let tickets = record_files(current, .Tickets)?
   return Ok(()) when before == after and old_tickets == tickets
   fail "cannot remove the complete decision tree without an approved retirement" when ! before.is_empty() and after.is_empty()
-  var referenced: List[Ticket] = []
-  for {value} in tickets {
-    let ticket = json.decode(value)?.require(Ticket)?
-    if let ids = ticket.decision_ids {
-      fail "typed ticket belongs to another repository" unless ticket.ref.repo == repository
-      fail "duplicate typed ticket decision reference" unless ids.len() == (ids |> unique-by .).len()
-      if ! ids.is_empty() { referenced += [ticket] }
-    }
-  }
-  fail "typed ticket decisions are missing" when after.is_empty() and ! referenced.is_empty()
-  return Ok(()) when after.is_empty()
+  fail "cannot remove the complete ticket tree without a verified retirement" when ! old_tickets.is_empty() and tickets.is_empty()
   let reader = fp"{e"FLEET_WORK_READER_PATH"?}"
   fail "work reader digest mismatch" unless bytes.from_text(reader.read_text()?).sha256().hex() == reader_digest
   let directory = current / "work/decisions"
-  let result = run.capture --text --timeout=30s fleet/xsh $reader -- decisions $directory --source $repository $revision
-  fail "pinned work reader rejected the decision tree" unless result.status.ok
-  let records = [json.decode(value)?.require(ScopedDecision)? for {value} in after]
-  for ticket in referenced {
-    for id in ticket.decision_ids ?? [] {
-      let found = [record for record in records if record.id == id and ticket.ref in record.blocked]
-      fail "typed ticket decision is missing or outside its blocked scope" unless found.len() == 1
+  if tickets.is_empty() {
+    let result = run.capture --text --timeout=30s fleet/xsh $reader -- decisions $directory --source $repository $revision
+    fail "pinned work reader rejected the decision tree" unless result.status.ok
+    return Ok(())
+  }
+  let work = current / "work/tickets"
+  let options = if after.is_empty() { [] } else { ["--decisions", directory.display()] }
+  let result = run.capture --text --timeout=30s fleet/xsh $reader -- snapshot-v2 --source $repository $revision $work @options
+  fail "pinned work reader rejected the work tree" unless result.status.ok
+  let snapshot = json.decode(result.stdout)?.require(Snapshot)?
+  for ticket in snapshot.tickets {
+    for reason in ticket.readiness.reasons {
+      fail "invalid ticket reference or evidence: {reason.code}" when reason.code in [
+        "campaign-missing", "campaign-scope", "gate-missing", "gate-scope", "dependency-missing",
+        "evidence-missing", "evidence-stale", "evidence-ambiguous", "evidence-not-passing",
+      ]
+      fail "typed ticket decision is missing or outside its blocked scope" when reason.code in ["owner-decision-missing", "owner-decision-scope"] or (after.is_empty() and reason.code == "owner-decision")
     }
   }
   Ok(())

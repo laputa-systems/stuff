@@ -30,6 +30,8 @@ proc expect_build(paths: List[Str], want: Bool) {
 test test_records_that_ci_does_not_read_run_nothing {
   for paths in [
     ["docs/roadmap.md"],
+    ["work/tickets/STUF-287.json"],
+    ["work/decisions/stuf-285-authority.json"],
     ["docs/evidence/fleet-audit.md"],
     ["docs/evidence/engine-baseline-20261217.md"],
     ["docs/north-star.md", "docs/stack.md", "docs/evidence/fleet-audit.md"],
@@ -42,6 +44,10 @@ test test_records_that_ci_does_not_read_run_nothing {
 test test_inputs_and_unnamed_paths_run_everything {
   for paths in [
     ["crates/stuff/src/cli.rs"],
+    ["work/receipts/acceptance.json"],
+    ["work/tickets/ticket.json", "fleet/xsh-runtime.toml"],
+    ["work/decisions/choice.json", ".github/workflows/ci.yml"],
+    ["docs/stack.md "],
     ["TODO.md"],
     ["crates/stuff-worker/pnpm-lock.yaml"],
     ["crates/mycrates/README.md"],
@@ -292,7 +298,12 @@ proc base_repository(ctx: TestContext) -> Result[Path] {
 test test_only_campaign_catalog_changes_skip_native_suites { |ctx|
   let root = base_repository(ctx)?
   let campaign = "version = 1\n[repos.a]\nname = 'a'\n[campaigns.new]\npriority = 2\n"
-  let catalog = merge(root, "campaign", {"fleet/catalog.toml": campaign, "docs/stack.md": "stack\n"})?
+  let catalog = merge(root, "campaign", {
+    "fleet/catalog.toml": campaign,
+    "docs/stack.md": "stack\n",
+    "docs/north-star.md": "mission\n",
+    "docs/roadmap.md": "strategy\n",
+  })?
   let _ = expect_ci(ctx, "campaign", catalog, false, "pull_request")?
   let mixed = merge(root, "mixed", {"fleet/catalog.toml": campaign.replace("name = 'a'", with: "name = 'b'")})?
   let _ = expect_ci(ctx, "repository changes", mixed, true, "pull_request")?
