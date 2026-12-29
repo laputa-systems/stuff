@@ -25,8 +25,12 @@ proc local_cutover(report: Str) {
   let ids = [item.ticket.ref.id for item in packets]
   for id in ["STUF-287", "STUF-288"] {
     let file = fp"work/tickets/{id}.json"
-    let record = json.read(file)?.require(Map[Any])?
     let packet = work_packet.select(report, id, revision, held)
+    if !file.exists() {
+      fail "packet emitted without a typed record" when packet is Ok(_)
+      continue
+    }
+    let record = json.read(file)?.require(Map[Any])?
     let available = id in ids
     fail "unbound local packet" unless packet is Ok(_) == available
     if id == "STUF-287" and record.get("state")? is "open" {
