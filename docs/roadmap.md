@@ -399,144 +399,20 @@ rate limit stopped two checks: branch protection in gh and in jaq.
 In a TensorFold checkout, plain `gh` resolves to the upstream project. Pass
 `-R joshuarli/tf` to every command.
 
-**Baseline.** At `f28813fa`, sync updated 70 of 117 active managed repositories,
-left 27 current and preserved 19 working copies with local changes, topic branches
-or unpublished commits. A targeted fetch and fast-forward recovered the last
-checkout after an SSH timeout. The 19 published defaults were checked separately.
-
-After retries, lint reported 34,008 violations including warnings and informational
-findings. Of these, 950 in 88 repositories were marked fixable. One workflow edit
-can resolve several hits. The largest groups were documentation (19,525), Rust
-collections (10,138) and platform support (1,308). The five operational errors are
-separate. Recheck Buildlib coverage and mutation targets, img's locally patched
-codec and symlink reads in ish and usr. Checking big-pile-of-zig at the same SHA
-in a clean worktree recovered 1,038 findings after two documentation timeouts.
-
-1. [Stuff #633](https://github.com/laputa-systems/stuff/pull/633) landed at
-   `5c22ddca` and passed default CI. Native Buildlib retention and Make guard
-   parsing restored both target checks. The img exception covers only upstream
-   version lookup for its patched oxipng. Keep vulnerability checks enabled.
-   Ish #126 kept standalone epsh packaging and usr #401 kept the installed
-   todo entry point. All five operational failures cleared in targeted checks
-   on published defaults. Confirm coverage again in the final inventory.
-2. Ish #120, loc #72, gluon #121 and diff-pretty #92 merged.
-   Keep lab #12 gated on hosted checks. Preserve SC4 ticket IDs and pending backlog.
-   Recheck default CI, claims, holds and overlapping PRs before each batch.
-3. Group action syntax (349 fixable) with Buildlib usage (303), then audit upgrades
-   (73), registry sources (62), workflow settings (48) and the other 115 fixable hits.
-   Leave pinned Rust nightlies alone. Verify shared producers before consumers.
-   Review manual findings by rule and owner, including platform, licensing and static
-   linking. Keep private evidence out of public issues and pull requests.
-
-The first 31 Buildlib refreshes cleared 355 pin findings. The action planner
-returned no edits on each published tree. Recheck default CI and review the
-doas-rs checkout credential warning separately. Merged refreshes include
-ish #120, loc #72, doas-rs #50, e #69, fz #85, hi-lite #48, fastermod #70,
-jaq #37, lexopt #14, miniserde #9, oxish #19, ptytest #50, srv #71, tm #127,
-rage #27, rawzip #19, rg #38, rust-brotli #9, rust-fontconfig #14, rustix #18,
-rustls #13, rustybench #59, webpki #11, zlib-rs #16, crabtables #21, fd #41,
-harfrust #10, laputa-ui-dashboard #37, lz #50, pytest-parallel #74 and vpn #23.
-
-Use the published mdtool from usr #399 for compact IEEE citations. The
-workflow checker from usr #402 cleared Buildlib's 17 dynamic matrix errors.
-Stuff #638 cleared Freight's four offline fixtures and the doas-rs literal
-lint command on the published tree. Stuff #637 independently archived
-mdevd-rs. Account for its 40 baseline observations (14 fixable) as retired
-scope, leaving 116 managed repositories at `fe5bbfc0`.
-
-Iphone #15, zzz #25, kbvm #17, diff-pretty #92, FX #23 and gluon #121
-bring the Buildlib refresh count to 37. Second plans were empty. The
-approved setup action also cleared kbvm's five owned-command findings.
-FX jobs `changes` and `all` still need owned Python without installing
-a distro loader. Keep the gluon release trigger warning for owner review.
-
-Stuff #640 resolved subaction pin lookup. The
-published Go and uv pins in big-pile-of-xsh passed. Its downgrade PR #24
-closed unmerged. A working-copy scan after #640 found 242 fixable action
-and 126 fixable Buildlib findings across 57 repositories. Reconcile those
-counts against published defaults and later merges before reporting progress.
-Stuff #641 cleared its own Rust collection findings and documentation errors.
-SSH Build #64 and fastermod #71 cleared their collection findings. Smolith
-#101 cleared five and removed duplicate lint. Preserve logarithmic timer
-cancellation and deadline order when addressing its three remaining uses
-(SMOL-12). The previous sorted vector shifted entries under the reactor lock.
-
-At 55 campaign merges, loc #76 and SSH Build passed their cancelled
-macOS jobs on retry. Loc's build modules now trigger the full critical
-mutation suite. The Rust installer action moved without changing nightly
-versions in fd #42, jaq #38, rage #28 and rg #39. Resume by checking
-their default CI, usr #404 and rawzip #20. Verify the updated install-action
-policy on main before rolling that pin out. Keep private verification evidence
-on the private PRs. Recheck all rules after the targeted repairs.
-
-The interim inventory at `7f243243` covered all 116 active repositories, 97
-in canonical checkouts and 19 at detached default revisions. It found 33,538
-violations, 580 fixable across 65 repositories. The largest fixable groups were
-gha-syntax (210), buildlib-usage (92), audit-upgrades (72), registry-sources
-(57) and gha-settings (45). One mdtool timeout on big-pile-of-zig recovered
-1,042 findings in a single-worker retry at the same revision. No operational
-errors remained in that sample. It predates further integrations.
-
-At 66 merges, rawzip #20, defuddle-rs #65, pytest-parallel #75, deser #24,
-cargo-mutants #14, srv #72, syncthing #18 and gh #29 all had empty second
-action plans. Stuff #642 refreshed the installer policy. The published
-checker from usr #404 cleared 100 template errors in XSH, leaving 69 other
-documentation errors in that check. Keep private dependency evidence in the
-owning PR. Reconcile open refreshes and CI before another batch. Review
-release serialization against the producer contract before any workflow
-settings rollout. Preserve XSH's separate queue for superseded releases.
-
-Tansu passed on the second attempt at the original revision. The WebKit timeout
-remains unexplained. In ccache the supported test passed. The inherited Build
-workflow includes Windows jobs and a release dependency on their output. Keep
-Windows excluded. Retire upstream jobs through fork workflow review, preserving
-supported tests, security checks and release boundaries. Ccache #7 closed unmerged.
-
-At 82 merges, the next public integrations included fz #86, smolith #102,
-rustybench #60, doas-rs #51, fastermod #72, view #14, diff-pretty #93,
-ptytest #51, usr #407, Stuff #644, lz #51, tinyland #67, shadowdriver #41
-and vault #87. Stuff preserves release concurrency groups and counts advisory
-aliases once. Lz cleared all 45 collection findings. Tinyland's second repair
-left the tree clean despite two optional pin spelling changes in the raw planner.
-
-The next inventory covered 116 published defaults, 96 in canonical checkouts
-and 20 in detached worktrees. It used the checker at `9f16a195` and repeated
-Ish, Stuff and the changed private consumer after Stuff #645 at `53fa961e`.
-It found 33,149 violations (12,081 errors, 17,481 warnings and 3,587 informational
-findings) and no operational errors. Of these, 464 across 46 repositories were
-fixable, including 148 gha-syntax, 66 audit-upgrades, 62 buildlib-usage,
-57 registry-sources and 30 gha-settings. This snapshot predates several merges.
-
-At 92 merges the next public integrations included shck #71, Stuff #645,
-cmake-build #186, extensions #87, ffmpeg-build #126, zstd-rs #19, slsk #34
-and tansu #114. Shck reduced ordered collection findings from 118 to 67.
-Keep the remaining
-Tansu blocking dependency at 0.3 until its crates.io dependencies resolve.
-Do not change registry URLs on the strength of a syntactically valid plan.
-
-Ish #127 passed Linux and Lean checks. Two macOS attempts failed to acquire
-a runner before any step started. Wait for runner capacity before retrying.
-The scoped Rustix exception protects epsh and leaves seven other declarations
-in six manifests eligible. Replaying the selected repairs on the candidate
-produced no changes. Keep Lab #12 gated on hosted checks.
-
-At 97 merges, zig-build #34 and iac #73 corrected 66 broken documentation
-references. Stuff #646 protects scheduled writers, checks Cargo mirror coverage
-and refuses incompatible Python floors. Python-build #68 passed a second pass
-for actions, Buildlib and owned commands. Ffmpeg-build #127 tracks FFB-14.
-Keep the existing encoder until the pinned image passes that export check.
-Keep oMLX's Python findings manual until its dependencies support Python 3.15.
-
-Before further mixed dependency refreshes, prove that Stats updates both
-Cargo locks, leaves the JavaScript lock alone and passes both Rust suites.
-Keep the scheduled outside watch serialized. TensorFold's historical links and
-action pins can be checked independently of its paused inference work.
-
-Run the Docker lint recipes after workflow repairs. In Tinyland and Vault,
-Docker tried to execute a Cargo environment
-assignment. Their compiler wrappers also omit redundant `-no-pie` on static
-links because Clang 23 warns and Cargo denies warnings. Revisit the wrappers
-when the shared toolchain handles those arguments. Image publication is separate.
+Keep the remaining rule-specific constraints: preserve logarithmic timer cancellation
+and deadline order in Smolith (SMOL-12); keep Tansu's blocking dependency at 0.3
+until its crates.io dependencies resolve; retain the FFmpeg encoder until the
+pinned image passes its export check (FFB-14); and keep oMLX's Python findings
+manual until its dependencies support Python 3.15. Prove Stats updates both Cargo
+locks without changing its JavaScript lock and passes both Rust suites before a
+mixed dependency refresh. Run Docker lint recipes after workflow repairs; review
+Tinyland and Vault compiler wrappers when the shared toolchain handles redundant
+`-no-pie` on static links. Keep scheduled outside watches serialized. Review the
+doas-rs checkout credential warning and gluon release trigger warning separately.
+Keep vulnerability checks enabled, lab #12 gated on hosted checks, and private
+evidence out of public PRs. Review release serialization against the producer
+contract; preserve XSH's separate queue for superseded releases. Keep Windows
+excluded from ccache while preserving supported tests and release boundaries.
 
 Resume on clean canonical main with the fleet-maintenance skill. Run
 `fleet/repomod sync --keep-archived --json`, then `fleet/repomod lint --include-private --json`.
@@ -545,6 +421,8 @@ Replace results for preserved checkouts with reads of the default SHA using
 After integration repeat sync and lint, verify each default SHA and its gates, and
 prove a second repair produces no edits. Close only when each finding has published
 proof, a tested detection correction, a documented exception or a named external blocker.
+The [remediation chronology](https://github.com/laputa-systems/stuff/blob/2979593b82cc7280888c4ec5305a23d3bee3ba47/docs/roadmap.md#repomod-remediation-2026-12-26)
+records earlier inventories and integrations.
 
 **Added by the owner, 2026-12-26:**
 
@@ -842,157 +720,17 @@ stopped the first run after 513 creates; a rerun an hour later resumed it.
 Coordinator lanes claim the tickets they work, for example `joshuarli/bctl#47` and
 `#53` for the fs-times lane. Follow-ups are in STUF-215.
 
-**Closeout, 2026-12-11 16:39 PT.** The owner requested best-effort completion
-of existing Cloud work, then direct closeout on quota error. All 13 previously
-visible task turns were terminal. The one reused BPOZ session began a turn,
-then returned an explicit usage-limit error before producing any work. No
-further Cloud starts or retries. Host-side sessions and local changes remain
-unverified; no branches or worktrees were removed. Routine fleet polling is
-paused; the one-time read-only Laputa fixture expiry check remains scheduled.
-Hydrogen, Threadripper-dependent gates, Mac and release/deployment holds remain.
-
-Direct closeout verified the BPOZ merges and reconciled the
-[owning roadmap](https://github.com/joshuarli/big-pile-of-zig/commit/419fca40e55fd4a59d7c6fbf5ef8dc91df01f158).
-At runtime head `6645f428`, Linux CI and lint were green and structured evidence
-artifacts existed for both Linux architectures (CI run 48865044111).
-That is not a fresh full-inventory ratchet qualification. Preserve the current
-ratchet and native gate; do not treat closing-set coverage as a release pass.
-Use the checkpoint below for remaining work rather than reopening finished lanes.
-
-**Push audit, 2026-12-11 17:22 PT.** Verified the published primary refs and the
-review refs for Extensions browser/PDF, usr scratch capture and historical proof,
-Stuff receipt trust notes, Laputa's typed successor, and Chromium/Git-build
-musl work. No unpublished project work was found in the reachable coordinator
-checkout. Host-local work is not covered: in particular, XSH's roadmap names
-`perf/lane89-unit-images` at `6495f114f`, but neither the branch nor that
-revision resolved in its GitHub remote during this check. On an authorized
-host, recover actual worktrees and inspect outstanding commits before pushing
-review branches. Until then do not treat old roadmap assignments as proof of
-publication or assume that their work vanished. No promotion, release, cleanup
-of worktrees, or push of machine-local secrets/scratch artifacts.
-
-**Reconciliation, 2026-12-12 (Mac connected).** Local Git state on this Mac,
-Threadripper and m1-max was reconciled against GitHub. Integrated,
-PR-concluded and already-published branches and clean worktrees were removed.
-Unique work was merged through PRs or pushed: Threadripper's to
-`park/threadripper/*` (including XSH `6495f114f` as
-`park/threadripper/lane89-unit-images`), m1-max's to `park/m1-max/*`, and the
-Mac's to named branches recorded in each owning repository's roadmap or TODO.
-Left local on purpose:
-
-- Threadripper: the active XSH session's checkout. On 2026-12-12 the week-old
-  kache-engine and bctl smoke daemons were stopped and their worktrees removed.
-  graviola `node-c2c-stream` and stuff `publication-candidate-proof` held
-  uncommitted work, now parked as `park/threadripper/node-c2c-stream`
-  (`4ffc3133`) and `park/threadripper/publication-candidate-proof` (`fcce3abc`).
-  bctl `qualify/async-enosys` was already on origin. `~/scratch/ctrs-cutover`
-  (cutover done) and Threadripper's `~/qualification-evidence` were deleted;
-  crabc's roadmap cites Lisa's copy, not this one.
-- m1-max: big-pile-of-zig worktrees `bisect`, `bs-resync` and `cpio-fix` with
-  2026-12-11 commits, also pushed under `park/m1-max/`.
-
-Open PRs were merged when green, closed when delivered or superseded, or left
-open with a blocker comment.
-
-**Owner decisions, 2026-12-12.** Private `joshuarli` repositories stay private
-and merge without hosted CI
-([fleet](fleet.md#private-repositories-merge-without-hosted-ci)): bctl #20–22,
-iac #3–4, obscura #4, github-actions-report #1 and #5 merged, and discover #48
-(STUF-91) merged at `1f998fd2` after local verification. Its 8 artists Node
-test failures also fail on main: its ffmpeg wrapper hardcodes
-`/opt/homebrew/bin/ffmpeg`. voxl #1 merged because bctl's opt-in H.264 path and
-bctl's appliance doc use its `voxl-frame-encoder` helper. voxl main was
-already red on rustfmt and the Web job, and the new `encoder/` crate adds
-rustfmt diffs. Closed with branches kept: lexopt #1 (no consumer), stats #37
-and pytest-parallel #32 (stale mutation trials), and the OpenSSH peer drafts
-graviola #16–18 and ssh-build #30–32, so the STUF-148 interop-peer decision
-stands and SSHB-8 stays parked. The Graviola PRs whose commits are already
-pinned into the fork's main stay closed. node-build push protection was
-bypassed as a false positive (PEM certificate fixtures). Its 21 branches are
-pushed, and its 3 stashes are under `park/mac/stash-*`. img's local
-`bld/adopt-buildlib` was deleted: it held only generated benchmark output, and
-img #13 merged. The stock Alpine exemptions are in STUF-180.
-Stuff branches published without a PR: `ci/publication-hosted-proof`
-(`a368a80c`), `feat/cargo-graviola-april` (`21ede1c0`) and
-`lane/owned-cmake-gluon` (`1cd4cff6`).
-
-Native macOS work: python-build #47 fixed by python-build #58; Stuff's macOS
-ecosystem smoke runs owned Node 26.14.0 (#328, qualified on macOS 27.2 arm64);
-kache #207 merged; XSH `release-087ac355`'s aarch64-apple-darwin xsh, xsht and
-xshi match SHA256SUMS and run natively, which closes STUF-135. Still waiting:
-CHB-38 (STUF-136): the owner approved m1-max (229 GiB free) as the release
-host. A just-in-time, repository-level ephemeral runner is used because the
-repository is public and the token lacks `admin:org`; the work is on
-chromium-build `ci/chb-38-m1-max-runner`, and ffmpeg-build FFB-13 needs a
-gluon release containing `c9b2a7e` and a pin bump.
-
-**Coordinator run, 2026-12-12.** Merged: voxl #5 (the fork is Stuff-compliant:
-no formatter, its own lint and test workflows; stale voxl exemptions removed),
-stats #71 (candidate qualification green; the npm mirror's stale dist-tags are
-STUF-206), buildlib #100, asterinas #10 (Linux cgroup v2 teardown backend for the
-qualification harness, independently reviewed) and node-build #134 (staging
-`3de10a2` qualified on x86_64 musl: 375 raw failures in 930 cases, no
-regressions against ARM64, OpenSSL still linked before U1). The owner approved the
-Threadripper root setup and confirmed Threadripper as the asterinas guest host
-(O1): `/etc/local.d/qualification-cgroup.start` now creates the delegated
-`/sys/fs/cgroup/qualification` at boot (asterinas #11). The bare-host selftest
-then detected 129 of 131 controls; the two misses come from the review's
-outlived-process-group check and are being fixed before XF-05A
-(`feat/xf05a-inode-transaction` at `6a462280`) resumes at its retry condition 3.
-Running: crabc F3 acceptance run 2 on Lisa at `564477104` (tmux `crabc-f3`,
-log under `~/qualification-evidence/crabc/564477104…-acceptance-2/`), node-build
-x86_64 baselines and retirement proofs, and Chromium CHB-38 run 48971800597 on
-m1-max. Queued for m1-max after Chromium: bctl's parked Reactor lanes and
-node-build's ARM64 qualification.
-
-**When the owner says "resume work" in Stuff:**
-
-1. Read this section, [fleet authority](fleet.md#fleet-authority-start-here),
-   `fleet/catalog.toml` and the owning repo's current instructions and milestone.
-   Start with one read-only batched snapshot and `fleet ready` if available;
-   from anywhere without the canonical host, use GitHub heads, PRs and CI, and
-   label live-worker visibility unknown. Check existing assignments and abandoned
-   drafts before claiming scope. Never treat an empty session/PR view as idle.
-2. Reconcile this checkpoint against live Git. Preserve review branches and
-   exact receipts; do not rerun green proofs unless their inputs/gates changed.
-   Keep unrelated holds in force. Do not resume polls or writers just because a
-   computer connected. Keep only still-useful checks active;
-   the Laputa fixture enters its 30-day expiry lead on 2027-01-30 (expires
-   2027-03-01 16:31 UTC unless superseded).
-3. Take the first substantial, unclaimed, provable Linux/portable slices below.
-   Land evidence-backed integrations before opening more overlapping work.
-   Use disjoint write scopes and independent replay; keep design and integration
-   with the coordinator. Read pinned usr skills and prove tool execution; Codex
-   Cloud max stays Sol 6.2 High, explicitly verified, no Astra or silent fallback.
-   Codex CLI follows usr tiers (Astra 6.3 config is already merged in
-   [usr #85](https://github.com/joshuarli/usr/pull/85)); Devin Cloud is Fusion
-   only. No model changes to bypass a safety check.
-4. Threadripper is the next authorized-connection prerequisite for the
-   saved-input Linux KVM and quiet-host gates. Confirm the actual host/KVM,
-   input digests and outstanding jobs before using it. Do not start heavy
-   builds or publications from this handoff. macOS stays deferred until the owner
-   connects their Mac; no GitHub-hosted Mac fallback. A passing Linux gate does
-   not waive a native Mac gate.
-
-| Resume order | State at wind-down and next acceptance gate |
-| --- | --- |
-| 1. Git-native work tracking | Stuff [#322](https://github.com/laputa-systems/stuff/pull/322) and [usr #87](https://github.com/joshuarli/usr/pull/87) are read-only; [#324](https://github.com/laputa-systems/stuff/pull/324) verified a compact CI receipt (main lint run 48887064611, artifact 16575275670, expires 2027-01-10). The [title-only scratch writer](https://github.com/joshuarli/usr/commit/3b12d6e45414c64bd3b6005dd9918ad95f7acdd3) and [historical evidence replay](https://github.com/joshuarli/usr/commit/d86d29c22e29b97b7ace518691fbe511f0431a85) are review-only. The five-ticket XSH shadow rehearsal did not change authority. Next: reconcile evidence and prove one isolated round trip, with a trusted exact workflow/source/scope binding. No production closure, claims, live migration, settings changes or dispatch through the pilot. Keep flat visible work and no tracker ACLs or duplicate ledgers. |
-| 1. Python retirement and Cloud setup | Buildlib [#99](https://github.com/laputa-systems/buildlib/pull/99) shipped opt-in XSH setup, with Python still the default and rollback oracle. Clean wheel-free Linux x86-64 scratch sync is not publication or arm64 proof. Buildlib [#100](https://github.com/laputa-systems/buildlib/pull/100) published the immutable module archive [`release-aaf451d0`](https://github.com/laputa-systems/buildlib/releases/tag/release-aaf451d01ff8573a6e2d8c468299a827bdbb4986) (`buildlib-xsh.zip`, 54,694 bytes, SHA-256 `ae3d003e…`, reproducible on Linux x86-64 and macOS arm64) and pins XSH `e60163ca`; immutable releases are now enabled on buildlib. usr now pins XSH `release-439ecf3d`, which unblocks Stuff [#329](https://github.com/laputa-systems/stuff/pull/329). The PR moves all of `repomod tools` to XSH and passes all 248 golden scenarios on that release on Linux x86-64. On macOS arm64 (m1-max, 2026-12-16, Stuff `c9c85f84`, the pinned XSH `a9b1734f` darwin asset), all 249 golden tests pass. `make repomod-test` passed 3,193 tests with 11 skipped. Its two failures appear only when TMPDIR is inside a Git work tree (STUF-219, since closed). In an Alpine 3.23 arm64 container on m1-max, with the owned CPython 3.15.1 and the pinned `aarch64-linux-musl` XSH, all 249 golden tests pass. At Stuff `e6004a47`, `make repomod-test` passed 3,194 tests with 12 skipped. Docker on m1-max runs a Linux arm64 VM, so execution is native arm64, not emulated. Seven `test_gc` failures in the first run came from mounting a worktree whose `.git` file named a host path the container could not resolve, not from repomod. Next: usr cold and warm offline proof on both Linux arches through the published archive, then the actual Stuff read-only fleet path. See [Buildlib](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md) and [Cloud preflight #317](https://github.com/laputa-systems/stuff/pull/317); the captured descendant after cancellation remains an open correctness gate. Remove old paths only after caller migration, parity and rollback. Toolbox portable read-only commands can be carved out independently; disk and Apple video wait for Mac. |
-| 1. XSH correctness and SX | [Focused route evidence](https://github.com/laputa-systems/xsh/commit/541d879ae71886788589539a78bfc61db65a39a3) is not a release gate. Keep process cancellation, native proof and checker/runtime contract separate. SX has offline controls, not live Luna results; verify real Luna Medium admission, first-shot cleanroom XSH vs TypeScript, matched resources and held-out tasks, then optimize the guide against measured failures. See [XSH status](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status). |
-| 1. BPOZ / ownership and Gluon | [BPOZ Status](https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status), owner direction 2026-12-13 PT: finish and promote ZXSH Z5–Z7 on native Linux x86-64 musl first. Retarget to current XSH and rebaseline parity before qualification; native macOS arm64 and Linux arm64 follow independently. Standalone [zig-build ownership](https://github.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status) and its BPOZ consumer lane are paused indefinitely; neither blocks ZXSH.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status), using bounded BPOZ consumer fixtures without a second checker. GLU-41 is independent: pin Muon, Meson and one Ninja; include disagreement and injected mismatch. |
-| 1. Static musl | [Stuff #323](https://github.com/laputa-systems/stuff/pull/323) adds the packaged-ELF/provenance verifier; policy applies to owned Linux executables/helpers. Loader bundles, dynamic helpers and historical provenance aren't passes. Keep Git-build's already-static archive replay as a control; Chromium helper-first and CPython extension ABI work are not full product qualification. Node’s [x86_64 spike](https://github.com/laputa-systems/node-build/blob/7173642f165d0b5f793a81efbd5a26b2458c538b/docs/roadmap.md#static-musl-feasibility-spike) passed 40/42 smoke checks. Native addon loading and owned toolchain provenance remain blockers. Park Node and CPython static conversion under the narrow dynamic-musl product-contract exception; preserve native addon/extension checks on both Linux architectures and qualify scoped executable exception handling before promotion: done 2026-12-17, see [dynamic-musl exceptions](policy-development.md#dynamic-musl-exceptions). Do not treat their dynamic artifacts as static passes. |
-| 1. Owned Node runtime consolidation | Use one approved, checksum-pinned [node-build release](https://github.com/laputa-systems/node-build/releases/tag/release-0d7ecf8ade21af425f7a2c76b8edf74433f75d33) for fleet-controlled Node execution, not independent upstream version pins. Stuff and usr locks already use owned 26.14.0; the newer tag has identical Linux archive bytes, still dynamic musl. First migrate [extensions CI](https://github.com/joshuarli/extensions/blob/campaign/research-cloud/.github/workflows/ci.yml) from upstream Node 22 and replace the research 24.22.3 replay environment after paired runtime qualification. The exact 22.24.0 and 24.22.3 benchmark results remain historical. Reuse the fleet tool lock/install machinery; prove the pinned artifact on both Linux architectures with the frozen pnpm lock, native modules, Onefile and CLI/MCP tests. Do not substitute a host Node or consider a loader bundle static compliance. Keep extensions live browser/Threadripper gates separate. Stuff's macOS ecosystem smoke now uses owned 26.14.0 too, qualified natively on macOS 27.2 arm64 on 2026-12-12. No consumer pin or deployment change at closeout. |
-| 2. XSH performance and malloc | [Prepared programs and evaluator changes landed](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status). Laputa catalog/plan used 12%/16% fewer instructions in verification builds; no fresh release wall-time claim. [Bun-derived allocator #82](https://github.com/laputa-systems/xsh/pull/82) is merged opt-in; Linux defaults to mimalloc. Bursty idle RSS and large JSON were promising; fleet planner roughly flat. Minor startup delta is acceptable; on connected Threadripper prioritize same-source release pairs for real Laputa, Stuff/repomod and usr/bootstrap, with exact output, sustained and idle RSS, CPU, wall, THP/options and faults. Do not change host settings for timing. macOS has a System baseline and remains deferred; Asterinas-enabled xshi is outside this switch. A positive xsh/xsht result alone cannot delete mimalloc everywhere. |
-| 2. Laputa AELF, Reactor and CTRS native | [Laputa #22](https://github.com/laputa-systems/laputa/pull/22) receipt guard is merged; [typed successor](https://github.com/laputa-systems/laputa/commit/f1e1f93) passed VM-free tests, not live activation. Rebase/reconcile it, then use saved inputs for Linux KVM A→B→A with failed health controls, fallback, explicit confirmation and rollback, checking original hashes. Keep the necessary platform boundaries and no production rollout. Check [bctl owner notes](https://github.com/joshuarli/bctl/blob/main/docs/roadmap.md) before any Reactor batches; preserve native gates. For [CTRS-248](https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#d2-long-linux-buildx-load-checkpoint), run paired engines on one authorized host, identical Buildx/BuildKit and separate file export/direct load before claiming long-layer --load parity. |
-| 2. Research CLI/MCP and bzip | [Extensions campaign](https://github.com/joshuarli/extensions/blob/campaign/research-cloud/docs/roadmap.md#status) offline acceptance: 875 passed, two browser skips, synthetic pilot qualified. [Threadripper hold](https://github.com/joshuarli/extensions/commit/c579a764c43d0aef13590c2c2f623964ca877244) stands; Helium is retired. Find the owner-built Hydrogen prebuilt already recorded on Threadripper and qualify a Cloud-accessible artifact with exact digest/sidecars, static musl, ordinary sandbox and capture. Host/KVM proof is not Cloud proof. Approved isolated public PDF extraction and verified search/capture egress are separate gates. Only then run and independently sample the actual bzip packet and changed-only expansion; no third-party browser, fresh Chromium build or repeated offline replay. |
-
-The catalog stays the portfolio index; owning repos own execution evidence. Earlier foundation and modernization queues below are historical where they conflict with the December 16 owner portfolio decision; FND11 and other speculative dependency substitutions require a named consumer before dispatch.
-Preserve the IGNORE dispositions (including Millipede and bbtree; Voxl is managed again since 2026-12-12 and must meet fork policy), the
-heavy-build pause, and all production/deployment boundaries. The owner resumed
-Manganese on 2026-12-12 and approved its work only on Threadripper; run no
-Manganese lane on another host or in Cloud.
-Routine merges still require exact evidence and scope; this handoff does not
-authorize deploys, publishes, access changes, spending or branch deletion.
+The [December 11–12 handoff](https://github.com/laputa-systems/stuff/blob/2979593b82cc7280888c4ec5305a23d3bee3ba47/docs/roadmap.md#standing-directions)
+records its historical queue and parked refs. Reconcile those refs against live Git
+before acting. Preserve the IGNORE dispositions, production and deployment boundaries,
+and the Laputa fixture expiry check: its 30-day lead begins 2027-01-30, with expiry
+2027-03-01 16:31 UTC unless superseded. Manganese work, when its owner hold is
+lifted, is restricted to Threadripper. Do not treat Linux qualification as native
+macOS proof, or dynamic artifacts and loader bundles as static-musl passes.
+Keep named workload, independent oracle, cancellation, rollback and native-platform
+gates with their owning campaigns; a handoff does not authorize deployment,
+publication, access changes, spending or branch deletion. Current priorities and holds are in
+[Resume work](#resume-work) and the [restart queue](#fleet-restart-2026-12-27).
 
 ### Eliminate glibc from fleet execution
 

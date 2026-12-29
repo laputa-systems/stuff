@@ -77,6 +77,32 @@ test refuse_conflicting_job [fs, process, env, error] { |ctx|
   assert fleet_policy.plan(root, repo, false) is Err(_)
 }
 
+test reserve_policy_name_across_workflows [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "consumer"
+  init(root)
+  let source = fleet_policy.plan(root, repo, false)?.get(path)?
+  let policy = root / path
+  policy.parent().mkdir()
+  policy.write(source)
+  let other = root / ".github/workflows/build.yaml"
+  for job in [
+    "  'fleet-policy': {runs-on: ubuntu-latest}",
+    "  build: {name: fleet-policy, runs-on: ubuntu-latest}",
+    "  build: {name: fleet-policy, strategy: {matrix: " + r"'${{ fromJSON(inputs.matrix) }}'" + "}}",
+    r"""  build:
+    name: ${{ matrix.label }}
+    strategy:
+      matrix:
+        label: [build, fleet-policy]""",
+  ] {
+    other.write("jobs:\n" + job + "\n")
+    let rows = fleet_policy.check(root, repo, false)?
+    assert rows.len() == 1 and rows[0].file == ".github/workflows/build.yaml" and ! rows[0].fixable
+  }
+  other.write("jobs:\n  build:\n    steps:\n      - name: fleet-policy\n        run: echo ok\n")
+  assert fleet_policy.check(root, repo, false)?.is_empty()
+}
+
 test new_consumer_compares_against_its_actual_base [fs, process, env, error] { |ctx|
   let prior = ctx.temp_root / "previous"
   let root = ctx.temp_root / "current"

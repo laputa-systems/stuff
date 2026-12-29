@@ -478,7 +478,7 @@ pure sanitized(source: Str, nodes: List[Node]) -> Str {
 
 type JobNames = {names: Set[Str], dynamic: Bool}
 
-pure document(source: Str) -> Result[JobNames, Error] {
+pure document(source: Str, reserved: Str? = null) -> Result[JobNames, Error] {
   let documents = yaml.source(source)?
   fail "workflow needs one document" unless documents.len() == 1 and ! documents[0].is_empty()
   let nodes = documents[0]
@@ -491,6 +491,9 @@ pure document(source: Str) -> Result[JobNames, Error] {
   for id in keys(nodes, job_nodes)? {
     guard let job = obj(field(jobs, id)) else { fail "job is not a mapping" }
     guard let job_node = child(nodes, job_nodes, id) else { fail "job source missing" }
+    if let check = reserved {
+      if id == check or field(job, "name") == check { names = names.add(check) }
+    }
     if "uses" in job {
       dynamic = true
       continue
@@ -523,6 +526,11 @@ pure document(source: Str) -> Result[JobNames, Error] {
   }
 
   Ok({names, dynamic})
+}
+
+## Static job names after matrix expansion. Unresolved expressions confer no proof of uniqueness.
+export pure declares_check(source: Str, name: Str) -> Result[Bool, Error] {
+  Ok(name in document(source, reserved: name)?.names)
 }
 
 ## Return static names only when they resolve every required context or the inventory is complete.
