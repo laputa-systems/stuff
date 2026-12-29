@@ -1,59 +1,12 @@
 # Roadmap
 
-This is the single plan for this repository: all current and future work, and the handoff for resuming it. Campaigns are sections below, and their items interleave in **Sequence**. "Resume the roadmap" means continue from **Status**.
+This document records strategic direction, design and acceptance contracts. Execution intent and prerequisites live in [fleet/catalog.toml](../fleet/catalog.toml); concrete work lives in the owning repository's existing TODO/work records. Resume with `fleet/fleet brief`, `fleet/fleet ready` and the owning tracker. The [structured work cutover](work-tracking.md#rollout) is tracked by STUF-287–291. Unconverted legacy sections remain authoritative only until their checked migration; do not add a second mutable queue.
 
 ## Status
 
 ### P0 mandatory fleet adoption
 
-Owner direction, December 28. This is the highest-priority integration campaign
-across **all tiers**. Apply the [construction requirements](fleet.md#mandatory-construction-stack)
-to ordinary work, including agent worktrees. Reserve delivery capacity through
-the consumer switch and removal of the incumbent path. Keep independent Lab
-research running. Preserve the holds, deployment authority and qualification
-gates in the [restart queue](#fleet-restart-2026-12-27).
-
-1. **Freight → Kache.** Resume [the timing investigation](https://github.com/laputa-systems/freight/commit/405f2776798158e5025975422232b508123f885d).
-   Compare on the same native runner per architecture with identical toolchain,
-   allocator, source and cache inputs. Separate setup from timed execution on
-   both sides and count compiled and reused units. Drive five successive real
-   Kache changes through both jobs. Skips and repeated copies of one revision
-   do not count. Prove cancellation and reproducible hardened outputs in
-   parallel. Keep the existing performance, parity and platform gates. After
-   the qualified switch, start Crabc, Forge and XSH using their graph evidence.
-2. **Forge and Kache.** Resume [FKC-00](https://github.com/joshuarli/kache/blob/main/docs/roadmap.md#campaign-forge-cache-consolidation).
-   Forge supplies compiler identity, code generation, IR and LTO semantics.
-   Kache owns reusable artifacts, lookup, storage and publication. Qualify one
-   wrapper with clean-oracle, invalidation and performance checks, then remove
-   duplicate storage. Never nest two Rust wrappers. Track Forge's current cache
-   separately until this boundary qualifies.
-3. **Forge consumers.** Qualify utilities (fz, rg, fd, jaq, loc, srv),
-   infrastructure (Kache, ctrs, Stats, usr), compilers (XSH, Crabc, Gluon)
-   and systems (Tinyland, FX, Asterinas) independently. Buildlib owns the
-   pinned nightly and musl plugin host. Route compiler failures to Forge.
-4. **Crabc and the SDK.** Apply [continuous foundational delivery](#campaign-continuous-foundational-delivery-approved-2026-12-17)
-   to Crabc. Require exact-green source and verified native packages before
-   publishing and propagating each pin. Extract XSH's sysroot acquisition,
-   link setup and provider verification into Buildlib for static Rust and C
-   consumers. Keep the installed Laputa generation gate separate. Finish
-   native ARM64 SDK publication, move usr's default compile and then Boxes
-   to the verified compiler closure. Alpine remains supported.
-
-Use repomod and `make deps` Convergence for progress. Report actual compilation
-share per component, incumbent paths removed, defect-to-consumer latency,
-open blocker age, developer-loop cost and CI latency. Keep unobserved work
-visible. Reuse passing evidence only for unchanged inputs, target and contract.
-Assign one owner per shared interface and run independent consumers in parallel.
-
-**Parallel P0 work.** Stuff owns [executable policy](policy-development.md#fleet-policy)
-and rollout through existing CI. Require the effective remote check separately
-from the workflow definition. Roll out the qualified job across all tiers in
-bounded batches. Track missing jobs separately from missing server rules
-with `fleet-policy` and `github-protection`. Inventory unresolved
-advisories, ignored rules and missing execution evidence before expansion.
-usr owns [Git-native work tracking](work-tracking.md). Stuff consumes its
-verified projection. Cut over one checked batch at a time and retire each
-superseded status ledger. Preserve specifications, decisions and research.
+Owner direction 2026-12-28: highest-priority mandatory construction and policy work across all tiers. Preserve [construction requirements](fleet.md#mandatory-construction-stack), independent Lab work, scoped holds and actual consumer acceptance. [Fleet catalog](../fleet/catalog.toml) owns the P0 records: `freight-kache-adoption`, `freight-foundation-adoption`, `forge-kache-consolidation`, `forge-consumer-adoption`, `crabc-sdk-delivery`, `fleet-executable-policy`, `sequence-ci4` and `typed-work-tracking` with its prerequisite-gated rollout. The prior [owner direction and exact gates](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#p0-mandatory-fleet-adoption) remain reference evidence.
 
 ### Fleet restart, 2026-12-27
 
@@ -63,19 +16,7 @@ project holds, owner-only submissions and deployment decisions. Live registry
 repair has its own gate at decision:STUF-284/repair. The owner handles GPL removal
 in sc4. Keep licensing report-only.
 
-**Current assignments**
-
-| Owner | Next result | Promotion gate |
-| --- | --- | --- |
-| Stuff CI, STUF-225 (P0) | Refresh the fleet window, rank the three largest avoidable waits and cut the largest verified source. | Separate cancellations, queue time, execution and reuse. Match inputs, preserve coverage and measure production p90 and runner minutes. Coordinate with emulation and Niceforge. |
-| Laputa and Asterinas | The owner restarted [kernel development](https://github.com/laputa-systems/asterinas/commit/a3dee21d1160ec329ac2ef425d49b69055db2f28) on 2026-12-28. Develop disjoint kernel features and Linux witnesses in parallel. One coordinator owns shared interfaces, integration and the Laputa pin. | Qualify server, virtual desktop, physical desktop and xvmm host separately against Laputa workloads. Preserve independent upstream oracles and Linux recovery. XFS v5 is the sole persistent general-purpose target. The fork retired ext4. Remove temporary ext2 after XF-15. |
-| Laputa Workstation | Integrate [the six replacements](https://github.com/laputa-systems/laputa/tree/integrate/desktop-restart) on current master. U1 is complete. | Independent seat and privilege reviews, audio proof, LAP-164 install without test hooks, LAP-179 census, installed packages and idle PSS at most 155 MiB on one generation. Verify the six retired programs are absent. |
-| Laputa station | Continue [the event-driven client](https://github.com/laputa-systems/laputa/tree/feat/station-resume). The XSH pin lacks authenticated station support. | Simulated WPA2-PSK with the incumbent stopped, interruption and recovery before replacing it. |
-| Tinyland CU1 and Laputa DC | Drive a real Wayland client from XSH on a remote-only desktop. Qualify pinned cua-driver 0.87.0 independently for musl and Wayland. | Verify pixels, client state and teardown offline. Test revocation and isolation before broader access. Separate physical and model-driven evaluation. |
-| XSH Linux observability | Omit arguments from private reports. Test cgroup ownership, concurrent invocation and cancellation on a delegated host. | Compare ptop on builds and authorized agent workloads. Share a typed btop view and structured output. Trial syscall tracing on both Linux musl architectures without another daemon. |
-| XSH browser compiler and XWeb | Accept checked application modules. Move Fleet grouping, sorting and pagination through records, collections, control flow and calls. | Differential browser and CSP tests, semantic coverage and deleted handwritten JavaScript. Keep transport work separate. |
-| Laputa PM, Buildlib and usr | Independently prepare the compiler runtime and static SDK. Keep Alpine supported, including explicit provisioning. | [Distribution gates](#campaign-distribution-independence), then replace host compilation in the consumer and a native producer. |
-| Deser, Stats, Tansu and Kache | Retire upstream Deser in the shared Stats producer and its consumers together. | Check resolved packages, crossing types and features. Exercise production paths. Adding a second family fails the retirement gate. |
+**Current assignments:** [structured fleet catalog](../fleet/catalog.toml) records the existing CI, Laputa/Asterinas kernel, Workstation, station, remote desktop, XSH observability, XWeb, distribution and provider-convergence lanes. See `sequence-ci4`, `laputa-kernel-integration`, `laputa-workstation-userspace`, `laputa-station`, `laputa-remote-desktop`, `xsh-linux-observability`, `xsh-xweb-browser`, `distribution-independence` and `stuff-convergence`. These reservations are not live-agent observations.
 
 **What has run**
 
@@ -1949,15 +1890,9 @@ authorization are unchanged.
 
 ## Campaign: XSH native compilation
 
-Native ahead-of-time compilation is active. XSH already has a typed, effect-checked
-frontend and a verified indexed IR, so a native backend can use facts that
-TypeScript compilers must rediscover. Compiling efficiently would let fleet
-policy and algorithms stay in XSH instead of moving to Rust for speed.
-[XSH's roadmap](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#campaign-native-compilation)
-owns the phases, correctness requirements and language design questions.
-Compare compiled programs with the interpreter on real workloads, including
-failure behavior. Production use still requires review of the measurements.
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`xsh-native-compilation`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
 
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-xsh-native-compilation).
 
 ## Campaign: Fleet virtualization foundation
 
@@ -2125,104 +2060,31 @@ See the [Forge MTT archive and technical index](https://github.com/laputa-system
 
 ## Campaign: TypeScript scripting to XSH (approved 2026-12-15)
 
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`fleet-xsh-typescript-track`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-typescript-scripting-to-xsh-approved-2026-12-15).
+
+The scripting rule does not cover pi SDK, genuine application/browser or required npm library code. XWeb application displacement is independently qualified.
+
 ### Goal and state
 
-The owner asked to port fleet TypeScript and JavaScript scripting to XSH, under
-the same XSH-first rule as Python. Code tied to pi is out of scope, because pi
-has a native TypeScript SDK. This scripting rule excludes application and
-browser code. Qualify those independently under [XWeb adoption](#fleet-restart-2026-12-27).
-Scripts that need an npm library stay in TypeScript. Under this rule a
-script that uses only Node built-ins is a candidate, and one that needs vite,
-esbuild, playwright, vitest, effect, ws, an MCP or agent-host client, the
-TypeScript compiler API or a pi SDK stays. A port also removes that script's
-need for Node, whose owned 26.14.0 build still links musl dynamically (see the
-Node runtime consolidation pass).
-
-The audit covered `scripts/`, `tools/`, `bin/`, `dev/` and `ci/`
-directories in every checkout on Threadripper. Node built-ins dominate the
-imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
-`node:crypto` 130, `node:test` 122, `node:sqlite` 30. The porting guide is
-[xsh's TypeScript porting guide](https://github.com/laputa-systems/xsh/blob/master/docs/typescript-porting-guide.md)
-(merged in xsh #450). It sits next to the maintained Python guide.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#goal-and-state).
 
 ### Proposed cutover
 
-| Order | Repository and scripts | Size | Why |
-| --- | --- | --- | --- |
-| 1 | stuff `crates/stuff-worker/scripts` (build, build-native, dev, orange, stage-orange) | 5 files, about 350 lines | Built-ins only, and the orchestration is the logic. This dogfoods the guide in this repository. |
-| 2 | usr `tools/skills/skills.ts` and its test | about 270 lines | Standalone skill index: files, sha256 and git. |
-| 3 | agentctl `scripts/ops` (supervisor, backup, restore, CLI) and `release-check.mjs` | 5 files, about 700 lines | Service operations. Backup uses SQLite `VACUUM INTO`, which XSH's sqlite module must cover. |
-| 4 | finances `scripts/` and `dashboard/scripts` verification and report scripts | about 20 files, 2,900 lines | Built-ins only. Verify decimal arithmetic against the existing outputs before cutover. |
-| 5 | niceforge `scripts/` deploy, CI-standing, measurement and local-instance scripts | about 35 files, 6,000 lines | The largest built-ins-only body. It shares `local-instance-lib`; port one entry point at a time after the first pilots. |
-| 6 | Small batches: stats `scripts/fixture-sources` and `check-fixtures`; extensions `bench-budget`, `bench-process`, `generate-assets` and `rebuild-queue`; discover artists cost model; nanoshop `sandbox-stripe` and `sync-stats-producer`; laputa-ui-dashboard `check-demo-coverage`; tansu fixture scripts | about 2,500 lines | Port each with its repository's next touch. |
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#proposed-cutover).
 
 ### Stays in TypeScript
 
-- Pi: the parts of usr's `tools/subagent-bridge` and `tools/pi` that call pi's
-  SDK, the pi code-mode benchmarks and `tools/mail/pi-wakeup`; pi-build; deser
-  `scrub-pi-session`.
-- Toolchain and browser drivers: stats `cloudflare/scripts` (vite, wrangler and
-  playwright benchmarks); extensions `bench.mjs`, workloads, `render-icons`
-  and `build-extensions`; tansu `build-*`; agentctl `dev-smoke`,
-  `test-adoption` and `contracts`; discover wine scripts; niceforge's
-  effect-based controller tests; stuff `tools/atlas-vendor`.
-- xsh `bench/codemode` `.mts` references, which are a comparison corpus.
-- Tests of TypeScript modules.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#stays-in-typescript).
 
 ### Status
 
-- Order 1, stuff-worker, shipped: build, build-native, orange and stage-orange
-  are XSH, run through `sh fleet/xsh` on the pinned release with no `xsh` on `PATH`, and
-  their `.mjs` files are deleted. `dev.mjs` stays as the one
-  Node file in the directory. It supervises the XSH build and staging steps, the
-  local runtime and the file watchers, and it recovers a failed build by serving
-  the last good one; XSH's supervisor lacks the process-group, session and start
-  time fields Darwin does not supply. The pinned release `702157aa` already
-  carries XSH #529 and #530, so the mixed string and integer JSON paths in
-  `orange_config.xsh` decode and no pin moved (`50bcdcc5` passes the same
-  checks). On Linux x86-64 musl: `xsht` check, format and lint clean, the 9 Worker
-  XSH tests, 30 native tests and 21 runtime tests on the native host (seven
-  network-push skips), the packaging test, 16 Orange tests (orange, coordinator,
-  gateway, GC, OCI coordinator and handoff files), and a `dev.mjs` start, rebuild
-  and SIGTERM, with the wasm step stubbed to the committed build. Not run: the Wrangler/workerd runtime
-  tests (workerd is glibc-only), `make worker-dev-test` and the wasm step, which
-  need `wasm-bindgen` and `wasm-opt`; Darwin proof waits for the owner's Mac.
-- Order 2, usr skills, shipped in usr #196: `tools/skills/skills.xsh` with a
-  POSIX launcher. The TypeScript tool and its test are deleted. Skill IDs are
-  now restricted to `^[a-z0-9][a-z0-9-]*$` and sorted by code point, because
-  XSH has no locale collation (XSH-495, P4).
-- Order 3, agentctl's `scripts/ops` and `release-check`, shipped in agentctl #9
-  with a pinned XSH runtime in its Alpine and macOS packaging. Its follow-ups
-  are #12 (the CLI test warms a cold runtime cache first) and #13 (service
-  identity reads `/proc/PID/cmdline` or `ps -p`, because macOS `ps -o args`
-  omits detached processes). `make test-ops` passes on Linux x86-64 and macOS
-  arm64.
-- Order 4, finances, shipped in finances #1: all 15 Node scripts are ported and
-  deleted, and an independent review's two validation regressions were fixed
-  before merge. Approved differences: strict duplicate JSON keys, canonical
-  duplicate-record comparison, case-folded code-point ordering of same-day
-  transactions, and exact integer arithmetic. The extractor success path against
-  the private originals is unverified (FIN-6). Its lessons are in the guide
-  (xsh #474): `map.get(k) ?? null` hides missing fields, `json.decode` keeps
-  `Int` and `Float` apart, a top-level `Err` exits 3, and `json.encode` sorts keys.
-- **usr's subagent bridge and its policy** (owner, 2026-12-24, ahead of the
-  other orders). The model policy, its generator and the toggles are XSH in
-  [usr #339](https://github.com/joshuarli/usr/pull/339), which also refuses a new
-  TypeScript or JavaScript file without a recorded reason. The old and the new
-  generator gave identical output for all 57 files in each of 3,200 settings.
-  Left, one slice at a time: the bridge's own modules, its server and command
-  line, the provider adapters, and last the small part that has to call pi's SDK.
-- Order 5, niceforge, is a dedicated slice again (owner, 2026-12-17, reversing
-  the 2026-12-16 next-touch demotion): raising real XSH adoption is itself an
-  objective.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#status).
 
 ### Next
 
-Finish usr's bridge and order 1, then port orders 5 and 6 as dedicated slices, one entry point
-at a time. Do not port application code or SDK-bound scripts to raise XSH line
-counts. Each slice follows the guide:
-keep the TypeScript script as the differential reference until the consumer is
-qualified, then delete it, and add what the port taught to the guide.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#next).
 
 ## Campaign: Laputa self-hosting fleet OS (approved 2026-12-21, tier 1)
 
@@ -2341,52 +2203,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 
 ## Sequence
 
-| ID | Campaign | Owned files | Prerequisites | Acceptance command or evidence |
-| --- | --- | --- | --- | --- |
-| METAISA-R | [MetaISA research](#campaign-metaisa-research) (owner-activated 2026-12-19) | Forge research branch; Crabc research worktree; XSH/Asterinas validation fixtures | Explicit owner activation and pinned optimized controls; no change to current pause or priority order | R0/R1 checkpoint then canonical R2–R5 gates; measured held-out gains, verified lowering/provider invariants, no unexplained behavior differences, reproducibility and GO/NARROW/STOP verdict. |
-| TASK-F1 | Buildlib tasks and thin Make shims | Buildlib pilot, Stuff `repomod-lint` and selected `lint` closure | Buildlib TASK1 | Existing Make names, callsite semantics and tests remain intact. Direct XSH task plan is read-only and the warm path works offline. |
-| TASK-F2 | Buildlib tasks and thin Make shims | Qualified consumers and existing repomod workflow checks | TASK-F1; matched performance and rollback | Inventory first, then report drift for migrated repositories only. No blanket Make ban or automatic conversion of unknown recipes. |
-| CI1 | CI optimization | `xsh/repomod/ci.xsh`, `xsh/repomod/cli.xsh`, `fleet/ci/v1/` | None | `fleet/repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
-| CI2 | CI optimization | `~/usr` `optimize-ci` skill | CI1 | The skill names the fleet ranking, the language standards, owned-tools-first and the before/after report, and every command in it runs |
-| CI3 | CI optimization | `xsh/repomod/` CI rules, `fleet/policy/` | CI2 | `fleet/repomod lint --rule <ci rules>` reports Python test suites without pytest-parallel or its network guard, unmarked network tests, test jobs with network access, and caches that are read but never written |
-| CI4 | CI optimization | Per-repository workflows, one repository per lane, slowest first | CI1, CI2 | That repository's critical path drops in `repomod ci rank`, every required check still runs and can fail, and the before/after step, job and runner-minute report is in the PR |
-| CI5 | CI optimization | `xsh/repomod/ci.xsh`, stuff CI | CI1 | A repository whose critical-path p90 regresses beyond the agreed threshold fails `repomod ci check` |
-| OS1 | Owned stack integration | `fleet/upgrades.toml` canaries, consumer workflows | None | Every runtime pair in the upgrade graph has a canary whose consumer CI proves it selected the owned release. First pair: git-build → `stuff#ci`, whose `rust` job runs repomod's suite on git from `.github/tools.lock.json` and fails unless `git` resolves to that release |
-| OS2 | Owned stack integration | `laputa-systems/buildlib` `setup`, `repomod/rules/`, `fleet/policy/` | None | buildlib `setup` puts locked tools ahead of runner-preinstalled ones and records the selected path; a repomod rule reports a workflow that runs an owned-producer tool (git, cmake, python, node, clang and the like) without locking it, and the fleet's existing findings are listed or fixed |
-| OS3 | Owned stack integration | `laputa-systems/buildlib` CLI and docs | OS2 | One documented buildlib command materializes a repository's `.github/tools.lock.json` locally on macOS and Linux, so `make test` runs on the same tool versions as CI; a consumer's `scripts/setup-dev` uses it |
-| OS4 | Owned stack integration | `docker/owned-tools/`, stuff CI | OS1 | Publishing the owned-tools image runs a whole-stack smoke test: a real Rust project builds and tests through kache with owned git, LLVM and mold inside the image, and a failure blocks the image's approval |
-| CI6 | CI optimization | `joshuarli/kache` setup action (or buildlib `setup` with `tools: kache`), `repomod/rules/`, consumer workflows through `repomod fix` | CI3 | One reusable action restores and saves a kache store keyed by `Cargo.lock`, `rust-toolchain.toml` and target, and proves it was written; a CI3 rule reports a job that compiles Rust or C/C++ without a persisted compile cache; the fleet's findings (38 of 62 Rust repositories had none on 2026-11-30) reach zero through `fix` |
-| CI7 | CI optimization | `xsh/repomod/ci.xsh`, `xsh/repomod/cli.xsh` | CI1 | `repomod ci rank` separates flaky commits (a failed run that passed on rerun of the same SHA) from real failures and ranks repositories by flake rate as well as speed; CI5's gate uses it so a flaky regression is not reported as a slow one |
-| GHA1 | GitHub Actions | Buildlib setup, fleet-owned reusable actions, two consumer canaries | OS2 locked tools, no-glibc pilot | Native Linux x86-64 and arm64 pass cold, warm offline, cache miss and corrupt-entry controls without job-time distro provisioning; the exact selected tools are recorded. |
-| GHA2 | GitHub Actions | Existing CI measurement and shared actions | CI1; GHA1 canary for adoption | Paired job runs establish an end-to-end win with unchanged required checks, artifacts and isolation. No runner tweak is adopted from a microbenchmark alone. |
-| GHA3 | GitHub Actions | repomod workflow rules and consumer rollout | GHA1; GHA2 for any selected tweaks | Report-only inventory and pass/fail fixtures converge before enforcement; no blind fixer or unmeasured default. |
-| OS5 | Owned stack integration | `docker/owned-tools/`, consumer Linux CI workflows | OS4 | Linux CI jobs that build their own toolchain image start from the owned-tools image pulled by digest; a consumer's image build step shrinks to its own layers, and an image change is qualified by those consumers' CI |
-| OS6 | Owned stack integration | `fleet/upgrades.toml` canaries, `docs/stack.md` | OS1 | Every loop in [the stack](stack.md#how-the-loops-close) names its canary and the CI job that closes it; the missing ones are declared or recorded as gaps: kache → Chromium/bctl, zig-build → tf, ffmpeg-build → play, graviola → python-build, and mold's consumers |
-| OS7 | Owned stack integration | A non-required job in a container-heavy consumer's CI | None | One consumer's container tests run through ctrs as a non-blocking CI job, and its failures are filed in ctrs, so CI exercises the engine the owner's hosts default to without risking required checks |
-| FND1 | Shared in-process foundations | XSH archive/root libraries and release inputs | Inspect current library and first consumer contracts | A versioned, independently consumable library serves ctrs's streaming requirements without the XSH interpreter; native backends, budgets and bootstrap inputs are explicit |
-| FND2 | Shared in-process foundations | ctrs archive decoder and its consumer tests | FND1 | Real import/copy paths pass with no bzip2, xz or zstd executable available; process evidence confirms no codec child; the superseded decoder-process machinery is removed |
-| FND3 | Shared in-process foundations | Stuff and Kache codec/archive consumers | FND2; preserve each consumer's contracts | Each migrated consumer selects the qualified shared implementation and removes its replaced path; archive/cache compatibility and workload measurements pass |
-| FND4 | Shared in-process foundations | Owned ICU4X integration and node-build | Pin the current Node behavior, required APIs and data | A real Node/V8 Intl capability uses the in-process Rust implementation and passes differential qualification; source, data and adapter provenance identify the selected implementation |
-| FND5 | Shared in-process foundations | Manganese Rust-side Intl consumer and shared producer | FND4; a named Manganese consumer in its existing dependency order | That H07 consumer uses the qualified producer with its frozen data profile and Rust-only closure; JS Intl stays in the retained V8 with Chromium's ICU; acceptance remains limited to the implemented capability |
-| FND6 | Shared in-process foundations | Owned Hickory DNS fork, runtime adapter and fleet onboarding | Inspect upstream and actual XSH/ctrs contracts | Before promotion, the selected library graph passes fork-owned gates and native qualification on all three supported targets under the existing release policy; source, features, Smolith integration, enabled crypto and upstream tracking are recorded |
-| FND7 | Shared in-process foundations | XSH and ctrs DNS consumers | FND6 | Both consumers use the shared protocol implementation and remove replaced packet code; container overrides, host/VPN routing, malformed packets and bounded work pass real consumer tests |
-| FND8 | Shared in-process foundations | Hickory/Smolith adapter and h12tiny Resolver integration | FND7 | An explicit resolver integration proves cancellation, deadlines and any required TTL/negative caching through a real HTTP consumer, without changing system-resolution policy or creating a bootstrap cycle |
-| FND9 | Shared in-process foundations | Owned Rust Expat producer and C API | Pin Python and CMake's required ABI/behavior | One donor is selected and owned; required ABI, static musl linkage and parser behavior pass qualification with source and feature provenance on supported targets |
-| FND10 | Shared in-process foundations | python-build XML modules | FND9 | The shipped Python selects Rust Expat and passes its XML consumers, streaming/callback/resource-limit cases and native target execution; the replaced C implementation is absent from the product |
-| FND11 | Shared in-process foundations | cmake-build Expat integration | FND10 | CMake, CPack and CTest select the same owned producer through qualified linkage and pass their XML operations; bundled/private symbol behavior and the removed C implementation are verified |
-| V1 | Fleet verification | Selected repository's tests, typing and cleanup | Inspect current source and applicable evidence; use its supported runner | Repository's Change test, configured type checker and cleanup probe below |
-| F4 | Dependency friction | `repomod/`, `fleet/`, producer and consumer release inputs | Inventory each release hand-off; preserve registry holds | One documented release command reaches consumer lockfiles; `fleet/repomod lint --include-private --rule audit-upgrades` |
-| STUF-89 | Owned-tool maintenance | `fleet/policy/owned-tools.toml` and [TODO.md](../TODO.md) | None | Done: `uv run repomod tools coverage` has no gaps, and shadowdriver `e96f7ed` retired the `ig` command |
-| A1 | Release archives | Producer release definitions and consumer installer pins | Consumers accept tar.xz before producers switch; verify held checkouts and current release state | `fleet/repomod lint --rule release-archive-format --rule binary-release-standard`; verify downloaded archive and checksums per release |
-| NM | Native host | `crates/stuff-worker/native/`, `deploy/native/` | Stats native parity (Stats roadmap NS); independent observer evidence | Per-stage acceptance in the campaign below |
-| F5 | Dependency friction | usr sync, affected macOS fixtures | Identify supported pinned tools and fixture dependencies | macOS component slices record coverage and mutation; PLAY-55 closes |
-| F6 | Dependency friction | Affected repository workflows | Inspect each job's actual runner needs and hosted access | Verify runner choice per workflow and compare standard-job queue times |
-| PL2 | Platform floor | Affected repositories' `pyproject.toml`, `.npmrc` or `pnpm-workspace.yaml`, OCI build platform lists | PL1 | `platform-support` reports no unrestricted resolution or excluded OCI platform; each repository's tests pass |
-| PL3 | Platform floor | Workflow and release matrices, `fleet/policy/musl-toolchain.toml`, build repositories' target and CPU-floor flags | PL1 | `platform-support` reports no excluded runner, target or glibc triple; `fleet/repomod lint --rule release-archive-format --rule binary-release-standard` stays clean |
-| PL4 | Platform floor | Per-repository source trimming, one repository per slice | PL1 | That repository's `platform-support` findings are zero and its CI passes on `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27` |
-| PL5 | Platform floor | `crates/mypypi/`, `crates/mynpm/`, `crates/myoci/` acquisition filters | PL1 | Each registry's acquisition rejects excluded wheel tags, npm platform packages and OCI platforms, with a regression test per ecosystem; publication parity holds |
-| PL6 | Platform floor | Committed trees fleet-wide | PL1 | `platform-support` reports no committed symlink, case collision, exfat-invalid name or executable-bit-only script invocation |
-| PL7 | Platform floor | `laputa-systems/buildlib` bootstrap, consumers' vendored `bootstrap/python.lock`, usr's [installer](https://github.com/joshuarli/usr/blob/main/tools/sync/installer.py) | buildlib release | buildlib's shim runs only python-build's musl CPython. Remove the glibc uv and upstream CPython fallback for hosts without musl 1.2.5 and the `uv` entries in every `python.lock`. Preserve matching vendored shims. |
+The former hand-written Sequence table is imported into [fleet/catalog.toml](../fleet/catalog.toml) under `sequence-*` records and existing canonical campaign IDs. [Immutable original table](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#sequence) retains its legacy IDs, exact acceptance language and prerequisite provenance. A proposed imported record is not permission to dispatch; reconcile historical acceptances before starting new dependent work. The dashboard reads the catalog's structured `requires` graph only; it no longer extracts dependency edges from this document.
 
 ## Fleet release of 2026-11-28
 
@@ -2403,292 +2220,89 @@ Use the [fleet-release skill](../.agents/skills/fleet-release/SKILL.md) to resum
 
 ## Campaign: CI optimization
 
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`sequence-ci1`, `sequence-ci2`, `sequence-ci3`, `sequence-ci4`, `sequence-ci5`, `sequence-ci6`, `sequence-ci7`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-ci-optimization).
+
+Preserve STUF-225's p90 goal, unchanged required checks, runner-minutes and queue/cancel/flake separation, and the historical CI5 approved regression threshold (larger of 20% or two minutes). The accepted baseline and actual observations remain in `fleet/ci/v1/` and the owning tests.
+
 ### Goal and state
 
-Cut fleet time-to-green before the fleet-wide upgrade run, without dropping coverage or required checks, and make progress measurable. The owner opened the campaign on 2026-11-30.
-
-The [CI commands](fleet.md#ci-timings) collect, rank, and snapshot timings. Fleet-wide measurement and rollout remain open.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#goal-and-state).
 
 ### Decisions
 
-- **Ranking metric.** Fleet ranking uses default-branch push runs. A commit is green only when every workflow's latest run on it succeeded. Time-to-green covers green commits only and runs from the earliest run creation to the latest completion; the success rate is reported beside it. Pull-request head commits are measured the same way and reported separately, because the upgrade run lands through pull requests. A repository with fewer than 5 commits in the 7-day window falls back to 30 days of already-collected runs and ranks last if still short. The critical path is a default-branch commit's slowest job. Queue time (job creation to start) and runner minutes (job durations across all branches) are reported separately. The snapshot names public repositories and totals private ones anonymously.
-- **Durable record.** The committed snapshot holds aggregates for public repositories only. Private names stay in `.work/`.
-- **Step timings.** Steps come from the jobs API for the critical-path job only, which costs one call per repository.
-- **Python standard.** Python test suites run through pytest-parallel with its network guard. A test that really needs the network carries `@pytest.mark.enable_network` with a reason; everything else uses mocked response fixtures. The guard only intercepts Python's `socket` API, so test jobs also run without network at the OS level where the runner allows it.
-- **Owned tools.** Speed never comes from replacing an owned tool with an upstream one.
-- **Fleet target (owner, 2026-12-18).** The bottleneck CI job, the critical-path job of a default-branch commit, stays at or under about 8 minutes at p90 in every repository. It is P0 (owner, 2026-12-18): work on it starts now, slowest repositories first, and it becomes a gate once most repositories meet it. **Release builds count as CI, with a target set per project** (owner, 2026-12-18): release builds are optimized and hard to shard, so the 8-minute target does not apply to them as is. For each project, decide the release target by judgment and record it. Remove the work a release repeats without need, such as a cold toolchain install, an uncached dependency build, or a release that a docs-only change starts. Forge was the first case found: its release rebuilt both Linux archives cold (10–11 minutes each) after a 29-minute CI, so a commit took about 65 minutes to publish. [Forge #40](https://github.com/laputa-systems/forge/pull/40) split CI by target (29 to about 9.5 minutes) and made the release promote CI's verified Linux archives: on `43fe95c3` the Linux archives were published 2.5 minutes after green CI and the Darwin archive 10 minutes after, so commit to release fell from about 65 to 19 minutes. Forge's release target: Linux published within 5 minutes of green CI; the Darwin build (7 minutes) is the remaining release-only work. The earlier fleet baseline for the critical test job was 27.6 minutes at p90. Use the `optimize-ci` skill, and collect and compare Actions evidence with usr's [`ci-campaign`](https://github.com/joshuarli/usr/blob/main/tools/ci-campaign/README.md) (`fetch`, `collect --receipts`); rank repositories with `fleet/repomod ci rank`. Progress: the XSH Lean build cache ([xsh#744](https://github.com/laputa-systems/xsh/pull/744)) cut the warm formal job from about 20.5 to about 4 minutes, and building once then sharding the tests by recorded time ([xsh#757](https://github.com/laputa-systems/xsh/pull/757)) cut its longest test job from about 21 to about 9 minutes and its critical path from 25 to about 17.5 minutes. Splitting that build across three machines and slicing the lint test ([xsh#764](https://github.com/laputa-systems/xsh/pull/764)) brought its longest job to 6m17s and trigger-to-green to 10m24s warm; the remaining step is one shared xsh compile, which needs a manifest change. The 2026-12-12 to 12-19 snapshot shows the shared runner queue now outweighs job time: 16 repositories wait over 30 minutes at p90 for a runner, and XSH alone used 92,345 of the fleet's 231,502 runner minutes (its Test workflow ran 822 times on pull requests and 514 times on master pushes, at a median 54 runner-minutes a run). So cut runner minutes before job time, XSH first. [XSH #783](https://github.com/laputa-systems/xsh/pull/783) (merged 2026-12-18) lets a master push reuse the passing pull request run that tested the same tree (55 to 0.5 runner-minutes; about a quarter of last week's master pushes qualify, so about 33% of master minutes by estimate, to confirm on the next snapshot) and skips the two Lean checks when their inputs already passed (an ordinary pull request run 54.9 to 48.1 minutes). The rest of a pull request run is the three build jobs and six test shards; the shared xsh compile is the next cut. Landed: [play#96](https://github.com/joshuarli/play/pull/96) split play's Linux job into one build and two test shards with a cached build image and kache store: warm trigger-to-green 28–33 to about 10 minutes, lint 12.2 to 1.4. The release-tarball build is now the critical path (5.5–7.8 minutes); it stays uncached because release.yml ships the tarball ci.yml builds and play's build policy keeps compiler wrappers out of the supported build. [play#97](https://github.com/joshuarli/play/pull/97) runs `ctrs.yml`, a continue-on-error repeat of the whole Linux build (about 25 runner-minutes), on main pushes only. Main was red on 40 of 54 pushes that week; its last two pushes are green. Landed: [kache#306](https://github.com/joshuarli/kache/pull/306) builds kache's release binaries once per target instead of in each of 22 e2e and oracle jobs, folds the musl negative control into the e2e job and lets a main push reuse a passing pull request run of the same tree: a full run 175 to 136 runner-minutes (−22%), longest job 9.5 to 6.8 minutes, a reused push about 0.1 minute. The build is now a serial stage, so trigger-to-green with no queue went from about 9.5 to 12 minutes; with a 46-minute queue p90, minutes are the larger cost. The C/C++ oracle is 55% of what remains. [img#58](https://github.com/joshuarli/img/pull/58) cut img's longest job from 23.4 to about 5 minutes warm on Linux (8.1 and 7.4 on macOS) by persisting the kache store per commit through buildlib `kache-restore`/`kache-save`, which an exact `actions/cache` hit had left stale, and by caching macOS build-script runs; it also fixed master, red since `3d66fac` because the unprivileged verifier could not write the checkout root. [laputa#59](https://github.com/laputa-systems/laputa/pull/59) cut laputa's only job from 26.7 to about 3 minutes warm by skipping the host-tool compiles (about 20 minutes) when a recorded digest of their inputs matches a cached build; a pin or recipe change still rebuilds cold once. FX is excluded while its owner session's D1 removal is in progress; its main CI has not run since 2026-12-17 and was red then.
-  - **Shard judiciously.** A shard pays only when its serial setup is small. Before adding shards, bring each shard's serial setup (checkout, tools, cache restore, dependency fetch and build before the first test) to about 90 seconds or less on warm caches; above that, cut the setup first.
-  - **Balance the tests.** Partition by recorded durations rather than file count, report the slowest shard against the mean, and prove that every test runs in exactly one shard.
-  - **Python** shards through pytest-parallel, the owned runner, never pytest-xdist; a missing sharding feature is fixed in pytest-parallel.
-- **Selective LTO spike (owner, 2026-12-19), XSH as the first consumer.** [Databend #21529](https://github.com/databendlabs/databend/pull/21529) partitions its crates into an LTO core, hot native crates and cold native crates, with per-crate optimization level and codegen units and linker-plugin ThinLTO over the core only. The authors report a cold release build 1.78× faster, an incremental relink 22.7× faster, and faster runtime workloads. That is one combined change, so it does not separate the contribution of each mechanism. XSH's `dist` profile (fat LTO, one codegen unit) is the obvious candidate. Compare arms with code, features, allocator, ISA, pins and correctness gates matched: LLVM verification, release, dist, native with no cross-crate LTO, and selective linker-plugin ThinLTO; then Forge native without whole-program LTO, Forge with its existing whole-program LTO, and Forge selective LTO. Measure each arm on a clean build, a warm build, a leaf edit, a runtime-core edit, a fresh worktree with a warm cache, and concurrent builds, on real XSH workloads (the Laputa catalog and world plan, Buildlib tasks, repomod, interpreter compute, JSON, process orchestration) and with the native correctness gates passing. Research targets, not measurements: a cold optimized build 35% shorter, an incremental optimized rebuild 70% shorter, a runtime regression of 1% or less, and a binary no larger than baseline. Do not split XSH into more crates for this, and do not vendor Databend's wrapper: its reviewers found targets overridden (GNU in place of musl), artifact directories ignored, a doctest bitcode mismatch, and wrapper policy changes that do not invalidate Cargo artifacts. Ownership: XSH owns profiles and acceptance, Forge owns backend-native selective LTO (stage 1: explicit crates stay Forge native objects outside whole-program optimization, with no LLVM fallback; cached partitions and profile-derived partitioning only if stage 1 warrants them), Kache owns artifact reuse, Buildlib owns compiler policy and pins, Stuff owns adoption policy after qualification, and usr's `optimize-ci` records the technique once it is proved. The idea of selectively compiling inside XSH's own execution engine goes to XSH's deferred native-compilation research. No new execution engine is started during stabilization.
-- **Skill improvements** go into the `~/usr` `optimize-ci` skill as the campaign learns them.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#decisions).
 
 ### Acceptance
 
-The CI rows in Sequence. The campaign closes when the ten slowest public repositories each have a merged optimization or a recorded reason none applies, and the regression gate runs in stuff CI.
-
-Carry out Steps 1–4 in order; each names its commands, done condition, and what to record.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#acceptance).
 
 ### First snapshot dispositions
 
-The ten repositories selected by default-branch time-to-green p90 in the committed first
-snapshot all have a change or a hold. Kache's CI was handled separately.
-[XSH #29](https://github.com/laputa-systems/xsh/pull/29) fixes the lint findings and uses Kache for
-both Linux jobs. A local native container probe recorded a hit across two offline Cargo builds.
-Swift-bylaws and img are held on their recorded cold and warm
-comparisons. Ghostty, Tansu, and Ish have the merged changes listed in Status. Rawzip,
-rust-fontconfig, and View have merged cache changes with job-level evidence.
-[Rawzip #10](https://github.com/laputa-systems/rawzip/pull/10)
-[Fontconfig #5](https://github.com/laputa-systems/rust-fontconfig/pull/5)
-[View #2](https://github.com/joshuarli/view/pull/2)
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#first-snapshot-dispositions).
 
 ### Rules for this work
 
-- **Before every commit in this repository, run `git status -sb`.**
-  - The canonical checkout is shared with other sessions, and on 2026-11-30 one of them switched it to its branch `stuf-147`.
-  - If `HEAD` is not `main`, do not commit there. Create a worktree with `git worktree add .work/wt/<name> -b <branch> origin/main`, commit there, and push with `git push origin HEAD:main`.
-  - Never rebase, reset or switch another session's branch.
-- **Verification:** run `make repomod-lint` and `make repomod-test` before any repomod commit.
-  - Never run a formatter.
-  - Ruff's line limit is 120 characters. ty is strict: write `x is not None`, never a truthiness test, on an optional value.
-- **Commits:** Conventional Commits, ending with the `Co-Authored-By:` attribution line from your harness's instructions (the previous session used `Claude Opus 5.5 <noreply@anthropic.com>`). Integrate by fast-forward or merge commit, never squash.
-- **GitHub API budget:** 5,000 requests per hour, shared by every session on the account. It ran out on 2026-11-30.
-  - Check it with `gh api rate_limit -q .resources.core` (this call is free).
-  - Poll runs no faster than `--interval 120`.
-  - `repomod ci refresh` pauses on its own while 1,500 or fewer requests remain; let it pause.
-- **Delegation:** use native subagents in isolated worktrees. Review each diff, verify its exact head,
-  and check the actual hosted run before accepting a CI change.
-- **How to measure a CI change:** the before numbers come from `fleet/repomod ci rank`.
-  1. Push and let the run finish. This is the cold run; it must pass, because `actions/cache` saves only from a green job.
-  2. Confirm the cache entry exists at a plausible size: `gh api repos/OWNER/REPO/actions/caches --jq '.actions_caches[]|[.key,.size_in_bytes]'`.
-  3. Rerun the same run with `gh run rerun RUN -R OWNER/REPO`. This is the warm run.
-  4. Read each attempt's step times from `gh api repos/OWNER/REPO/actions/runs/RUN/attempts/N/jobs`.
-
-  The `optimize-ci` skill in `~/usr` lists the silent cache failures found so far; read it before any cache change.
-- **Path filtering (STUF-226):** a change that touches only docs, `TODO.md` or the roadmap must not run the build and test matrix. Filter inside the workflow, not on its trigger, so required checks still report; the pattern is in `optimize-ci`'s GitHub Actions reference. A default-branch push runs everything, reuses a passing pull request run of the identical tree, or filters its own diff only when its first parent is the event's `before` commit and that commit's push run of the same workflow completed with success; anything else, including a failed, running or missing run or a failed lookup, runs everything, so a filtered push cannot turn a red main green (kache #321 is the reference: a fake-`gh` test covers each refusal, and the first filtered push on Actions is its evidence).
-- **Dependency-aware selection (P1, after STUF-226):** path tables are coarse. XSHT can derive affected tests from XSH's checked module graph (transitive imports, fixtures, product and toolchain identity), reusing `cargo dev gate`'s catalogue and receipts rather than a second framework: `xsht test --affected --base origin/master [--plan]`. Run it in shadow mode beside full runs first and promote only with zero observed missed failures; foundational runtime, compiler, shared-module and toolchain changes, and any change with incomplete dependency evidence, keep full verification. Buildlib owns the shared primitives (path classification, input hashing, receipt validation, aggregate reporting), XSHT the language-aware analysis, Stuff the policy. File the XSH ticket once XSH's main is green.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#rules-for-this-work).
 
 ### Step 1: ghostty warm measurement (CI4)
 
-Completed on `d67649370f01107ff90280cce41ff41a105a4964`. Both push workflows passed on
-`xcode-27` in attempts 1 and 2. GitHub stored 755,062,815 bytes for lint and 533,271,335 bytes
-for test. The attempt 2 logs show exact-key restores.
-
-| Workflow | Queue, cold → warm | Check step, cold → warm | Job, cold → warm | Queue + job, cold → warm |
-| --- | --- | --- | --- | --- |
-| [lint 46521751194](https://github.com/joshuarli/ghostty/actions/runs/46521751194) | 38 s → 11 s | 692 s → 443 s | 759 s → 494 s | 797 s → 505 s |
-| [test 46521751890](https://github.com/joshuarli/ghostty/actions/runs/46521751890) | 38 s → 11 s | 1,425 s → 1,332 s | 1,483 s → 1,381 s | 1,521 s → 1,392 s |
-
-Runner time across the two jobs was 37.4 minutes cold and 31.3 minutes warm. The test job
-remained the critical path. This comparison covers one cold and warm attempt per workflow.
-Use `gh api repos/joshuarli/ghostty/actions/runs/RUN/attempts/N/jobs` to reproduce the table.
-The prior fleet baseline was 38.2 minutes at p90 for default-branch time-to-green and
-27.6 minutes at p90 for the critical test job.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#step-1-ghostty-warm-measurement-ci4).
 
 ### Step 2: finish CI1 and commit the first snapshot
 
-State:
-- `repomod ci refresh` collects 7 days by default.
-- The collector also fetches the 30 days before the range, which serves the fallback for quiet repositories.
-- A partial dataset may exist under `.work/ci-report/data/`. `.work/` is disposable, so do not rely on it.
-
-Do:
-1. Run `fleet/repomod ci refresh` from the canonical checkout, in the background. It can pause for close to an hour on the rate limit.
-   - Done when it prints `wrote .work/ci-report/data/fleet-SINCE-UNTIL`.
-   - If it reports a held lock and `pgrep -fl "cli.mts backfill"` shows nothing, delete the `.backfill.lock` file it names and rerun.
-   - If the collector PR is still waiting for hosted CI, use its verified `fix/gh-timeout-retry`
-     checkout as `CI_REPORT_REPO`. The retained windows in the current checkpoint predate the
-     Ghostty measurement. The exact cold and warm attempts are recorded in Step 1.
-2. Run `fleet/repomod ci rank --limit 25` and keep the table for the commit body.
-3. Run `fleet/repomod ci snapshot`. It writes `fleet/ci/v1/index.json` with public repositories and anonymous fleet totals.
-4. Check that no private repository name appears: every key under `repositories` must be public in the dataset manifest.
-5. Commit `fleet/ci/v1/index.json` alone as `feat(fleet): record the first fleet CI snapshot`. Put the top-10 rank table in the body.
-6. In Status, mark CI1 done with that commit and name the five slowest repositories.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#step-2-finish-ci1-and-commit-the-first-snapshot).
 
 ### Step 3: CI6, one fleet-wide kache cache (the largest lever)
 
-Why: on 2026-11-30, 38 of 62 Rust repositories with CI persisted no compile cache, and only 3 mentioned kache. img's fix cut its slowest Linux job from 927 s to 212 s warm. The design below is decided; follow it.
-
-Design:
-- **Home: buildlib.** It is the fleet's tool provisioning layer, and its action pin is already policed by `buildlib-usage`. Do not put this in the kache repository.
-- **Install kache through buildlib.** the release ships separate `kache` and `kache-engine` tar.xz assets for each target. The Linux package names end in `-static.tar.xz`.
-  - Lock both assets from the same release in `.github/tools.lock.json`. Selecting `tools: kache` in `buildlib/setup` installs both verified binaries side by side.
-- **Two composite actions next to `setup/`:**
-  - `kache-restore` sets `RUSTC_WRAPPER=kache` and `KACHE_CACHE_DIR`. It restores with `actions/cache/restore`:
-    - key `kache-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-TARGET-${{ hashFiles('Cargo.lock','rust-toolchain.toml') }}-${{ github.sha }}`;
-    - restore-keys: the same key without the SHA, then without the hash.
-  - `kache-save` runs `kache daemon stop` as the user that ran the builds, and fails if the store is empty. For a container job, it first runs `sudo chown -R "$(id -u):$(id -g)"` on the store. It then saves with `actions/cache/save`. Consumers call it as the last step.
-  - Composite actions have no post step, which is why save is a separate action.
-- **Container jobs** mount the store into the container and pass `-e KACHE_CACHE_DIR`. See [img #24](https://github.com/joshuarli/img/pull/24).
-- **Buildx image caches** in those jobs use `mode=min` unless intermediate layers are expensive. `mode=max` filled img's 10 GB quota.
-
-Do:
-1. In a worktree of `laputa-systems/buildlib`:
-   - Add the kache `ToolSpec` with a test that installs it from a lock fixture.
-   - Add both actions, a README section, and a test workflow job that builds a small crate twice and asserts the second build's kache hit count is above 0 (`kache stats` or its JSON equivalent; check `kache --help`).
-   - Release buildlib per its `docs/` release procedure. Add the new action SHA to `fleet/policy/actions.toml` in stuff.
-2. In stuff, add a repomod rule, `compile-cache`, under `repomod/rules/`, registered like the existing rules:
-   - It reports a workflow job in a repository with `Cargo.toml` that runs `cargo`, or a `make` target that runs it, without `buildlib/kache-restore` and `buildlib/kache-save`.
-   - Reuse the workflow parsing of an existing workflow rule such as the one behind `buildlib-usage`.
-   - Add tests with a passing and a failing workflow fixture.
-   - Then `fleet/repomod lint --rule compile-cache` lists the fleet's findings. Record the count in Status.
-3. Add a fixer that inserts the two steps, following [policy development](policy-development.md) for validated file plans.
-4. Roll out with `fleet/repomod fix --rule compile-cache --repo OWNER/REPO`, five repositories at a time, slowest first by `repomod ci rank`.
-   - Skip kache.
-5. Done when `fleet/repomod lint --rule compile-cache` has no unexempted findings.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#step-3-ci6-one-fleet-wide-kache-cache-the-largest-lever).
 
 ### Step 4: the other CI slices
 
-Do these after Step 3's rollout is under way; each is independent.
-- **CI3, more lint rules.** Read the CI3 row in Sequence and add one rule at a time, each with fixture tests:
-  1. A Python repository runs pytest without pytest-parallel.
-  2. A Python test makes a network call without `@pytest.mark.enable_network`. Start with a static check for the marker's absence around `socket`, `urllib`, `requests` and `httpx` imports in tests, and record what it cannot see.
-  3. A cache is read (`cache-from`, or `actions/cache/restore` alone) but never written.
-- **CI7, flake classification**, in `xsh/repomod/ci.xsh`.
-  - A commit is flaky when one workflow on it has a failed attempt and a later attempt on the same SHA that succeeded. The collector's run records carry `attempt`; check that every attempt is kept before relying on it.
-  - Count flaky commits per repository, show a flake rate column in `ci rank`, and add `flaky` to the snapshot under `default_branch`. Bump the snapshot schema to 3 with a breaking-change footer.
-- **CI5, regression gate.** Compare `fleet/ci/v1/index.json` to the accepted
-  `fleet/ci/v1/baseline.json` with [repomod ci check](fleet.md#ci-timings).
-  - It fails when a sufficient repository's default-branch time-to-green p90 rises by more than the larger of 20% or 2 minutes, and it is not explained by flakes (CI7).
-  - The owner approved this threshold on 2026-11-30. Report regressions on every observation and block baseline promotion while any remain.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#step-4-the-other-ci-slices).
 
 ## Campaign: Owned stack integration
 
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`sequence-os1`, `sequence-os2`, `sequence-os3`, `sequence-os4`, `sequence-os5`, `sequence-os6`, `sequence-os7`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-owned-stack-integration).
+
 ### Goal and state
 
-Test owned tools in the combinations the fleet actually runs, not only one producer at a time, and make the owned stack the one CI really uses. The owner opened the campaign on 2026-11-30.
-
-State on 2026-11-30:
-- Each producer tests only its own artifact. git-build's `test/runtime.sh` checks the version, exec-path and relocation of its git.
-- repomod drives git for sync, worktrees, fix branches and rebases, but stuff CI ran it on the runner's preinstalled git, so no test covered owned git in its heaviest consumer. kache does not spawn git: its `"git"` strings are Cargo-home paths, so it is not a git-build pair.
-- git-build omits HTTPS by product decision, so owned git is selected after checkout and serves only local operations.
-- The `owned-tool-substitution` rule catches upstream installs, but not tools a runner already ships (git, curl, python, cmake). Those silently stand in for owned producers.
-- buildlib's `setup` action installs locked tools in CI through `buildlib tools install` and a cache. Whether one documented local command gives the same environment outside Actions is unverified.
-- The upgrade planner already supports canary edges and selection-proof evidence (install receipt, provenance or resolved path, never PATH alone); see [upgrade planning](upgrades.md).
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#goal-and-state).
 
 ### Decisions
 
-- **Canaries are runtime pairs.** A canary links a producer to a consumer that executes it at runtime. A build-time-only consumer is already ordered by the plan and needs no canary.
-- **Selection is proven, not assumed.** A tool counts as owned in CI only when the workflow locked it and the run selected the locked binary; a runner's preinstalled copy never counts.
-- **One lock, two environments.** Local development and CI read the same `.github/tools.lock.json`; buildlib owns the install in both.
-- **The image is the integration environment.** The owned-tools image already packages the owned toolchain, so the whole-stack smoke test runs there.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#decisions).
 
 ### Acceptance
 
-The OS rows in Sequence. The campaign closes when every runtime pair in the upgrade graph has a canary or a recorded reason it needs none, the unlocked-tool rule reports no unexempted findings fleet-wide, and the image smoke test gates image approval.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#acceptance).
 
 ### Plan
 
-Carry out OS1–OS7 in order; each names its commands, done condition, and what to record.
-
-- **OS1, more runtime pairs.** The method that worked for git-build → `stuff#ci` (commit `53bd1e16268`):
-  1. Find a consumer whose code or tests execute the producer's command at runtime. grep for `subprocess`, `Command::new` and the like. Strings that only name paths do not count: kache's `"git"` strings are Cargo-home paths, so kache is not a git consumer.
-  2. Add the producer's entry to the consumer's `.github/tools.lock.json`. Copy it from `docker/owned-tools/tools.lock.json` or use `buildlib tools lock`. Add the tool to that job's `buildlib/setup` `tools:` list.
-  3. Add a step that fails unless `command -v TOOL` resolves under `$RUNNER_TEMP/laputa-tools/` and `TOOL --version` matches the lock. Copy the "prove the tests run on owned git" step in `.github/workflows/ci.yml`.
-  4. Add the canary to `fleet/upgrades.toml` with a reason, and run `fleet/repomod upgrades validate`.
-  5. Prove it on a hosted run, and record the run ID in Status.
-  - Candidates come from the OS6 list and from the "How the loops close" section of `docs/stack.md`.
-  - git-build has no HTTPS, so owned git can only serve local operations, after checkout.
-- **OS2, selection rule.** Add a repomod rule that reports a workflow step running an owned producer's command (git, cmake, python3, node, clang, rg, fd, jaq and the like) when the job did not install it through `buildlib/setup`, because the runner's preinstalled copy then stands in. Take the producer list from `fleet/policy/owned-tools.toml`.
-- **OS3:** a documented buildlib command that installs a repository's `.github/tools.lock.json` locally. `buildlib tools install --lock .github/tools.lock.json TOOL...` already prints bin directories; a weaker form is to document that, plus a `scripts/setup-dev` example.
-- **OS4:** a smoke test in `docker/owned-tools/` that builds and tests a small real Rust crate through kache with owned git, LLVM and mold inside the image. Run it in the image publication path, so a failure blocks approval in `fleet/policy/owned-tools-image.toml`.
-- **OS5, OS6 and OS7:** follow their rows in Sequence. For OS6, the missing canaries found on 2026-11-30 are:
-  - kache → chromium-build and bctl;
-  - zig-build → tf;
-  - ffmpeg-build → play;
-  - graviola → python-build;
-  - mold → its consumers.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#plan).
 
 ## Campaign: Distribution independence
 
-The fleet targets Linux and its UAPI with a controlled musl userspace. Alpine
-remains a supported host. A glibc host must be able to run the same declared
-build environment. Avoid a provisioning adapter per distribution. Keep macOS
-arm64 supported, the normal CPU and hardening floor unchanged and X200 an
-explicit legacy profile. [Provider convergence](#campaign-fleet-convergence)
-governs a future Crabc substitution on independently qualified targets.
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`distribution-independence`, `fleet-distribution-consumer-cutover`, `fleet-distribution-host-cutover`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-distribution-independence).
+
+Alpine remains supported; Linux musl, macOS arm64 and explicit legacy profiles keep existing hardening/qualification. Native SDK publication, real caller cutover and live host changes remain separate gates; no deployment authority follows from SDK success.
 
 ### Era 1 · Prepare and run
 
-Work in parallel. Stuff coordinates the artifact format, interface changes
-and consumer pins. Use XSH for orchestration and the existing producers,
-registries and package recipes. Keep a small pinned bootstrap available
-without a running Laputa installation or a previously built Buildlib environment.
-
-| Owner | First deliverable | Proof required for promotion |
-| --- | --- | --- |
-| Buildlib | Resolve locked tools, verify cached bytes and run declared static programs with a private PATH. Separate host, execution and compilation targets. | Reject missing, altered and wrong-target inputs. Execute offline twice. Add rootless isolation for loader-dependent tools. |
-| Laputa PM | Export a static musl SDK from the existing musl and Linux headers packages. | Verify the index and package digests. Reproduce the export. Compile and run with its UAPI headers, CRT, libc and compiler builtins on both native architectures. |
-| usr | Keep ordinary sync unprivileged on Alpine and glibc systems. Keep explicit Alpine host setup, APK and OpenRC support. | Install and repeat in a disposable home with no package manager, service changes or writes to /etc. Test explicit provisioning separately. |
-| Stuff | Mirror verified inputs and [inventory distribution dependencies](dependency-dashboard.md#distribution-independence). | Identify the repository revision, consumer path and actual selected artifacts. Separate bootstrap and compatibility uses from production. |
-
-The first handoff is an externally pinned, target-specific tar.gz containing
-`usr/include` and `usr/lib`. Laputa supplies the package identities, index and
-payload digests. Buildlib needs a separate execution closure for dynamic tools,
-including the loader, libraries and data. Keep target headers and libraries
-out of that closure. Record the tool, sysroot and data digests, source and
-license evidence and output identity together. Licensing stays audit-only.
-
-**First SDK trial.** [Laputa #276](https://github.com/laputa-systems/laputa/pull/276)
-applies [the fleet startup fix](../docker/musl/musl/0001-static-pie-relro.patch)
-and tests permissions at constructor entry. The unpatched x86-64 package
-failed despite GNU_RELRO in the ELF header. With musl 1.2.6-21 and Linux
-headers 7.2.15-1, two exports matched per architecture. On native Linux
-x86-64 and arm64, Alpine and Debian containers produced byte-identical
-executables per target with networking disabled. The protected and unprotected
-probes passed, as did the UAPI and compiler runtime check.
-
-The same inputs built [usr's su-exec](https://github.com/joshuarli/usr/blob/fff930226e6feea5031b5aafb491ded2b39ac08f/src/su-exec.c).
-All four runs dropped the user, group and supplementary groups to 65534.
-That trial reused the arm64 seed for the runtime-only XSH package.
-
-**Fresh seeds.** [Laputa #278](https://github.com/laputa-systems/laputa/pull/278)
-fixes a reproducibility defect that repeated exports missed. The same package
-key produced different libc.a member names in different build directories.
-With musl 1.2.6-22, separate package builds and repeated SDK exports matched
-per architecture. Both fresh seeds passed 16 smoke tests each. Buildlib
-`a41c0576` verified separate execution and SDK inputs in a local trial.
-A wrong-target SDK failed before extraction. Header dependencies and linker
-traces showed only the selected SDK and local objects. On both architectures
-offline Alpine and Debian containers matched on the credential, UAPI,
-compiler runtime and constructor checks. This used an explicit loader for
-owned Clang and LLD. The static-tool PATH alone cannot run that pair.
-
-The trial still depends on pinned bootstrap images. It does not qualify
-cold host setup, publish the SDK or switch usr. At usr `391e11d7` the caller
-is `dotfiles/su-exec-test.xsh`, which invokes host cc. Replace that invocation
-once the inputs are independently available, prove the full identity suite
-and move a normal native producer. Keep explicit Alpine setup in usr.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#era-1--prepare-and-run).
 
 ### Era 2 · Replace consumer inputs
 
-Qualify a small real program first. Resolve four profiles from the same
-inputs. Buildlib assembles `musl-sdk`, `runtime-minimal` and `dev-musl`
-from verified outputs into empty roots. Include only needed certificates,
-time data and dynamic libraries. Export reproducible trees and OCI images
-without APK, OpenRC, distribution databases or host configuration. Laputa
-composes `laputa-headless` and owns activation, rollback, boot and services.
-
-Move Boxes' default root and a minimal service first, then XSH's test image
-and native build producers. Replace the [v12 toolchain](#owned-tools-v12)
-and Laputa host-tools seed after their consumers pass. Remove each old
-installation, lock entry and bootstrap dependency after verifying its absence
-in the running workflow. An APK version allowed by policy alone proves no use.
-
-For every migration compare cold preparation and offline repeat builds on
-Alpine and glibc hosts, native amd64 and arm64. Record time, cache bytes,
-output equality, executable traces, compiler search and link inputs and ELF
-interpreter, dependencies and hardening. Fail undeclared fallbacks. Limit
-exceptions to the exact repository, path, input and purpose with an owner,
-evidence and removal gate. Keep reference tools isolated. Never count an
-unmeasured workload as independent.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#era-2--replace-consumer-inputs).
 
 ### Era 3 · Change the host
 
-Advance through microVMs, disposable workers and persistent headless nodes
-before physical servers and desktops. Reuse the qualified application
-artifacts across the transition. Keep rollback and per-machine acceptance
-with Laputa. No fleet deployment follows from SDK qualification.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#era-3--change-the-host).
 
 ## Campaign: Fleet convergence
 
@@ -2751,402 +2365,171 @@ provider before claiming migration.
 
 ## Campaign: Shared in-process foundations
 
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`sequence-fnd1`, `sequence-fnd2`, `sequence-fnd3`, `node-build-icu`, `sequence-fnd5`, `sequence-fnd6`, `sequence-fnd7`, `sequence-fnd8`, `sequence-fnd9`, `sequence-fnd10`, `sequence-fnd11`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-shared-in-process-foundations).
+
+Keep [shared foundation policy](fleet.md#shared-in-process-foundations), actual consumer adoption, independent archive/DNS/XML/Intl qualification and the existing FND5/FND11 named-consumer holds. Historical measurements are not current acceptance.
+
 ### Goal and state
 
-Reduce external-process dependencies and duplicated implementations by making existing foundations
-serve real fleet consumers. The four producer lanes run alongside STUF-148. Downstream adoption follows each producer’s own qualification.
-The durable rule and scope exclusions are in [fleet operations](fleet.md#shared-in-process-foundations).
-This campaign covers XSH archive/compression consolidation, shared Unicode/Intl through ICU4X,
-an owned Hickory DNS fork and Rust Expat adoption. The owner selected Hickory rather than a
-competing DNS producer, and approved Python then CMake as Expat's first consumers.
-The [fleet convergence campaign](#campaign-fleet-convergence) coordinates
-the separate xgit, xsqlite and Crabc gates under the
-[shared foundations policy](fleet.md#shared-in-process-foundations).
-Turso stays contained within Manganese. Prefer Rust
-regex-lite where suitable; leave ripgrep's regex choices alone and exclude PCRE2 replacement.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#goal-and-state).
 
 ### Foundation work queue
 
-Start the four producer lanes together. Give the next available sustained build to a candidate
-with an executable acceptance check. Finish an in-flight STUF-148 trust or image check first.
-Among equally ready foundation candidates, use the order below. A lane waiting for a target,
-producer or disk space yields its slot to the next ready lane.
-
-| Priority | Work ready now | Handoff and scheduling dependency |
-| --- | --- | --- |
-| 1. Archive (FND1) | The [XSH codec candidate](https://github.com/laputa-systems/xsh/commit/b2a6e802c7c395aca73d61378e868624fb2c5916) passed its borrowed-stream, budget and error tests on x86-64 musl. An external Cargo consumer resolved the exact revision from the ctrs checkout. | [ctrs #30](https://github.com/joshuarli/ctrs/pull/30) passed private-engine import, upload and client copy for bzip2, xz and zstd without codec executables. Both revisions returned HTTP 500 for 12 malformed uploads. Eleven cases had the same resulting filesystem contents. With a damaged xz payload, the previous decoder created an empty directory and the candidate created none. For each codec, closing a stalled client connection ended its request thread within eight seconds and the daemon answered its next ping. An open idle connection has no independent deadline. Native x86-64 musl distribution builds at `4e106d04` and `ae9bfd0b` passed the same [private-engine fixtures](https://github.com/joshuarli/ctrs/commit/f70a39ace1d1f0481f4fdf71b023d8508e5922e5). With the pinned November 9 nightly and `cargo build --profile dist --locked --offline -p ctrs -p ctrs-init`, the stripped static PIE for ctrs increased from 10,487,680 to 10,774,424 bytes (+286,744). Both ctrs-init binaries were byte-identical at 1,897,536 bytes. The candidate launched no codec child for any of the three formats. The [native ARM64 Linux run](https://github.com/joshuarli/ctrs/commit/f4d048ac) verified imports and copies for all three formats with a private daemon. Truncated uploads returned HTTP 500, and the daemon served the next request after a client disconnected. None of the codec command stubs ran. The [Darwin fixtures](https://github.com/joshuarli/ctrs/commit/b987a38f) passed native import and guest transfer through a private daemon and separately verified that the Mac client can decode compressed responses for each format. The daemon recovered after an interrupted upload. The partial-extraction difference still needs acceptance. In a [six-pair source-tree copy comparison](https://github.com/joshuarli/ctrs/commit/e5737a20), all 36 client copies reproduced the same 107 files. Median paired CPU ratios were 1.37 for bzip2 and 1.28 for xz on the busy x86-64 musl host. Investigate both before promotion. The zstd measurements did not establish a change. The [Stuff Cargo gzip candidate](https://github.com/laputa-systems/stuff/commit/9c84cfd331e) uses the XSH gzip reader with Stuff’s existing miniz backend. Its 38 Cargo unit tests, four lockfile integration tests and Clippy passed offline on Linux. In [Stuff #228](https://github.com/laputa-systems/stuff/pull/228), 768 native distribution-profile scans of four real crate archives returned the expected checksum and exact manifest. Six interleaved pairs detected no CPU regression in that scanner workload. Kache at `9ffdc636820` already uses the same Rust tar crate in process. Its dSYM cache stores only sorted regular files with mode 0644 and restores through a size-capped staging directory. The XSH archive walk preserves directories, links and modes. Nine native Linux Kache tests passed across deterministic output, restore, materialization and size limits. Retain Kache’s cache format and traversal. On ARM64 macOS the [native dSYM test](https://github.com/joshuarli/kache/blob/9ffdc6368208ac5a874ff83d615e45cf048beb98/src/wrapper/tests.rs#L5306) compiled a debug binary, cached its bundle, restored it in a different directory and confirmed the DWARF UUID matched the executable. |
-| 2. DNS (FND6) | The [owned Hickory fork](https://github.com/laputa-systems/hickory-dns) exists. Qualify the isolated protocol graph from its v0.26.3 tag (`bd37caf`) against XSH, ctrs and Smolith. A default-feature-disabled protocol consumer round-tripped a DNS packet on x86-64 musl. With defaults off and only `system-config` enabled, the locked resolver, net and proto graphs select the owned tag on all three fleet targets. None selects Tokio or a TLS or DNSSEC provider. Linux selects resolv-conf and Darwin also selects system-configuration. The [Smolith loopback fixture](https://github.com/laputa-systems/smolith/commit/527650853) passed on native x86-64 musl with the September 15 nightly. The peer observed a direct UDP answer, a truncated answer followed by successful TCP retry, and an unanswered lookup bounded by its 100 ms deadline. The [follow-up runtime fixture](https://github.com/laputa-systems/smolith/commit/e5fce6b7bdd876789dd7a6b71f7eff13a5f6ffa6) also proved explicit TCP source binding and cancellation. The peer observed the selected source address and port, then EOF after cancellation. Runtime-owned tasks drained. All four cases passed on x86-64 musl. The [packaged-input fixture](https://github.com/laputa-systems/smolith/commit/a9d0d56ae) staged 20 Smolith archives. Native x86-64 musl passed all four tests against the staged registry. Native macOS ARM64 passed all four using the unpacked archives after the TCP test peer explicitly selected blocking mode. Each target’s resolved feature graph matched its source baseline. The corrected peer also passed on native x86-64 Linux. The [ARM64 Linux run](https://github.com/laputa-systems/smolith/commit/214bb8d64) matched all 249 entries in the staged and source feature graphs, then passed the same four cases in a native VM. The [fork-owned source tests](https://github.com/laputa-systems/hickory-dns/commit/1bda19b16a6ae9c3a8725a6a82c2322dcd6bf5c2) passed 226 protocol tests on each target. The selected local resolver tests passed 71 cases on each Linux architecture and 66 on Darwin. Production h12tiny integration and qualification of any enabled secure transport remain open. | The [XSH candidate](https://github.com/laputa-systems/xsh/commit/8d99dd3d7dcf5ef89719386749b54150fa3bd0bf) uses Hickory for explicit-server query encoding and answer decoding. The 34 networking library tests and a separate loopback question-matching test passed on native x86-64 musl, Darwin ARM64 and ARM64 musl. Darwin’s asynchronous test listener required an [explicit blocking stream for its synchronous TLS peer](https://github.com/laputa-systems/xsh/commit/c6d484c2ba33b450122c1a529ef7b6189773742c). The ARM musl executables were cross-built with the pinned November toolchain and executed in an isolated native ARM Linux VM with a writable fixture directory. Its lock adds 36 packages, including ICU via IDNA. The [ctrs guest candidate](https://github.com/joshuarli/ctrs/commit/75903c0de1310408b74a8ff2158a584ce9ee1b47) passed all 13 focused DNS tests on x86-64 musl. Shell, private-engine and cross-target qualification remain open. Integrate archive and DNS changes separately. FND8 then proves cancellation and deadlines through the h12tiny resolver seam. |
-| 3. XML (FND9) | Compare Rust Expat donors against the actual Python 3.15.1 ABI and CMake’s private symbols. The [pyexpat allocator test](https://github.com/laputa-systems/python-build/pull/39) passed against Expat 2.8.1. Both expat-parity and expat-rs returned a buffer outside the supplied allocator on x86-64 musl. The [pinned expat-rs repair and reproduction](https://github.com/laputa-systems/python-build/blob/e45c59c639432b4dc665dbb8a21f13892f879dc5/docs/expat-allocator-research.md) passed the CPython 3.15.1 PyMem input-buffer canary, including a separate regression for growth, failed reallocation and cleanup. The native donor C ABI suite passed 11 tests with one existing ignore. Other parser allocations still use Rust’s allocator. In the [actual CPython extension comparison](https://github.com/laputa-systems/python-build/commit/99f1e1ec38), the candidate provided 56 of 57 required Expat symbols. Import failed because `XML_SetHashSalt16Bytes` was missing. A diagnostic shim exposed two further differences: input context was absent in a callback, and resumable stop failed (error 37, no resume export). Sample parsing and ElementTree behavior agreed under the shim. The [expat-parity extension comparison](https://github.com/laputa-systems/python-build/commit/b861d8d4e5) found all 57 symbols. The unmodified extension imported and passed the callback, ElementTree, suspension and hash-salt samples on x86-64 musl. The [expat-parity allocator repair](https://github.com/laputa-systems/python-build/commit/da25b677ea604bef7efec364d58a04cad6a2ecf8) subsequently passed the PyMem ownership, allocation failure and cleanup cases. Using the locked Expat 2.8.1 headers, the unmodified CPython 3.15.1 extension imported and passed the parsing, callback, ElementTree, suspension and hash-salt samples. Full Python compatibility, both ARM64 targets and CMake’s private ABI remain open. | FND10 qualifies shipped Python after donor selection. FND11 is parked pending a named CMake consumer need (owner, 2026-12-16). Keep the Expat change independent of the Python and CMake crypto candidates so either can ship as soon as it qualifies. |
-| 4. Intl (FND4) | Met and closed (owner, 2026-12-13): node-build's `Intl.Segmenter` uses the owned Rust producer and passes its differential contract. See the [closed Node work](https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#icu-icu4x-integration-fnd4-closed). | FND5 starts only when a Manganese Rust-side i18n consumer needs the producer, with its own frozen data profile. |
-
-The shared build constraint applies to sustained compilation. Source work, narrow checks and
-independent hosted results can advance together. The rebooted Mac stays off builds. Rustup’s ARM64 emulation checks passed. Its next gate is a complete installation and native
-ARM64 execution. Use the existing native platform gates before promoting a foundation or
-rolling its pin to consumers.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#foundation-work-queue).
 
 ### Baseline
 
-- XSH already separates `xsh-archive` and `xsh-root` from its interpreter. Both are currently
-  unpublished packages. The archive layer has streaming codec adapters, budgets and rooted
-  extraction; start from this implementation rather than another archive facade.
-- [ctrs's archive decoder](https://github.com/joshuarli/ctrs/blob/main/crates/ctrs/src/archive_decode.rs)
-  runs bzip2, xz and zstd from PATH. Gzip is already in process. This shared import/copy decoder
-  is the first adoption target; do not infer that every container path uses a subprocess.
-- XSH uses zlib-rs for DEFLATE, libbz2-rs-sys for bzip2, lzma-rust2 for XZ encoding, and
-  in-process liblzma/zstd bindings for XZ decoding and Zstandard. The owned zstd-rs repository
-  supplies ruzstd; it is distinct from the C-backed zstd crate. Qualifying a stronger Rust engine
-  is later work behind the shared interface, not a prerequisite for eliminating codec processes.
-- Stuff and buildlib have different deterministic tar.xz output profiles. Kache already uses
-  in-process zstd/tar. Preserve these consumers' formats and tuning while consolidating mechanics.
-- Manganese keeps Chromium’s ICU for JavaScript Intl. A Rust-side consumer under [H07](https://github.com/laputa-systems/manganese/blob/main/docs/requirements.md) can evaluate the shared ICU4X producer against its frozen data profile independently of Node.
-- [XSH's DNS client](https://github.com/laputa-systems/xsh/blob/master/crates/xsh-net/src/lib.rs)
-  and ctrs's [guest DNS](https://github.com/joshuarli/ctrs/blob/main/crates/ctrs-init/src/linux/dns.rs)
-  and [host relay](https://github.com/joshuarli/ctrs/blob/main/crates/ctrs/src/daemon/dns.rs) maintain
-  separate packet logic. These paths are already in process; this work consolidates mechanisms
-  and controls outstanding work. [Smolith's Resolver seam](https://github.com/laputa-systems/smolith/blob/main/crates/h12tiny-client/src/connect.rs)
-  permits an explicit integration; its platform resolver cannot cancel a lookup already started.
-- [Hickory's resolver](https://github.com/hickory-dns/hickory-dns/blob/main/crates/resolver/Cargo.toml)
-  defaults to Tokio and exposes crypto-provider features requiring fleet adaptation. Manganese
-  already names Hickory conditionally for host DNS; it does not require a guest resolver.
-- [Python's source lock](https://github.com/laputa-systems/python-build/blob/main/sources.lock.json)
-  includes Expat 2.8.1; [CMake's dependency inventory](https://github.com/laputa-systems/cmake-build/blob/main/docs/dependencies.md)
-  records cmexpat 2.7.3 in its tool graph. Rust donor candidates
-  [expat-parity](https://github.com/chemicalpeace/expat-parity/blob/main/README.md) and
-  [expat-rs](https://github.com/Gordion-Solutions/expat-rs/blob/main/expat-capi/README.md) report
-  different compatibility coverage and remaining gaps. Neither is qualified for this fleet.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#baseline).
 
 ### Decisions
 
-- **In-process first.** Call shared libraries directly. Do not use an XSH command, helper service
-  or another codec CLI as the integration boundary. Keep legitimate process and bootstrap
-  boundaries described in fleet operations.
-- **One implementation owner.** Keep XSH's reusable archive machinery with its producer. Use
-  narrow, versioned interfaces and feature selection; consumers keep their ecosystem policy.
-  Improve the owning codec project when a backend gap is demonstrated.
-- **Preserve stronger contracts.** Initial in-process C bindings are acceptable where already
-  allowed. Manganese retains its Rust-only implementation graph, frozen persona and Linux
-  x86-64 scope. Do not require the full XSH dependency graph for a consumer needing one codec.
-- **Keep bootstrap viable.** Stuff must build while its own registries are unavailable. Its
-  shared dependencies need an independently available pinned source or vendored route, including
-  xsh-root's owned Rustix dependency. Keep buildlib standard-library-only; it must not spawn
-  XSH or acquire a new native dependency merely to join the campaign.
-- **Keep artifact contracts.** Retain the release-archive campaign's tar.xz policy and required
-  ecosystem formats. Preserve cache readability and explicit canonicalization profiles.
-- **Unicode data is part of behavior.** Share implementation and data-generation ownership,
-  with reproducible profiles for each consumer's required Unicode, CLDR and timezone versions.
-  Node and frozen Hydrogen need not use the same versions. Embed data where the product requires
-  it and retain supported locale/data-loading behavior.
-- **Hickory is the DNS producer.** Fork Hickory into Laputa and fix reusable gaps there. Keep
-  the protocol core runtime-independent and the Smolith adapter narrow. Consumers own host
-  resolver selection, container aliases/overrides, isolation, forwarding and cache policy.
-  Preserve platform resolution where required; no libc replacement or mandatory DNS daemon.
-  Manganese keeps host resolution through its existing egress boundary and no guest DNS.
-- **Fleet compliance precedes promotion.** Hickory's selected graph uses the owned toolchains
-  and three supported targets: aarch64-apple-darwin, x86_64-unknown-linux-musl and
-  aarch64-unknown-linux-musl. Preserve fork-owned test/lint Actions and required job names,
-  pin build inputs, and declare upstream tracking before dependency-ordered upgrades. Use
-  Smolith I/O/scheduling without a mandatory Tokio runtime. Any enabled TLS/DNSSEC path must
-  use the owned Graviola stack; fix required producer gaps instead of retaining another provider.
-  Follow the existing [fork CI standard](fleet.md#quality-standard) and [release policy](fleet.md#release):
-  macOS checks may be opt-in before release but must pass on the exact promoted revision.
-  Version and qualify library/source packages; do not invent CLI release products. Do not expand
-  protocol or server scope solely to cover upstream optional features.
-- **One Rust Expat producer.** Select and qualify a donor against the exact consumer API,
-  headers and behavior; own the resulting implementation and C adapter. Start evaluation with
-  expat-parity and use expat-rs's consumer experience as comparison evidence. Keep one shipped
-  implementation, with C Expat available only as an explicit qualification oracle after migration.
-  Manganese's existing XML choices are not reopened.
-- **Keep regex proportional.** Prefer Rust regex-lite when it meets the application's semantics.
-  Leave ripgrep's engine selection, PCRE2 integration and release features alone. There is no
-  PCRE2 port, replacement or fleet-wide regex-engine unification in this campaign.
-- **Use existing qualification machinery.** Record actual source/feature selection and artifact
-  provenance in consumer evidence. Add producer/canary declarations when the integration exists;
-  do not turn a planned dependency into an observed edge or pre-approve an unreleased producer.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#decisions).
 
 ### Plan
 
-**FND0, audit utility subprocesses across the managed Rust fleet (owner,
-2026-12-14; start now).** Use the fleet catalog, not a shortlist of XSH
-and Laputa repositories, and check for in-tree first-party Rust in mixed
-repositories. Skip explicit management exclusions and archived/ignored
-entries. A read-only inventory can include repos under a work hold; it
-does not reopen their campaigns or authorize changes there. Non-Rust
-source, upstream-only vendored code and generated fixtures are out of
-scope. Use a cheap pinned-source scan across the fleet and spend manual
-review on likely replacements; no build or test per repo just to inventory.
-
-1. **Inventory at pinned revisions.** Inspect Rust process entry points
-   (`Command`, run/capture/spawn wrappers, exec and spawn variants) and
-   follow each relevant wrapper to its callsites. Also identify direct
-   `libc` calls, imports, aliases and wrappers that may have a fleet
-   Rustix equivalent. Treat lexical matches as candidates; check target
-   cfgs and pinned APIs/features. Reuse XSH's existing `libc_hygiene`
-   checker for focused review, not as a fleet-wide name-match gate.
-   Record the actual
-   command or dynamic target, why it runs, production versus test use,
-   and whether to replace it, keep it as a deliberate boundary, or take
-   a missing primitive upstream. Group by behavior, not only executable
-   name. Inventory is read-only; lexical search finds candidates, not
-   proof that a path runs.
-2. **Remove complete helper families.** Prioritize subprocess-based
-   process control, filesystem/metadata operations, structured parsing,
-   hashing, and archive/codec plumbing with an equivalent native API.
-   Prefer std for simple portable operations, fleet Rustix for covered OS
-   primitives, and existing owned libraries for higher-level operations.
-   Prefer typed Rustix to direct libc when it preserves fd ownership,
-   errno, and target behavior. Retain raw, async-signal-safe, or
-   platform ABI edges and independent oracles where no equivalent exists.
-   No new shell, wrapper executable, unneeded crate, or compatibility
-   fallback. Keep genuine user commands, compilers, Git, independent
-   oracles and isolation/privilege boundaries. Preserve process-group
-   semantics, error classes, cancellation, cleanup and target support.
-3. **Verify real consumers.** Run the affected entry point with the old
-   helper absent; verify observable parity and, where relevant, the
-   actual child-process inventory. Run existing relevant native suites.
-   Keep repo-level residuals and their purpose in the existing roadmap
-   or dependency evidence, not a second tracker. [Stuff #368](https://github.com/laputa-systems/stuff/pull/368)
-   is the pattern: its exact Rustix replacement passed native musl canary
-   without changing the signal/grace/KILL contract. Use the existing
-   inventory tooling once examples justify a report-only rule; no
-   blanket spawn ban, enforcement expansion or new lint framework.
-
-The [managed Rust source sweep](evidence/rust-utility-callsite-audit.md) checked 117 eligible catalog repos plus Forge, including mixed-language repos missed by the Rust tag. It records the smaller set of credible replacements and four repos with source samples rather than full scans.
-
-First pass (pinned source, not an exhaustive callgraph): Stuff
-`7c3465ce`, XSH `2619f816`, Laputa `0ea0c420`, ctrs `7af09051`.
-[Stuff #369](https://github.com/laputa-systems/stuff/pull/369) removes
-mynpm's remaining shell-based owner liveness probes and preserves staging
-unless the kernel confirms the owner is absent. It merged after exact main-target
-CI and live/absent/invalid PID regression coverage. [Gluon #94](https://github.com/laputa-systems/gluon/pull/94)
-merged its native Meson CLI and Python finder after closed-PATH Linux and macOS
-checks; Linux also covered a non-UTF-8 PATH entry. A separate
-fixture family uses `mkfifo`/`chmod` in Oxish and Laputa Rust tests; preserve
-portable FIFO semantics, and keep SSH/archive compatibility oracles.
-XSH's macOS `ps` and ctrs's RSS/guest archive helpers need target-specific
-proof; defer native Darwin work. Keep large sparse/streaming extraction
-and OCI object-store upload helper migrations separate from the simple
-OS callsites; preserve their data and provider contracts.
-
-[Stuff #370](https://github.com/laputa-systems/stuff/pull/370) removed standalone `jq` from release preflight using the existing `gh`.
-Exact Linux CI, real-`gh` fixture and closed-PATH preflight passed; the full
-musl CI experiment remains separate. [VPN #14](https://github.com/joshuarli/vpn/pull/14)
-and [shadowdriver #27](https://github.com/joshuarli/shadowdriver/pull/27) now stream
-SHA-256 in-process; native checks passed without checksum utilities and the
-image tag and archive extraction stayed unchanged. [Kache #241](https://github.com/joshuarli/kache/pull/241)
-merged its Rustix runtime-directory checks after native musl coverage for
-ownership, symlinks and modes plus ordinary Linux CI; configured macOS jobs
-were skipped. Keep `mdevd-rs` behind guest coldplug proof.
-[Gluon #110](https://github.com/laputa-systems/gluon/pull/110) moved Meson `fs.hash` and wrap verification to bounded streaming digests in the producer. [Exact native Linux proof](https://github.com/laputa-systems/gluon/actions/runs/49592757822) passed the four supported hashes with checksum tools absent from the child PATH and all nine wrap checks, including rejecting mismatched source and patch archives before extraction. The independent test oracle remained external; this is not a consumer repin or release.
-
-1. **FND1, qualify the XSH library boundary.** Make the existing packages consumable through a
-   versioned source/release contract. Resolve ctrs's borrowed-reader needs without buffering the
-   entire input. Preserve codec workspace and output limits, stream finalization and error
-   propagation. Cancellation must also unblock a stalled transport read where the consumer
-   promises that behavior. Run producer tests and the first consumer's integration cases.
-2. **FND2, remove ctrs's codec subprocesses.** Migrate the actual shared archive decoder using
-   XSH's existing engines. Preserve Docker-facing behavior for truncated/corrupt input,
-   concatenated streams, cancellation and cleanup. Run the paths without codec executables,
-   observe child creation, and remove the superseded pipe/feeder/reaping implementation.
-3. **FND3, consolidate further Rust consumers.** Move Stuff and Kache one consumer at a time,
-   preserving package, extraction and cache semantics. Keep output profiles explicit and compare
-   operation wall time, stored/output bytes and peak memory. Bring suitable Manganese codec
-   fixes through their producer without replacing its accepted specialized adapters or adding
-   prohibited native backends. Complete additional Rust codec capabilities only against a named
-   consumer need and its existing compatibility/performance baseline.
-4. **FND4, closed.** Node’s `Intl.Segmenter` met the differential qualification gate. Keep its regression coverage. I5 ended at the landed capabilities and I6 and I7 were dropped.
-5. **FND5, reuse in Manganese.** When its existing roadmap reaches the corresponding Intl work,
-   consume the shared producer through native Rust APIs with the frozen Hydrogen data profile.
-   Preserve H07's exact observable output and port necessary differences in the producer.
-   Keep useful encoding_rs/idna implementations where they meet the contract. Do not reorder
-   the browser campaign, reopen accepted unrelated boxes, or equate one capability with complete
-   Intl closure. Manganese's JS Intl stays in its retained V8 with Chromium's ICU (its
-   decisions 18 and 19), so FND5 covers Rust-side consumers only.
-6. **FND6, fork and qualify Hickory.** Create the owned fork from a pinned upstream revision,
-   onboard it under the existing catalog/fork policies, and establish tracking and release inputs.
-   Apply the fleet's owned toolchain, platform and Actions requirements to the selected library
-   surfaces, with fork-owned test/lint workflow names. Build the Smolith runtime/I/O adapter and
-   inspect resolved target, feature, provider and ordinary-test graphs. Execute producer tests
-   natively on all three supported targets under the release policy. Record which optional DNS
-   capabilities are enabled and prove Graviola selection wherever crypto is used. Qualify the
-   packaged library inputs consumed downstream, not only an unpublished checkout.
-7. **FND7, adopt through XSH and ctrs.** Replace their duplicated packet handling with the fork's
-   core. Preserve each caller's API, explicit-server and per-container settings, names/aliases,
-   host/VPN resolver routing and network-change behavior. Qualify compressed-name loops,
-   malformed/truncated replies, response matching, timeouts and bounded pending work. Preserve
-   unknown-record and EDNS forwarding where consumed; scope any cache to the resolver selection
-   and container/host policy. Add TCP fallback only at a required consumer seam. Delete the
-   replaced implementations after the real consumer paths pass; client and embedded-server
-   policies remain distinct.
-8. **FND8, integrate explicitly with Smolith.** Wire the owned resolver through h12tiny's existing
-   Resolver seam in a real consumer. Qualify deadlines, cancellation, concurrent lookups and any
-   required TTL/negative caching; cancellation must stop the DNS work being claimed, not merely
-   stop waiting. Preserve the system-resolver default unless that consumer requires a change.
-   Keep adapter dependencies on the needed runtime crates and model actual component edges so
-   the integration does not introduce a bootstrap cycle between Hickory and Smolith. Node's
-   c-ares boundary is follow-on work requiring its own event-loop, callback, error and API
-   qualification; preserve the distinction between dns.lookup and dns.resolve/reverse.
-9. **FND9, qualify the Rust Expat producer.** Pin the actual Python/CMake Expat contracts and
-   evaluate the donor against them. Establish one owned producer, its required C API and static
-   musl integration. Verify symbols, headers, allocation/error handling and callback boundaries;
-   no panic may unwind through the C ABI. Run producer and differential tests on supported
-   targets. A donor's upstream suite or different CPython version is supporting evidence only.
-10. **FND10, prove owned Python.** Select the candidate in the actual python-build product and
-    prove its linked implementation. Run unchanged pyexpat, ElementTree, SAX, plist and XML-RPC
-    suites plus targeted chunk-boundary, encoding, namespace, reentrant-callback, stop/resume,
-    reset, error-position and resource-limit cases. Preserve caller control over external-entity
-    I/O. Execute the shipped interpreter on its supported targets and remove C Expat from the
-    migrated product.
-11. **FND11, reuse through CMake (parked, owner 2026-12-16; requires a named consumer need).** If explicitly resumed, integrate the same producer through CMake's external Expat
-    build option, accounting for bundled/private symbols and the exact linked artifacts. Qualify
-    actual CMake, CPack and CTest XML operations on supported targets, including streaming and
-    error diagnostics. Remove the replaced C implementation and record producer/canary selection
-    in the existing upgrade machinery once the integration exists.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#plan).
 
 ### Acceptance
 
-Use the FND rows in [Sequence](#sequence) as the done conditions. Each slice names a real consumer, its selected implementation, the
-replaced code or executable, and the evidence that the existing contract still holds. For process
-removal, verify behavior without the helper present and observe the relevant execution path.
-Static searches identify candidates but do not prove absence of child processes. Record remaining
-external helpers with their purpose and migration condition in existing consumer evidence.
-FND1–FND3 close the initial archive consolidation scope; FND4–FND5 establish shared Intl adoption
-for their declared capabilities. FND6–FND8 qualify the owned Hickory producer and its first DNS
-consumers; FND9–FND11 qualify Rust Expat through Python and CMake. Further Intl and Node DNS
-capabilities stay explicitly open until qualified. Fork creation, donor test claims and a clean
-feature graph alone do not establish consumer adoption. Add catalog, tracking and canary records
-as the real repositories and integrations are created; this plan creates no observed dependency.
-No new blanket subprocess lint or automatic library migration is claimed by this planning change.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#acceptance).
 
 ## Campaign: Fleet verification
 
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`sequence-v1`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-fleet-verification).
+
 ### Goal and state
 
-Qualify the catalog's test, typing and cleanup boundaries. The baseline audit covered 72 managed repositories at `407249c6c`, including private repositories and excluding `zzz`. The catalog may have changed since. Declarations and strict-profile checks do not establish execution or a full type audit. [Audit](evidence/fleet-audit.md) and [recorded results](evidence/fleet-verification-results.md) identify per-repository gaps and revisions.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#goal-and-state).
 
 ### Decisions
 
-Use native tools and the [fleet quality standard](fleet.md#quality-standard). Start with small Rust tools, then other toolchains and services. Reuse evidence only when source, configuration, fixtures and runner match. Preserve fork-owned release and platform workflows and required check names. Inspect each workflow against its upstream merge base before changing it.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#decisions).
 
 ### Baseline
 
-All 72 audited defaults declared `make test` and `make clean`; 39 had a root benchmark target. The recorded workflow check identified 16 first-party test workflow gaps. Each repo still needs proof that its targets exercise the intended work. The audit and results record the specific outstanding benchmark, typing, browser, VM, service and hosted-runner gaps.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#baseline).
 
 ### Acceptance
 
-1. Inspect the current checkout, guidance and applicable evidence; record the exact revision.
-2. Run native Change tests, with Full manual. Prove empty selection, required skip and timeout cannot be mistaken for completion. Keep coverage until a stronger test catches the same defect.
-3. Run the configured type checker on audited boundaries. Record a bad program it rejects or an unchecked assertion removed. Retain the existing typing profile.
-4. In a disposable checkout, create an owned output, a nested fixture of the same basename, a `.work` sentinel and an external target specified through the build environment. Run `make clean` twice: only the owned output disappears. Replace the output path with a symlink to the external target and verify refusal.
-5. Follow default-branch rules before pushing. Record local and hosted checks independently, and continue local work when hosted evidence is blocked.
-
-The baseline policy check is `fleet/repomod lint --include-private --rule make-clean-target --rule gha-test-workflow --rule strict-typing-profile`.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#acceptance).
 
 ### Needs environment
 
-Use each repository's documented runner, fixtures and services. Private hosted jobs can be blocked by billing. VM, browser, Linux and hardware-dependent results require their named environments.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#needs-environment).
 
 ### Execution boundary and non-goals
 
-Do not claim typing coverage from a declaration. Keep Full workloads manual and avoid changing unrelated repository policy.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#execution-boundary-and-non-goals).
 
 ### Reference
 
-[Fleet audit](evidence/fleet-audit.md), [verification results](evidence/fleet-verification-results.md), [fleet quality standard](fleet.md#quality-standard).
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#reference).
 
 ## Campaign: Fleet dependency friction
 
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`sequence-f4`, `sequence-f5`, `sequence-f6`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-fleet-dependency-friction).
+
 ### Goal and state
 
-Remove recurring cross-fleet dependency friction. F1 was completed on 2026-11-21 and retired on 2026-12-23; F3 buildlib adoption was completed on 2026-11-21. F2 waits on kache#104's release. F4 has one ptytest-to-tm hand-off completed; F5 and F6 were not started in the last campaign record.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#goal-and-state).
 
 ### Decisions
 
-- F2: keep kache and clang defaults where installed, but support cargo without them and a verified CPython on glibc. usr#49 merged. Accept when fresh `ubuntu:24.04` with rustup builds under usr's linked config with and without kache, and `sh sync` provides working `python3`.
-- F4: automate producer-to-consumer hand-offs in repomod release and mirror flows. Ptytest 0.5.0 reached tm via `fleet/repomod sync`, `fleet/repomod fix --repo laputa-systems/tm --rule audit-upgrades --no-mirror`, then `fleet/repomod merge --repo laputa-systems/tm`; tm#47 merged. The fixer also upgraded unrelated outdated direct dependencies and tm required a separate merge.
-- F5: install measurement tools through usr sync and pin or decouple brew-dependent checks. PLAY-55 tracks the fixture hash drift.
-- F6: move jobs without larger-runner needs to standard labels; private repository billing belongs to the owner.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#decisions).
 
 ### Baseline
 
-F4 still needs a release trigger, own-registry cache invalidation, support for exact and git pins, updates to `sources.lock.json`, vendored copies and derived assets, missing producer bump or tag tooling, and a decision for private consumers. Remaining ptytest consumers include fz, xsh, e and defuddle-rs on 0.4, slsk on 0.3 and lz's git pin. Recheck current versions first.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#baseline).
 
 ### Acceptance
 
-A dependency release reaches consumer lockfiles through one documented command. F5 requires Mac coverage and mutation results and closure of PLAY-55. F6 requires justified runner choices and lower standard-job queue time. F2 requires the clean-clone checks above.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#acceptance).
 
 ### Needs environment
 
-F2 needs a kache release containing kache#104 and a fresh Ubuntu capsule. F5 needs a suitable macOS host. F6 depends on hosted runner and billing availability.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#needs-environment).
 
 ### Execution boundary and non-goals
 
-Respect Cargo publish holds and do not run live fleet fix while changing repomod.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#execution-boundary-and-non-goals).
 
 ### Reference
 
-[buildlib policy](build-repos.md#shared-build-tooling-across-the-fleet), [backlog](../TODO.md).
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#reference).
 
 ## Campaign: Owned-tool maintenance
 
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`fleet-owned-tool-controls`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-owned-tool-maintenance).
+
 ### Goal and state
 
-Make owned agent-facing tools discoverable and repairable. The owned-tool rule, `repomod tools which|coverage`, policy inventory and usr standing instructions landed. Help footers landed in every declared tool (tm and shck last), and `fleet/repomod tools coverage` reports no gap. Shadowdriver retired its `ig` command in `e96f7ed`, which closed STUF-89. Controlled agent and release exercises remain open. `fleet/repomod tools coverage` is the current inventory.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#goal-and-state).
 
 ### Decisions
 
-Resolve maintained ownership from catalog, installer and actual executable provenance, not a basename or banner alone. Record nonblocking problems in the owning repository and continue; a genuine blocker permits a focused repair under the standing usr instructions. Release only if a supported local build or existing distribution cannot deliver the verified fix.
-
-Original tools expose a complete top-level reference from existing parser declarations, examples for every command, help on bare invocation when a command is required, and the owned-tool footer. Preserve bare invocations that perform work. Forks and build distributions add the footer through maintained source or patches without changing upstream schemas. Keep protocol versions, JSON, completion and ordinary output compatible. Land source and tests before marking policy coverage; do not release merely for help. Skip checkout-less and parked repositories until their blockers clear.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#decisions).
 
 ### Baseline
 
-`fleet/policy/owned-tools.toml` tracks gaps. Existing lookup only reports owned with install evidence, and `xsh/repomod/which.xsh` runs through the pinned launcher.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#baseline).
 
 ### Acceptance
 
-Run `fleet/repomod tools coverage` until no ordinary gap remains, and run the affected tools' built-help and behavior checks. Verify aliases, relocation, duplicate basenames, wrong origins, PATH shadowing and missing provenance. A controlled nonblocker exercise files or updates one producer ticket and continues; a blocker exercise tests a fix and retries the original operation. A mocked release exercise verifies revision, artifact, installation and retry, and confirms no release when a supported local path suffices. Check both usr instruction profiles and applicable harness adapters. Use focused `tests/repomod/` cases and `make repomod-lint` for Stuff changes.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#acceptance).
 
 ### Needs environment
 
-Built help and platform-specific checks require each tool's supported environment. Recheck open PRs and shadowdriver's hold before taking action.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#needs-environment).
 
 ### Execution boundary and non-goals
 
-Preserve canonical checkouts, verify ownership and follow each repository's rules. No parser migration, mass release, new shared runtime dependency or general recovery orchestration system. Distinguish metadata coverage from observed built help and source changes from installed releases.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#execution-boundary-and-non-goals).
 
 ### Reference
 
-[STUF-89](../TODO.md), [owned tools](fleet.md#owned-tools), `fleet/policy/owned-tools.toml`, usr's `dotfiles/base/.agents/instructions/owned-tools.md`.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#reference).
 
 ## Campaign: Release archives
 
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`sequence-a1`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-release-archives).
+
 ### Goal and state
 
-Publish owned release archives and mirror artifacts as `.tar.xz`. The repomod rule and packaging fixer are live, consumers have gained tar.xz support, and most in-scope producers switched. The last handoff left ctrs, fastermod and xsh held and the consumer zip-removal phase unfinished. Recheck merged PRs and current releases before acting.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#goal-and-state).
 
 ### Decisions
 
-Consumers accept tar.xz before a producer switches. Archives use sorted entries, fixed mtimes and uid/gid 0; extractors reject symlinks and paths escaping the root. Exempt required external formats: python-build's uv install-only tar.gz, npm-pack tgz and wheels. Registry package formats, raw binaries, DMGs, manifests and checksums are not release archives. `zzz`, ignored mold and ghostty, and third-party archives only consumed are outside scope.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#decisions).
 
 ### Baseline
 
-The mirror serves tar.xz and usr supports it for the ish family, img, lz, kache, gluon and Player. Previously held: ctrs had unpushed commits, fastermod had uncommitted work, and xsh's core archive needed its tag, preflight and target rewrites. Stuff#26 and play#13 were in flight in the last handoff; verify their present state before using the old sequence.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#baseline).
 
 ### Acceptance
 
-After prerequisites land, sync and use `fleet/repomod fix --rule binary-release-standard --rule gha-ubuntu --no-mirror --repo R` for eligible template producers. Review each diff before merge and release. Download a release archive and `SHA256SUMS` and verify them. Update ssh-build's ish pin and extractor, img's kache pins and other affected consumers. Drop zip fallback only after each producer's tar.xz release exists; retain it for excluded or held producers. Run the relevant repomod archive policy checks and consumer tests.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#acceptance).
 
 ### Needs environment
 
-Release publication and downloads require each repository's current release workflow and access. Preserve dirty or unpushed work and recheck current checkouts before proceeding.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#needs-environment).
 
 ### Execution boundary and non-goals
 
-Do not publish a producer before its consumers can read tar.xz or alter externally required archive formats. Review existing branch state before repomod fix reuses a local fix branch.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#execution-boundary-and-non-goals).
 
 ### Reference
 
-[Build repository contracts](build-repos.md), [fleet policy](fleet.md), [backlog](../TODO.md).
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#reference).
 
 ## Campaign: Native host
 
@@ -3186,256 +2569,57 @@ libraries.
 
 ## Campaign: Platform floor
 
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`sequence-pl2`, `sequence-pl3`, `sequence-pl4`, `sequence-pl5`, `sequence-pl6`, `sequence-pl7`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
+
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-platform-floor).
+
 ### Goal and state
 
-Specify the fleet's supported platforms once and enforce them, trimming software for everything outside the set. The owner decided the set on 2026-11-29 and it is written as the `platform` standard in `~/usr` (`dotfiles/base/.agents/standards/platform.md`), which agents apply at the completion gate. No repomod enforcement exists yet; PL1 starts it. Much of the fleet is already Windows-free by convention, which this campaign makes a checked rule.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#goal-and-state).
 
 ### Decisions
 
-- Supported hosts: Linux kernel 7.0+ on `x86_64` and `aarch64` with musl (`x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`), and macOS 27.0+ on Apple silicon (`aarch64-apple-darwin`, Xcode 27 SDK).
-- Nothing links glibc. glibc hosts, such as hosted Ubuntu runners, are supported only for running scripts and static musl binaries.
-- CPU floors are x86-64-v3 plus ADX, AES-NI and PCLMULQDQ (Intel Broadwell, AMD Zen 1 and newer; `-march=x86-64-v3 -madx -maes -mpclmul`) and Armv8-A with the crypto extension (`-march=armv8-a+crypto`; `apple-m1` on macOS). The owner raised them on 2026-11-29 to the set python-build's Graviola TLS backend requires (graviola `COMPATIBILITY.md`). CPUs and emulators below it, Haswell and Rosetta included, are excluded. Newer instructions are runtime-selected with the floor path kept and tested. 64-bit little-endian only. 4 KiB, 16 KiB and 64 KiB pages all work.
-- Filesystems: ext4, xfs, apfs and exfat, plus tmpfs, overlayfs, virtiofs and 9p. User data and checkouts must work on exfat (no committed symlinks, case-unique and exfat-valid names, scripts run through their interpreter). Build trees and state stores may require ext4, xfs or apfs and must say so. NTFS, FAT32, btrfs, ZFS, NFS and SMB are excluded.
-- Compile-only targets: `wasm32` (Workers, browsers) and LLVM's BPF and WebAssembly backends. They are built, never hosts.
-- BSD is incidental: shared POSIX and macOS paths keep working, with no BSD-only code, no BSD CI and no BSD artifacts. Everything else is excluded: Windows, WSL as a target, Intel macOS, iOS, Android, 32-bit and big-endian CPUs, RISC-V and glibc-linked Linux builds.
-- No fallbacks for hosts below the floor (owner, 2026-11-29). Old Ubuntu releases and old-hardware cloud environments are not supported. The `~/usr` `linux-capsule` skill runs Alpine and `ubuntu:26.04` natively, and PL7 removes buildlib's glibc uv fallback.
-- Service managers are OpenRC and launchd; systemd units are excluded. Web UIs target the current stable Safari, Chromium and Firefox. Toolchain and runtime floors are the pins in `fleet/policy/`.
-- `fleet/policy/platforms.toml` will be the single machine-readable copy of this set. The repomod rule and any fixer read it; the `~/usr` standard is the prose and must agree with it.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#decisions).
 
 ### Enforcement
 
-Cargo resolves every target into `Cargo.lock`, so excluded-platform crates there are not findings; the rule evaluates `cargo tree --target` for each supported triple instead. Python and npm resolution are restricted with uv `[tool.uv] environments` and pnpm `supportedArchitectures`. OCI builds list only `linux/amd64` and `linux/arm64`. Runner labels are `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27`.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#enforcement).
 
 ### Baseline
 
-Measured 2026-11-29 at stuff `62b7529833` plus the `docs` skip, after `uv run repomod sync`, with `uv run repomod lint --include-private --rule platform-support --json`. 75 of the 99 catalogued repositories are checked (24 undiverged forks are skipped). 58 of them have at least one of the 3,741 findings. No repository uses an excluded hosted runner.
-
-| Where | code | target | tree | dependency | resolution | Total |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| First-party sources | 446 | 336 | 45 | 9 | 31 | 867 |
-| First-party tests | 105 | 155 | 69 | 0 | 0 | 329 |
-| Upstream code carried in first-party trees | 285 | 138 | 11 | 0 | 0 | 434 |
-| Diverged forks | 2,010 | 55 | 1 | 45 | 0 | 2,111 |
-
-"Upstream code carried in first-party trees" is a path heuristic (`overlay/`, `donor/`, `deps/`, `sources/`, `ntpd-rs/`), for example python-build's CPython overlay and pi-build's pi sources. PL4 confirms each path before trimming or exempting it. Of the diverged forks, rustix holds 1,946 findings: a cross-platform crate whose trimming is its own slice. asterinas (95), rust-brotli (27), fd (21) and rust-fontconfig (12) follow.
-
-First-party findings by repository, sources and tests together (the PL4 queue):
-
-| Repository | Findings | Main categories |
-| --- | ---: | --- |
-| joshuarli/kache | 209 | target 168 (mostly `linux-gnu` triples in cache-key tests), code 38 |
-| joshuarli/big-pile-of-zig | 166 | code 106, target 54, resolution 5 |
-| laputa-systems/laputa | 139 | target 85, code 41, tree 12 |
-| laputa-systems/xsh | 121 | code 79, tree 36 (symlink test fixtures) |
-| laputa-systems/smolith | 80 | code 73 (carried async-io crates), dependency 7 |
-| joshuarli/tf | 76 | code 72 (`os.tag == .windows`), resolution 4 |
-| laputa-systems/stuff | 43 | target 35, code 3, resolution 3, tree 2 |
-| joshuarli/shck | 41 | target 17, code 15, tree 8 |
-| joshuarli/vpn | 38 | code 33, target 5 |
-| joshuarli/ctrs | 32 | target 32 (OCI index platform pairs) |
-| 31 more repositories | 251 | 26 or fewer each |
-
-Beyond the rule, python-build's CPU baselines are above the floor: `buildsys/targets.py` builds x86_64 with `-march=broadwell` (AVX2, about x86-64-v3) and arm64 with `-march=armv8-a+crypto`, whose crypto extension Armv8.0-A does not require. Graviola's requirements set the fleet floor, so python-build already meets it: its arm64 flag is the floor, and `-march=broadwell` targets the same CPU generations as the floor's x86_64 feature set. PL3 aligns every producer's CPU flags to the floor's spelling and finds producers built below it that could use run-time selection, or above it without a run-time check.
-
-The PyPI mirror is the inverse of the floor for older entries. `crates/stuff/src/publish/pypi.rs` still mirrors glibc `linux-x86_64` and `linux-aarch64` (manylinux) wheels, which no supported host installs because fleet Python is python-build's musl CPython. Entries published before musllinux support (123814dd31, 2026-11-12) also lack `musllinux_1_2` wheels and still carry retired `macosx_10_12_x86_64` ones. ty 0.0.99 is one: toolbox's lint could not install it on Linux until toolbox moved to the approved ty 0.0.104. The publisher no longer mirrors the glibc platforms (stuff `d813808347`), and no version the fleet pins lacks musllinux wheels; older unpinned entries keep their published files. Standalone mypypi and mynpm enforce the same floor (PL5): both refuse a configuration naming a target outside it, and the Linux CI jobs that execute package managers and native code run in the musl Linux image instead of on the glibc runner.
-
-`target` findings include deny-list references, such as code that rejects `linux-gnu` binaries or tests that prove an excluded platform is refused. PL4 rewrites those to name the supported set where it can, and keeps the rest with a reasoned catalog exemption.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#baseline).
 
 ### Acceptance
 
-Each Sequence item's command above. The campaign closes when `fleet/repomod lint --rule platform-support` reports zero findings fleet-wide outside reasoned exemptions, and the registries' acquisition filters are in place.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#acceptance).
 
 ### Needs environment
 
-Kernel 7.0 floor and 64 KiB-page runs need an arm64 Linux host booted with a 64 KiB-page kernel; hosted runners do not provide one. exfat behavior needs a real exfat volume on Linux and macOS.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#needs-environment).
 
 ### Execution boundary and non-goals
 
-Rules stay read-only and fixers stay validated file plans in their owning modules. Do not remove a platform that a published consumer still documents without first updating that consumer. Third-party forks keep upstream's platform code unless the fork already diverges. The `~/usr` standard and `platforms.toml` change together.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#execution-boundary-and-non-goals).
 
 ### Reference
 
-[Fleet policy](fleet.md), [policy development](policy-development.md), [build repository contracts](build-repos.md), `~/usr` `platform`, `portability` and `os-boundaries` standards.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#reference).
 
 ## Campaign: Buildlib tasks and thin Make shims
 
-**Active, 2026-12-14 (XSH coordinator owns it).** TASK1 runs in Buildlib on Threadripper
-(branch `feat/task-runner-pilot`, based on [Buildlib #107](https://github.com/laputa-systems/buildlib/pull/107)
-because both touch the XSH entries): `tasks --json`, `plan <task> --json` and `run <task>`
-over `check_graph.xsh`, with `lint` and guarded `clean` as the pilots. Its PR carries the
-inventory and Make parity table. TASK1 merged as [Buildlib #109](https://github.com/laputa-systems/buildlib/pull/109)
-(`48dfb74c`, published as pre-release `release-48dfb74c…`).
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`sequence-task-f1`, `sequence-task-f2`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
 
-**TASK2 result (2026-12-14), in [Stuff #365](https://github.com/laputa-systems/stuff/pull/365)**
-(branch `feat/task-runner-stuff-pilot`, head `13069e13`). Stuff's `lint` closure as a task catalog
-matches old Make on selected steps, order, success, Ctrl-C/SIGTERM, `-n`, `-j`, multi-goal and
-overrides (18 checks, macOS arm64 only), but differs on recipe echo, failure status (Make
-normalizes to 2) and continuing independent steps after a failure, and is slower warm.
-Decision: no Make shim; old recipes stay. The pilot's first pass used a hand-written launcher
-that re-implemented archive download and verification and needed Python to unzip, so it was
-not merged. **TASK2b (Buildlib):** [Buildlib #110](https://github.com/laputa-systems/buildlib/pull/110)
-merged as `936cf2c0`, published as pre-release `release-936cf2c0…`, shipping the
-`bootstrap/buildlib-tasks` consumer entry and release-note runtime, archive and module lock rows.
-
-**TASK2, Stuff lint task pilot (2026-12-14, branch `feat/task-runner-stuff-pilot`):** Stuff's
-`fleet/tasks.xsh` declares `clippy`, `repomod-lint` (`ruff` then `ty`), `ts-lint` (`install`
-then `run lint`) and the `lint` closure, with shared `cargo-target`, `uv-environment` and
-`worker-dependencies` resources. The pilot now consumes the Buildlib entry: `fleet/buildlib-tasks`
-is vendored verbatim from Buildlib `936cf2c0` and `fleet/buildlib-tasks.lock` carries the
-release's pinned XSH runtime, archive and module rows. Running `fleet/buildlib-tasks
-fleet/tasks.xsh` with `tasks --json`, `plan lint --json`, `run repomod-lint` or `run lint`
-verifies and acquires the pinned runtime and module archive into
-`${XDG_CACHE_HOME:-$HOME/.cache}/buildlib-xsh` without Python; warm runs verify the cache and
-work offline. `tests/tasks/parity` proves the old Make targets and the entry agree on selected
-steps, within-target order, tool output, success,
-injected failure, SIGINT/SIGTERM (130/143), `make -n`, `make -j`, `make repomod-lint ts-lint`,
-variable overrides and warm offline runs; `make repomod-lint` exits 0. Warm medians on this
-Mac: `repomod-lint` 264 ms old versus 351 ms new; `lint` 863 ms old versus 992 ms new (three
-runs each after warm-up). **Decision: no Make shim.** Old Make recipes stay because the proof
-shows output/status differences (Make echoes only non-`@` recipes and normalizes failures to
-2; the runner echoes every command, returns the failing step status and keeps running
-independent steps after a serial Make failure), and first-use module acquisition breaks
-offline runs just as Buildlib's XSH launcher does. `sh tests/tasks/parity` reruns the parity
-table and timings.
-
-**Owner direction, 2026-12-17: revive this as the Makefile track of the
-[XSH-native fleet](#campaign-xsh-native-fleet-approved-2026-12-17).** The
-TASK2 echo and exit-status differences are GNU Make behavioral parity, required
-only where a caller depends on them; they no longer block a shim. Semantic
-parity stays mandatory. The offline first-use acquisition gap is a Buildlib
-bootstrap defect to fix, and the warm overhead (264 versus 351 ms, 863 versus
-992 ms) is a performance item, not a rejection. Retry the Stuff `lint` pilot
-with the task graph authoritative and a thin Make shim.
-
-**TASK2 retry result (2026-12-19), in [Stuff #473](https://github.com/laputa-systems/stuff/pull/473).** `fleet/tasks.xsh`
-is now the authority for `lint`, `clippy`, `repomod-lint` and `ts-lint`. Their Makefile rules only run
-`sh fleet/buildlib-tasks fleet/tasks.xsh run TASK`, take no prerequisites and forward a numeric `-jN` as
-`--jobs N`. The entry was the verbatim `936cf2c0` copy at the time and moved to `8110a51c` and then `98694998` on 2026-12-23, and to `a32b3f13` on 2026-12-25. `sh tests/tasks/parity` (Linux x86-64 musl, fake tools) compares the
-pre-shim recipes (`tests/tasks/legacy.mk`), the shim and the direct entry: default goal, argv, cwd,
-environment, stdout, stderr, status, failures, SIGINT/SIGTERM, `-n`, multiple goals, `-j` and overrides.
-Parity: same steps with the same argv, cwd and environment; byte-identical output for `clippy` and
-`ts-lint`; Make's own status (a step exiting 7 gives 2 and a `make: ***` report, as before); 130 and 143 by
-signal; `make -C`; goal order and the stop at the first failing goal; `-j4` runs each step once. Accepted
-differences: `make -n` prints the one delegating command, `repomod-lint` echoes its two commands (the old
-recipes were quiet), independent steps of `lint` run in the runner's order, and overlapping goals such as
-`lint ts-lint` run the shared steps twice. Since `a32b3f13` the runner stops at the first failure,
-as Make did. Warm `repomod-lint` takes 37.6 s
-old, 37.3 s through the shim and 44.2 s direct, medians of three on a loaded host, so the entry's startup
-is lost in the xsht run; `lint` was not timed (it needs cargo). The macOS proof, a cold first run, and
-Make 3.81's `MAKEFLAGS` spelling of `-j` are not covered.
-
-Move owned phony workflow orchestration to [Buildlib's XSH task campaign](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims),
-not file graphs to a Make interpreter. Existing Make targets remain the
-[public build-repo contract](build-repos.md). Keep Cargo, GN, Ninja, genuine Make
-file rules and vendored build systems intact. IaC still owns deployment.
-
-1. Inventory with existing repomod data and small targeted reads. Classify
-   Make entry points, actual file/timestamp rules, recursive builds, variable
-   forwarding, and rollout or other side effects. Buildlib's `lint` and
-   guarded `clean` go first. In Stuff, pilot `repomod-lint` and the `lint`
-   dependency closure, not publishing or deploy. Keep original required checks.
-2. Prove old Make vs shim vs direct task for existing CI and local calls:
-   goals, overrides, output, failure, cancellation, default goal, supported
-   multi-goal and Make parallel/dry-run behavior, and rollback. Compare native
-   timings on equivalent work before rolling out. Treat XSH's existing
-   `dev/main.xsh` dispatcher as precedent, not another mandatory rewrite.
-   Defer Chromium-build to a named bounded gate once the first two pilots pass
-   and coordinate with the existing Kache lane.
-3. Keep the first shims small and reviewed; generate them only if actual drift
-   warrants it. After two pilots, add a report-only repomod check for migrated
-   targets. Enforce only verified contracts repo by repo. Do not touch
-   vendored rules or automate conversion where Make semantics are unproven.
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims).
 
 ## Campaign: GitHub Actions
 
-**Active, 2026-12-14 (Dot coordinator).** [Buildlib #108](https://github.com/laputa-systems/buildlib/pull/108): the [first hosted run](https://github.com/laputa-systems/buildlib/actions/runs/49346978268) passed cold install, exact warm cache restore, tool selection and static kache execution on native x86-64 and arm64 without runner package installs. A separate Forge cache smoke restored a stale prefix just after saving; the review now verifies the newly published exact key in a downstream job without a prefix fallback. Merged at `c09e0cdf` after exact native static installs/caches, Forge-store restore, legacy setup (including macOS), tests and lint passed. Defaults are unchanged; no release was dispatched.
+Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (`sequence-gha1`, `sequence-gha2`, `sequence-gha3`). Use `fleet/fleet ready` and the owning repository's existing tickets; unresolved imported rows require reconciliation, not dispatch.
 
-[XSH #269](https://github.com/laputa-systems/xsh/pull/269) merged at `83ed856f41e42961dd16e0d27b72e65b2f70a0a0`. The x86-64 workflow remains manual-only with the immutable Buildlib `c09e0cdf` pin; standard native ARM behavior and existing sysctl handling are unchanged. Exact review head `b4043b8c` passed [normal native ARM CI](https://github.com/laputa-systems/xsh/actions/runs/49525610465) (17,246 passed, 252 skipped) and the [focused native x86-64 check](https://github.com/laputa-systems/xsh/actions/runs/49525738985) (21/21: socket filtering, signal hooks, and process/product contracts) in the pinned musl image without LLVM fallback. The [full post-allocator x86-64 run](https://github.com/laputa-systems/xsh/actions/runs/49484986582) is historical (17,237 passed at `5c805e72`). A [separate earlier warm canary](https://github.com/laputa-systems/xsh/actions/runs/49466876737) matched the cold cache key and store inventory and used 229 Forge cache hits during the locked, network-disabled build; prerequisite fetches were not offline. None of this promotes the pilot fleet-wide.
-
-The [Stuff canary](https://github.com/laputa-systems/stuff/actions/runs/49424417316) used the existing image recipe, locked CPython/Git/kache, native Clippy and a real bubblewrap namespace without a host package install or sysctl change. `make test` stopped on four release-preflight cases because the image does not select a usable `jq`; 2,729 tests passed, 468 skipped, and mirror checks did not run. A [disposable retry](https://github.com/laputa-systems/stuff/actions/runs/49438864396) added only a checksum-pinned static jq to the fixture PATH: all 2,733 Python tests passed (468 skipped), but the Rust `mynpm` test for a TERM-ignoring descendant failed before the final mirror check. The pinned image's BusyBox `kill` rejected `--`, stopping descendant cleanup early. The [fixed native canary](https://github.com/laputa-systems/stuff/actions/runs/49444077328) passed Clippy, `make test` and all ten explicit mirror tests with an exact [Rustix process-group fix](https://github.com/laputa-systems/stuff/pull/368) merged after standard Linux CI and lint passed. This is feasibility, not a promoted workflow or proof of reusable cold/warm cache behavior. [Stuff #370](https://github.com/laputa-systems/stuff/pull/370) then removed the standalone jq requirement from release preflight; its real-gh fixture and closed-PATH check are separate from the full payload. The [fresh native x86-64 canary](https://github.com/laputa-systems/stuff/actions/runs/49545294300) tested exact Stuff `0fa4fdd4` via disposable workflow `22608123`. The recipe inputs matched the checkout; locked CPython, Git and kache and a real bubblewrap namespace passed. Clippy, `make test` (2,734 Python tests passed, 472 skipped, and Rust passed), and all ten explicit mirror tests passed without fixture jq, host package installation, or sysctl changes. The existing image recipe still installs its pinned Alpine packages while building the image; this is not a prebuilt-image or warm-cache claim. The [separate local restore witness](https://github.com/laputa-systems/stuff/actions/runs/49557654409) reproduced the cold selection receipt offline in the same image, but failed the negative control: replacing the selected cached `kache` executable with inert bytes still passed selection. The locked digest authenticates the downloaded archive, not restored extracted files. Cache integrity is not qualified. Verify extracted bytes against an independent lock-pinned source before changing consumer workflows; a manifest stored in the mutable cache is not enough. This run did not test GitHub Actions cache transport. Keep dynamic tools in the musl payload and hosted checkout/cache separate.
-
-[Stuff #428](https://github.com/laputa-systems/stuff/pull/428) merged at `6e053eeb`: the native x86-64 check is manual-only and ordinary CI is unchanged. The [matching qualification payload](https://github.com/laputa-systems/stuff/actions/runs/49598066728) passed Clippy, `make test`, and all ten mirror cases with fresh locked tools, no installed-tree restore, and no host package provisioning. For warm setup, first qualify caching only the original locked archives: verify expected SHA and size before private extraction; require a verified offline hit and fail-closed corrupt/missing input controls. No warm promotion from this pilot.
-
-The [native arm64 cold qualification](https://github.com/laputa-systems/stuff/actions/runs/49645385241) at `b8c60dc6` passed Clippy, `make test` (including 2,734 Python passes), and all ten mirror cases in a fresh Alpine image with pinned Buildlib inputs and a working bubblewrap namespace. The manual workflow defaults to amd64 and also accepts arm64. Both paths check runner, image, and container architecture; normal CI is unchanged. [Stuff #432](https://github.com/laputa-systems/stuff/pull/432) merged at `fac93d26`. The [matched native payload](https://github.com/laputa-systems/stuff/actions/runs/49669861645) passed both architectures through cleanup after the container exited. This is cold qualification only; the test used a disposable matrix trigger, not a manual dispatch.
-
-The [disposable archive-only witness](https://github.com/laputa-systems/stuff/actions/runs/49634073167) passed on native x86-64, exact `11e7a352`. A cold job saved only the four original locked CPython, Git, kache and engine archives; a fresh job restored the exact key, checked size and SHA-256 via Buildlib before private extraction, and ran all three tools with container networking disabled. Missing and same-sized corrupt inputs were refused. This qualifies the archive trust path, not an installed-tree restore, a speedup, or arm64. The [Stuff CI](https://github.com/laputa-systems/stuff/actions/runs/49608673160), [XSH Test](https://github.com/laputa-systems/xsh/actions/runs/49610886825) and [Buildlib Test](https://github.com/laputa-systems/buildlib/actions/runs/49476372305) samples show checkout taking 1–9 seconds per timed checkout step, against 403, 1,245 and 413 seconds respectively for the longest sampled jobs. This is triage, not a paired benchmark. Defer checkout tricks until checkout is material. Keep the manual pilot cold by default; reuse the archive path only where offline setup or measured latency warrants it.
-
-Move job-time provisioning for fleet-owned Linux build/test workflows into
-Buildlib and pinned musl environments. Keep required checks, artifact behavior
-and trust boundaries intact; reuse the current tool locks, caches and CI timing
-reports. Work begins with two canaries, not a fleet-wide workflow rewrite.
-
-Buildlib's [setup action](https://github.com/laputa-systems/buildlib/blob/main/setup/action.yml)
-already caches installed locked tools and records the selected executables.
-Its Ubuntu musl-loader install still invokes `apt-get` before cache restore.
-Improve this action and the fleet's existing reusable CI entry points rather
-than adding a second provisioning or caching stack. This work complements
-[CI independence](#campaign-ci-independence); runner capacity is a separate
-problem. It follows the [no-glibc migration](#eliminate-glibc-from-fleet-execution).
-
-1. **GHA1: Baseline and remove the bootstrap dependency.** Inventory package installs
-   in owned consumer workflows, shared actions and scripts they call. Separate
-   job-time provisioning from pinned image producer recipes and upstream
-   compatibility controls. Pilot Stuff plus one build-heavy consumer on Linux
-   x86-64 and arm64, using a qualified digest-pinned musl environment or a
-   qualified static bootstrap. Reuse Buildlib's tool cache and the separate
-   kache/Forge caches. Remove the loader shim on these paths; prove cold install,
-   exact warm hit, cache miss, corrupt-entry handling, native offline warm
-   install, and that the expected locked binaries are actually selected.
-   Record any hosted runner/action transport separately; do not count a musl
-   payload as a musl-native runner.
-2. **GHA2: Test narrowly.** Treat
-   [github-actions-hacks](https://github.com/lockyer-labs/github-actions-hacks)
-   as ideas, not a dependency. Try job-scoped parallel checkout with the same
-   Git pin, fetch scope, submodules and worktree contents, and only where checkout
-   is material. Use Buildlib-selected Git where already qualified. Do not pursue apt tuning. Keep trim/writeback changes out of the
-   shared action; consider them only as isolated experiments on disposable
-   hosted runners if measured disk churn warrants it. Docker tuning is limited
-   to jobs where image work is on the critical path; no daemon-wide defaults or
-   tuning on persistent/self-hosted machines. Compare one change at a time on
-   the same commit, runner class/arch and cache state over repeated paired jobs;
-   record cold/warm step and critical-path times, runner minutes, cache I/O and
-   failures separately from queueing. Record the winning variant and the rejected
-   variants together with run links. Keep only repeatable end-to-end wins that
-   preserve outputs, checks, resource headroom and isolation.
-3. **GHA3: Enforce after migration.** Pin the winning reusable action changes and
-   verify both pilot jobs without job-time distro package installs. Extend the
-   existing repomod workflow rules, starting in report-only mode and covering
-   workflow steps, reusable actions and referenced setup scripts. Reject
-   package-manager provisioning of owned CI build inputs once the supported
-   replacement passes; no blind fixer. Keep explicit, scoped distinctions for
-   pinned image producer recipes, upstream controls and temporary provider
-   bootstrap debt. Require pass/fail fixtures and native canary evidence before
-   enforcement. Unmeasured tweaks never become fleet defaults.
+[Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-github-actions).
 
 ### GHA3 pilot inventory (report only)
 
-Snapshot of the tested paths and their current standard counterparts; not a
-fleet compliance report. “Conditional” describes a command in the job path, not
-evidence that it ran on a particular hosted runner.
-
-| Path | Classification | Evidence |
-| --- | --- | --- |
-| Stuff ordinary Rust job | Runner provisioning: installs `bubblewrap` directly and can install the musl loader through Buildlib. | [Workflow](https://github.com/laputa-systems/stuff/blob/2256ebe2843f09026e3107977e0383acafe028a1/.github/workflows/ci.yml#L49-L59); [exact legacy setup action](https://github.com/laputa-systems/buildlib/blob/251b059ba139c87f4e0b7c41ada8b852d32357c4/setup/action.yml#L23-L34). |
-| Stuff manual native pilot | No runner package install in the verified payload. `bubblewrap` and `patchelf` are installed in the image recipe, not the runner. | [Workflow](https://github.com/laputa-systems/stuff/blob/2256ebe2843f09026e3107977e0383acafe028a1/.github/workflows/gha1-cold-musl-qualification.yml#L48-L82); [image builder](https://github.com/laputa-systems/stuff/blob/2256ebe2843f09026e3107977e0383acafe028a1/deploy/musl-linux-image.sh#L23-L32); [recipe](https://github.com/laputa-systems/stuff/blob/2256ebe2843f09026e3107977e0383acafe028a1/deploy/musl-linux.Dockerfile#L8-L14); [paired proof](https://github.com/laputa-systems/stuff/actions/runs/49669861645). |
-| Buildlib setup | Conditional Linux runner provisioning if the loader is missing; the opt-out skips that step before any apt call. | [Current action](https://github.com/laputa-systems/buildlib/blob/8e1efc09b7ef4e9ee87c76eaea81184f9a28f1f3/setup/action.yml#L16-L44). |
-| XSH standard Linux test | Containerized test payload still has conditional runner provisioning via the legacy setup action. The native x86 pilot explicitly disables the loader step. Both retain the separate host namespace setting; the pilot is not runner-pure. | [Standard](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L44-L70); [pilot setup](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L113-L118) and [namespace setting](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L137-L153); [image producer](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/Dockerfile.test#L6-L18). |
-| XSH formal and Lean corpus jobs | Conditional runner provisioning: install `zstd` if absent before unpacking pinned Lean. Separate from the native test migration. | [Formal](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L185-L198); [Lean corpora](https://github.com/laputa-systems/xsh/blob/0fe826995383b719cd91add81bdd6f294026c9c5/.github/workflows/ci.yml#L247-L260). |
-
-The existing dependency inventory records package and path/line, but does not
-prove how a caller reaches that package. The native repomod dependency commands
-read existing inventory; do not add a parallel extractor or extend legacy Python
-for this sample. If a wider rollout needs automation, start with report-only
-fixtures for the direct job, pinned action, opt-out and image-recipe cases above.
-Include the caller in findings and surface unresolved dynamic command or action
-paths as unknown, not clean.
-
-The first candidate for removing runner provisioning is Stuff's ordinary Rust
-job. Before switching, verify its ordinary PR workload and cache behavior
-against the Buildlib path on the same revision; the manual cold proof does not
-qualify default behavior, warm benefits, or all jobs. Keep the native XSH x86
-pilot opt-in; qualify its ordinary ARM path separately before switching it.
-No enforcement or runner defaults changed.
+Historical design/evidence: [source at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#gha3-pilot-inventory-report-only).
 
 ## Campaign: Forge sovereignty and GitHub portability
 
