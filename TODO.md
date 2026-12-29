@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 287
+Next: 291
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -41,6 +41,49 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 - **Blocked by:** owner: decision:STUF-286/runtime-review
+
+### STUF-287 · P0 · Qualify the first live structured ticket cutover
+
+- **Area:** Work tracking
+- **Where:** [Existing reader and rollout](docs/work-tracking.md#rollout); joshuarli/usr tools/work; fleet/catalog.toml
+- **Problem:** Owner direction 2026-12-29: move outstanding campaign and roadmap execution state to the existing Git-native machinery. Read-only fixtures, XSH shadow and authenticated receipt replays are not a live cutover.
+- **Recommendation:** With usr's existing coordinator, pin current reader and one real repository-local campaign; reconcile every legacy ID, hold, dependency, assignment and evidence. Bind accepted state to independently authenticated exact input/target receipts. Keep one writer, existing issue claims and rollback; no owner-answer writer, new claim authority or hosted tracker.
+- **Acceptance:** Native pinned-runtime positive/negative controls, exact old/new readiness and closure comparison (explain missing historical receipts), real worker packet without roadmap, verified ordinary filing/verification/closure, no second writable queue and tested rollback. Reject external prerequisites until STUF-288 qualifies.
+- **Fix with:** none
+- **Effort:** L
+
+### STUF-288 · P0 · Bind cross-repository readiness to the full verified dependency revision set
+
+- **Area:** Work tracking
+- **Where:** docs/work-tracking.md#cross-repository-freshness; usr tools/work; Stuff projection
+- **Problem:** A primary snapshot pin alone does not attest the dependency inputs used to resolve its tickets.
+- **Recommendation:** Extend the existing reader/projection, not a new resolver; bind snapshot bytes and verified source revisions for the full transitive prerequisite set. Preserve privacy, scope, existing leases and owner decisions.
+- **Acceptance:** A1/B1 ready, old A1/B1 result paired with B2 emits no runnable packet, fresh A1/B2 blocks; missing, cyclic, stale, inaccessible and conflicting dependencies fail closed. Native CI and single-repository regression pass.
+- **Fix with:** none
+- **Effort:** M
+- **Blocked by:** STUF-287
+
+### STUF-289 · P0 · Convert remaining fleet roadmap queues in checked repository batches
+
+- **Area:** Work tracking
+- **Where:** fleet/catalog.toml; existing repository-local TODO/work records; docs/work-tracking.md
+- **Problem:** Portfolio catalog import does not discover every project-local campaign, and historical sequence tables do not establish completion.
+- **Recommendation:** Inventory all managed default branches and roadmap/TODO/work records at exact pins (private sources local only). Reuse stable IDs and existing campaign owners. Reconcile every outstanding item into the existing structured queue or explicitly documented non-work rationale/hold; do not copy completed history into active work. Preserve old anchor links and immutable source provenance. Dispatch disjoint batches through existing claims; migrate local-only batches after STUF-287 and cross-repo batches after STUF-288.
+- **Acceptance:** Per-repository before/after ID, dependency, scope, disposition, owner hold, evidence and readiness comparison; no missing/unmapped active work, no duplicate mutable queue, no unverified acceptance, generated views use authoritative records. Record inaccessible/unreviewed repositories as outstanding; fleet-wide completion requires coverage, not just a successful sample.
+- **Fix with:** none
+- **Effort:** L
+- **Blocked by:** STUF-288
+
+### STUF-290 · P0 · Ratchet structured work and remove superseded Markdown scheduler paths
+
+- **Area:** Work tracking
+- **Where:** existing usr work reader, fleet readiness/dashboard, repomod policy and agent skills
+- **Problem:** Roadmap parsing and manually maintained status/sequence permit drift after a structured cutover.
+- **Recommendation:** For enrolled repositories, enforce one authoritative record per obligation and derive status/sequence from existing resolver output. Keep Markdown for charter/design/acceptance rationale and operating instructions. Remove old reader and mutable queue only after consumer qualification, and use existing CI rules and negative fixtures.
+- **Acceptance:** Duplicate execution state, missing prerequisite/evidence, stale source, hidden fallback and held-work dispatch fail the enrolled checks. Ordinary resume uses the existing ready/show packet. Verify stable links, actual agent adoption and rollback; no new framework.
+- **Fix with:** none
+- **Effort:** M
+- **Blocked by:** STUF-289
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
