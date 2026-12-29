@@ -119,11 +119,9 @@ jobs:
           "$RUNNER_TEMP/usr-bin/workflow-lint" --help > /dev/null
       - name: XSH fleet conformance
         if: ${{ steps.paths.outputs.build != 'false' }}
-        run: |
-          xsht check xsh/ crates/stuff-worker/scripts/
-          xsht lint xsh/ crates/stuff-worker/scripts/
-          xsht test crates/stuff-worker/scripts/worker_test.xsh
-          sh xsh/cloud-preflight/smoke.sh "$(command -v xsh)"
+        env:
+          FLEET_WORK_READER_CHECKOUT: ${{ github.workspace }}/.work/decision-reader
+        run: xsh xsh/ci/conformance.xsh
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         if: ${{ steps.paths.outputs.build != 'false' }}
         with:

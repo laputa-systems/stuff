@@ -112,7 +112,8 @@ if [ "$mode" = --ci ] && [ "${GITHUB_REPOSITORY:-}" = laputa-systems/stuff ] &&
 fi
 
 "$bindir/xsht" check xsh/work-pilot/
-"$bindir/xsht" lint xsh/work-pilot/
+# The verifier imports fleet modules. Unused exports need every caller in scope.
+"$bindir/xsht" lint xsh/ crates/stuff-worker/scripts/
 for suite in projection portfolio compact; do
     test_file=xsh/work-pilot/${suite}_test.xsh
     listed=$("$bindir/xsht" test --list "$test_file")

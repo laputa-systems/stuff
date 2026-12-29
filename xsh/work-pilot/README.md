@@ -8,7 +8,7 @@ Run from the Stuff repository root with the pinned pilot tools on `PATH`.
 ```sh
 xsh xsh/work-pilot/cli.xsh xsh/work-pilot/fixtures/manifest.json
 xsht check xsh/work-pilot/
-xsht lint xsh/work-pilot/
+xsht lint xsh/ crates/stuff-worker/scripts/
 xsht test xsh/work-pilot/projection_test.xsh
 ```
 
