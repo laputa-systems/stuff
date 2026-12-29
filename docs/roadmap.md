@@ -195,6 +195,87 @@ where justified. Compare the actual dependency and execution closures.
 Apply the same retirement test to XWeb application ports independently of
 the scripting rule. No blanket language ban or release waiver follows.
 
+**Native floor and performance oracles (owner direction, 2026-12-29).**
+
+Distinguish native mechanism from today's native implementation. Keep the
+practically irreducible substrate native: kernel and boot ABI, allocator,
+resource ownership and unsafe host interfaces, compiler/verifier bootstrap,
+hardware-facing I/O and timing, audited cryptography and proven isolation
+mechanisms. Retain existing native codecs, SIMD and other hot kernels where
+the measured cost or a missing language capability warrants it, but record
+the specific kernel, evidence, blocker and reassessment trigger. Performance
+alone is not a permanent exemption for an application. Prefer an XSH
+application over narrowly shared native mechanisms, and upstream generic
+language/runtime/codegen improvements before adding an application-specific
+native shortcut. Keep existing producer holds and independent release gates.
+
+For each port or split, preserve an exact incumbent source revision, toolchain,
+options, fixtures and outputs as an independent correctness **and performance**
+oracle. Distinguish production-retained Rust, transitional Rust awaiting
+qualification, oracle-only Rust and generated/vendor/test code. The census
+must not confuse an oracle retained outside the shipped closure with a
+production dependency. A Rust caller or ABI may justify a temporary adapter,
+not a permanent exemption for its entire implementation.
+
+1. **Feature parity first.** Freeze the admitted incumbent contract; compare
+   complete observable results, errors, side effects and relevant security
+   properties against unchanged inputs. Retain independent upstream oracles
+   where they exist. Keep the incumbent default until the cutover gates pass.
+2. **Performance campaign after parity.** Use readiness-qualified,
+   interleaved runs on the same host, architecture, corpus, options and
+   equivalent completed work. Measure CPU time/instructions, latency
+   distributions, allocations and bytes, peak RSS, cold/warm startup,
+   binary/dependency closure and build cost where relevant. Separate
+   interpreted, native and hybrid XSH, preparation and execution, and
+   library and CLI boundaries. Instrumentation is separate from timing.
+   Record per-workload ratios against the frozen optimized Rust oracle;
+   investigate the largest generic gaps with native/hybrid profiles.
+   Preserve cancellation, validation, resource limits and output fidelity.
+3. **Production parity target.** Aim for Rust-equivalent or better performance
+   on admitted representative workloads. A workload-specific owner-approved
+   exception may accept a bounded residual gap when operational budgets and
+   closure savings justify it. Do not redefine completed work, discard
+   expensive fixtures, or silently move a whole application back into a
+   native primitive to obtain a green result.
+4. **Adopt and retire.** Switch actual callers and prove recovery, then remove
+   the incumbent from ordinary runtime/build/release closures and delete
+   redundant code and exclusive dependencies. Preserve the pinned oracle as
+   a separately built comparison artifact/source checkout where it remains
+   valuable; do not require its Rust build for normal XSH application use.
+   Record continuing oracle cost separately from product maintenance.
+
+**Defuddle: flagship post-parity performance workload.**
+[Defuddle for Rust](https://github.com/joshuarli/defuddle-rs) is a good
+independent reference: static HTML extraction, metadata, CSS selectors,
+sanitization, site adapters and Markdown, without fetching or a browser.
+Start in its existing repository (XSH implementation and separate Rust
+oracle); no new repository or tier change is needed. Pin its exact source
+and upstream fixture revision at campaign admission. Preserve its
+[existing extraction corpus and bench contract](https://github.com/joshuarli/defuddle-rs/blob/master/docs/performance.md)
+(168 fixtures at the documented baseline), with HTML-only and HTML+Markdown
+modes, and close the existing CLI/WASM and attribution gaps as applicable.
+Use the current XSH HTML and URL APIs first; assess HTML5 tree construction,
+arena node representation, selector caching/traversal, mutable tree edits,
+text normalization, JSON-LD and Markdown against the real pipeline. If an
+API is missing, prefer a reusable XSH library or generic runtime improvement,
+not a Defuddle-specific native implementation. Qualify static extraction
+and each CLI contract (stdin/file, archive, images, metadata, errors) before
+performance hillclimbing, keeping the WASM adapter separately gated.
+
+Use the existing Rust fixture harness as the correctness oracle, compare
+canonical outputs (excluding timing-only fields), and add held-out malformed,
+large, deep and adapter-specific documents. Compare the unchanged optimized
+Rust binary with interpreted, compiled and hybrid XSH on Linux amd64/arm64
+and macOS arm64 where supported. Keep the original Rust baseline stable;
+record separately any incumbent improvements. Run the post-parity
+performance campaign against the whole corpus and the largest phase gaps;
+target parity with the high-performance Rust implementation, not merely
+improvement over interpreted XSH. Feed generic findings to XSH, with
+Defuddle as the downstream acceptance workload. Follow existing campaign
+admission and promotion rules; this does not override project holds or
+displace current usr-hook, Stats, Stuff or compiler qualification.
+
+
 **Next proofs by owner**
 
 - **XSH and Stuff.** Start native adoption with the offline dependency inventory.
