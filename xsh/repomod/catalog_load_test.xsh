@@ -494,6 +494,10 @@ test changed_decision_trees_use_the_pinned_reader [fs, process, env, time, error
     let standalone = """{"kind":"ticket","version":2,"state":"open","title":"Inspect a limit","ref":{"repo":"fixture/usr","id":"WRK-2"},"scope":["input"]}"""
     ticket.write(standalone)
     owner_gate.validate_changes(before, after, "fixture/usr", revision)
+    let fabricated = after / "work/tickets/replay.json"
+    fabricated.write("""{"kind":"evidence","version":1,"result":"pass"}""")
+    assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+    fabricated.remove()
     for invalid in [
       standalone.replace("WRK-2", with: "WRK-1"),
       standalone.replace("\"version\":2", with: "\"version\":99"),

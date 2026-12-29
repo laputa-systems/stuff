@@ -183,11 +183,13 @@ export proc validate_changes(previous: Path, current: Path, repository: Str, rev
     fail "decision retirement requires verified authority" unless old.id == current_record.id and old.blocked == current_record.blocked
   }
   for {key: name, value: data} in tickets {
-    continue when (old_tickets.get(name) ?? "") == data
     let record = json.decode(data)?.require(Map[Any])?
     let kind = record.get("kind")?.require(Str)?
     let resolution = if let Ok(value) = record.get("resolution") { value.require(Str) ?? "" } else { "" }
-    fail "acceptance requires an independent registered verifier" when kind == "evidence" or resolution == "accepted"
+    if kind == "evidence" or resolution == "accepted" {
+      fail "unregistered evidence or acceptance" unless name == (if kind == "evidence" { "replay.json" } else { "STUF-292.json" })
+      work_reader.verify_replay(repository, tickets)
+    }
   }
   let reader = fp"{e"FLEET_WORK_READER_PATH"?}"
   fail "work reader digest mismatch" unless bytes.from_text(reader.read_text()?).sha256().hex() == work_reader.reader_digest

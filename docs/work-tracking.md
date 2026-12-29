@@ -54,6 +54,17 @@ a local decision must list that ID. Removing a blocked edge requires a
 verified retirement. The policy rejects new self-asserted evidence and
 acceptance until a registered verifier authenticates that transition.
 Managed consumer workflows provision the reader at the shared usr pin.
+
+STUF-292 verifies one historical Linux ARM64 inbox replay. Its gate fixes
+the GitHub main push, workflow, job, step, exact source and scoped tree.
+With `FLEET_WORK_READER_CHECKOUT` set, reproduce the transition from the
+open record at `20e53c7c` with
+`fleet/xsh xsh/work-pilot/local_packet.xsh -- --closure`. The command
+authenticates the run, exercises missing and stale evidence, verifies
+rollback and emits the two candidate file contents without modifying Git.
+The preceding policy checks those bytes together with the registered
+campaign and gate. This receipt covers only the specified historical
+revision. It cannot qualify later inbox changes or fleet adoption.
 The broader repomod `owner-gate` findings remain advisory. Review legacy
 prose, historical dispositions and indirect dependencies separately.
 No finding supplies a decision.
