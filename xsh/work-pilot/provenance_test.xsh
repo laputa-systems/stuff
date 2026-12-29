@@ -198,12 +198,9 @@ test independently_verified_prerequisite_closure [fs, process, env, error, io] {
   let root = ctx.temp_root
   let code = reader()?
   let alpha = primary(root, [reviewed])?
-  let revision = "cb1fbe765cdc752431bc6ddb38ac365ca6854d7b"
   var files: Map[Str] = {}
   for name in ["inbox.json", "inbox-linux-arm64.json", "STUF-292.json", "replay.json"] {
-    let object = f"{revision}:work/tickets/{name}"
-    let contents = run.text git show $object
-    files = files.set(name, contents)
+    files = files.set(name, fp"{fs.gitroot()?}/work/tickets/{name}".read_text()?)
   }
   assert work_reader.verified_tickets(reviewed.repo, files)? == [reviewed.id]
   for name in files.keys() {
