@@ -172,8 +172,13 @@ test preview_covers_every_campaign_state [fs, process, env, time, error] { |ctx|
 
 test prerequisites_rank_by_what_waits_on_them [fs, process, env, time, error] { |ctx|
   let data = frozen(ctx.file.parent().parent().parent())?
-  let order = [item.id for item in data.docs.sequence]
-  let held = campaigns.followers(order, campaigns.prerequisite_edges(data))
-  assert held.get("FND1")? == 4
-  assert held.get("SH2")? == 0
+  let order = [item.id for item in data.portfolio.campaigns]
+  let edges = campaigns.prerequisite_edges(data)
+  let held = campaigns.followers(order, edges)
+  assert held.get("forge-xsh")? == 1
+  assert held.get("usr-runtime")? == 1
+  assert held.get("self-hosting")? == 0
+  assert edges.len() == 2
+  assert [item for item in edges if item.path != "fleet/catalog.toml" or item.locator != "requires"].is_empty()
+  assert [item for item in edges if item.provider == "moonbase-probe"].is_empty()
 }

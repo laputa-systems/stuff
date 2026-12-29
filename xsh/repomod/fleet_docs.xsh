@@ -19,16 +19,6 @@ export type Tier = {number: Int, purpose: Str, posture: Str}
 ## One layer of the owned stack.
 export type Layer = {name: Str, contents: Str, slot: Str}
 
-## One roadmap Sequence row; `requires` holds the rows its prerequisites name.
-export type Item = {
-  id: Str,
-  campaign: Str,
-  files: Str,
-  prerequisites: Str,
-  acceptance: Str,
-  requires: List[Str],
-}
-
 ## Strategy facts projected onto the dashboard.
 export type Docs = {
   eras: List[Era],
@@ -37,7 +27,6 @@ export type Docs = {
   phases: List[Phase],
   layers: List[Layer],
   tiers: List[Tier],
-  sequence: List[Item],
 }
 
 pure cells(line: Str) -> List[Str] {
@@ -132,34 +121,6 @@ pure focus(star: Str) -> Result[Str, Error] {
   fail f"{documents[0]}: no paragraph states the current strategic center of gravity"
 }
 
-pure sequence(roadmap: Str) -> Result[List[Item], Error] {
-  let rows = table(
-    roadmap,
-    "## Sequence",
-    ["ID", "Campaign", "Owned files", "Prerequisites", "Acceptance command or evidence"],
-    documents[1],
-  )?
-  let ids = set.from([row[0] for row in rows])
-  fail f"{documents[1]}: Sequence repeats an ID" unless ids.len() == rows.len()
-  Ok(
-    [
-      Item(
-        id: row[0],
-        campaign: row[1],
-        files: row[2],
-        prerequisites: row[3],
-        acceptance: row[4],
-        requires: [
-          id
-          for id in set.from([hit.text for hit in rx"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*".find(row[3])]).to_list()
-          if id in ids and id != row[0]
-        ],
-      )
-      for row in rows
-    ],
-  )
-}
-
 pure tiers(guide: Str) -> Result[List[Tier], Error] {
   let rows = table(guide, "### Investment tiers", ["Tier", "Purpose", "Dispatch posture"], documents[3])?
   for row in rows { fail f"{documents[3]}: tier {row[0]} is not a number" unless rx"^[0-9]+$".matches(row[0]) }
@@ -183,7 +144,6 @@ export proc load(root: Path) [fs, error] -> Result[Docs, Error] {
       phases: [Phase(title: row[0], done: row[1], work: row[2]) for row in phases],
       layers: [Layer(name: row[0], contents: row[1], slot: row[2]) for row in layers],
       tiers: tiers((root / documents[3]).read_text()?)?,
-      sequence: sequence(roadmap)?,
     ),
   )
 }
@@ -220,16 +180,5 @@ export pure visible(docs: Docs, rule: text.Visibility) -> Docs {
       for layer in docs.layers
     ],
     tiers: docs.tiers,
-    sequence: [
-      Item(
-        id: item.id,
-        campaign: text.redact(item.campaign, rule),
-        files: text.redact(item.files, rule),
-        prerequisites: text.redact(item.prerequisites, rule),
-        acceptance: text.redact(item.acceptance, rule),
-        requires: item.requires,
-      )
-      for item in docs.sequence
-    ],
   )
 }

@@ -27,9 +27,12 @@ The [fleet catalog](../fleet/catalog.toml) records managed repositories and thei
 ## XSH is the common programmable layer
 
 The strategic direction is to consolidate first-party system glue, currently spread across shell,
-Python, TypeScript, Make and special-purpose configuration tools, into XSH. The native substrate
-retains specialized engines; XSH owns the policy, data flow, build graphs, service lifecycle and
-operational decisions that connect them. Human and agent tooling share typed values, checked
+Python, TypeScript, Make and special-purpose configuration tools, into XSH, and to make XSH the
+ordinary implementation language for core server, desktop and fleet applications. The
+[Rust displacement campaign](roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation)
+absorbs generic utilities into typed library routines, preserving specialized native mechanisms
+and independent optimized Rust oracles. XSH owns policy, data flow, algorithms, build graphs,
+service lifecycle and application logic where qualified; native mechanisms remain where justified. Human and agent tooling share typed values, checked
 programs, API discovery and structured observations.
 
 Three responsibility boundaries matter: Buildlib builds artifacts; Laputa's package manager
@@ -120,7 +123,7 @@ profiles for the Tinyland/Ghostty kiosk and a headless Asterinas/Firecracker gue
 XSH is a statically checked systems programming language and toolchain designed to unify the
 programmable layer of the system. It combines typed values, paths, host operations, process
 composition, results and tracked effects with a checked execution pipeline. The native substrate
-exposes mechanisms; growing XSH userspace implements policy. Lean definitions and implementation
+exposes mechanisms; growing XSH userspace implements policy and algorithms. Lean definitions and implementation
 evidence progressively formalize the language; the runtime is not fully formally verified.
 
 `xsh` runs programs, `xsht` provides checking, tests, API discovery, linting, tracing and
