@@ -13,7 +13,8 @@
 # SHA-256 are checked when the file first appears or its inode, size, mode or change time differs from the last
 # verification, which is recorded beside it. A missing or mismatched runtime is downloaded over
 # HTTPS, verified and smoke-tested before it replaces the cached file. PATH is never searched for
-# xsh.
+# xsh. On Linux x86_64 without the x86-64-v3 CPU features in /proc/cpuinfo (SYNC_CPUINFO names a
+# cpuinfo file instead), the targets_portable and xsht_portable pin sections are read instead.
 set -eu
 
 fail() {
@@ -87,6 +88,35 @@ select_target() {
         Darwin:arm64|Darwin:aarch64) target=aarch64-apple-darwin ;;
         *) fail "no pinned XSH release for $system $machine (supported: Linux x86-64 and arm64, macOS arm64)" ;;
     esac
+}
+
+missing_features() {
+    cpuinfo=${SYNC_CPUINFO:-/proc/cpuinfo} flags='' missing=''
+    if [ -r "$cpuinfo" ]; then
+        while IFS=: read -r field value; do
+            case "$field" in flags*) flags="$value "; break ;; esac
+        done < "$cpuinfo"
+    fi
+    if [ -z "$flags" ]; then
+        [ -z "${SYNC_CPUINFO:-}" ] || fail "no CPU flags in SYNC_CPUINFO: $cpuinfo"
+        return 0
+    fi
+    for feature in cx16 lahf_lm popcnt pni ssse3 sse4_1 sse4_2 avx avx2 bmi1 bmi2 f16c fma abm movbe xsave adx aes pclmulqdq; do
+        case "$flags" in *" $feature "*) ;; *) missing="$missing $feature" ;; esac
+    done
+}
+
+select_sections() {
+    targets_section=targets
+    xsht_section=xsht
+    if [ "$target" = x86_64-linux-musl ]; then
+        missing=''
+        missing_features
+        if [ -n "$missing" ]; then
+            targets_section=targets_portable
+            xsht_section=xsht_portable
+        fi
+    fi
 }
 
 # Read the revision and this target's url, size and sha256 from the runtime pin.
@@ -222,13 +252,14 @@ root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P) || fail 'cannot find t
 
 uid=$(id -u)
 select_target
-read_pin "$root/fleet/xsh-runtime.toml" targets
+select_sections
+read_pin "$root/fleet/xsh-runtime.toml" "$targets_section"
 select_cache
 probe=--startup
 acquire
 
 if [ "$tool" = xsht ]; then
-    read_pin "$root/fleet/xsh-runtime.toml" xsht
+    read_pin "$root/fleet/xsh-runtime.toml" "$xsht_section"
     runtime=$runtime_dir/xsht
     probe=--help
     acquire
