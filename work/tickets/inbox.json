@@ -1,0 +1,10 @@
+{
+  "kind": "campaign",
+  "version": 1,
+  "id": "inbox-replay",
+  "objective": "Verify the read-only Stuff replay for laputa-systems/stuff#725. Use fleet/fleet claim show laputa-systems/stuff#725 before work. No answer recording, deployment, or fleet-wide coverage claim.",
+  "disposition": "active",
+  "required_tickets": [{"repo": "laputa-systems/stuff", "id": "STUF-292"}],
+  "scope": [".github/workflows/lint.yml", "fleet/xsh", "fleet/xsh-runtime.toml", "xsh/work-pilot/verify_decisions.xsh", "xsh/fleet/decisions.xsh", "work/decisions"],
+  "gate_ids": ["inbox-linux-arm64"]
+}
