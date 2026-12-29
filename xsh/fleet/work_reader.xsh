@@ -14,3 +14,10 @@ export pure verify_replay(repository: Str, files: Map[Str]) -> Result[Unit, Erro
   fail "unverified inbox replay" unless bytes.from_text(inputs + output).sha256().hex() == "2b5ac13fd80b905a306761ead0a5b835a71332a688083f7f9becbb9416627fce"
   Ok(())
 }
+
+## Return only ticket IDs covered by an independently locked acceptance.
+export pure verified_tickets(repository: Str, files: Map[Str]) -> Result[List[Str], Error] {
+  if "replay.json" not in files { return Ok([]) }
+  verify_replay(repository, files)?
+  Ok(["STUF-292"])
+}

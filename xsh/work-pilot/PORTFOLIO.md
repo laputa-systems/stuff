@@ -48,6 +48,15 @@ The selected packet is for inspection. Every report sets
 external prerequisite in a ready row may have been resolved against different
 bytes than the dependency snapshot in the manifest.
 
+The Git-backed `replay_cli.xsh` resolves all selected repositories together and
+binds packets to their exact commits, catalog bytes, snapshots and reader. It
+emits a dependent query packet only when every transitive prerequisite has an
+independently locked acceptance. The current lock covers Stuff STUF-292; an
+unregistered or altered receipt suppresses dependent packets. Readiness and
+blocker reasons still come from the usr resolver. A prior report must reproduce
+exactly against the current clean checkouts. These packets grant no dispatch or
+acceptance authority. Raw snapshot inspection remains available above.
+
 ## Replay compact snapshots
 
 Use the same verified XSH release as in the [v1 replay](README.md#replay-the-usr-readers-snapshot).
