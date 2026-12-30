@@ -43,7 +43,7 @@ proc records(directory: Path, revision: Str) -> Result[Map[Str]] {
 }
 
 ## Say why the policy gate rejects each closure, by ticket ID. Accepted closures are absent.
-## One bad closure does not affect the others.
+## A done ticket stands on its own record. Accepted tickets are checked together with their evidence.
 export proc unproven(directory: Path, repository: Str, revision: Str, closed: List[Row]) -> Result[Map[Str], Error] {
   var problems: Map[Str] = {}
   let ended = [row for row in closed if row.notes.resolution != .Cancelled]
@@ -57,7 +57,7 @@ export proc unproven(directory: Path, repository: Str, revision: Str, closed: Li
   }
   for row in ended {
     let id = row.ticket.ref.id
-    let inputs = if let Ok(contents) = done.get(id) { others.set(f"{id}.json", contents) } else { others }
+    let inputs: Map[Str] = if let Ok(contents) = done.get(id) { {[f"{id}.json"]: contents} } else { others }
     if let Err(problem) = work_gate.verified(directory, revision, repository, inputs) {
       problems = problems.set(id, problem.message)
     }

@@ -702,7 +702,7 @@ proc repository_report(
 
   let source = if let rows = typed { combine(repository, branch_path, legacy, rows)? } else if let found = legacy { found } else { fail "missing backlog" }
   let issues = with_created(connection, repository, login, mirrored(connection, repository, login)?)?
-  let closing = [row for row in source.closed_typed if [issue for issue in issues.get(row.ticket.ref.id) ?? [] if !issue.closed].len() > 0]
+  let closing = [row for row in source.closed_typed if ! [issue for issue in issues.get(row.ticket.ref.id) ?? [] if !issue.closed].is_empty()]
   let found = plan(source, issues, typed_mirrors.unproven(directory, repository, revision, closing)?)
   report.failed = found.errors
   report.create = [action.id for action in found.actions if action.verb == .Create]

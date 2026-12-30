@@ -1162,7 +1162,7 @@ test typed_migration_preserves_mirror_and_claim { |ctx|
       let _ = publish_head(fake, directory)?
       let finished = mirror(fake, catalog, true)?
       let missing_commit = "ABC-1: closure not verified, issue left open: ABC-1 completion is not in this history"
-      assert finished.close == (if accepted { ["ABC-1"] } else { [] }) and (missing_commit in finished.failed) != accepted, finished.failed.join(";")
+      assert finished.close == (if accepted { ["ABC-1"] } else { [] }) and missing_commit in finished.failed != accepted, finished.failed.join(";")
       assert "ABC-5: closure not verified, issue left open: ABC-5 completion does not change its scope" in finished.failed
       let state = intent.field(issue_document(fake, target.number)?, "state")
       assert state == (if accepted { "closed" } else { "open" })
