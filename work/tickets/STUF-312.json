@@ -1,0 +1,28 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-312"
+  },
+  "title": "Seven active repositories schedule from their own unit files",
+  "priority": "P2",
+  "state": "open",
+  "problem": "xld, xvmm, vanadium and xsqlite take work from unit tables read by make next. xfx and xtty use their roadmaps, and transfusion uses TODO.md and its roadmap. The fleet work view cannot show that work. None of the seven was in the catalog before 2026-12-30, so the inventory missed them. Each had commits that day or the day before.",
+  "recommendation": "Convert each one with the lane that works in it, at a point where no unit is claimed. Keep case ledgers, baselines and receipts: they are test data, not a queue. Then review the quieter additions, dsp, jfltespr and simlib.",
+  "done_when": [
+    "Every unfinished unit in the seven repositories is a typed ticket with its dependencies, scope and acceptance.",
+    "Their make next and make status targets read the typed tickets, or are gone.",
+    "No accepted unit or case changes state in the conversion.",
+    "dsp, jfltespr and simlib have typed tickets for their open work, or a recorded reason for having none.",
+    "Each repository runs the fleet policy check once it has tags."
+  ],
+  "scope": [
+    "fleet/catalog.toml",
+    "fleet/policy/convergence.toml",
+    "fleet/policy/decision-sources.toml"
+  ],
+  "decision_ids": [
+    "STUF-312/tags"
+  ]
+}
