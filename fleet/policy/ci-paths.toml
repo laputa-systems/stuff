@@ -1,3 +1,21 @@
+# Product CI does not read the roadmap. Keep other documentation and lint covered.
+roadmap = [
+  "joshuarli/big-pile-of-zig",
+  "joshuarli/crabc",
+  "joshuarli/ctrs",
+  "joshuarli/img",
+  "joshuarli/iphone",
+  "joshuarli/ish",
+  "joshuarli/pi-build",
+  "joshuarli/play",
+  "joshuarli/tansu",
+  "joshuarli/vpn",
+  "laputa-systems/laputa-ui-dashboard",
+  "laputa-systems/node-build",
+  "laputa-systems/smolith",
+  "laputa-systems/srv",
+]
+
 # Repositories where no build, test or package reads docs/, TODO.md or AGENTS.md.
 # Search the repository before adding one: a test that reads its own docs must stay out.
 docs = [

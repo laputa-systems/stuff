@@ -117,6 +117,21 @@ test prose_and_work_records_skip_product_ci { |ctx|
   }
 }
 
+test roadmap_only_does_not_exempt_all_docs_or_lint { |ctx|
+  let root = test.temp_dir(ctx, name: "roadmap")?
+  let source = "on:\n  pull_request:\n    paths-ignore: [work/**, .github/workflows/fleet-policy.yml]\n  push:\n    branches: [main]\n"
+  let file = fixture(root, source)?
+  (file.parent() / "fleet-policy.yml").write_atomic("env:\n  FLEET_WORK_READER_PATH: reader\n")
+  (file.parent() / "lint.yml").write_atomic("on:\n  pull_request:\n    paths-ignore: [work/**]\n")
+  let plan = workflow_settings.plan("gha-triggers", root, "joshuarli/ctrs", [])?
+  assert plan.keys() == [".github/workflows/ci.yml"]
+  let result = plan.get(".github/workflows/ci.yml")?
+  assert result == source.replace("[work/**,", with: "[docs/roadmap.md, work/**,")
+  file.write_atomic(result)
+  assert workflow_settings.check("gha-triggers", root, "joshuarli/ctrs", [])?.is_empty()
+  assert workflow_settings.check("gha-triggers", root, "acme/other", [])?.len() == 1
+}
+
 test nonrelease_push_requires_the_audited_pair_and_matching_branch { |ctx|
   let root = test.temp_dir(ctx, name: "nonrelease")?
   let source = "on:\n  push:\n    branches: [main]\n  pull_request:\n  workflow_dispatch:\njobs: {}\n"

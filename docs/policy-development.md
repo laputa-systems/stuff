@@ -244,8 +244,10 @@ default branch from local Git and leaves an unactionable manual finding when it 
 It also keeps ticket and prose pull requests light. In a repository with
 its own `fleet-policy` workflow, every other pull request workflow must list `work/**` in
 `paths-ignore`, because `fleet-policy` checks those records. Repositories in
-`fleet/policy/ci-paths.toml` also ignore `docs/**`, `TODO.md` and `AGENTS.md`
-outside their lint workflow. Add a repository there only after searching it: a build
+the `docs` list of `fleet/policy/ci-paths.toml` also ignore `docs/**`, `TODO.md` and `AGENTS.md`
+outside their lint workflow. The narrower `roadmap` list excludes only
+`docs/roadmap.md` from product checks while retaining lint and all other docs.
+Add a repository there only after searching it: a build
 or test that reads its own docs must keep running. The same file lists repositories
 whose required check is a product job; a skipped workflow would leave it pending. The
 rule filters default-branch pushes only for an audited repository and product workflow
