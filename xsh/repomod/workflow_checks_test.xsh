@@ -70,6 +70,30 @@ test reusable_jobs_never_supply_a_required_name [fs, error] {
   assert workflow_checks.produced_check_names(root, required: ["fleet-policy"])? == null
 }
 
+test object_members_cannot_hide_the_reserved_check [error] {
+  let source = r"""jobs:
+  build:
+    name: ${{ matrix.distro.name }}
+    strategy:
+      matrix:
+        distro: [{name: safe}, {name: fleet-policy}]
+"""
+  assert workflow_checks.declares_check(source, "fleet-policy")?
+  assert !workflow_checks.declares_check(source.replace("fleet-policy", with: "second"), "fleet-policy")?
+  for invalid in ["other: missing", "name: [nested]"] {
+    assert workflow_checks.declares_check(source.replace("name: fleet-policy", with: invalid), "fleet-policy") is Err(_)
+  }
+}
+
+test unnamed_object_axes_keep_the_job_id_without_proving_full_inventory [fs, error] {
+  let root = fs.tempdir()?.host_path()?
+  let source = "jobs: {build: {strategy: {matrix: {settings: [{artifact: fleet-policy}]}}}}"
+  assert !workflow_checks.declares_check(source, "fleet-policy")?
+  assert workflow_checks.declares_check(source.replace("build:", with: "fleet-policy:"), "fleet-policy")?
+  write(root, "ci.yml", source)
+  assert workflow_checks.produced_check_names(root)? == null
+}
+
 test matrix_expansion_and_exclusion [fs, error] {
   let root = fs.tempdir()?.host_path()?
   write(
