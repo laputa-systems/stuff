@@ -72,9 +72,8 @@ test prose_and_work_records_skip_product_ci { |ctx|
   let file = fixture(root, source)?
   assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
 
-  # Without the policy workflow nothing would check a work record.
-  (root / "work/tickets").mkdir()
-  assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+  # Without the policy workflow nothing would check a work record. A repository without tickets
+  # needs the filter too, or filing its first ticket would run the product.
   (file.parent() / "fleet-policy.yml").write_atomic(source)
   (file.parent() / "lint.yml").write_atomic(source)
   assert workflow_settings.check("gha-triggers", root, "joshuarli/ghostty", [])?.is_empty()
