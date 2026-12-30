@@ -77,6 +77,7 @@ test prose_and_work_records_skip_product_ci { |ctx|
   assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
   (file.parent() / "fleet-policy.yml").write_atomic(source)
   (file.parent() / "lint.yml").write_atomic(source)
+  assert workflow_settings.check("gha-triggers", root, "joshuarli/ghostty", [])?.is_empty()
   let rows = workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?
   assert [row.file ?? "" for row in rows] == [".github/workflows/ci.yml", ".github/workflows/lint.yml"]
   assert rows[0].fixable and rows[0].line == 3
@@ -91,10 +92,12 @@ test prose_and_work_records_skip_product_ci { |ctx|
 
   file.write_atomic("on:\n  pull_request:\n    paths: [src/**]\n")
   assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
-  file.write_atomic("on:\n  pull_request:\n    paths-ignore: [boxes/**]\n")
-  let partial = workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?
-  assert partial.len() == 1 and ! partial[0].fixable
-  assert workflow_settings.plan("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+  for name in ["paths-ignore", "\"paths-ignore\""] {
+    file.write_atomic(f"on:\n  pull_request:\n    {name}: [boxes/**]\n")
+    let partial = workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?
+    assert partial.len() == 1 and ! partial[0].fixable
+    assert workflow_settings.plan("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+  }
 }
 
 test inline_defaults_keep_unrelated_run_fields { |ctx|

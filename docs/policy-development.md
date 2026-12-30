@@ -246,8 +246,10 @@ It also keeps ticket and prose pull requests light. In a repository with
 `paths-ignore`, because `fleet-policy` checks those records. Repositories in
 `fleet/policy/ci-paths.toml` also ignore `docs/**`, `TODO.md` and `AGENTS.md`
 outside their lint workflow. Add a repository there only after searching it: a build
-or test that reads its own docs must keep running. Pushes to the default branch still run
-everything, because releases require passing CI on the exact commit. The fixer adds the
+or test that reads its own docs must keep running. The same file lists repositories
+whose required check is a product job; a skipped workflow would leave it pending. The
+rule never filters pushes to the default branch: releases require passing CI on the
+exact commit, and that run catches a repository listed by mistake. The fixer adds the
 filter to a trigger that has none; a trigger with its own `paths` is left alone.
 `gha-macos` requires GitHub Actions macOS runners to use the `xcode-27` image
 (`xcode-27` or `xcode-27-xlarge`); it flags `macos-latest`, version-pinned macOS labels, and

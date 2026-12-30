@@ -649,8 +649,9 @@ pure unignored(document: Map[Str, Any]?, wanted: List[Str]) -> List[Str] {
 }
 
 # Only a block trigger without its own path filter can take the generated line.
-pure ignore_paths(lines: List[Str], wanted: List[Str]) -> List[Str] {
-  return lines unless locate(lines, ["on"]).value == "" and locate(lines, ["on", "pull_request", "paths-ignore"]).value == null
+pure ignore_paths(source: Str, lines: List[Str], wanted: List[Str]) -> List[Str] {
+  guard let options = pull_options(document_map(source)) else { return lines }
+  return lines when "paths-ignore" in options or locate(lines, ["on"]).value != ""
   let target = locate(lines, ["on", "pull_request"])
   return lines unless target.value == ""
   let end = block_end(lines, target.line - 1, target.column - 1)
@@ -702,7 +703,7 @@ export proc check(
           file: relative,
           message: f"pull requests that change only {missing.join(", ")} still run this workflow; add them to on.pull_request.paths-ignore",
           severity: "error",
-          fixable: ignore_paths(lines, wanted) != lines,
+          fixable: ignore_paths(source, lines, wanted) != lines,
           kind: "violation",
           line: found.line,
           column: found.column,
@@ -775,7 +776,7 @@ export proc plan(
       }
     } else {
       let wanted = ci_paths.expected(root, repository, relative)?
-      let light = if unignored(document_map(source), wanted).is_empty() { lines } else { ignore_paths(lines, wanted) }
+      let light = if unignored(document_map(source), wanted).is_empty() { lines } else { ignore_paths(source, lines, wanted) }
       let repaired = if branch == null { light } else { scope_trigger(light, branch) }
       if repaired == lines { source } else { render(repaired, source, false) }
     }
