@@ -1877,9 +1877,60 @@ prerequisite graph. Use `fleet/fleet brief`, `fleet/fleet ready`,
 `fleet/fleet show --json`, and existing ticket claims/acceptance evidence.
 Project-local concrete tasks stay in their existing tracker. Do not
 duplicate readiness, queue state or dependencies in this document.
-The newer [typed work tracker](work-tracking.md) remains read-only until
-its existing adoption gates and explicit owner approval; do not invent a
-second schema or extend that pilot by this campaign.
+Use [verified typed tickets](work-tracking.md) for enrolled repositories.
+The owner inbox stays read-only. Registration grants no dispatch authority.
+
+### Native Utility Displacement
+
+**Owner direction, 2026-12-30.** Make `~/usr` the daily production environment
+for portable XSH commands. Reduce the installed Developer and Workstation
+closures in Laputa. Eligible utilities include Go, C and C++ as well as Rust.
+This supersedes the December 19 managed `fd` retention decision and the
+exclusion of a `gh` replacement. Keep both binaries until each replacement
+qualifies. Preserve the native floor, independent oracles and unrelated holds.
+
+Before dispatch, inspect actual worktrees, pin each lane's reference revisions
+and record consumed commands, flags, inputs and outputs. A and B are independent.
+Neither waits for the full inventory or native compilation.
+
+- **A · Filesystem search (P0, XSH-763).** Extend the existing `fd` and `rg`
+  lanes. Use one `fs.discover` walker, one ignore implementation and one typed
+  streaming match interface. Keep traversal policy, filtering, formatting and
+  command behavior in XSH. Justify any native regex and low-level I/O mechanisms.
+  Compare raw paths, NUL output, symlinks, ignore rules, binary files, regex
+  semantics, errors, exit codes, cancellation and bounded streaming.
+- **B · GitHub (P0, XSH-764).** Inventory all clients and `gh` calls. Start
+  with usr's `tools/ci-campaign/src/ghapi.xsh` and XSH's typed Git operations.
+  Consolidate REST and GraphQL over direct HTTP in one shared module. Migrate
+  usr, Stuff, Buildlib and other first-party XSH callers to typed imports.
+  Keep a thin `gh` command for people and agents. Exclude external `gh` and
+  `curl` transports. Compare auth, API, repository, PR, issue, workflow run and
+  release behavior including structured output, errors, credential isolation,
+  pagination and rate limits. Use isolated fixtures and disposable repositories
+  for authorized mutation tests.
+- **C · Inventory (USR-319, LAP-179).** Join usr sync registrations, builds,
+  release downloads, host packages, aliases, harnesses, skills, bundled files
+  and transitive runtime dependencies to the existing censuses below. Classify
+  each executable for deletion, existing library use, pure XSH compatibility,
+  justified native mechanism/product retention or development/bootstrap/oracle
+  use only. Delete unused tools. Rank by closure savings, usage and cost.
+  Continue Defuddle and the P1 jaq/jq, loc, fz and rawzip lanes. Verify actual
+  installation before admitting tree (P1), curl or ast-grep (P2), or less
+  (later). Candidate status says nothing about what ships.
+- **D · Runtime.** Keep these workloads in XSH performance and profiling.
+  Measure interpreter startup, selective preparation, incremental AOT,
+  streaming, allocations and process overhead. Fix general defects upstream.
+  Interpreted XSH source remains canonical. Share runtime artifacts across
+  commands and accelerate the same source where qualified.
+
+Apply the acceptance contract below per utility on macOS arm64, Linux amd64
+and arm64 and applicable Laputa profiles. Measure cold startup, warm runs and
+installed bytes. Preserve command names. Exercise real human, agent and
+application workflows without the original executable. Remove obsolete
+production download, build, packaging, install and update paths. Isolate
+pinned references in oracle environments. Require negative checks for
+reintroduction and report actual retirements, closure deltas, performance
+and justified exceptions per profile.
 
 ### Architectural contract
 
@@ -1919,19 +1970,19 @@ second schema or extend that pilot by this campaign.
 
 ### Acceptance contract
 
-1. Pin optimized Rust reference, toolchain, options, fixtures, real consumer
+1. Pin the optimized reference, toolchain, options, fixtures, real consumer
    and independent output oracle; qualify the admitted feature slice
    (values, failures, effects, safety, cancellation, bounds and recovery).
    No invented callsite, full upstream flag clone or self-comparison.
 2. Performance work starts only after accepted parity; the catalog has
-   separate prerequisite-gated lanes for the six stdlib/oracle workloads.
-   Compare interpreted/native/hybrid XSH with optimized Rust at equivalent
+   separate prerequisite-gated lanes for search, GitHub and the other utilities.
+   Compare interpreted/native/hybrid XSH with the optimized reference at equivalent
    completed work, same host/architecture and inputs, readiness-qualified
    interleaved samples (at least five pairs; more for tails), median/spread,
    CPU/instructions, allocations, memory, startup, throughput, build and
    closure cost. No cross-host ratio or fixture-specific shortcut.
    Ratchets: baseline, <=5x, <=2x, <=1.25x, <=1.0x execution-time ratio;
-   target Rust parity or better, independent workload resource gates.
+   target reference parity or better, independent workload resource gates.
    An explicit bounded owner exception can allow adoption, not claim parity.
 3. Integrate generic improvements in existing XSH compiler/performance gates,
    with per-workload/architecture regression witnesses. Profile actual
@@ -1940,11 +1991,11 @@ second schema or extend that pilot by this campaign.
    fz interaction and rg/fd scope oracles; establish fresh matched baselines.
 4. Record actual consumer execution, old/new pins, output and cost receipts,
    rollback generation, negative fallback proof and verified deletion of
-   exclusive build/install/runtime roots. Keep frozen Rust source/artifacts
+   exclusive build/install/runtime roots. Keep frozen reference source/artifacts
    and independent tests outside ordinary product builds. Generated Rust
    and linked native XSH runtime still count in their respective closures.
    A qualified slice may migrate callers before whole-tool parity, but
-   retirement requires every admitted caller; preserve the managed-fd hold.
+   retirement requires every admitted caller and the applicable platform gates.
 5. Protect existing usr-hook, Stats and Stuff inventory delivery. Later
    application/control-plane records are proposed until scoped admission;
    recheck existing holds, claims, capacity and prerequisite gates before
