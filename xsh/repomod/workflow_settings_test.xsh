@@ -104,6 +104,10 @@ test prose_and_work_records_skip_product_ci { |ctx|
     assert partial.len() == 1 and ! partial[0].fixable
     assert workflow_settings.plan("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
   }
+  for ignored in ["work/**", "[work/*]", "['**']", "[boxes/**]"] {
+    file.write_atomic(f"on:\n  pull_request:\n    paths-ignore: {ignored}\n")
+    assert ".github/workflows/ci.yml" in [row.file ?? "" for row in workflow_settings.check("gha-triggers", root, "joshuarli/ghostty", [])?], ignored
+  }
 }
 
 test inline_defaults_keep_unrelated_run_fields { |ctx|

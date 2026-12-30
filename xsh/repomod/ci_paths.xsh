@@ -9,11 +9,15 @@ const reader = "FLEET_WORK_READER_PATH:"
 const records = "work/**"
 const docs = ["AGENTS.md", "TODO.md", "docs/**"]
 
+proc read_policy() -> Result[Policy, Error] {
+  let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+  toml.decode((catalog.parent() / "policy/ci-paths.toml").read_text()?)?.require()
+}
+
 ## The paths one workflow should ignore on pull requests, or none when it must see every change.
 export proc expected(root: Path, repository: Str, workflow: Str) [fs, env, error] -> Result[List[Str], Error] {
   return Ok([]) when workflow == policy_workflow or (root / policy_workflow).kind()? != "file"
-  let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
-  let policy = toml.decode((catalog.parent() / "policy/ci-paths.toml").read_text()?)?.require(Policy)?
+  let policy = read_policy()?
   return Ok([]) when repository in policy.required
   # Lint checks prose too.
   let lint = workflow in [".github/workflows/lint.yml", ".github/workflows/lint.yaml"]
@@ -21,10 +25,17 @@ export proc expected(root: Path, repository: Str, workflow: Str) [fs, env, error
   Ok(if reader in (root / policy_workflow).read_text()? { [@prose, records] } else { prose })
 }
 
-## The records and prose a pull request trigger skips without the policy allowing it.
-export pure excess(options: Object, allowed: List[Str]) -> List[Str] {
-  guard let ignored = (options.get("paths-ignore") ?? null).require(List[Str]) else { return [] }
-  [path for path in ignored if path in [@docs, records] and path not in allowed]
+pure listed(value: Any) -> List[Str] {
+  if let Ok(single) = value.require(Str) { [single] } else { value.require(List[Str]) ?? [] }
+}
+
+## The paths a pull request trigger skips without the policy allowing it. A repository that requires a
+## product check may skip nothing; any other may skip its own paths, but records and prose only by policy.
+export proc excess(repository: Str, options: Object, allowed: List[Str]) [fs, env, error] -> Result[List[Str], Error] {
+  let ignored = listed(options.get("paths-ignore") ?? null)
+  return Ok([]) when ignored.is_empty()
+  let required = repository in read_policy()?.required
+  Ok([path for path in ignored if path not in allowed and (required or path in docs or path.starts_with("work/") or path.starts_with("*"))])
 }
 
 ## Whether a pull request trigger skips nothing but work records and prose.

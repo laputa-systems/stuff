@@ -711,7 +711,7 @@ export proc check(
         ),
       ]
     }
-    let excess = if let options = pull_options(document_map(source)) { ci_paths.excess(options, wanted) } else { [] }
+    let excess = if let options = pull_options(document_map(source)) { ci_paths.excess(repository, options, wanted)? } else { [] }
     if ! excess.is_empty() {
       rows += [
         finding.finding(
