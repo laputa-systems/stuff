@@ -162,7 +162,7 @@ test a_directory_that_cannot_be_read_fails_every_rule_that_walks_the_checkout [
   let demo = checkout(root / "demo", {"sealed/tool.sh": "true\n", ".github/workflows/ci.yml": "on: push\njobs: {}\n"})?
   let catalog = fleet(
     root / "fleet",
-    {"shell-portability.toml": shell_policy, "language-policy.toml": migrated, "ci-impact.toml": "repository = []\n"},
+    {"shell-portability.toml": shell_policy, "language-policy.toml": migrated},
   )?
   (root / "fleet/registries.toml").write(registries)
   let sealed = demo / "sealed"
