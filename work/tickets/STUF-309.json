@@ -1,0 +1,21 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-309"
+  },
+  "title": "The macOS emulation campaign still schedules from its own queue",
+  "priority": "P2",
+  "state": "open",
+  "problem": "laputa-systems/action-macos-27-emulated takes work from campaign/queue.tsv and campaign/ledger/claims.tsv, read by make next and make status. Those units have no typed tickets, so the fleet work view cannot show them. Five units were claimed on 2026-12-30.",
+  "recommendation": "Convert it with the lane that holds the claims. Keep the case ledger, baseline and oracle receipts: they are test data, not a queue.",
+  "done_when": [
+    "Every unfinished unit is a typed ticket with its dependencies, scope and closing set.",
+    "make next and make status read the typed tickets, and queue.tsv and claims.tsv are gone.",
+    "No accepted case changes state in the conversion."
+  ],
+  "scope": [
+    "fleet/policy/convergence.toml"
+  ]
+}
