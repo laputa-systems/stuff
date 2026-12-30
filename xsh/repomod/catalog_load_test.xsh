@@ -631,7 +631,35 @@ test owner_gate_scans_versioned_surfaces_and_reports_coverage_gaps [fs, process,
   (before / "TODO.md").write((after / "TODO.md").read_bytes()?)
   assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].is_empty()
   (after / "TODO.md").write("y".repeat(1048577)?)
+  # Above the prose bound a file is keyed by path and bound, so editing an already
+  # unscannable document is not a new regression.
+  assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].is_empty()
+  (after / "TODO.md").write("Normal work.\n")
+  assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].is_empty()
+}
+
+test owner_gate_scans_large_code_surfaces [fs, process, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "owner-gate-large-code")?
+  let before = root / "before"
+  let after = root / "after"
+  for tree in [before, after] {
+    (tree / "src").mkdir()
+  }
+  let filler = "// filler for the policy scan\n".repeat(40000)?
+  (before / "src/big.rs").write(filler)
+  (after / "src/big.rs").write(filler + "// an edit that stays clean\n")
+  assert [row for row in owner_gate.check(after, "acme/demo")? if row.code == "unscannable"].is_empty()
+  assert owner_gate.regressions(before, after, "acme/demo")?.is_empty()
+  (after / "src/big.rs").write(filler + "// Waiting for owner approval\n")
+  let found = owner_gate.regressions(before, after, "acme/demo")?
+  assert found.len() == 1 and found[0].code == "missing-reference"
+  let huge = "//" + "x".repeat(16777215)? + "\n"
+  (after / "src/huge.rs").write(huge)
   assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].len() == 1
+  (before / "src/huge.rs").write(huge)
+  assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].is_empty()
+  (after / "src/huge.rs").write(huge + "// edited past the bound\n")
+  assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].is_empty()
 }
 
 test owner_gate_checks_tracked_links_without_following_untrusted_paths [fs, process, error] { |ctx|

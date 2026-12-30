@@ -15,6 +15,13 @@ type Readiness = {reasons: List[Reason]}
 type Ticket = {ref: Ref, readiness: Readiness}
 type Snapshot = {tickets: List[Ticket]}
 const queues = ["TODO.md", "ROADMAP.md", "docs/roadmap.md", "docs/handoff.md"]
+# Surfaces are scanned in full up to their bound: prose keeps one MiB, while
+# code files may be generated or large modules, so they get sixteen. A file
+# past its bound is unscannable; an over-bound file is keyed by its bound
+# rather than its bytes so edits to it are not re-flagged, while a non-UTF-8
+# file stays keyed by its digest.
+const prose_scan_bytes = 1048576
+const code_scan_bytes = 16777216
 enum RecordKind { Decisions, Tickets }
 
 enum GateIssue: Str { LinkedDecisions = "linked-decisions", UnexpectedEntry = "unexpected-entry", Duplicate = "duplicate", Invalid = "invalid", LinkedDocument = "linked-document", MissingReference = "missing-reference", MalformedReference = "malformed-reference", MissingDecision = "missing-decision", AnswerHistory = "answer-history", Unscannable = "unscannable" }
@@ -60,6 +67,10 @@ pure surface(name: Str) -> Bool {
   ![suffix for suffix in [".md", ".xsh", ".rs", ".py", ".sh", ".toml", ".yaml", ".yml", ".ini", ".conf", ".zig", ".c", ".h", ".go"] if name.ends_with(suffix)].is_empty()
 }
 
+pure scan_limit(name: Str) -> Int {
+  if name.ends_with(".md") { prose_scan_bytes } else { code_scan_bytes }
+}
+
 proc check_parents(root: FsRoot, name: Str) {
   let components = name.split("/")
   var prefix = ""
@@ -70,12 +81,12 @@ proc check_parents(root: FsRoot, name: Str) {
   Ok(())
 }
 
-proc bounded_text(root: FsRoot, rel: RelPath) -> Result[Str?, Error] {
+proc bounded_text(root: FsRoot, rel: RelPath, limit = prose_scan_bytes) -> Result[Str?, Error] {
   var size = 0
   let chunks = collect {
     for chunk in root.read_chunks(rel)? {
       size += chunk.len()
-      return Ok(null) when size > 1048576
+      return Ok(null) when size > limit
       yield chunk
     }
   }
@@ -158,7 +169,8 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
       continue
     }
     fail f"policy surface is not a regular file: {name}" unless info.kind == "file"
-    let decoded = if info.size > 1048576 { null } else { bounded_text(confined, rel)? }
+    let limit = scan_limit(name)
+    let decoded = if info.size > limit { null } else { bounded_text(confined, rel, limit)? }
     if decoded == null {
       rows += [report(repository, name, .Unscannable, "policy surface is oversized or not UTF-8; coverage unverified")]
       continue
@@ -224,7 +236,7 @@ proc enforceable(root: Path, rows: List[finding.Finding]) -> Result[List[finding
     for row in rows {
       if let number = row.line {
         let file = fp"{row.file ?? ""}".require(RelPath)?
-        let text = bounded_text(confined, file)?.require(Str)?
+        let text = bounded_text(confined, file, scan_limit(row.file ?? ""))?.require(Str)?
         yield row when waiting(text.split("\n")[number - 1])
       } else {
         yield row
@@ -236,7 +248,14 @@ proc enforceable(root: Path, rows: List[finding.Finding]) -> Result[List[finding
 proc key(root: Path, row: finding.Finding) -> Result[Str, Error] {
   let name = row.file ?? ""
   let confined = fs.open_root(root)?
-  let detail = if let number = row.line { bounded_text(confined, fp"{name}".require()?)?.require(Str)?.split("\n")[number - 1].trim() } else if row.code == issue_code(.Unscannable) { hash.digest_stream(confined.read_chunks(fp"{name}".require()?)?, "sha256")?.hex() } else { "" }
+  let detail = if let number = row.line {
+    bounded_text(confined, fp"{name}".require()?, scan_limit(name))?.require(Str)?.split("\n")[number - 1].trim()
+  } else if row.code == issue_code(.Unscannable) {
+    # An oversized file is keyed by its path and bound so editing it is not a new
+    # finding; a non-UTF-8 file keeps its content digest as the key.
+    let rel = fp"{name}".require(RelPath)?
+    if confined.stat(rel)?.size > scan_limit(name) { "oversized" } else { hash.digest_stream(confined.read_chunks(rel)?, "sha256")?.hex() }
+  } else { "" }
   Ok(f"{name}\n{row.code ?? ""}\n{detail}")
 }
 
