@@ -73,6 +73,30 @@ Without the inventory option the scan covers only catalog entries and uses
 local tracking refs. The output includes locations for work obligations
 and possible owner gates. No match is a disposition.
 
+### Engineering delegation
+
+At intake, check for an existing hold, decision or unmet prerequisite first.
+Keep it in force. Reserve production changes, destructive operations, security
+acceptance, secrets, spending, releases, breaking contracts and major changes
+to scope or architecture for the owner. For new work inside an existing
+contract, use the first applicable rule below. Record the proof in the owning
+ticket. Do not open an owner decision for the engineering review.
+
+| Class | Maintainer action | Required proof |
+| --- | --- | --- |
+| `reference-conformance` | Follow the named reference exactly and remove conflicting tolerances together | Pinned differential cases including a previous mismatch |
+| `preserve-contract` | Keep supported behavior even when the current consumer omits it | Consumer audit and a compatibility test |
+| `decline-optional-cost` | Leave an optional tool or job out until it adds measurable value | Independent control showing what the current suite misses before adoption |
+| `independent-review` | Ask a qualified reviewer to adjudicate conflicting evidence | Record the affected interfaces, alternatives, decision and executable checks |
+
+An unknown class or disputed contract gets review, never implicit permission.
+If review establishes a change outside the contract, escalate that change.
+For existing public questions, `fleet/policy/decision-review.toml` identifies
+the reviewed repository, decision ID and fingerprint. A changed question loses
+its label. Human inbox and detail views annotate only answerable questions
+without prerequisite decisions. They never hide a record or change the
+machine projection, proposal, reservation or work packet.
+
 Under decision:STUF-285/authority the inbox stays read-only. The answer
 command only prints a proposal with `authority: none`. It cannot record
 an answer, release a hold or perform a production action. The current reader
@@ -485,6 +509,23 @@ policy check. An unverified closure or a missing record leaves the issue open.
 Any ready ticket gets a packet. A ticket in the tracking campaign uses the
 reservation on issue 725. Every other ticket uses its own mirrored issue. An
 ordinary ticket has no gates, so its packet lists `done_when` instead of checks.
+
+### Resume a supervised rollout
+
+On every coordinator wake, read [fleet changes](fleet.md#fleet-changes) for
+the same selection, reconcile open PRs and reverify the current work packet
+and claim. A new worker uses its own identity and checks the full open set.
+Only acknowledge the reviewed window. The feed can repeat an event before
+acknowledgement. A check finishing need not generate any feed event, so always
+refresh the checks on open heads, including when the feed is empty.
+
+Reconcile an interrupted merge against the PR's recorded head, merge commit
+and default branch ancestry before considering another attempt. Count an
+integrated head only once. A changed head discards prior approval and test
+evidence. Missing, skipped, cancelled or failed required checks, conflicting
+claims and expired reservations block the operation. Preserve the run links.
+Use the existing coordinator timer only on a qualified host. A Boss approval
+is scoped to one merge and cannot authorize a work answer.
 
 Close ordinary work with `git close` from usr intake. Name the commit that did
 the work and say what you checked. The policy check then requires that commit to
