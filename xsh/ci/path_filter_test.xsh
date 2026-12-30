@@ -115,7 +115,7 @@ test test_modules_that_a_registry_job_loads_run_everything {
   while ! pending.is_empty() {
     let at = pending[0]
     pending = pending[1..]
-    for line in at.read_text()?.lines() {
+    for line in at.lines()? {
       let words = line.fields()
       continue when words.len() < 2 or words[0] != "use"
       let name = words[1].replace(".", with: "/")
