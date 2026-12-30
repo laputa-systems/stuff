@@ -314,19 +314,21 @@ pure returned_tickets(before: Map[Str], after: Map[Str]) -> Result[List[Str], Er
   Ok(ids)
 }
 
-# Unchecked boxes in the documents that used to hold a queue, one entry for each occurrence.
-proc open_boxes(root: Path) -> Result[List[Str], Error] {
+# Unchecked boxes in the given documents, one entry for each occurrence.
+proc open_boxes(root: Path, documents: List[Str]) -> Result[List[Str], Error] {
   let paths = surface_names(root.resolve()?)?
   let confined = fs.open_root(root)?
   let boxes = collect {
-    for name in queues {
+    for name in documents {
       continue when (root / ".git").exists() and name not in paths
       let file = root / name
       # The document check reports links and unreadable files.
       continue when ! file.exists() or (file.parent().is_symlink() ?? false) or (file.is_symlink() ?? false)
+      var fenced = false
       for line in (bounded_text(confined, fp"{name}".require()?)? ?? "").split("\n") {
         let item = line.trim()
-        yield item when item.starts_with("- [ ]") or item.starts_with("* [ ]")
+        if item.starts_with("```") or item.starts_with("~~~") { fenced = ! fenced }
+        yield item when ! fenced and (item.starts_with("- [ ]") or item.starts_with("* [ ]"))
       }
     }
   }
@@ -341,8 +343,10 @@ proc one_writer(previous: Path, current: Path, files: Map[Str], enrolled: Bool, 
   if enrolled {
     fail "file new work in work/tickets" unless [id for id in next if id not in old and id not in returned].is_empty()
     fail "tickets live in work/tickets; do not bring back TODO.md" when returned.is_empty() and (current / "TODO.md").exists() and ! (previous / "TODO.md").exists()
-    let before = open_boxes(previous)?
-    let after = open_boxes(current)?
+    # A ticket that returns to TODO.md brings its steps with it.
+    let documents = [name for name in queues if name != "TODO.md" or returned.is_empty()]
+    let before = open_boxes(previous, documents)?
+    let after = open_boxes(current, documents)?
     let added = [item for item in set.from(after) if [row for row in after if row == item].len() > [row for row in before if row == item].len()]
     fail f"file new work in work/tickets, not as a checkbox: {added.join("; ")}" unless added.is_empty()
   }

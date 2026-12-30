@@ -138,6 +138,8 @@ test raise_a_pin_older_than_the_minimum [fs, process, env, error] { |ctx|
   let stuff = ctx.temp_root / "stuff"
   (stuff / "fleet").mkdir()
   let _ = fs.copy_tree(p"fleet/policy", stuff / "fleet/policy")?
+  (stuff / "xsh/fleet").mkdir()
+  (stuff / "xsh/fleet/work_reader.xsh").write(p"xsh/fleet/work_reader.xsh".read_text()?)
   let _ = in_repository(stuff, ["init", "-q"])?
   let revisions = collect {
     for name in ["old", "minimum", "newer"] {
@@ -163,8 +165,25 @@ test raise_a_pin_older_than_the_minimum [fs, process, env, error] { |ctx|
     let rows = fleet_policy.check(root, repo, false)?
     assert rows.len() == 1 and rows[0].fixable and "older than" in rows[0].message
     assert fleet_policy.plan(root, repo, false)?.get(path)? == current
-    (stuff / "fleet/policy/fleet-policy.minimum").write("main\n")
-    assert try { fleet_policy.check(root, repo, false)? } is Err(_)
+    for bad in ["main", "0000000000000000000000000000000000000000"] {
+      (stuff / "fleet/policy/fleet-policy.minimum").write(bad + "\n")
+      assert try { fleet_policy.check(root, repo, false)? } is Err(_), bad
+    }
+
+    # A pin stays upgradable after the template, the checkout action or the reader moves.
+    (stuff / "fleet/policy/fleet-policy.minimum").write(revisions[1] + "\n")
+    let template = stuff / "fleet/policy/fleet-policy.yml"
+    template.write(template.read_text()?.replace("timeout-minutes: 10", with: "timeout-minutes: 12"))
+    let _ = in_repository(stuff, ["commit", "-qam", "template"])?
+    for revision in revisions {
+      let drifted = current.replace(revisions[2], with: revision)
+      file.write(drifted)
+      let moved = fleet_policy.check(root, repo, false)?
+      assert moved.len() == 1 and moved[0].fixable, revision
+      assert "timeout-minutes: 12" in fleet_policy.plan(root, repo, false)?.get(path)?
+      file.write(drifted.replace("contents: read", with: "contents: write"))
+      assert ! fleet_policy.check(root, repo, false)?[0].fixable
+    }
   }
 }
 

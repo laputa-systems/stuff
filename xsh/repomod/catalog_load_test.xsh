@@ -45,7 +45,7 @@ test typed_repositories_do_not_grow_a_second_queue [fs, net, env, process, time,
     (root / "docs/roadmap.md").write(old)
   }
   let roadmap = updated / "docs/roadmap.md"
-  for text in [old + "- [x] Measured.\n", "# Plan\n- [ ] Measure the cache.\n", "# Roadmap\n"] {
+  for text in [old + "- [x] Measured.\n", "# Plan\n- [ ] Measure the cache.\n", "# Roadmap\n", old + "```\n- [ ] Example.\n```\n"] {
     roadmap.write(text)
     owner_gate.validate_changes(base, updated, "fixture/usr", revision)
   }
@@ -79,6 +79,8 @@ test rollback_returns_only_open_tickets_with_their_ids [fs, net, env, process, t
   (base / "work/tickets/check.json").write(json.encode({kind: "gate", version: 1, id: "check"})?)
   let queue = reverted / "TODO.md"
   queue.write(restored)
+  owner_gate.validate_changes(base, reverted, "fixture/usr", revision)
+  queue.write(restored + "- [ ] Measure the cache.\n")
   owner_gate.validate_changes(base, reverted, "fixture/usr", revision)
   for text in ["", "### WRK-4 · P2 · Typed\n", restored + "### WRK-5 · P2 · New\n"] {
     queue.write(text)
