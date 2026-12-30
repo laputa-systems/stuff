@@ -85,7 +85,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: joshuarli/usr
-          ref: c4a531fe0ca2fe6f5f85f17a26170f332034ea39
+          ref: 647f2c1ed235b66b97755a5968898e3854a55f6c
           path: .work/decision-reader
           persist-credentials: false
       - name: Replay the owner inbox against the committed Stuff records

@@ -289,7 +289,7 @@ cli main api(catalog = catalog_file()) [fs, net, process, env, time, error, io] 
 
 cli main work(sources = "", verify = "", packet = "", claimant = "") with {
   name: "fleet work",
-  help: "Resolve committed work in Stuff or --sources FILE. --verify REPORT rejects stale or changed output. --packet ID --as CLAIMANT requires --verify and a current local campaign claim.",
+  help: "Resolve committed work in Stuff or --sources FILE. --verify REPORT rejects stale or changed output. --packet ID --as CLAIMANT requires --verify and a current claim on the ticket's issue.",
   parameters: {claimant: {form: "--as CLAIMANT"}},
 } {
   let root = process.script_path()?.resolve()?.parent().parent().parent()
@@ -303,7 +303,8 @@ cli main work(sources = "", verify = "", packet = "", claimant = "") with {
   if packet == "" {
     print result.stdout.trim()
   } else {
-    print ${json.encode(work_packet.current(result.stdout, packet, claimant)?)?}
+    let number = work_packet.campaign_issue(packet)? ?? todo_issues.resolve(github.client(), api.load_catalog(catalog_file()), "laputa-systems/stuff", packet)?.number
+    print ${json.encode(work_packet.current(result.stdout, packet, claimant, number)?)?}
   }
 }
 

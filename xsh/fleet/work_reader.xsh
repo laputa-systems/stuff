@@ -1,10 +1,10 @@
 ##! Shared identity of the usr work resolver.
 
 ## Revision of joshuarli/usr supplying tools/work/work.xsh.
-export const reader_commit = "c4a531fe0ca2fe6f5f85f17a26170f332034ea39"
+export const reader_commit = "647f2c1ed235b66b97755a5968898e3854a55f6c"
 
 ## Exact SHA-256 of the resolver source at reader_commit.
-export const reader_digest = "06da827c7107a291ae93264f399615bcdebe76b828544c3b2865635a287fab02"
+export const reader_digest = "1d2ea13d3896ef216e0ba002f0501236b2d5deee53427bdcad5f735b02c01ca7"
 
 ## Independent lock on the campaign, gate and authenticated local_packet --closure output.
 export pure verify_replay(repository: Str, files: Map[Str]) -> Result[Unit, Error] {

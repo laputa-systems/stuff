@@ -1,4 +1,6 @@
 ##! Compare the pinned Darwin consumer with Linux and prove failures propagate.
+use fleet.work_reader
+
 const target = "aarch64-apple-darwin"
 const source = p".work/decision-reader/tools/work/work.xsh"
 const case_id = "npm_release_test.xsh::pins_come_from_the_musl_image"
@@ -28,7 +30,7 @@ let lock = codec.read("toml", p"fleet/xsh-runtime.toml")?.require(Pin)?
 let xsh = lock.targets.get(target)?
 let xsht = lock.xsht.get(target)?
 let code = source.read_bytes()?
-assert code.sha256().hex() == "06da827c7107a291ae93264f399615bcdebe76b828544c3b2865635a287fab02"
+assert code.sha256().hex() == work_reader.reader_digest
 let query = ["decisions", "work/decisions", "--source", "laputa-systems/stuff", revision]
 let host = run.capture --text fleet/xsh $source "--" @query
 assert host.status.ok and host.stdout.trim() != ""
