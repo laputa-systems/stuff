@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "STUF-312/tags",
+  "repo": "laputa-systems/stuff",
+  "question": "Approve these catalog tags for the public repositories found on 2026-12-30?",
+  "kind": "decision",
+  "options": [
+    {
+      "id": "approve",
+      "label": "tool, xsh for xld and xvmm; library, xsh for xsqlite and xweb; app, rust for vanadium and xtty; tool, xsh for transfusion; library, rust for simlib and dsp; system for jfltespr; build for opencode-build; IGNORE for opencode and the three darling forks"
+    },
+    {
+      "id": "revise",
+      "label": "Choose different tags"
+    },
+    {
+      "id": "defer",
+      "label": "Leave them pending"
+    }
+  ],
+  "reason": "Tags put a repository under fleet management. Until then its owner questions do not appear in the public inbox, and nothing checks its tickets. The tags for xfx and bun-build wait on STUF-249/tags.",
+  "risk": "Tags also enroll a repository in sync, lint and automatic fixes, so its own policy findings come with them.",
+  "recommendation": "approve",
+  "blocked": [
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-312"
+    }
+  ],
+  "evidence": [
+    {
+      "ref": "fleet/catalog.toml",
+      "revision": "e84fb484238dcbcf1b1d68549ec243e0427ac69c",
+      "status": "ready"
+    }
+  ],
+  "prerequisites": [],
+  "answers": [],
+  "fulfillment": []
+}
