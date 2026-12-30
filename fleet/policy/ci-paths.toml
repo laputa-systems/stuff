@@ -69,3 +69,7 @@ required = [
   "laputa-systems/jaq",
   "laputa-systems/rawzip",
 ]
+
+# The product and fleet-policy workflows are the entire workflow inventory.
+[nonrelease]
+"laputa-systems/xts" = ".github/workflows/native.yml"
