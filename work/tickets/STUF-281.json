@@ -1,0 +1,24 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-281"
+  },
+  "title": "The dependency snapshot rejects valid lock files and fails four repositories",
+  "priority": "P2",
+  "state": "open",
+  "problem": "On 2026-12-27 `fleet/repomod deps snapshot` marks 4 of 117 repositories as failed, the same 4 as in the snapshot before it. Three have valid files. joshuarli/niceforge's Cargo.lock and laputa-systems/fz's uv.lock list no packages, because the projects lock none. laputa-systems/xgit's sources.lock.json is its own format (`schema_version` 1 with an `upstream` record), not the one the reader expects. The fourth, joshuarli/bctl, fails with `captured output exceeded the capture limit of 16777216 bytes`; which command prints that much has not been established. The dashboard therefore has no current dependency data for these repositories. Where: xsh/repomod/dependency_cargo.xsh:147 (`Cargo.lock has no package list`); xsh/repomod/dependency_python.xsh:315 (`uv.lock has no package list`); xsh/repomod/dependency_artifact_locks.xsh:89 (`sources.lock.json has no inputs list`); the failed rows in fleet/dependencies/v1/index.json.",
+  "recommendation": "Read a versioned Cargo.lock or uv.lock without packages as an empty lock, and keep the error for a file that is not a lock. Recognize the inputs format of sources.lock.json before claiming the file, and report another format without failing the repository. Find the oversized Git output for bctl and stream it to a file or split it.",
+  "done_when": [
+    "`fleet/repomod deps snapshot` reports 0 failed for these four repositories, and tests cover an empty Cargo.lock, an empty uv.lock, a foreign sources.lock.json and a malformed lock that still fails."
+  ],
+  "scope": [
+    "xsh/repomod/dependency_cargo.xsh",
+    "Cargo.lock",
+    "xsh/repomod/dependency_python.xsh",
+    "uv.lock",
+    "xsh/repomod/dependency_artifact_locks.xsh",
+    "fleet/dependencies/v1/index.json"
+  ]
+}

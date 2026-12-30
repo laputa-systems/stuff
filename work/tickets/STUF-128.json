@@ -1,0 +1,21 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-128"
+  },
+  "title": "The owned-tools image lacks a pip/venv cpython, other Python minors and an sshd",
+  "priority": "P2",
+  "state": "open",
+  "problem": "The published image (v10, `sha256:cd325e1e…`, Stuff #331) ships cmake, cpython, fd, ffmpeg-runtime, git with HTTPS, gluon, jaq, kache and kache-engine, llvm, mold, oxish, rg and ssh on linux/amd64 and linux/arm64, and apk git, ccache and sccache now map to it. Still missing: (1) a pip/venv-capable cpython, which python-build excludes by product decision (its docs/product-targets.md); (2) any Python minor besides 3.15.1, which python-build does not release; (3) sshd: oxish-server is a pre-production server, not an OpenSSH sshd replacement, so xsh's interop fixture and asterinas's kernel-dev image keep openssh-server. Where: stuff `docker/owned-tools/Dockerfile`, `fleet/policy/owned-tools-image.toml`, the python-build and ssh-build exemptions in `fleet/policy/owned-substitutes.toml`. Blocked by: external: python-build releases a pip/venv cpython and other Python minors, external: an owned OpenSSH sshd exists.",
+  "recommendation": "Track pip/venv cpython and other Python minors in python-build and drop the python-build exemptions only when it releases them. Drop the ssh-build exemptions (xsh, asterinas) only when an owned OpenSSH sshd exists.",
+  "scope": [
+    "docker/owned-tools/Dockerfile",
+    "fleet/policy/owned-tools-image.toml",
+    "fleet/policy/owned-substitutes.toml"
+  ],
+  "capabilities": [
+    "owned-cpython-and-sshd"
+  ]
+}

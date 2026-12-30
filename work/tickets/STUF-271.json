@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-271"
+  },
+  "title": "Confirm pi-build's runtime locks install from stuff on native Linux",
+  "priority": "P2",
+  "state": "open",
+  "problem": "pi-build #85 (2026-12-26) moved the three runtime projects to the stuff npm registry. All three locks installed on a macOS arm64 host with the target platform set by npm options. No native Linux runner has run them yet. Where: joshuarli/pi-build locks/*, release workflow.",
+  "recommendation": "Check the npm ci steps of the next release run on both Linux runners. Publish any new locked version to the npm mirror before preparing locks. `stuff publish npm --lockfile` rejects a lock whose local `file:` package shares a name and version with an upstream package, so remove the two `file:` entries from a copy first.",
+  "done_when": [
+    "The locked install passes on both native Linux targets with lifecycle scripts disabled."
+  ],
+  "scope": [
+    "crates/mynpm"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-282"
+  },
+  "title": "XSH's git.fetch_blobs can fail in a long-lived partial clone, and loc.xsh works around it",
+  "priority": "P3",
+  "state": "open",
+  "problem": "On 2026-12-27 the fetch that `git.fetch_blobs` runs failed on Threadripper's checkouts of laputa-systems/xgit (66 blobs) and joshuarli/sc4 (at least 100) with `did not send all necessary objects`, although the blobs were in the branch's current tree. The same fetch with `fetch.negotiationAlgorithm=noop` got all 66 in xgit. The likely cause is that the clone names the commits it has and GitHub assumes it has their files too. The exact trigger is unproven: fresh `--filter=blob:none` clones of xgit, xsh, stuff and loc fetched everything with both settings, and so did a local file:// server. Only the line counter has the workaround, so another caller can report blobs as unavailable that GitHub does have. Where: laputa-systems/xsh stdlib/git.xsh (`fetch_blobs`); the `fetch.negotiationAlgorithm=noop` overlay in xsh/repomod/loc.xsh (`hydrate`); other callers of `git.fetch_blobs` in xsh/repomod.",
+  "recommendation": "Set `fetch.negotiationAlgorithm=noop` inside `git.fetch_blobs`, since it asks for named blobs and has nothing to negotiate. Then move Stuff to that XSH release and delete the overlay in loc.xsh.",
+  "done_when": [
+    "An XSH test shows that `fetch_blobs` sends no `have` lines (GIT_TRACE_PACKET), and `fleet/repomod loc snapshot` completes for every repository without the overlay."
+  ],
+  "scope": [
+    "xsh/repomod"
+  ]
+}

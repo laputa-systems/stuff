@@ -726,9 +726,9 @@ scope = "STUF-148 convergence on the owned Graviola release line across products
 objective = "Remove OpenSSL and other unapproved crypto libraries from shipped products and ordinary CI"
 disposition = "active"
 eras = [1, 2]
-plan = "https://github.com/laputa-systems/stuff/blob/main/TODO.md#stuf-148--p1--remove-openssl-from-fleet-products-images-and-ordinary-ci"
+plan = "https://github.com/laputa-systems/stuff/blob/main/work/tickets/STUF-148.json"
 next = "Reconcile STUF-180–183 and producer crypto closure (Node's bundled OpenSSL is exempt and doesn't block it); audit exact remaining dependencies and prioritize shared Graviola/Rustls fixes"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/TODO.md", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/009bab1388c76f1fe82c2ffebdc38266aeb7ec1b/TODO.md", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
 
 [policy."joshuarli/box2".management_exclusion]
 reason = "Work-fleet project managed outside this catalog by joshuarli/work"

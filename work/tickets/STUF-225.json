@@ -1,0 +1,22 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-225"
+  },
+  "title": "Bring every repository's bottleneck CI job to about 8 minutes at p90",
+  "priority": "P0",
+  "state": "open",
+  "problem": "Owner priority 2026-12-18: fast CI comes before everything else. The committed snapshot (`fleet/ci/v1/index.json`, 2026-12-16 to 12-23) has 27 critical jobs over 8 minutes at p90 but predates most fixes. On 2026-12-24 these jobs were still over, in seconds: asterinas `ktest` 508-611, tansu 1148, omlx 1107, cmake-build 908, fx 896, hickory-dns conformance 413-674, aincrad2 534, usr `alpine-vm.yml` 481, and on macOS img 1655, swift-bylaws 969, hickory-dns 650 and tm 637. The latest asterinas, usr and big-pile-of-zig splits have no p90 on their default branches yet. graviola runs no workflow and is out of scope; llvm-prebuilt-musl and zig-build take a per-project target. Measurements and history: https://github.com/laputa-systems/stuff/blob/8148b5d073318dfcbb1ac82e177e75b5596614e7/TODO.md (STUF-225).",
+  "recommendation": "Cut runner minutes first, since they set the shared queue: work that runs without need, then the slowest jobs, one repository per lane with its own ticket and before/after evidence from ci-campaign. Cut container image pulls and per-shard setup to about 90 s warm before sharding. Balance shards by recorded duration. Shard Python with pytest-parallel, never pytest-xdist. Next in big-pile-of-zig: split its 1,298 ZXSH tests, which run in one process.",
+  "done_when": [
+    "Every sufficient repository's critical job is at or under about 8 minutes at p90 on its default branch.",
+    "CI5's regression gate holds it there.",
+    "Every required check and its failure path is kept."
+  ],
+  "scope": [
+    "fleet/ci",
+    "docs/roadmap.md"
+  ]
+}

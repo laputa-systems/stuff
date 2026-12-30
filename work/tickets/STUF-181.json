@@ -1,0 +1,24 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-181"
+  },
+  "title": "Replace Alpine packages that pull OpenSSL, GnuTLS or mbedTLS into owned images with owned producers",
+  "priority": "P2",
+  "state": "open",
+  "problem": "On any root, these Alpine packages bring a listed TLS library (v3.24, checked with `apk add --simulate` on the fleet root on 2026-12-25). `ca-certificates` and Alpine `python3` bring libcrypto3, python3 also libssl3, and `perf`, `gdb` and `libva-dev` bring python3. `weston` brings GnuTLS through pipewire-libs and libcamera. Remaining users: chromium-build's three builder locks (ca-certificates, cargo, nodejs, python3 and ffmpeg-dev, which also brings mbedTLS), inherited by manganese; play (weston); python-build's benchmark image (python3 and perf); xgit's qualification host (apache2, curl-dev, gnupg and openssh-client-default for Git's own suite); gamefab (ffmpeg, also mbedTLS); ctrs's devbox (docker and python3); laputa's host-tools (ca-certificates); crabc's AArch64 images (ca-certificates, python3 and rustup); Stuff's musl image build stage (gpgme-dev, which brings GnuTLS). Two locks hold the libraries for something that runs outside a test: iac's box image (openssh, curl, tmux and apk-tools) and niceforge's arm64 runner (Alpine nodejs). bctl is in STUF-182. Two repositories lose their packages on the unmerged branches `fix/alpine-roots`: ffmpeg-build (ca-certificates and libva-dev) and vpn (iperf3, replaced by iperf 2). Where: chromium-build config/packages*.lock; play docker/linux/Dockerfile; python-build benchmarks/Dockerfile; xgit tools/linux/Dockerfile; gamefab dev/native/ffmpeg.Dockerfile; ctrs examples/devbox/Dockerfile; laputa seed/Dockerfile.host-tools; crabc AArch64 images; iac boxes/image/packages.lock; niceforge smolrunners/sources.lock.json; Stuff docker/musl/Dockerfile; bctl and manganese.",
+  "recommendation": "Merge the two branches. Peer decisions: decision:STUF-181/xgit-peers, decision:STUF-181/ssh-peers and decision:STUF-181/python-peer. Producer work first: an ffmpeg-build profile with the rawvideo demuxer, the fade filter, libx264 and libmp3lame for gamefab; a compositor for play's tests, from Tinyland or a weston build without PipeWire; and owned sshd, tmux and curl packages for iac. niceforge can take node-build's arm64 Node. Re-resolve chromium-build's locks with its next browser build, taking Python, Node and Cargo from their owned producers and ca-certificates-bundle.",
+  "done_when": [
+    "No owned Dockerfile or package lock outside a recorded peer or exemption resolves libssl3, libcrypto3, mbedtls3 or gnutls."
+  ],
+  "scope": [
+    "docker/musl/Dockerfile"
+  ],
+  "decision_ids": [
+    "STUF-181/python-peer",
+    "STUF-181/ssh-peers",
+    "STUF-181/xgit-peers"
+  ]
+}

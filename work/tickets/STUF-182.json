@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-182"
+  },
+  "title": "Remove GnuTLS, mbedTLS and OpenSSL libraries from bctl's shipped Hydrogen guest rootfs",
+  "priority": "P2",
+  "state": "open",
+  "problem": "bctl's own attribution audit records gnutls, mbedtls, libcrypto3, libssl3, nettle and p11-kit as a gap in the guest rootfs, pulled in by ffmpeg, cups and avahi from the Alpine chromium APK closure, and the nanos-hydrogen release assets ship that rootfs. It is the only shipped first-party artifact found carrying these libraries (STUF-148 audit 2026-12-05). Where: joshuarli/bctl guest/audit/attribution.toml rule tls-and-crypto-libs; images/hydrogen/Dockerfile; nanos-hydrogen-* assets of release-445499b0. Blocked by: owner: decision:STUF-182/bctl-hold. The Mac can build and qualify the guest so the cloud limit no longer applies.",
+  "recommendation": "Trim the ffmpeg, cups and avahi closures from the staged rootfs or replace them with builds that link no TLS library, then make the attribution audit fail on the tls-and-crypto-libs packages and verify the released guest archive with apk info and readelf NEEDED.",
+  "scope": [
+    "docs/evidence/stuf148-openssl-ledger.md"
+  ],
+  "decision_ids": [
+    "STUF-182/bctl-hold"
+  ]
+}

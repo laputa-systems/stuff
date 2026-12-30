@@ -1,0 +1,23 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-284"
+  },
+  "title": "Establish the production gateway prerequisite for npm tarball repair",
+  "priority": "P2",
+  "state": "open",
+  "problem": "The shared tarball repair requires the gateway change from #652. Fake-store results cannot establish the deployed revision or authorize a live write. Where: docs/roadmap.md#registry-repair-handoff-2026-12-27, docs/PUBLISHING.md.",
+  "recommendation": "Verify the running revision first. Retain the owner deployment boundary and require a separate decision for a specific repair after a dry run.",
+  "done_when": [
+    "Record the deployed gateway revision and health proof. For a real incident, separately verify the damaged object, original tarball, dry run and recovery plan before requesting authorization."
+  ],
+  "scope": [
+    "docs/PUBLISHING.md"
+  ],
+  "decision_ids": [
+    "STUF-284/gateway",
+    "STUF-284/repair"
+  ]
+}

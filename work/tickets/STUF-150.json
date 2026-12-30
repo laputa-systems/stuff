@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-150"
+  },
+  "title": "Decide catalog policy for remaining fork workflow actions",
+  "priority": "P2",
+  "state": "open",
+  "problem": "The deterministic workflow-pin sweep cannot finish several fork repositories because their workflows use actions with no approved catalog entry or require cross-major replacements: hickory-dns uses baptiste0928/cargo-install@v3 and codecov/codecov-action@v7; leveldb-rs's test workflow uses deprecated actions-rs/toolchain and actions-rs/cargo; rg's release workflow uses actions/checkout@v4, actions/upload-artifact@v4 and actions/download-artifact@v4, older than the approved v7 and v8 majors. buildlib's workflows now use only approved pins and local actions. Repomod correctly refuses to invent pins or perform unapproved major migrations, and coexistence of those manual findings currently prevents a partial pin PR. Where: fleet/policy/actions.toml; laputa-systems/hickory-dns, leveldb-rs, rg.",
+  "recommendation": "Decided (owner, 2026-12-25): use only already approved actions from `fleet/policy/actions.toml` (replace or remove unapproved/deprecated actions and move older majors to the approved pins). rg is done. hickory-dns #19 and leveldb-rs #10 carry the other two and wait for GitHub macOS runners; leveldb-rs's tests pass on a local arm64 Mac in both feature sets. After merging them, run repomod's workflow-pin lint on all three.",
+  "done_when": [
+    "hickory-dns, leveldb-rs and rg workflows use only SHA-pinned actions approved in `fleet/policy/actions.toml`, and repomod workflow-pin lint passes on all three."
+  ],
+  "scope": [
+    "fleet/policy/actions.toml"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-285"
+  },
+  "title": "Keep the owner inbox read-only",
+  "priority": "P0",
+  "state": "open",
+  "problem": "The same worker can use Git and the ordinary GitHub publishing account. The existing paired merge operation authorizes a specific PR and supplies no authority for a work answer. Where: docs/work-tracking.md#owner-inbox, joshuarli/usr tools/work, joshuarli/boss approvals.",
+  "recommendation": "Keep discovery, verification and unsigned previews available. Answer recording requires a new explicit owner direction and independently authenticated authority.",
+  "done_when": [
+    "Preparing a proposal changes no work records or permissions. A claimed approval cannot release a gate. Other work remains independent."
+  ],
+  "scope": [
+    "docs/work-tracking.md"
+  ],
+  "decision_ids": [
+    "STUF-285/authority"
+  ]
+}

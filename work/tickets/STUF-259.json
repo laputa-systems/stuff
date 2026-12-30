@@ -1,0 +1,22 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-259"
+  },
+  "title": "The registry host still runs Node.js 26.13.1",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The fleet approves the Node.js that `fleet/policy/tools-lock.toml` pins, 26.14.0, and Stuff's packages require it. The serving host runs 26.13.1 from a fixed path, so the version can only change with a rollout. Where: `deploy/native/stuff-native.openrc`; `deploy/native/deploy-worker.sh`; the `node` field in `crates/stuff-worker/scripts/native_runtime.xsh`; `docs/native-host.md`.",
+  "recommendation": "Install 26.14.0 on the host beside 26.13.1 at the next registry rollout, and change the four places above with it.",
+  "done_when": [
+    "`/identity` on each instance names v26.14.0."
+  ],
+  "scope": [
+    "deploy/native/stuff-native.openrc",
+    "deploy/native/deploy-worker.sh",
+    "crates/stuff-worker/scripts/native_runtime.xsh",
+    "docs/native-host.md"
+  ]
+}

@@ -429,7 +429,7 @@ inside reusable workflows, separate scripts, and generated Make recipes need man
 `fleet/policy/compile-cache.toml` holds the exemptions. Unchanged legacy rows
 are debt. New or changed rows require `repository`, workflow `file`, `job`,
 a concrete `reason`, removal condition in `reassess`, `ticket` linking to a
-producer issue or pinned TODO item and an owner-approved `review` point.
+producer issue or pinned ticket and an owner-approved `review` point.
 The checker verifies scope, reference shape and presence. Reviewers verify
 authority and the technical blocker. Remove rows that no longer match a finding.
 Provide a non-publishing qualification mode for release-only jobs.
@@ -771,7 +771,7 @@ Record the published reference and index digest in `[image]` of `fleet/policy/mu
 Run `fleet/repomod pins refresh --check --only musl` and the image-mode policy fixtures.
 Qualify the `srv` and `tm` canaries on both Linux architectures: verify asset checksums,
 run the shared ELF verifier, and execute each repository's runtime smoke command on its target.
-Current verifier defects are tracked in [TODO.md](../TODO.md); a green directory scan alone is
+Current verifier defects are tracked in [work/tickets](../work/tickets/); a green directory scan alone is
 not sufficient qualification while that defect is open.
 
 Consumers that install Rust distribution components can use the rebuilt Cargo with the same

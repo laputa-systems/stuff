@@ -446,7 +446,9 @@ Owner direction, 2026-12-29: convert outstanding execution plans across the flee
 to the existing structured machinery. The read-only pilot's scope hold is
 superseded for this gated migration, not for owner-answer recording or
 unqualified dispatch. Existing catalog/TODO records remain authoritative until
-each checked cutover. No new tracker, provider, schema solely for migration or
+each checked cutover. This repository has none left: every ticket is in
+[work/tickets](../work/tickets/), and records link to the last `TODO.md` where
+they leave out history. No new tracker, provider, schema solely for migration or
 production deployment authority.
 
 The [fleet catalog](../fleet/catalog.toml) owns portfolio sequencing.

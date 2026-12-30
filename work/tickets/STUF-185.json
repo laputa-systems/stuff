@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-185"
+  },
+  "title": "The writer host still runs the glibc myoci writer image",
+  "priority": "P3",
+  "state": "open",
+  "problem": "STUF-167 moved deploy/myoci-writer-container.sh to the musl Linux image, but a running writer keeps the glibc image stuff-myoci-writer:2026-11-01-manylinux_2_28 until it is restarted from the new script, and agents may not restart production. Where: writer host container stuff-myoci-writer; deploy/myoci-writer-container.sh; docs/PUBLISHING.md#containerized-writer.",
+  "recommendation": "Run the rollout in docs/PUBLISHING.md#containerized-writer on the writer host (lisa) with no push in flight, verify the image, Alpine release and unsigned-upload refusal, then after a clean window remove the old image and the .work/linux/*-writer caches. Roll back with the worktree procedure in the same section.",
+  "scope": [
+    "deploy/myoci-writer-container.sh"
+  ],
+  "decision_ids": [
+    "STUF-185/writer"
+  ]
+}

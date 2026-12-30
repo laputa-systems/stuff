@@ -1,0 +1,21 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-96"
+  },
+  "title": "Qualify and retain a small hosted publication mutation check",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The hosted publication mutation check was once called required but no job, selection or retention was ever qualified, so it is advisory. Publication is protected only by the ordinary suite; six of 127 push_fix_branch mutants survive as recorded equivalence dispositions.",
+  "recommendation": "Only if wanted: choose an explicit list of publication functions and a critical regex naming them (push_fix_branch and its refusal checks), never a whole file or the whole inventory. Accept when (1) a hosted job runs the shared gate with that declared scope and fails on a missed mutant, (2) negative controls fail it: delete a refusal test and weaken one refusal branch, (3) the 3x timeout replay selects exactly one mutant, (4) runner cost and wall time are recorded and within a stated budget, and (5) the job is retained by registering the repository in fleet/policy/retention.toml [mutation-lane]. Run it first as advisory, then block only after those controls pass.",
+  "scope": [
+    "xsh/repomod/fix_push.xsh",
+    "xsh/repomod/fix_push_test.xsh",
+    "xsh/repomod/fix_publication.xsh"
+  ],
+  "decision_ids": [
+    "STUF-96/mutation"
+  ]
+}

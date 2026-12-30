@@ -8,7 +8,7 @@ same protocol core.
 
 This document is the durable design. Deployment and operations are in
 [PUBLISHING.md](PUBLISHING.md); the implementation evidence and open tickets
-are in [oci-benchmarks.md](oci-benchmarks.md) and [TODO.md](../TODO.md).
+are in [oci-benchmarks.md](oci-benchmarks.md) and [work/tickets](../work/tickets/).
 
 ## Architecture
 

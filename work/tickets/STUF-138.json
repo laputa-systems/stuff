@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-138"
+  },
+  "title": "File the terminal version gaps in the producers that own them",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Every in-scope command except `stonks` and `iss`, whose checkouts are absent, was probed in a Linux build or read in its source. Fourteen producers already track their gap. The others, among them `usr` with 43 commands that refuse `--version`, have no ticket. `mactop`, `view` and `bylaws` run only on macOS and were read in source. Where: `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; the per-command results in the commit that last changed this ticket.",
+  "recommendation": "File each untracked gap in its producer's backlog from the list in that commit, and probe the three macOS commands when a Mac is available.",
+  "done_when": [
+    "Each gap in the list has a ticket in its producer or a recorded reason to keep the current output, and the three macOS commands have a runtime result."
+  ],
+  "scope": [
+    "fleet/policy/owned-tools.toml"
+  ]
+}

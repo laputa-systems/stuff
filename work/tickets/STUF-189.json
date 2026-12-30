@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-189"
+  },
+  "title": "discover's glibc lint CI fails because its pnpm config sets libc: [musl]",
+  "priority": "P3",
+  "state": "open",
+  "problem": "discover sets pnpm libc: [musl] per the usr standard, so pnpm on the glibc lint runner installs no usable native binding and the lint job fails; the job never runs because private repositories have no hosted CI (docs/fleet.md#private-repositories-merge-without-hosted-ci). The other 10 pnpm projects keep the host default, as Stuff #240 does. Where: joshuarli/discover pnpm-workspace.yaml (supportedArchitectures libc); its lint workflow on the glibc runner. Blocked by: external: discover resumes after its rearchitecture.",
+  "recommendation": "Coordinator decision 2026-12-05 (owner may overrule): drop libc: [musl] from discover to match the other 10 pnpm projects, when discover resumes after its rearchitecture.",
+  "scope": [
+    "docs/platform-floor.md"
+  ],
+  "capabilities": [
+    "discover-resumed"
+  ]
+}

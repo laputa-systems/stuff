@@ -1,0 +1,21 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-280"
+  },
+  "title": "Move consumers to owned-tools v12 and the musl image built on it",
+  "priority": "P2",
+  "state": "open",
+  "problem": "Policy approves owned-tools v12, Git release-ce37e787, Gluon release-55d4e866 and the musl toolchain image built on v12 (`sha256:80d45e1d…`, 2026-12-27). Old pins and manual findings remain under owned-tool-substitution, tools-lock and linux-musl-toolchain. See [the rollout and remaining work](docs/roadmap.md#owned-tools-v12).",
+  "recommendation": "Work down the December 27 checkpoint of 252 findings in 37 repositories. Verify all three rules on each changed published default, including the manual findings. For a dirty or divergent checkout use a disposable worktree at the verified remote commit. Do not downgrade a newer tool or mark a held repository complete.",
+  "done_when": [
+    "The three rules pass on every active consumer."
+  ],
+  "scope": [
+    "fleet/policy/owned-tools-image.toml",
+    "fleet/policy/tools-lock.toml",
+    "fleet/policy/musl-toolchain.toml"
+  ]
+}

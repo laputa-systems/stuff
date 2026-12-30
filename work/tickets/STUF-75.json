@@ -1,0 +1,25 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-75"
+  },
+  "title": "Add integrity-verified S3 backup copies and isolated restore proof",
+  "priority": "P1",
+  "state": "open",
+  "problem": "Fenced backups and known off-host Mac copies are manually made. The native store unit installs log rotation but no recurring backup scheduler. There is no recurring independently verified S3 copy or restore freshness guarantee. Host or disk loss can lose writes after the latest independently verified off-host fence. The owner defers it: no S3 bucket is available (2026-12-18). It needs a bucket, a write-only credential and approval to install the scheduler on the native host. The backup also leaves out the publisher's coordinator state (activation receipts, retirements and the revision). If that database is lost, `current()` silently starts again at revision 0 with empty receipts, and the import path accepts state only while authority is still `legacy`. Where: deploy/native/store.openrc, deploy/store-copy.py, docs/native-host.md; the store's data and version directories are one recovery unit; the publisher's coordinator state in /var/lib/stuff-native/main/state; crates/stuff-worker/src/coordinator.ts (`current`).",
+  "recommendation": "Use existing fenced artifacts for protected recurring S3 copies, complete manifests, integrity checks, retention and freshness monitoring. Add a non-production full restore rehearsal measuring RPO/RTO. Keep store data and versions together, distinguish backup storage from the store backend, and resume when the owner can provide a bucket. Include the coordinator state in the same recovery unit, and make starting from an empty coordinator an explicit operator action that is logged, not a side effect of a read.",
+  "done_when": [
+    "A full restore into an isolated host, from the S3 copy alone, brings back store data, versions and coordinator state with matching hashes and revisions, with RPO and RTO recorded; a missing coordinator database stops publication instead of reseeding."
+  ],
+  "scope": [
+    "deploy/native/store.openrc",
+    "deploy/store-copy.py",
+    "docs/native-host.md",
+    "crates/stuff-worker/src/coordinator.ts"
+  ],
+  "decision_ids": [
+    "STUF-75/backup"
+  ]
+}

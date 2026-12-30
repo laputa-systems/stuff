@@ -73,7 +73,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Repository layout used by repomod | `xsh/fleet/checkout.xsh` |
 | Checkout removal contract | [docs/fleet-design.md#checkout-removal](docs/fleet-design.md#checkout-removal) |
 | Past fleet audits and verification | [docs/evidence/](docs/evidence/) |
-| Execution and decision records | [Typed tickets](work/tickets/), [owner dependencies](work/decisions/), [unconverted tickets](TODO.md) |
+| Execution and decision records | [Typed tickets](work/tickets/), [owner dependencies](work/decisions/) |
 | Owner blockers, proposal limits and source coverage | [Owner inbox](docs/work-tracking.md#owner-inbox) |
 | Active work and resumption | [Roadmap status](docs/roadmap.md#status) |
 
@@ -109,7 +109,7 @@ is available. Stage any fleet-wide enforcement behind the remaining inventory an
 
 File new work in `work/tickets/` using [usr intake](docs/work-tracking.md#rollout).
 Resume with `fleet/fleet work`, check the reservation, and verify a fresh packet
-before executing. Never duplicate a typed ticket in TODO or schedule it from prose.
+before executing. Never copy a ticket into Markdown or schedule it from prose.
 
 Before parking work or reporting “needs you”, cite its canonical decision ID
 in the affected ticket and handoff. Create a missing record in the owning

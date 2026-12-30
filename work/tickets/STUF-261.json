@@ -1,0 +1,23 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-261"
+  },
+  "title": "Classify the 20 catalog entries that still have no tags",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Twenty repositories are pending, so repomod does not manage them and no lint, policy or documentation check covers them. A tag starts management, so choosing tags is an owner decision. Two are private, disposable test targets. Own source: joshuarli/jstack and laputa-systems/bun-build. The other 16 are upstream forks: apk-tools, cli, crypto, curl, gyp-next, libgit2, libssh2, napi-rs, password-hashes, rolldown, rustup, signatures, ssh2-rs, tiny-skia, wget and ziglint. Where: fleet/catalog.toml pending entries; docs/tagging.md.",
+  "recommendation": "Proposed tags: `IGNORE` for the two test targets. jstack `tool`, `python`. bun-build `build`, `xsh`. Of the forks, `library`, `rust`, `fork` for napi-rs, password-hashes, signatures, ssh2-rs and tiny-skia; `tool`, `rust`, `fork` for rolldown and rustup; `library`, `c`, `fork` for curl, libgit2 and libssh2; `tool`, `c`, `fork` for apk-tools and wget; `library`, `zig`, `fork` for crypto; `tool`, `zig`, `fork` for ziglint; `tool`, `go`, `fork` for cli; `tool`, `python`, `fork` for gyp-next. The last 30 commits on each fork's default branch have no author of ours (2026-12-26), so `fork-diverged` is not proposed. `xfx`, which usr installs and the catalog does not list, `tool`, `xsh`.",
+  "done_when": [
+    "No catalog entry is pending, and `fleet/repomod lint` runs on each newly managed repository."
+  ],
+  "scope": [
+    "fleet/catalog.toml"
+  ],
+  "decision_ids": [
+    "STUF-249/tags",
+    "STUF-261/public-tags"
+  ]
+}

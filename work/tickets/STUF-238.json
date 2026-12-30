@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-238"
+  },
+  "title": "Set trim-paths in rage, rg and fd when their releases next change",
+  "priority": "P4",
+  "state": "open",
+  "problem": "The installed `rage`, `rg` and `fd` name `/root/.cargo` and `/root/.rustup` in more than a hundred places each, so the same source built in another directory can give another file. The policy is in docs/build-repos.md and the `rust-release-profiles` fixer keeps the setting. The Kache that tools-lock.toml pins (`d7e00e2c`) is older than [kache #343](https://github.com/joshuarli/kache/pull/343), so it would warn for every crate. `xsh` had no home directory paths. Where: `[profile.release]` in laputa-systems/rage, rg and fd; Kache in fleet/policy/tools-lock.toml; docs/build-repos.md#builder-paths-in-rust-binaries.",
+  "recommendation": "Do not start a campaign or cut a release for this. When one of these tools is next released for another reason, set `trim-paths = \"object\"` first, with a Kache that has #343.",
+  "done_when": [
+    "A published release of each of the three names no path below `/root`, and its release build gives the same file in two directories."
+  ],
+  "scope": [
+    "fleet/policy/tools-lock.toml"
+  ]
+}

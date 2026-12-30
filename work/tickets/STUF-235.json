@@ -1,0 +1,24 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-235"
+  },
+  "title": "Keep the public registry tunnel up when Threadripper runs short of memory",
+  "priority": "P2",
+  "state": "open",
+  "problem": "On 2026-12-24 the public registries answered 502 and an XSH release build failed fetching crates. cloudflared lost all four connections at 06:22:43 UTC and had them back by 06:23:52. At 06:23:59 earlyoom found 14.86% of memory available and killed a 29 GB `soong_build` that ran in the experimental tree, while three fx builds from a login session ran outside it. Memory pressure is the likely cause, not a proven one: the kernel has no pressure files to confirm the stall. Since 2026-12-25 cloudflared and Caddy have a `memory.low` of 128 MiB, each reader tunnel has a `memory.min` of 64 MiB, and the mount option that carries the engine's 4G to its containers is back. No test under memory pressure has run. The tree's 32G limit is also above what this host can give it: earlyoom acts before the tree is full. Where: /etc/conf.d/experimental-cgroup on Threadripper (owned by usr); docs/vm-foundation.md#host-resource-admission; deploy/native/edge/tunnel.openrc and caddy.openrc; deploy/native/reader-tunnel.openrc and reader-b-tunnel.openrc.",
+  "recommendation": "decision:STUF-235/limits. 26G with memory.high 24G is the [largest round value that fits](docs/vm-foundation.md#host-resource-admission).",
+  "done_when": [
+    "With the floors live, a build fills the tree while the public hostnames keep answering. The live test requires decision:STUF-235/pressure."
+  ],
+  "scope": [
+    "deploy/native/edge/tunnel.openrc",
+    "deploy/native/reader-tunnel.openrc"
+  ],
+  "decision_ids": [
+    "STUF-235/limits",
+    "STUF-235/pressure"
+  ]
+}

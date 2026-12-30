@@ -1,0 +1,22 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-95"
+  },
+  "title": "Benchmark repomod fix, sync, snapshot and status in isolation",
+  "priority": "P3",
+  "state": "open",
+  "problem": "`xsh/bench/engines.xsh` covers fleet reads, upgrades and a six-rule lint of a scratch clone, with process-tree CPU time, peak memory and a `--base` comparison that fails on CPU growth. On 2026-12-25 threadripper, with its agent memory budget fully committed, two comparisons of identical trees stayed within 3.5% at five rounds, an injected 11.0% lint slowdown failed the default 10% limit, and an 8.4% one passed it. Nothing runs the comparison automatically. `fix`, `sync`, `deps snapshot` and `status` have no isolated workload: they need a GitHub stand-in, and `deps snapshot` writes into its own source tree. CPU time is a total for the tree, not split by process. The live `make bench` phases can still read canonical checkouts and external services.",
+  "recommendation": "Add those four commands against a local fake GitHub such as `xsh/repomod/lint_fake.xsh`. Then choose a quiet host for the gate and lower the limit to what identical trees show there. Keep Full manual-only.",
+  "done_when": [
+    "Each of the four commands runs in `engines.xsh` with no external request, and the gate runs on a named host with a limit its identical-tree runs support."
+  ],
+  "scope": [
+    "xsh/bench/engines.xsh",
+    "xsh/bench/compare.xsh",
+    "xsh/ci/deps_perf.xsh",
+    "xsh/ci/suite.xsh"
+  ]
+}

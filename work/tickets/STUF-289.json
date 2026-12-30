@@ -1,28 +1,32 @@
 {
   "kind": "ticket",
-  "version": 1,
+  "version": 2,
   "ref": {
     "repo": "laputa-systems/stuff",
     "id": "STUF-289"
   },
   "title": "Convert repository-local roadmap queues in checked batches",
   "priority": "P0",
+  "state": "open",
   "campaign": "typed-work-tracking",
+  "problem": "Portfolio catalog import does not discover every project-local campaign, and historical sequence tables do not establish completion.",
+  "recommendation": "Inventory all managed default branches and roadmap/TODO/work records at exact pins (private sources local only). Reuse stable IDs and existing campaign owners. Reconcile every outstanding item into the existing structured queue or explicitly documented non-work rationale/hold; do not copy completed history into active work. Preserve old anchor links and immutable source provenance. Dispatch disjoint batches through existing claims; migrate local-only batches after STUF-287; pass cross-repository dependency closures to STUF-291.",
+  "done_when": [
+    "Per-repository before/after ID, dependency, scope, disposition, owner hold, evidence and readiness comparison.",
+    "No missing/unmapped active work, no duplicate mutable queue, no unverified acceptance, generated views use authoritative records.",
+    "Record inaccessible/unreviewed repositories as outstanding.",
+    "Local-only completion requires coverage, not just a successful sample."
+  ],
   "scope": [
     "fleet/catalog.toml",
     "work",
     "xsh/repomod",
     "xsh/fleet"
   ],
-  "gate_ids": [],
-  "capabilities": [],
   "depends_on": [
     {
       "repo": "laputa-systems/stuff",
       "id": "STUF-287"
     }
-  ],
-  "state": "open",
-  "resolution": null,
-  "acceptance": null
+  ]
 }
