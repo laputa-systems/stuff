@@ -711,6 +711,17 @@ export proc check(
         ),
       ]
     }
+    let excess = if let options = pull_options(document_map(source)) { ci_paths.excess(repository, options, wanted)? } else { [] }
+    if ! excess.is_empty() {
+      rows += [
+        finding.finding(
+          repository,
+          id,
+          relative,
+          f"pull requests that change only {excess.join(", ")} skip this workflow, but the policy does not allow it: a required check would stay pending, or nothing else would check the change",
+        ),
+      ]
+    }
 
     if let target = trigger(lines) {
       let message = if ! target.mapping {
