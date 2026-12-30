@@ -8,6 +8,7 @@ public = [
   "joshuarli/defuddle-rs",
   "joshuarli/gdrive",
   "joshuarli/iac",
+  "joshuarli/ish",
   "joshuarli/play",
   "joshuarli/slsk",
   "joshuarli/stats",

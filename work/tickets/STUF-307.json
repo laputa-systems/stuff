@@ -1,0 +1,20 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-307"
+  },
+  "title": "Two forks cannot take the policy check",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The installer refuses a repository when it cannot read every workflow's job names, because a second fleet-policy job could pose as the check. In turso it stops at .github/workflows/napi.yml, and in darling at .github/workflows/nightly-native.yaml. Both files come from upstream.",
+  "recommendation": "Find what the parser cannot read in each file, and either read it or show that no such job name is possible.",
+  "done_when": [
+    "Both repositories run the pinned policy check, or a recorded reason says why they do not."
+  ],
+  "scope": [
+    "xsh/repomod/workflow_checks.xsh",
+    "xsh/repomod/fleet_policy.xsh"
+  ]
+}

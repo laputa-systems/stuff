@@ -585,7 +585,7 @@ scope = "candidate qualification"
 objective = "Qualify the candidate separately from NS4 or P6–P9"
 disposition = "completed"
 plan = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md#status"
-decision = { reason = "Candidate qualified on master: passing cloudflare-compat run 50492481738 at c1cdb924 (ancestor of master), after the missing beta dist-tag workaround; adopting the candidate group remains a separate owner decision", source = "https://github.com/joshuarli/stats/actions/runs/50492481738" }
+decision = { reason = "Candidate qualified on master: passing cloudflare-compat run 50492481738 at c1cdb924 (ancestor of master), after the missing beta dist-tag workaround; adopting the group waits on decision:STA-164/toolchain", source = "https://github.com/joshuarli/stats/actions/runs/50492481738" }
 evidence = [{ detail = "cloudflare-compat candidate run passed on master; head is an ancestor of current origin/master", revision = "c1cdb924b312bc6cf3ce176f9164af1761073667", source = "https://github.com/joshuarli/stats/actions/runs/50492481738", stage = "accepted" }]
 outcome = "accepted"
 [campaigns.stats-candidate.reconciliation]
@@ -892,7 +892,7 @@ objective = "Every source revision has a reconciled lexical and independent sema
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/issues/725"
-next = "Reconcile location receipts with current owner instructions and classify unresolved input gaps"
+next = "Classify the restricted entries the census could not read, and the sources listed as unreconciled in issue 725"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/1df80ae0c556c4331bdae272db5f06a4483c3e65/docs/work-tracking.md#owner-inbox", revision = "1df80ae0c556c4331bdae272db5f06a4483c3e65" }] }
 
 [campaigns.owner-inbox-migration]
@@ -902,7 +902,7 @@ objective = "Each confirmed dependency has one ID, exact sources and verified bl
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/issues/725"
-next = "Validate reviewed repository batches with the pinned work reader and replay the projected readiness"
+next = "Merge the four held changes under decision:STUF-306/release"
 requires = { qualified = ["owner-inbox-census"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/1df80ae0c556c4331bdae272db5f06a4483c3e65/docs/work-tracking.md#owner-inbox", revision = "1df80ae0c556c4331bdae272db5f06a4483c3e65" }] }
 
@@ -913,7 +913,7 @@ objective = "Independent replay rejects unstructured blockers, invalid authority
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/issues/725"
-next = "Verify actual consumer enforcement and reconcile unaudited or inaccessible surfaces"
+next = "Cover the two forks in STUF-307, then rescan every managed default branch"
 requires = { qualified = ["owner-inbox-migration"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/1df80ae0c556c4331bdae272db5f06a4483c3e65/docs/work-tracking.md#owner-inbox", revision = "1df80ae0c556c4331bdae272db5f06a4483c3e65" }] }
 
@@ -1283,7 +1283,7 @@ scope = "Agent-first Rust Google Drive transfer CLI: personal OAuth, named roots
 objective = "Keep SHA-addressed gdrive prereleases installed through usr and prove one owner-approved live upload, resume, verified restore and cleanup before the Letterboxd crawl depends on it"
 disposition = "active"
 plan = "https://github.com/joshuarli/gdrive/blob/master/TODO.md"
-next = "The live Drive witness passed on release-40673b90. Owner chooses the Letterboxd archive profile and alias, then publishes the first real snapshot"
+next = "The live Drive witness passed on release-40673b90. The first real snapshot waits on decision:GDRV-15/letterboxd"
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/gdrive/blob/master/TODO.md", revision = "d68655fc241e9a87710ac697abea3ea907b99a28" }] }
 
 [policy."laputa-systems/tm"]
@@ -1349,7 +1349,7 @@ objective = "Qualify a minimal dependency-free XSH MCP framework against pinned 
 disposition = "paused"
 plan = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md"
 assignment = "Maintained on demand by the tier 1 coordinator since the BPOX campaign closed (2026-12-25); consumer adoption stays paused"
-pause = { scope = "Adoption by a real fleet workload", reason = "The SDK, both transports, the legacy adapter, the command line and the release archive are complete and qualified on all three platforms. Changing the first candidate, the mail server in joshuarli/usr, needs its owner's approval", source = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md#open-work", resume = "owner approval to move usr/tools/mail/mail_mcp.xsh to xmcp, or another named consumer" }
+pause = { scope = "Adoption by a real fleet workload", reason = "The SDK, both transports, the legacy adapter, the command line and the release archive are complete and qualified on all three platforms. Changing the first candidate, the mail server in joshuarli/usr, waits on decision:USR-312/xmcp", source = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md#open-work", resume = "owner approval to move usr/tools/mail/mail_mcp.xsh to xmcp, or another named consumer" }
 evidence = [{ stage = "qualified", source = "https://github.com/laputa-systems/xmcp/blob/6be309a8a982a34c8189048f75d08f9aabbf8d35/docs/qualification.md#last-run", revision = "6be309a8a982a34c8189048f75d08f9aabbf8d35", detail = "XSH release-fefd5975, qualified 2026-12-22; core SDK interoperability and scored conformance only; deferred extensions and consumer adoption excluded", gate = "parity" }]
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md", revision = "6be309a8a982a34c8189048f75d08f9aabbf8d35" }] }
 
