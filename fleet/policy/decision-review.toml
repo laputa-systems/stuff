@@ -1,0 +1,54 @@
+["DEFR-10/profile-phases"]
+repo = "joshuarli/defuddle-rs"
+fingerprint = "6dae6e2a858dfc3d1adb22e0dab7190bdf0c99bd526a12b55da13ad173c7a509"
+review = "independent-review"
+
+["GLU-37/deps-log-api"]
+repo = "laputa-systems/gluon"
+fingerprint = "82038f5a63b8e539797cdb07e7dc93ee987a04259a11a607946cc51dfeb174fd"
+review = "independent-review"
+
+["HIL-10/unused-api"]
+repo = "laputa-systems/hi-lite"
+fingerprint = "e6e636435a6915df50bbd7e447221ae7853b95ae6ea3b24f5777808728da4665"
+review = "preserve-contract"
+
+["LUD-9/coverage-provider"]
+repo = "laputa-systems/laputa-ui-dashboard"
+fingerprint = "b8e75145be56a84ae5c37e5be59bb8a7c823df97c46942a2bfa0dc0bff3c6b9c"
+review = "decline-optional-cost"
+
+["RAGE-11/num-traits-feature"]
+repo = "laputa-systems/rage"
+fingerprint = "a0dc542c6c9f5abaf97d560ed7bcc70ac1eef3ae6032ea247e236daada48daca"
+review = "independent-review"
+
+["SMOL-15/hyper-ffi"]
+repo = "laputa-systems/smolith"
+fingerprint = "b6df61060a9eaae2d6b8fc4562f9bc6d21c923ae1c26ea8fb20dda7e5e93e9ca"
+review = "independent-review"
+
+["SMOL-16/ci-timeouts"]
+repo = "laputa-systems/smolith"
+fingerprint = "f915b4527bc45e092fd700654b7bcd3c124065c3c51ef3f8cb09ab0c356c207a"
+review = "independent-review"
+
+["STUF-96/mutation"]
+repo = "laputa-systems/stuff"
+fingerprint = "ddb6f060822a43e35388768c1fe800113af69461c4b822d86432ef4337f9a29a"
+review = "decline-optional-cost"
+
+["USR-281/ghostty-install-order"]
+repo = "joshuarli/usr"
+fingerprint = "ba02b20a053bf047f6c45cac37c0363f5b5b58f800dbe4d7251a5f01af11c5fa"
+review = "independent-review"
+
+["XGIT-1/next-consumer"]
+repo = "laputa-systems/xgit"
+fingerprint = "7a8ea237ea81efc920ee4fa338ee25307cc17cfc0b687ec75a8534142b3b31bd"
+review = "independent-review"
+
+["XTS-21/specifier"]
+repo = "laputa-systems/xts"
+fingerprint = "6657abe802b989bf652bf8a479650c0bccc68e0e275fa76ac35d9e6069e8b6be"
+review = "reference-conformance"

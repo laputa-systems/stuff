@@ -14,7 +14,7 @@ verdict=$(WORKFLOW="$WORKFLOW" gh api --method GET "repos/$GITHUB_REPOSITORY/act
   if type != "object" or (.workflow_runs | type != "array") then error("invalid CI run list")
   elif (.total_count | if type == "number" then . < 0 or floor != . else true end)
     then error("invalid CI run count")
-  elif (.workflow_runs | length) != ([.total_count, 100] | min)
+  elif (.workflow_runs | length) != .total_count
     then error("invalid incomplete CI run page")
   elif (all(.workflow_runs[]; run_record) | not) then error("invalid CI run record")
   else
@@ -25,3 +25,5 @@ verdict=$(WORKFLOW="$WORKFLOW" gh api --method GET "repos/$GITHUB_REPOSITORY/act
   end')
 printf '%s\n' "$verdict"
 test "$verdict" = green
+exec sh fleet/xsh xsh/ci/path_filter.xsh -- release .github/ci-changed-paths.txt \
+  "$GITHUB_REPOSITORY" .github/workflows/ci.yml "${DEFAULT_BRANCH:?default branch required}" "$SHA"

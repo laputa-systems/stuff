@@ -2,6 +2,7 @@
 ##!
 ##!     sh fleet/xsh xsh/ci/path_filter.xsh -- paths TABLE PATH...
 ##!     sh fleet/xsh xsh/ci/path_filter.xsh -- ci TABLE REPOSITORY WORKFLOW
+##!     sh fleet/xsh xsh/ci/path_filter.xsh -- release TABLE REPOSITORY WORKFLOW BRANCH SHA
 ##!     [SKIPPED_OK=true] sh fleet/xsh xsh/ci/path_filter.xsh -- aggregate JOB=RESULT...
 ##!
 ##! TABLE is the one checked-in table (.github/ci-changed-paths.txt). Each mapping mode
@@ -24,6 +25,8 @@
 ##! caller says the path filter skipped it (SKIPPED_OK=true, set from the filter's own
 ##! output). Failure, cancellation, a skip the filter did not ask for, an empty result
 ##! and a list with no jobs all fail the check.
+
+const build_job = "rust (ubuntu-26.04)"
 
 ## A workflow run as GitHub lists it.
 export type RunRow = {path: Str, status: Str, conclusion: Str?, run_number: Int, run_attempt: Int}
@@ -103,6 +106,7 @@ export error JobError = Malformed(entry: Str)
 export enum Action {
     Paths(Str, List[Str]),
     Ci(Str, Str, Str),
+    Release(Str, Str, Str, Str, Str),
     Aggregate(List[Str]),
 }
 
@@ -310,13 +314,14 @@ export pure describe(reason: Reason) -> Str {
 
 ## Reads the command line.
 export pure command(arguments: List[Str]) -> Result[Action, Error] {
-  guard ! arguments.is_empty() else { fail "expected paths, ci or aggregate" }
+  guard ! arguments.is_empty() else { fail "expected paths, ci, release or aggregate" }
   let rest = arguments[1..]
   match arguments[0] {
     "paths" if ! rest.is_empty() => Paths(rest[0], rest[1..])
     "ci" if rest.len() == 3 => Ci(rest[0], rest[1], rest[2])
+    "release" if rest.len() == 5 => Release(rest[0], rest[1], rest[2], rest[3], rest[4])
     "aggregate" if ! rest.is_empty() => Aggregate(rest)
-    else => fail "expected paths TABLE PATH..., ci TABLE REPOSITORY WORKFLOW or aggregate JOB=RESULT..."
+    else => fail "expected paths TABLE PATH..., ci TABLE REPOSITORY WORKFLOW, release TABLE REPOSITORY WORKFLOW BRANCH SHA or aggregate JOB=RESULT..."
   }
 }
 
@@ -383,11 +388,63 @@ proc changed(base: Str, head: Str) -> Result[List[Str]] {
   [path for path in result.stdout.split("\0") if path != ""]
 }
 
-proc mapped_paths(base: Str, paths: List[Str]) -> Result[List[Str]] {
+type PushRun = {
+  id: Int, path: Str, event: Str, head_sha: Str, head_branch: Str?, status: Str,
+  conclusion: Str?, run_number: Int, run_attempt: Int,
+}
+type PushPage = {total_count: Int, workflow_runs: List[PushRun]}
+type ProofJob = {name: Str, run_id: Int, run_attempt: Int, head_sha: Str, status: Str, conclusion: Str?}
+type JobPage = {total_count: Int, jobs: List[ProofJob]}
+
+proc prove_product(repository: Str, workflow: Str, branch: Str, commit: Str, build: Bool) {
+  let route = f"repos/{repository}/actions/runs"
+  let page = json.decode(api(f"{route}?head_sha={commit}&event=push&per_page=100")?)?.require(PushPage)?
+  fail "incomplete push history" unless page.total_count == page.workflow_runs.len()
+  var latest: PushRun? = null
+  for row in page.workflow_runs {
+    fail "mismatched push evidence" unless row.head_sha == commit and event_of(row.event) == .PushEvent
+    continue unless row.path == workflow and row.head_branch == branch
+    fail "invalid run identity" unless row.id > 0 and row.run_number > 0 and row.run_attempt > 0
+    if let known = latest {
+      continue when row.run_number < known.run_number or (row.run_number == known.run_number and row.run_attempt < known.run_attempt)
+      fail "ambiguous run identity" when row.run_number == known.run_number and row.run_attempt == known.run_attempt
+    }
+    latest = row
+  }
+  guard let proof = latest else { fail f"missing {workflow} push on {branch} at {commit}" }
+  fail f"product push did not pass at {commit}" unless outcome(proof.status, proof.conclusion) == .Passed
+  let jobs = json.decode(api(f"{route}/{proof.id}/attempts/{proof.run_attempt}/jobs?per_page=100")?)?.require(JobPage)?
+  fail "incomplete job history" unless jobs.total_count == jobs.jobs.len()
+  let full = [job for job in jobs.jobs if job.name == build_job and outcome(job.status, job.conclusion) == .Passed]
+  for name in ["gate", "fleet-policy", if build or ! full.is_empty() { build_job } else { "fleet-tests" }] {
+    let matches = [job for job in jobs.jobs if job.name == name]
+    fail f"missing or ambiguous {name} at {commit}" unless matches.len() == 1
+    let job = matches[0]
+    fail f"unqualified {name} at {commit}" unless job.head_sha == commit and job.run_id == proof.id
+      and job.run_attempt == proof.run_attempt and outcome(job.status, job.conclusion) == .Passed
+  }
+  print f"verified {workflow} run {proof.id} attempt {proof.run_attempt} at {commit}"
+}
+
+proc release(table: Table, repository: Str, workflow: Str, branch: Str, sha: Str) {
+  fail "release checkout does not match requested SHA" unless git("rev-parse", "HEAD")? == sha
+  var tip = sha
+  loop {
+    let parent = git("rev-parse", "--verify", f"{tip}^1")?
+    let groups = mapped_paths(parent, tip, changed(parent, tip)?)? |> report(table, _)
+    if "build=true" in groups or "fleet=true" in groups {
+      prove_product(repository, workflow, branch, tip, "build=true" in groups)
+      return
+    }
+    tip = parent
+  }
+}
+
+proc mapped_paths(base: Str, head: Str, paths: List[Str]) -> Result[List[Str]] {
   fail "empty diff" when paths.is_empty()
   return paths when "fleet/catalog.toml" not in paths
   let before = git("show", f"{base}:fleet/catalog.toml")?
-  let after = git("show", "HEAD:fleet/catalog.toml")?
+  let after = git("show", f"{head}:fleet/catalog.toml")?
   if campaign_only(before, after) { [p for p in paths if p != "fleet/catalog.toml"] } else { paths }
 }
 
@@ -396,7 +453,7 @@ proc mapping(table: Table, source: Basis) {
     Since(base) => {
       match changed(base, "HEAD") {
         Ok(paths) => {
-          match mapped_paths(base, paths) {
+          match mapped_paths(base, "HEAD", paths) {
             Ok(mapped) => print_lines(report(table, mapped))
             Err(failure) => {
               eprint f"ci_changes: {describe(DiffFailed(failure.message))}; running everything"
@@ -421,6 +478,7 @@ proc main(...arguments: List[Str]) [fs, process, env, error, io] {
   match command(arguments)? {
     Paths(path, paths) => print_lines(report(load(path)?, paths))
     Ci(path, repository, workflow) => mapping(load(path)?, basis(repository, workflow))
+    Release(path, repository, workflow, branch, sha) => release(load(path)?, repository, workflow, branch, sha)
     Aggregate(entries) => {
       let jobs = [parse_job(entry)? for entry in entries]
       let found = problems(jobs, (e"SKIPPED_OK" ?? "") == "true")

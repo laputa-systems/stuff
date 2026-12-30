@@ -632,34 +632,49 @@ pure scope_trigger(lines: List[Str], branch: Str) -> List[Str] {
   insert(updated, target.index + 1, [padding(child) + f"branches: [{branch}]"])
 }
 
-# The options of an unfiltered or partly filtered pull request trigger.
-pure pull_options(document: Map[Str, Any]?) -> Map[Str, Any]? {
-  return null unless "pull_request" in event_names(document)
+# A positive path filter belongs to the workflow author.
+pure path_options(document: Map[Str, Any]?, event: Str) -> Map[Str, Any]? {
+  return null unless event in event_names(document)
   let unfiltered: Map[Str, Any] = {}
   guard let events = ((document ?? {}).get("on") ?? null).require(Map[Str, Any]) else { return unfiltered }
-  let options = (events.get("pull_request") ?? null).require(Map[Str, Any]) ?? {}
+  let options = (events.get(event) ?? null).require(Map[Str, Any]) ?? {}
   if "paths" in options { null } else { options }
 }
 
-# Paths that a pull request trigger should ignore but does not.
-pure unignored(document: Map[Str, Any]?, wanted: List[Str]) -> List[Str] {
-  guard let options = pull_options(document) else { return [] }
+pure default_push(document: Map[Str, Any]?, branch: Str, allow_ignore: Bool) -> Bool {
+  guard let options = path_options(document, "push") else { return false }
+  guard let branches = (options.get("branches") ?? null).require(List[Str]) else { return false }
+  branches == [branch] and (options.len() == 1 or (allow_ignore and options.len() == 2 and "paths-ignore" in options))
+}
+
+proc filter_events(root: Path, repository: Str, files: List[Str], relative: Str, source: Str, branch: Str?, wanted: List[Str]) -> Result[List[Str], Error] {
+  let pull = ["pull_request"]
+  guard let name = branch else { return Ok(pull) }
+  return Ok(pull) unless "work/**" in wanted and ci_paths.push_candidate(repository, relative, files)
+  let product = document_map(source)
+  return Ok(pull) unless default_push(product, name, true) and "pull_request" in event_names(product)
+  let coverage = document_map((root / ci_paths.policy_workflow).read_text()?)
+  Ok(if default_push(coverage, name, false) { [@pull, "push"] } else { pull })
+}
+
+pure unignored(document: Map[Str, Any]?, event: Str, wanted: List[Str]) -> List[Str] {
+  guard let options = path_options(document, event) else { return [] }
   let ignored = (options.get("paths-ignore") ?? null).require(List[Str]) ?? []
   [path for path in wanted if path not in ignored]
 }
 
 # A block trigger can take the generated line, or grow one generated before. Other filters need review.
-pure ignore_paths(source: Str, lines: List[Str], wanted: List[Str]) -> List[Str] {
-  guard let options = pull_options(document_map(source)) else { return lines }
+pure ignore_paths(source: Str, lines: List[Str], event: Str, wanted: List[Str]) -> List[Str] {
+  guard let options = path_options(document_map(source), event) else { return lines }
   return lines when locate(lines, ["on"]).value != ""
   if "paths-ignore" in options {
     let current = (options.get("paths-ignore") ?? null).require(List[Str]) ?? []
-    let index = locate(lines, ["on", "pull_request", "paths-ignore"]).line - 1
+    let index = locate(lines, ["on", event, "paths-ignore"]).line - 1
     let generated = f"paths-ignore: [{current.join(", ")}]"
     return lines unless lines[index].trim() == generated and [path for path in current if path not in wanted].is_empty()
     return [@lines[..index], lines[index].replace(generated, with: f"paths-ignore: [{wanted.join(", ")}]"), @lines[index + 1..]]
   }
-  let target = locate(lines, ["on", "pull_request"])
+  let target = locate(lines, ["on", event])
   return lines unless target.value == ""
   let end = block_end(lines, target.line - 1, target.column - 1)
   let indent = child_indent(lines, target.line - 1, end, target.column - 1)
@@ -700,17 +715,25 @@ export proc check(
 
     let lines = text_lines(source)
     let wanted = ci_paths.expected(root, repository, relative)?
-    let missing = unignored(document_map(source), wanted)
-    if ! missing.is_empty() {
-      let found = locate(lines, ["on", "pull_request"])
+    let events = filter_events(root, repository, files.paths, relative, source, branch, wanted)?
+    if let push = path_options(document_map(source), "push") {
+      let ignored = (push.get("paths-ignore") ?? null).require(List[Str]) ?? []
+      if "work/**" in ignored and ("push" not in events or ! [path for path in ignored if path not in wanted].is_empty()) {
+        rows += [finding.finding(repository, id, relative, "on.push.paths-ignore skips work without matching product and fleet-policy coverage")]
+      }
+    }
+    for event in events {
+      let missing = unignored(document_map(source), event, wanted)
+      continue when missing.is_empty()
+      let found = locate(lines, ["on", event])
       rows += [
         finding.Finding(
           repository:,
           rule: id,
           file: relative,
-          message: f"pull requests that change only {missing.join(", ")} still run this workflow; add them to on.pull_request.paths-ignore",
+          message: f"{event} changes limited to {missing.join(", ")} still run this workflow; add them to on.{event}.paths-ignore",
           severity: "error",
-          fixable: ignore_paths(source, lines, wanted) != lines,
+          fixable: ignore_paths(source, lines, event, wanted) != lines,
           kind: "violation",
           line: found.line,
           column: found.column,
@@ -718,7 +741,7 @@ export proc check(
         ),
       ]
     }
-    let excess = if let options = pull_options(document_map(source)) { ci_paths.excess(repository, options, wanted)? } else { [] }
+    let excess = if let options = path_options(document_map(source), "pull_request") { ci_paths.excess(repository, options, wanted)? } else { [] }
     if ! excess.is_empty() {
       rows += [
         finding.finding(
@@ -794,7 +817,12 @@ export proc plan(
       }
     } else {
       let wanted = ci_paths.expected(root, repository, relative)?
-      let light = if unignored(document_map(source), wanted).is_empty() { lines } else { ignore_paths(source, lines, wanted) }
+      var light = lines
+      for event in filter_events(root, repository, files.paths, relative, source, branch, wanted)? {
+        if ! unignored(document_map(source), event, wanted).is_empty() {
+          light = ignore_paths(source, light, event, wanted)
+        }
+      }
       let repaired = if branch == null { light } else { scope_trigger(light, branch) }
       if repaired == lines { source } else { render(repaired, source, false) }
     }

@@ -244,14 +244,33 @@ default branch from local Git and leaves an unactionable manual finding when it 
 It also keeps ticket and prose pull requests light. In a repository with
 its own `fleet-policy` workflow, every other pull request workflow must list `work/**` in
 `paths-ignore`, because `fleet-policy` checks those records. Repositories in
-`fleet/policy/ci-paths.toml` also ignore `docs/**`, `TODO.md` and `AGENTS.md`
-outside their lint workflow. Add a repository there only after searching it: a build
+the `docs` list of `fleet/policy/ci-paths.toml` also ignore `docs/**`, `TODO.md` and `AGENTS.md`
+outside their lint workflow. The narrower `roadmap` list excludes only
+`docs/roadmap.md` from product checks while retaining lint and all other docs.
+Add a repository there only after searching it: a build
 or test that reads its own docs must keep running. The same file lists repositories
 whose required check is a product job; a skipped workflow would leave it pending. The
-rule never filters pushes to the default branch: releases require passing CI on the
-exact commit, and that run catches a repository listed by mistake. Outside lint, the filter
+rule filters default-branch pushes only for an audited repository and product workflow
+listed under `[nonrelease]` in that file. Check that the repository cuts no releases
+and that product tests read none of the ignored paths. The product and reader workflows
+must be the only two workflows, both targeting the same default branch. The policy
+workflow must cover every push there. Adding another workflow invalidates that
+qualification. Restore full product pushes before introducing releases. Outside lint, the filter
 also covers `fleet-policy.yml`, so raising its pin runs no product CI. The fixer adds the
 filter to a trigger that has none and extends one it wrote; other filters are left alone.
+
+Stuff's release preflight keeps its check for red or unfinished runs on the
+requested SHA. It also walks the default branch's first parents from that
+checkout, evaluating each diff separately with the CI path table. Only a
+change that selects no product group can inherit evidence. A mixed commit,
+a move out of a covered directory or an unrecognized path ends the walk.
+The nearest product change must have a successful default-branch push of
+`.github/workflows/ci.yml`. Its newest attempt must show successful `gate`,
+`fleet-policy` and `rust (ubuntu-26.04)` jobs, with `fleet-tests` also sufficient in place
+of `rust` for a fleet-only change. Missing history, truncated pages and
+skipped product jobs fail preflight. Lint or policy alone cannot qualify a
+release. The preflight reads evidence and never starts a release itself.
+
 `gha-macos` requires GitHub Actions macOS runners to use the `xcode-27` image
 (`xcode-27` or `xcode-27-xlarge`); it flags `macos-latest`, version-pinned macOS labels, and
 other `xcode-*` labels in runner declarations and matrix values. Its fixer rewrites them to
