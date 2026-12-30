@@ -1,0 +1,25 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-301"
+  },
+  "title": "Resume garbage collection on the native registry host",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Garbage collection stopped at the cutover to the native host, so old registry generations and unreferenced objects stay on the origin. The written procedure recovers a collected generation from the R2 replica, which has been removed.",
+  "recommendation": "Update procedure A so that recovery does not need the replica, take a dry run, then ask for the deletion.",
+  "done_when": [
+    "Procedure A names a recovery source that exists.",
+    "A dry run lists what each bucket would delete, and no pinned generation is in it.",
+    "After the owner agrees, each bucket is collected and its registry still serves its catalog and rollback target."
+  ],
+  "scope": [
+    "docs/evidence/native-host-observation-20261205.md",
+    "docs/PUBLISHING.md"
+  ],
+  "decision_ids": [
+    "STUF-301/collect"
+  ]
+}

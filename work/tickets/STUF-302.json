@@ -1,0 +1,26 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-302"
+  },
+  "title": "Clean up host files that need the owner",
+  "priority": "P4",
+  "state": "open",
+  "problem": "The OpenOrange rollout watchdog still starts at boot on Threadripper and ran on 2026-12-30, although OpenOrange is retired. On sentry, the retired Instagram tool left a wrapper and an untracked directory with a database. On Threadripper, a container run left the Hickory cargo cache owned by root, so cargo cannot fetch Hickory from git there without a separate CARGO_HOME.",
+  "recommendation": "Stop the watchdog first and delete its files a day later, as procedure D describes. Leave the database to the owner.",
+  "done_when": [
+    "The watchdog is not running or enabled, and its files are gone after 24 hours without a problem.",
+    "The owner has kept or removed the files on sentry.",
+    "cargo fetches Hickory from git on Threadripper with the default CARGO_HOME."
+  ],
+  "scope": [
+    "docs/evidence/native-host-observation-20261205.md"
+  ],
+  "decision_ids": [
+    "STUF-302/watchdog",
+    "STUF-302/instagram",
+    "STUF-302/cargo-cache"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-304"
+  },
+  "title": "gh still releases an Intel macOS binary",
+  "priority": "P4",
+  "state": "open",
+  "problem": "joshuarli/gh builds an x86_64-apple-darwin release asset. The fleet platform floor excludes that target.",
+  "recommendation": "Remove the target from gh's prerelease workflow with its next change.",
+  "done_when": [
+    "gh's release workflow builds only targets in fleet/policy/platforms.toml."
+  ],
+  "scope": [
+    "fleet/policy/platforms.toml"
+  ]
+}
