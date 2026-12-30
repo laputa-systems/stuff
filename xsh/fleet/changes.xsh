@@ -212,8 +212,15 @@ export proc read_cursor(location: Path) [fs, time, error] -> Result[Cursor?, Err
   }
 }
 
-## Atomically write a cursor.
-export proc write_cursor(location: Path, cursor: Cursor) [fs, error] -> Result[Unit, Error] {
+## A delayed acknowledgement must not rewind a newer durable observation.
+export proc write_cursor(location: Path, cursor: Cursor) [fs, time, error] -> Result[Unit, Error] {
+  let at = parse_stamp(cursor.as_of)?
+  if let previous = read_cursor(location)? {
+    fail "cursor belongs to a different claimant" unless previous.claimant == cursor.claimant
+    let before = parse_stamp(previous.as_of)?
+    fail "acknowledgement predates the cursor" when at < before
+    return when previous == cursor
+  }
   location.parent().mkdir()
   location.write_atomic(codec.encode("json", cursor)? + "\n")
   Ok()

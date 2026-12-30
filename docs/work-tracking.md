@@ -508,6 +508,23 @@ Any ready ticket gets a packet. A ticket in the tracking campaign uses the
 reservation on issue 725. Every other ticket uses its own mirrored issue. An
 ordinary ticket has no gates, so its packet lists `done_when` instead of checks.
 
+### Resume a supervised rollout
+
+On every coordinator wake, read [fleet changes](fleet.md#fleet-changes) for
+the same selection, reconcile open PRs and reverify the current work packet
+and claim. A new worker uses its own identity and checks the full open set.
+Only acknowledge the reviewed window. The feed can repeat an event before
+acknowledgement. A check finishing need not generate any feed event, so always
+refresh the checks on open heads, including when the feed is empty.
+
+Reconcile an interrupted merge against the PR's recorded head, merge commit
+and default branch ancestry before considering another attempt. Count an
+integrated head only once. A changed head discards prior approval and test
+evidence. Missing, skipped, cancelled or failed required checks, conflicting
+claims and expired reservations block the operation. Preserve the run links.
+Use the existing coordinator timer only on a qualified host. A Boss approval
+is scoped to one merge and cannot authorize a work answer.
+
 Close ordinary work with `git close` from usr intake. Name the commit that did
 the work and say what you checked. The policy check then requires that commit to
 be in this repository's history and to change a path in the ticket's scope,
