@@ -2142,13 +2142,13 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 
 [campaigns.rust-displacement-inventory]
 repositories = ["laputa-systems/stuff","laputa-systems/laputa","laputa-systems/xsh","joshuarli/usr"]
-scope = "Core server/desktop and fleet Rust census, no games or simulations; extend existing repomod policy and profile receipts"
+scope = "Rust census and Native Utility Displacement across languages in usr and Laputa Developer and Workstation, excluding games and simulations"
 objective = "Machine-check component destination, role, lifecycle, native justification and consumer closure; fail on stale exemptions and retired-path regression"
 disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
-next = "Refresh make deps-rust and join Laputa execution/native census; qualify schema and negative controls; do not block known ports"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+next = "Join USR-319 and LAP-179 with make deps-rust and existing profile receipts. Verify negative controls independently of known ports"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-hook]
 repositories = ["joshuarli/usr","laputa-systems/xsh"]
@@ -2158,7 +2158,7 @@ disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Finish existing replay pilot; pin Rust/XSH inputs and prove actual candidate execution without fallback"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-stats-agent]
 repositories = ["joshuarli/stats","laputa-systems/xsh"]
@@ -2168,7 +2168,7 @@ disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Extend CPU pilot to remaining metric families and live receiver shadow comparison with 16 MiB budget"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-stuff-inventory]
 repositories = ["laputa-systems/stuff","laputa-systems/xsh"]
@@ -2178,28 +2178,49 @@ disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Resolve missing-field diagnostics against actual loader and qualify exact installed candidate"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-fs-search-parity]
-repositories = ["laputa-systems/xsh","laputa-systems/fd","laputa-systems/rg","joshuarli/usr","laputa-systems/stuff"]
-scope = "Existing fs.discover plus typed streaming text matches; one walker; managed fd installation hold stays"
-objective = "Admitted usr sweep and repomod search result parity; raw paths, ignore/pruning, binary/encoding, errors, cancellation; no full CLI flag clone"
+repositories = ["laputa-systems/xsh","laputa-systems/fd","laputa-systems/rg","joshuarli/usr","laputa-systems/stuff","laputa-systems/laputa"]
+scope = "XSH-763: one fs.discover walker and ignore engine, typed streaming search and thin fd and rg commands"
+objective = "Human, agent and application command parity in usr, Stuff and applicable Laputa profiles; raw paths, ignore/pruning, binary/encoding, errors, cancellation; no full CLI flag clone"
 disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin actual callers and optimized fd/rg oracles; extend existing filesystem engine and return typed spans"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-fs-search-performance]
-repositories = ["laputa-systems/xsh","laputa-systems/fd","laputa-systems/rg","joshuarli/usr","laputa-systems/stuff"]
-scope = "Existing fs.discover plus typed streaming text matches; one walker; managed fd installation hold stays; after accepted parity only"
+repositories = ["laputa-systems/xsh","laputa-systems/fd","laputa-systems/rg","joshuarli/usr","laputa-systems/stuff","laputa-systems/laputa"]
+scope = "XSH-763: one fs.discover walker and ignore engine, typed streaming search and thin fd and rg commands; after accepted parity only"
 objective = "Match or beat pinned optimized Rust on admitted workloads, qualify real typed callers, retire redundant ordinary Rust closures or record explicit owner-held exceptions; isolated oracle retained"
 disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
-next = "Compare exact scopes and match outputs on APFS/ext4/XFS, warm/cold and sparse/dense patterns; preserve fd hold"
+next = "Compare exact scopes and match outputs on APFS/ext4/XFS, warm/cold and sparse/dense patterns; retire managed binaries only after caller, platform and negative closure checks"
 requires = { start = ["rust-displacement-fs-search-parity"] }
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
+
+[campaigns.rust-displacement-gh-parity]
+repositories = ["laputa-systems/xsh","joshuarli/gh","joshuarli/usr","laputa-systems/stuff","laputa-systems/buildlib","laputa-systems/laputa"]
+scope = "XSH-764: typed GitHub REST and GraphQL over direct HTTP, first-party imports and a thin gh command"
+objective = "Preserve consumed CLI semantics, auth isolation, pagination, rate limits, errors and machine output against independent oracles"
+disposition = "active"
+priority = 100
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#native-utility-displacement"
+next = "Pin clients, gh calls and optimized references. Start with usr ci-campaign and typed Git, independently of search"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#native-utility-displacement", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
+
+[campaigns.rust-displacement-gh-performance]
+repositories = ["laputa-systems/xsh","joshuarli/gh","joshuarli/usr","laputa-systems/stuff","laputa-systems/buildlib","laputa-systems/laputa"]
+scope = "Qualified GitHub API and CLI workloads in usr, first-party applications and applicable Laputa profiles"
+objective = "Match or beat optimized gh on equivalent workloads and prove removal of production gh and curl transport dependencies"
+disposition = "active"
+priority = 100
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#native-utility-displacement"
+next = "Measure cold and warm calls with controlled responses and real consumers, then verify installations without the original"
+requires = { start = ["rust-displacement-gh-parity"] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#native-utility-displacement", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-query-parity]
 repositories = ["laputa-systems/xsh","laputa-systems/jaq","laputa-systems/stuff","joshuarli/usr"]
@@ -2209,7 +2230,7 @@ disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Inventory callers, qualify a bounded typed query slice; fix benchmark output oracle"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-query-performance]
 repositories = ["laputa-systems/xsh","laputa-systems/jaq","laputa-systems/stuff","joshuarli/usr"]
@@ -2220,7 +2241,7 @@ priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Run matched jaq/jq output-verified arrays/NDJSON and allocation profiles, not upstream allocator claims"
 requires = { start = ["rust-displacement-query-parity"] }
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-zip-parity]
 repositories = ["laputa-systems/xsh","laputa-systems/rawzip","laputa-systems/buildlib","laputa-systems/laputa"]
@@ -2230,7 +2251,7 @@ disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin rawzip; central-directory read then bounded entry extraction, then writer"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-zip-performance]
 repositories = ["laputa-systems/xsh","laputa-systems/rawzip","laputa-systems/buildlib","laputa-systems/laputa"]
@@ -2241,7 +2262,7 @@ priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Compare 100k+ entries, zero-copy/streamed reads and writer throughput, format vs decompression cost"
 requires = { start = ["rust-displacement-zip-parity"] }
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-fuzzy-parity]
 repositories = ["laputa-systems/xsh","laputa-systems/fz","joshuarli/usr","laputa-systems/laputa"]
@@ -2251,7 +2272,7 @@ disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin fz/fzy; qualify pure ranking before interactive integration"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-fuzzy-performance]
 repositories = ["laputa-systems/xsh","laputa-systems/fz","joshuarli/usr","laputa-systems/laputa"]
@@ -2262,7 +2283,7 @@ priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Measure 1k/100k/1M candidates, exact ranking and p50/p95 key-to-render latency"
 requires = { start = ["rust-displacement-fuzzy-parity"] }
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-loc-parity]
 repositories = ["laputa-systems/xsh","joshuarli/loc","laputa-systems/stuff"]
@@ -2272,7 +2293,7 @@ disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin loc and linebench; verify current dashboard caller, reuse FS engine"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-loc-performance]
 repositories = ["laputa-systems/xsh","joshuarli/loc","laputa-systems/stuff"]
@@ -2283,7 +2304,7 @@ priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Remeasure static musl Rust on exact CPython/JDK/Linux inputs, cold/warm and parallel scaling; adopt Stuff typed results"
 requires = { start = ["rust-displacement-loc-parity"] }
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-document-parity]
 repositories = ["laputa-systems/xsh","joshuarli/defuddle-rs"]
@@ -2293,7 +2314,7 @@ disposition = "active"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin optimized Rust and upstream corpus; reuse stdlib.html and URL, extend missing typed tree/selector operations"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-document-performance]
 repositories = ["laputa-systems/xsh","joshuarli/defuddle-rs"]
@@ -2304,7 +2325,7 @@ priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Remeasure frozen Rust 168-fixture HTML and HTML+Markdown corpus, CLI and held-out inputs; profile selectors, tree mutation, scoring and allocations"
 requires = { start = ["rust-displacement-document-parity"] }
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-internal]
 repositories = ["laputa-systems/xsh","joshuarli/usr","laputa-systems/buildlib"]
@@ -2314,7 +2335,7 @@ disposition = "proposed"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Inspect existing agent-first XSHT work and generator build graph; select reachable non-bootstrap slice, byte-identical outputs"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-terminal]
 repositories = ["laputa-systems/xsh","laputa-systems/diff-pretty","laputa-systems/fastermod","laputa-systems/hi-lite","joshuarli/lz","laputa-systems/e","laputa-systems/tm"]
@@ -2325,7 +2346,7 @@ priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Inspect existing less/epsh and TUI; admit first typed edit/render slice"
 requires = { start = ["rust-displacement-fuzzy-parity"] }
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-formats]
 repositories = ["laputa-systems/xsh","laputa-systems/stuff","laputa-systems/buildlib","laputa-systems/laputa"]
@@ -2335,7 +2356,7 @@ disposition = "proposed"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Inventory actual cross-product parser/framing duplication; choose narrow consumer-backed slice"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-small-apps]
 repositories = ["joshuarli/usr","laputa-systems/xsh","laputa-systems/laputa","laputa-systems/srv","joshuarli/gdrive"]
@@ -2345,7 +2366,7 @@ disposition = "proposed"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Select srv or read-only debloat-mac slice, prove actual consumers; no unrelated gdrive work"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-registry]
 repositories = ["laputa-systems/stuff","laputa-systems/xsh","laputa-systems/laputa"]
@@ -2356,7 +2377,7 @@ priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Qualify inventory cutover and review HTTP/store/OCI component splits; no live repair authority"
 requires = { start = ["rust-displacement-stuff-inventory"] }
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-build]
 repositories = ["laputa-systems/xsh","laputa-systems/buildlib","laputa-systems/gluon","joshuarli/kache","laputa-systems/freight"]
@@ -2366,7 +2387,7 @@ disposition = "proposed"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Coordinate with existing Gluon/Muon and Forge/Kache owners; identify first disjoint policy slice"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-desktop]
 repositories = ["laputa-systems/xsh","laputa-systems/laputa","laputa-systems/tinyland","laputa-systems/kbvm","laputa-systems/rust-fontconfig","joshuarli/view","joshuarli/img"]
@@ -2376,7 +2397,7 @@ disposition = "proposed"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Use existing Laputa userspace and desktop campaigns; admit only gaps not already owned"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.rust-displacement-services]
 repositories = ["laputa-systems/xsh","laputa-systems/laputa","joshuarli/ctrs","joshuarli/bctl","joshuarli/shadowdriver","laputa-systems/crabtables","laputa-systems/vault","laputa-systems/oxish","laputa-systems/hickory-dns"]
@@ -2386,7 +2407,7 @@ disposition = "proposed"
 priority = 100
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Select one unheld core consumer after reviewing current CTRS/bctl/XNET/XVMM and Laputa service campaigns"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "84e393e75b4c38c1e1f317992ee17f5d897f3eb2" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
 
 [campaigns.sequence-pl1]
 repositories = ["laputa-systems/stuff","joshuarli/usr"]
