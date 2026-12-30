@@ -57,7 +57,7 @@ enum Verb: Str {
     Unchanged = "unchanged",
 }
 
-type Plan = {actions: List[Action], errors: List[Str], blocked: Bool}
+type Plan = {actions: List[Action], errors: List[Str]}
 
 ## Work confirmed by GitHub before a successful or interrupted apply.
 export type Applied = {action: Str, id: Str?, issue: Int?}
@@ -113,9 +113,10 @@ pure priority_label(priority: Str) -> MirrorLabel? {
   }
 }
 
-# Ticket text must not carry a marker that sync would read as its own.
+# Ticket text must not carry a marker that sync would read as its own, or notify a GitHub account.
 pure inert(text: Str) -> Str {
-  work_marker.replace(marker.replace(text, with: r"""&lt;!-- fleet-todo: ${1} -->"""), with: r"""&lt;!-- fleet-work: ${1} -->""")
+  let quiet = rx"(^|[^A-Za-z0-9_])@([A-Za-z0-9])".replace(text, with: r"${1}@" + "\u{200b}" + r"${2}")
+  work_marker.replace(marker.replace(quiet, with: r"""&lt;!-- fleet-todo: ${1} -->"""), with: r"""&lt;!-- fleet-work: ${1} -->""")
 }
 
 pure render_ticket(repository: Str, branch: Str, id: Str, row: intent.Object) -> Result[Ticket] {
@@ -397,9 +398,8 @@ proc legacy_at(directory: Path, repository: Str, branch: Str, revision: Str) -> 
   Ok(backlog(repository, branch, contents.stdout)?)
 }
 
-pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
+pure plan(source: Backlog, issues: Map[Str, List[Issue]], unproven: Map[Str]) -> Plan {
   var errors = []
-  var unverifiable = false
   for entry in issues {
     if ! entry.key.starts_with(source.prefix + "-") {
       errors = [@errors, f"{entry.key}: fleet-todo marker is outside backlog Prefix {source.prefix}"]
@@ -461,7 +461,11 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     continue when entry.key in ids or ! entry.key.starts_with(source.prefix + "-") or conflict(entry.key, entry.value) != null
     let issue = entry.value[0]
     continue when issue.closed
-    let ended = [row for row in source.closed_typed if row.ticket.ref.id == entry.key and row.verified]
+    let ended = [row for row in source.closed_typed if row.ticket.ref.id == entry.key]
+    if let Ok(problem) = unproven.get(entry.key) {
+      errors += [f"{entry.key}: closure not verified, issue left open: {problem}"]
+      continue
+    }
     if !ended.is_empty() {
       let {resolution, completion, ..} = ended[0].notes
       let close: intent.Object = {state: "closed", state_reason: if resolution == .Cancelled { "not_planned" } else { "completed" }}
@@ -469,9 +473,8 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
       actions = [@actions, Action(.Close, entry.key, issue.number, close, labels: null, note:)]
       continue
     }
-    if entry.key in [row.ticket.ref.id for row in source.closed_typed] or f"<!-- fleet-work: {entry.key} -->" in issue.body {
-      errors += [f"{entry.key}: typed closure or removal is not authenticated; issue left open"]
-      unverifiable = true
+    if f"<!-- fleet-work: {entry.key} -->" in issue.body {
+      errors += [f"{entry.key}: work record is missing, issue left open"]
       continue
     }
     continue unless source.allow_absent_closures
@@ -479,7 +482,7 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     actions = [@actions, Action(.Close, entry.key, issue.number, close, labels: null, note: null)]
   }
 
-  Plan(actions:, errors:, blocked: unverifiable)
+  Plan(actions:, errors:)
 }
 
 proc repository_labels(connection: github.Client, route: Str) -> Result[Map[Str, Str]] {
@@ -698,9 +701,10 @@ proc repository_report(
   }
 
   let source = if let rows = typed { combine(repository, branch_path, legacy, rows)? } else if let found = legacy { found } else { fail "missing backlog" }
-  let found = plan(source, with_created(connection, repository, login, mirrored(connection, repository, login)?)?)
+  let issues = with_created(connection, repository, login, mirrored(connection, repository, login)?)?
+  let closing = [row for row in source.closed_typed if [issue for issue in issues.get(row.ticket.ref.id) ?? [] if !issue.closed].len() > 0]
+  let found = plan(source, issues, typed_mirrors.unproven(directory, repository, revision, closing)?)
   report.failed = found.errors
-  return Ok(RepoRun(report, false)) when found.blocked
   report.create = [action.id for action in found.actions if action.verb == .Create]
   report.update = [action.id for action in found.actions if action.verb == .Update]
   report.reopen = [action.id for action in found.actions if action.verb == .Reopen]

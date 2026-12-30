@@ -18,8 +18,8 @@ export type Notes = {
   kind: work_gate.WorkKind, ref: Ref?, problem: Str?, recommendation: Str?, done_when: List[Str]?, decision_ids: List[Str]?,
   resolution: work_gate.Resolution?, completion: Completion?,
 }
-## One published ticket. A closure is unverified until the policy gate's own check accepts it.
-export type Row = {ticket: Ticket, notes: Notes, verified: Bool}
+## One published ticket. Check a closure with unproven() before relying on it.
+export type Row = {ticket: Ticket, notes: Notes}
 enum Schema: Str { Compact = "work-snapshot/2" }
 type Snapshot = {schema: Schema, repo: Str, revision: Str, tickets: List[Ticket]}
 
@@ -29,10 +29,46 @@ proc git(directory: Path, args: List[Str]) -> Result[Str] {
   Ok(result.stdout)
 }
 
+proc records(directory: Path, revision: Str) -> Result[Map[Str]] {
+  var files: Map[Str] = {}
+  for line in git(directory, ["ls-tree", "-r", revision, "--", "work/tickets"])?.lines() {
+    let fields = line.split("\t")
+    fail "unexpected work tree entry" unless fields.len() == 2 and rx"^100644 blob [a-f0-9]{40}$".matches(fields[0])
+      and rx"^work/tickets/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*[.]json$".matches(fields[1])
+    let name = fields[1].split("/")[2]
+    fail "duplicate work entry" when name in files
+    files = files.set(name, git(directory, ["cat-file", "blob", fields[0].words()[2]])?)
+  }
+  Ok(files)
+}
+
+## Say why the policy gate rejects each closure, by ticket ID. Accepted closures are absent.
+## One bad closure does not affect the others.
+export proc unproven(directory: Path, repository: Str, revision: Str, closed: List[Row]) -> Result[Map[Str], Error] {
+  var problems: Map[Str] = {}
+  let ended = [row for row in closed if row.notes.resolution != .Cancelled]
+  return Ok(problems) when ended.is_empty()
+  let files = records(directory, revision)?
+  var others: Map[Str] = {}
+  var done: Map[Str] = {}
+  for {key: name, value: contents} in files {
+    let notes = json.decode(contents)?.require(Notes)?
+    if notes.resolution == .Done and notes.ref != null { done = done.set(notes.ref.id, contents) } else { others = others.set(name, contents) }
+  }
+  for row in ended {
+    let id = row.ticket.ref.id
+    let inputs = if let Ok(contents) = done.get(id) { others.set(f"{id}.json", contents) } else { others }
+    if let Err(problem) = work_gate.verified(directory, revision, repository, inputs) {
+      problems = problems.set(id, problem.message)
+    }
+  }
+  Ok(problems)
+}
+
 ## Load the pinned reader only when a repository contains typed work records.
 export proc load(catalog: intent.Object, directory: Path, repository: Str, revision: Str) -> Result[List[Row]?, Error] {
-  let tree = git(directory, ["ls-tree", "-r", revision, "--", "work/tickets"]) ?
-  return Ok(null) when tree == ""
+  let files = records(directory, revision)?
+  return Ok(null) when files.is_empty()
   let status = git(directory, ["status", "--porcelain", "--untracked-files=normal", "--", "work/tickets", "TODO.md"])?
   fail "dirty work source" unless status == ""
   let usr_dir = if let Ok(location) = e"FLEET_WORK_READER_CHECKOUT" { fp"{location}" } else {
@@ -47,17 +83,7 @@ export proc load(catalog: intent.Object, directory: Path, repository: Str, revis
     reader.write(code)
     let tickets = root / "tickets"
     tickets.mkdir()
-    var files: Map[Str] = {}
-    for line in tree.lines() {
-      let fields = line.split("\t")
-      fail "unexpected work tree entry" unless fields.len() == 2 and rx"^100644 blob [a-f0-9]{40}$".matches(fields[0])
-        and rx"^work/tickets/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*[.]json$".matches(fields[1])
-      let name = fields[1].split("/")[2]
-      fail "duplicate work entry" when name in files
-      let contents = git(directory, ["cat-file", "blob", fields[0].words()[2]])?
-      files = files.set(name, contents)
-      (tickets / name).write(contents)
-    }
+    for {key: name, value: contents} in files { (tickets / name).write(contents) }
     if "project.json" not in files {
       let capabilities: List[Str] = []
       let project = {kind: "project", version: 1, repo: repository, revision, capabilities}
@@ -76,15 +102,13 @@ export proc load(catalog: intent.Object, directory: Path, repository: Str, revis
         notes = notes.set(ref.id, record)
       }
     }
-    let finished = [row for row in snapshot.tickets if row.state == .Closed and notes.get(row.ref.id)?.resolution != .Cancelled]
-    let verified = finished.is_empty() or work_gate.verified(directory, revision, repository, files) is Ok(_)
     var rows: List[Row] = []
     var ids = []
     for row in snapshot.tickets {
       fail "invalid typed ticket identity" unless row.ref.repo == repository and rx"^[A-Z]{3,4}-[1-9][0-9]*$".matches(row.ref.id)
       fail "duplicate typed ticket ID" when row.ref.id in ids
       ids += [row.ref.id]
-      rows += [Row(ticket: row, notes: notes.get(row.ref.id)?, verified: row.state == .Open or notes.get(row.ref.id)?.resolution == .Cancelled or verified)]
+      rows += [Row(ticket: row, notes: notes.get(row.ref.id)?)]
     }
     let found: List[Row]? = rows
     found
