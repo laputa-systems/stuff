@@ -130,7 +130,7 @@ export proc replay(
   reader_code: Str,
   verified: List[Source],
   prior: Bundle? = null,
-  local_only: Bool = false,
+  local_only = false,
 ) [fs, process, env, net, error] -> Result[Report, Error] {
   fail "expected one local source" when local_only and verified.len() != 1
   fail "usr work reader digest mismatch" unless digest(reader_code) == work_reader.reader_digest
