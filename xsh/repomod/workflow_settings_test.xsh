@@ -74,7 +74,11 @@ test prose_and_work_records_skip_product_ci { |ctx|
 
   # Without the policy workflow nothing would check a work record. A repository without tickets
   # needs the filter too, or filing its first ticket would run the product.
+  # The same holds while its pin predates the work reader; prose needs no reader.
   (file.parent() / "fleet-policy.yml").write_atomic(source)
+  assert workflow_settings.check("gha-triggers", root, "acme/demo", [])?.is_empty()
+  assert "    paths-ignore: [AGENTS.md, TODO.md, docs/**]\n" in workflow_settings.plan("gha-triggers", root, "joshuarli/lz", [])?.get(".github/workflows/ci.yml")?
+  (file.parent() / "fleet-policy.yml").write_atomic(source + "env:\n  FLEET_WORK_READER_PATH: reader\n")
   (file.parent() / "lint.yml").write_atomic(source)
   assert workflow_settings.check("gha-triggers", root, "joshuarli/ghostty", [])?.is_empty()
   let rows = workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?
@@ -88,6 +92,9 @@ test prose_and_work_records_skip_product_ci { |ctx|
   assert "    paths-ignore: [work/**]\n" in workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
   for entry in plan { (root / entry.key).write_atomic(entry.value) }
   assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+  # A required check must run, and prose may be skipped only where nothing reads it.
+  assert workflow_settings.check("gha-triggers", root, "joshuarli/ghostty", [])?.len() == 2
+  assert [row.file ?? "" for row in workflow_settings.check("gha-triggers", root, "acme/demo", [])?] == [".github/workflows/ci.yml"]
 
   file.write_atomic("on:\n  pull_request:\n    paths: [src/**]\n")
   assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()

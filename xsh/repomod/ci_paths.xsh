@@ -4,7 +4,8 @@ type Object = Map[Str, Any]
 type Policy = {docs: List[Str], required: List[Str]}
 
 const policy_workflow = ".github/workflows/fleet-policy.yml"
-# The fleet-policy workflow checks these records on every pull request.
+# The fleet-policy workflow checks these records on every pull request, once its pin has the work reader.
+const reader = "FLEET_WORK_READER_PATH:"
 const records = "work/**"
 const docs = ["AGENTS.md", "TODO.md", "docs/**"]
 
@@ -16,7 +17,14 @@ export proc expected(root: Path, repository: Str, workflow: Str) [fs, env, error
   return Ok([]) when repository in policy.required
   # Lint checks prose too.
   let lint = workflow in [".github/workflows/lint.yml", ".github/workflows/lint.yaml"]
-  Ok(if repository in policy.docs and ! lint { [@docs, records] } else { [records] })
+  let prose = if repository in policy.docs and ! lint { docs } else { [] }
+  Ok(if reader in (root / policy_workflow).read_text()? { [@prose, records] } else { prose })
+}
+
+## The records and prose a pull request trigger skips without the policy allowing it.
+export pure excess(options: Object, allowed: List[Str]) -> List[Str] {
+  guard let ignored = (options.get("paths-ignore") ?? null).require(List[Str]) else { return [] }
+  [path for path in ignored if path in [@docs, records] and path not in allowed]
 }
 
 ## Whether a pull request trigger skips nothing but work records and prose.

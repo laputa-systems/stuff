@@ -329,8 +329,17 @@ proc one_writer(previous: Path, current: Path, files: Map[Str], enrolled: Bool, 
   Ok()
 }
 
+# Product CI skips work/, so nothing but records may live there.
+proc records_only(previous: Path, current: Path) {
+  let old = surface_names(previous.resolve()?)?
+  let added = [name for name in surface_names(current.resolve()?)? if name.starts_with("work/") and name not in old and ! rx"^work/(tickets|decisions)/[^/]+\.json$".matches(name)]
+  fail f"only ticket and decision records belong in work/: {added.join(", ")}" unless added.is_empty()
+  Ok()
+}
+
 ## Validate a changed decision tree with the pinned usr reader.
 export proc validate_changes(previous: Path, current: Path, repository: Str, revision: Str) {
+  records_only(previous, current)
   let before = record_files(previous, .Decisions)?
   let after = record_files(current, .Decisions)?
   let old_tickets = record_files(previous, .Tickets)?

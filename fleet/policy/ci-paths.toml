@@ -2,7 +2,6 @@
 # Search the repository before adding one: a test that reads its own docs must stay out.
 docs = [
   "joshuarli/defuddle-rs",
-  "joshuarli/extensions",
   "joshuarli/gdrive",
   "joshuarli/loc",
   "joshuarli/lz",
@@ -28,7 +27,6 @@ docs = [
   "laputa-systems/hi-lite",
   "laputa-systems/jaq",
   "laputa-systems/leveldb-rs",
-  "laputa-systems/node-build",
   "laputa-systems/oxish",
   "laputa-systems/ptytest",
   "laputa-systems/rage",
@@ -43,4 +41,11 @@ docs = [
 ]
 
 # Repositories that require a product check, which stays pending when its workflow is skipped.
-required = ["joshuarli/ghostty"]
+required = [
+  "joshuarli/gh",
+  "joshuarli/ghostty",
+  "laputa-systems/fd",
+  "laputa-systems/git-build",
+  "laputa-systems/jaq",
+  "laputa-systems/rawzip",
+]
