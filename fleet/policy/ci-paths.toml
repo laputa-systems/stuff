@@ -39,12 +39,14 @@ docs = [
   "laputa-systems/xts",
 ]
 
-# Repositories that require a product check, which stays pending when its workflow is skipped.
+# Repositories that require a product check, which stays pending when its workflow is skipped, or that
+# map paths to jobs themselves.
 required = [
   "joshuarli/gh",
   "joshuarli/ghostty",
   "laputa-systems/diff-pretty",
   "laputa-systems/fd",
+  "laputa-systems/forge",
   "laputa-systems/git-build",
   "laputa-systems/jaq",
   "laputa-systems/rawzip",

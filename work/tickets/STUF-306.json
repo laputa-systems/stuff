@@ -1,0 +1,24 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-306"
+  },
+  "title": "Merge the ticket migrations that cut a release",
+  "priority": "P1",
+  "state": "open",
+  "campaign": "typed-work-tracking",
+  "problem": "Kache, Forge and Buildlib publish a prerelease from every merge to main that touches more than prose. Their ticket migrations change the CI path tables, so merging them releases. Until then those three still keep TODO.md.",
+  "recommendation": "Merge each migration together with that repository's next code change, or on its own once the owner agrees.",
+  "done_when": [
+    "The migrations are on the default branch of all three repositories.",
+    "A later pull request that changes only tickets publishes nothing there."
+  ],
+  "scope": [
+    "docs/work-tracking.md"
+  ],
+  "decision_ids": [
+    "STUF-306/release"
+  ]
+}
