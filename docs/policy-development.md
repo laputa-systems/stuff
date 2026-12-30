@@ -249,8 +249,9 @@ outside their lint workflow. Add a repository there only after searching it: a b
 or test that reads its own docs must keep running. The same file lists repositories
 whose required check is a product job; a skipped workflow would leave it pending. The
 rule never filters pushes to the default branch: releases require passing CI on the
-exact commit, and that run catches a repository listed by mistake. The fixer adds the
-filter to a trigger that has none; a trigger with its own `paths` is left alone.
+exact commit, and that run catches a repository listed by mistake. Outside lint, the filter
+also covers `fleet-policy.yml`, so raising its pin runs no product CI. The fixer adds the
+filter to a trigger that has none and extends one it wrote; other filters are left alone.
 `gha-macos` requires GitHub Actions macOS runners to use the `xcode-27` image
 (`xcode-27` or `xcode-27-xlarge`); it flags `macos-latest`, version-pinned macOS labels, and
 other `xcode-*` labels in runner declarations and matrix values. Its fixer rewrites them to
@@ -394,7 +395,11 @@ An enrollment is a required destination. Measure deployment separately. Run
 selection, then replace `--dry-run` with `--no-mirror --no-auto-merge` to
 open a reviewed change from the canonical checkout. The explicit fixer
 creates a missing [workflow](../fleet/policy/fleet-policy.yml) or upgrades
-an exact match for the pre-reader template in public consumers. The old
+an exact match for the pre-reader template in public consumers. A repository runs the rules
+of the revision it pins, so a new rule reaches it only with a new pin.
+`fleet/policy/fleet-policy.minimum` names the oldest revision a consumer may pin. Raise it
+when a rule must reach every repository; lint then reports older pins and the fixer moves
+them to the current revision. The old
 workflow still fails lint until upgraded. Retire the frozen template once
 the last enrolled consumer migrates. Customized jobs need manual review.
 Stuff and XSH use integrated jobs.

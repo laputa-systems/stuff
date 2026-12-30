@@ -86,12 +86,19 @@ test prose_and_work_records_skip_product_ci { |ctx|
   assert rows[0].fixable and rows[0].line == 3
   let plan = workflow_settings.plan("gha-triggers", root, "joshuarli/lz", [])?
   assert plan.keys() == [".github/workflows/ci.yml", ".github/workflows/lint.yml"]
-  let light = "  pull_request:\n    paths-ignore: [AGENTS.md, TODO.md, docs/**, work/**]\n  push:\n    branches: [main]\n"
+  let light = "  pull_request:\n    paths-ignore: [AGENTS.md, TODO.md, docs/**, work/**, .github/workflows/fleet-policy.yml]\n  push:\n    branches: [main]\n"
   assert light in plan.get(".github/workflows/ci.yml")?
   assert "    paths-ignore: [work/**]\n" in plan.get(".github/workflows/lint.yml")?
-  assert "    paths-ignore: [work/**]\n" in workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "    paths-ignore: [work/**, .github/workflows/fleet-policy.yml]\n" in workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
   for entry in plan { (root / entry.key).write_atomic(entry.value) }
   assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+  # A filter the fixer wrote earlier grows with the policy.
+  let grown = file.read_text()?
+  file.write_atomic(grown.replace(", .github/workflows/fleet-policy.yml", with: ""))
+  assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?[0].fixable
+  let regrown = workflow_settings.plan("gha-triggers", root, "joshuarli/lz", [])?
+  assert regrown.keys() == [".github/workflows/ci.yml"] and regrown.get(".github/workflows/ci.yml")? == grown
+  file.write_atomic(grown)
   # A required check must run, and prose may be skipped only where nothing reads it.
   assert workflow_settings.check("gha-triggers", root, "joshuarli/ghostty", [])?.len() == 2
   assert [row.file ?? "" for row in workflow_settings.check("gha-triggers", root, "acme/demo", [])?] == [".github/workflows/ci.yml"]

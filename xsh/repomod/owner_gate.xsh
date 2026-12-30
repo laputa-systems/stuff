@@ -14,6 +14,7 @@ type Reason = {code: Str, decision_id: Str?}
 type Readiness = {reasons: List[Reason]}
 type Ticket = {ref: Ref, readiness: Readiness}
 type Snapshot = {tickets: List[Ticket]}
+const queues = ["TODO.md", "ROADMAP.md", "docs/roadmap.md", "docs/handoff.md"]
 enum RecordKind { Decisions, Tickets }
 
 enum GateIssue: Str { LinkedDecisions = "linked-decisions", UnexpectedEntry = "unexpected-entry", Duplicate = "duplicate", Invalid = "invalid", LinkedDocument = "linked-document", MissingReference = "missing-reference", MalformedReference = "malformed-reference", MissingDecision = "missing-decision", AnswerHistory = "answer-history", Unscannable = "unscannable" }
@@ -313,6 +314,27 @@ pure returned_tickets(before: Map[Str], after: Map[Str]) -> Result[List[Str], Er
   Ok(ids)
 }
 
+# Unchecked boxes in the given documents, one entry for each occurrence.
+proc open_boxes(root: Path, documents: List[Str]) -> Result[List[Str], Error] {
+  let paths = surface_names(root.resolve()?)?
+  let confined = fs.open_root(root)?
+  let boxes = collect {
+    for name in documents {
+      continue when (root / ".git").exists() and name not in paths
+      let file = root / name
+      # The document check reports links and unreadable files.
+      continue when ! file.exists() or (file.parent().is_symlink() ?? false) or (file.is_symlink() ?? false)
+      var fenced = false
+      for line in (bounded_text(confined, fp"{name}".require()?)? ?? "").split("\n") {
+        let item = line.trim()
+        if item.starts_with("```") or item.starts_with("~~~") { fenced = ! fenced }
+        yield item when ! fenced and (item.starts_with("- [ ]") or item.starts_with("* [ ]"))
+      }
+    }
+  }
+  Ok(boxes)
+}
+
 proc one_writer(previous: Path, current: Path, files: Map[Str], enrolled: Bool, returned: List[Str]) {
   return when files.is_empty() and !enrolled
   let old = todo_ids(previous)?
@@ -320,6 +342,13 @@ proc one_writer(previous: Path, current: Path, files: Map[Str], enrolled: Bool, 
   fail "removed ticket is missing from TODO.md" unless [id for id in returned if id not in next].is_empty()
   if enrolled {
     fail "file new work in work/tickets" unless [id for id in next if id not in old and id not in returned].is_empty()
+    fail "tickets live in work/tickets; do not bring back TODO.md" when returned.is_empty() and (current / "TODO.md").exists() and ! (previous / "TODO.md").exists()
+    # A ticket that returns to TODO.md brings its steps with it.
+    let documents = [name for name in queues if name != "TODO.md" or returned.is_empty()]
+    let before = open_boxes(previous, documents)?
+    let after = open_boxes(current, documents)?
+    let added = [item for item in set.from(after) if [row for row in after if row == item].len() > [row for row in before if row == item].len()]
+    fail f"file new work in work/tickets, not as a checkbox: {added.join("; ")}" unless added.is_empty()
   }
   for raw in files.values() {
     if let ref = json.decode(raw)?.require(WorkIdentity)?.ref {

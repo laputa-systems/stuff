@@ -648,10 +648,17 @@ pure unignored(document: Map[Str, Any]?, wanted: List[Str]) -> List[Str] {
   [path for path in wanted if path not in ignored]
 }
 
-# Only a block trigger without its own path filter can take the generated line.
+# A block trigger can take the generated line, or grow one generated before. Other filters need review.
 pure ignore_paths(source: Str, lines: List[Str], wanted: List[Str]) -> List[Str] {
   guard let options = pull_options(document_map(source)) else { return lines }
-  return lines when "paths-ignore" in options or locate(lines, ["on"]).value != ""
+  return lines when locate(lines, ["on"]).value != ""
+  if "paths-ignore" in options {
+    let current = (options.get("paths-ignore") ?? null).require(List[Str]) ?? []
+    let index = locate(lines, ["on", "pull_request", "paths-ignore"]).line - 1
+    let generated = f"paths-ignore: [{current.join(", ")}]"
+    return lines unless lines[index].trim() == generated and [path for path in current if path not in wanted].is_empty()
+    return [@lines[..index], lines[index].replace(generated, with: f"paths-ignore: [{wanted.join(", ")}]"), @lines[index + 1..]]
+  }
   let target = locate(lines, ["on", "pull_request"])
   return lines unless target.value == ""
   let end = block_end(lines, target.line - 1, target.column - 1)

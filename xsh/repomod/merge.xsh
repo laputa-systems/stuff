@@ -101,8 +101,8 @@ pure rows(document: intent.Object, name: Str) -> Result[List[intent.Object], Err
 
 ## Whether a workflow always does work on a pull request into this base. A path filter, a branch
 ## pattern, a narrowed event type or a condition on every job can leave it out, so such a
-## workflow is optional. One that skips only prose and work records stays required, so a pull
-## request that changes nothing else is left for a manual merge.
+## workflow is optional. One that skips only prose, work records and the policy workflow stays
+## required, so a pull request that changes nothing else is left for a manual merge.
 export pure runs_always(source: Str, base: Str) -> Result[Bool, Error] {
   let document: intent.Object = yaml.decode(source)?.require()?
   let jobs = object(field(document, "jobs"))
