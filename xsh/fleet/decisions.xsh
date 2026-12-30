@@ -150,6 +150,19 @@ proc dirty_checkout(directory: Path) -> Bool? {
   status != ""
 }
 
+# Managed repositories whose decision records the public view does not read. Some are private, so callers
+# may show the count but not the names.
+proc outside_view(data: intent.Object, names: List[Str]) -> Int {
+  let found = collect {
+    for name in names {
+      guard let directory = checkout.location(data, name) else { continue }
+      guard let records = git(directory, ["ls-tree", "--name-only", "refs/remotes/origin/HEAD", "--", "work/decisions"]) else { continue }
+      yield name when records != ""
+    }
+  }
+  found.len()
+}
+
 ## The fleet consumes usr's statuses. A partial portfolio cannot grant work authority.
 export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool, id = "", option = "", brief = false, owner = false) [fs, process, env, error, io, net, time] {
   fail "restricted records cannot be used for provider briefs or proposals" when owner and (brief or option != "")
@@ -231,9 +244,10 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
   let local_changes = [item.repo for item in observations if item.dirty == true]
   let checkout_unknown = [item.repo for item in observations if item.dirty == null or item.local == null]
   let divergent = [item.repo for item in observations if item.remote != null and item.local != null and item.remote != item.local]
+  let outside = if owner { 0 } else { outside_view(data, [name for name in managed if name not in enrolled]) }
   let coverage = {complete: false, catalog: inventory.len(), managed: managed.len(), missing, enrolled: names.len(), loaded: inputs.len(),
     unreadable, no_records, local_changes, checkout_unknown, divergent,
-    unenrolled: [name for name in managed if name not in enrolled].len(), freshness, visibility, observations}
+    unenrolled: [name for name in managed if name not in enrolled].len(), outside_view: outside, freshness, visibility, observations}
   if machine {
     print ${json.encode({schema: "stuff.fleet.decisions.v1", coverage, inputs, reader_commit: work_reader.reader_commit, decisions: selected})?}
   } else {
@@ -243,6 +257,7 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
       for item in observations { print f"{item.repo} · {item.disposition}" when item.disposition != .Loaded }
     }
     print f"{selected.len()} shown · {rows.len()} recorded · {unreadable.len()} unreadable · {no_records.len()} without records · use --all for holds and evidence gates"
+    if outside > 0 { print f"Managed repositories with decision records outside this view: {outside} · use --owner in a private session" }
     if brief {
       for row in selected { print f"{row.id} · {row.status} · {row.question}" }
       print f"End of public snapshot · {selected.len()} shown"
