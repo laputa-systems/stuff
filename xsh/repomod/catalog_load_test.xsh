@@ -661,6 +661,9 @@ test changed_decision_trees_use_the_pinned_reader [fs, process, env, net, time, 
   let file = after / "work/decisions/a.json"
   file.write(record)
   let revision = "1111111111111111111111111111111111111111"
+  (after / "work/tool.rs").write("fn main() {}\n")
+  assert try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } is Err(_)
+  (after / "work/tool.rs").remove()
   let fake = root / "fake.xsh"
   fake.write("print \"ok\"\n")
   let rejected = env ({FLEET_WORK_READER_PATH: f"{fake}"}) { try { owner_gate.validate_changes(before, after, "fixture/usr", revision)? } }?
