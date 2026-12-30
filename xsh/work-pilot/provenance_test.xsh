@@ -110,6 +110,22 @@ test stale_export_cannot_follow_a_changed_dependency [fs, process, env, net, err
   assert packets[0].get("inputs")?.require(List[provenance.Binding])? == combined.bundle.inputs
 }
 
+test local_query_blocks_only_unavailable_external_dependencies [fs, process, env, net, error, io] { |ctx|
+  let code = reader()?
+  let alpha = primary(ctx.temp_root, [b])?
+  assert provenance.replay(code, [alpha]) is Err(_)
+  let report = provenance.replay(code, [alpha], local_only: true)?
+  assert report.projection.get("ready")?.require(List[Object])?.is_empty()
+  assert report.projection.get("packets")?.require(List[Object])?.is_empty()
+  let blocked = report.projection.get("blocked")?.require(List[Object])?
+  assert blocked.len() == 1 and blocked[0].get("ref")?.require(Ref)? == a
+  let reasons = blocked[0].get("readiness")?.require(Object)?.get("reasons")?.require(List[Object])?
+  assert reasons[0].get("code")? is "dependency-unavailable"
+  assert reasons[0].get("ref")?.require(Ref)? == b
+  let missing = primary(ctx.temp_root, [b, Ref(repo: a.repo, id: "ALP-9")])?
+  assert provenance.replay(code, [missing], local_only: true) is Err(_)
+}
+
 test transitive_inputs_and_invalid_closures [fs, process, env, net, error, io] { |ctx|
   let root = ctx.temp_root
   let code = reader()?

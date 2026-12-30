@@ -27,7 +27,7 @@ cli main(sources = "", verify = "") with {
   let reader = run.text GIT_NO_LAZY_FETCH=1 git --no-replace-objects -C $usr show $object
   let previous = if verify == "" { null } else { fp"{verify}".read_text()? }
   let bundle = if let raw = previous { json.decode(raw)?.require_exact(provenance.Report)?.bundle } else { null }
-  let output = json.encode(provenance.replay(reader, inputs, bundle)?)?
+  let output = json.encode(provenance.replay(reader, inputs, bundle, local_only: sources == "")?)?
   fail "modified work projection" when previous != null and previous != output + "\n"
   fail "work inputs changed during replay" unless inputs == [current(item)? for item in checkouts]
   print $output
