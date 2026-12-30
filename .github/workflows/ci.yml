@@ -82,6 +82,7 @@ jobs:
       actions: read
     outputs:
       build: ${{ steps.paths.outputs.build }}
+      fleet: ${{ steps.paths.outputs.fleet }}
     steps:
       # The parents are read from the commit, which a depth of 1 would graft.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -102,7 +103,7 @@ jobs:
 
   python-free:
     needs: changes
-    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && needs.changes.outputs.build == 'true' }}
+    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && (needs.changes.outputs.build == 'true' || needs.changes.outputs.fleet == 'true') }}
     timeout-minutes: 10
     name: python-free (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
@@ -123,7 +124,7 @@ jobs:
 
   fleet-fast:
     needs: changes
-    if: ${{ needs.changes.outputs.build == 'false' }}
+    if: ${{ needs.changes.outputs.build == 'false' && needs.changes.outputs.fleet == 'false' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -146,6 +147,50 @@ jobs:
         run: sh fleet/fleet validate
       - name: Test fleet graph, readiness and dashboard
         run: sh fleet/xsh xsh/ci/fleet_fast.xsh
+
+  # A change to the fleet tooling runs its whole suite and none of the registry builds. A change to
+  # the registries runs the same suite inside the rust job.
+  fleet-tests:
+    needs: changes
+    if: ${{ needs.changes.outputs.build == 'false' && needs.changes.outputs.fleet == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: setup rust
+        run: rustup show
+      - name: install the network denial
+        run: sh fleet/xsh xsh/ci/setup_bubblewrap.xsh
+      - name: read the uv pin
+        run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
+        with:
+          tools: ast-grep cpython git
+          lock: .github/tools.lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: joshuarli/usr
+          ref: 6d9a1df955b5c229d9985721278147aae0a3e634
+          path: .work/usr-tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: joshuarli/usr
+          ref: 647f2c1ed235b66b97755a5968898e3854a55f6c
+          path: .work/decision-reader
+          persist-credentials: false
+      - name: test the fleet tooling without a network
+        env:
+          FLEET_WORK_READER_PATH: ${{ github.workspace }}/.work/decision-reader/tools/work/work.xsh
+          FLEET_WORK_READER_CHECKOUT: ${{ github.workspace }}/.work/decision-reader
+        run: sh fleet/xsh xsh/ci/fleet_tests.xsh
 
   rust:
     needs: changes
@@ -468,7 +513,7 @@ jobs:
   # a failure, a cancellation and a skip the filter did not ask for fail it. A manual run and a call
   # from release.yml run their own set of jobs and need no gate.
   gate:
-    needs: [changes, fleet-policy, fleet-fast, python-free, rust, ecosystem-smoke, mypypi-linux-native, dynamic-musl, pipeline-independence, worker-runtime]
+    needs: [changes, fleet-policy, fleet-fast, fleet-tests, python-free, rust, ecosystem-smoke, mypypi-linux-native, dynamic-musl, pipeline-independence, worker-runtime]
     if: ${{ always() && !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push') }}
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
@@ -483,14 +528,23 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || github.sha }}
           path: .ci-base
           persist-credentials: false
-      - name: Require the fleet checks when native suites were skipped
-        if: ${{ always() && ((needs.changes.outputs.build == 'false' && needs.fleet-fast.result != 'success') || (needs.changes.outputs.build == 'true' && needs.fleet-fast.result != 'skipped') || (needs.changes.outputs.build != 'false' && needs.changes.outputs.build != 'true')) }}
+      - name: Require the one fleet suite the filter selected
+        if: >-
+          ${{ always() && !(
+          (needs.changes.outputs.build == 'true' && needs.fleet-fast.result == 'skipped' && needs.fleet-tests.result == 'skipped') ||
+          (needs.changes.outputs.build == 'false' && needs.changes.outputs.fleet == 'true' && needs.fleet-fast.result == 'skipped' && needs.fleet-tests.result == 'success') ||
+          (needs.changes.outputs.build == 'false' && needs.changes.outputs.fleet == 'false' && needs.fleet-fast.result == 'success' && needs.fleet-tests.result == 'skipped')) }}
         run: exit 1
+      - name: Require the launcher checks unless no tooling changed
+        if: ${{ always() }}
+        env:
+          SKIPPED_OK: ${{ needs.changes.outputs.build == 'false' && needs.changes.outputs.fleet == 'false' }}
+          BOOTSTRAP: ${{ needs.python-free.result }}
+        run: sh .ci-base/fleet/xsh .ci-base/xsh/ci/path_filter.xsh -- aggregate python-free="$BOOTSTRAP"
       - env:
           SKIPPED_OK: ${{ needs.changes.outputs.build == 'false' }}
           CHANGES: ${{ needs.changes.result }}
           POLICY: ${{ needs.fleet-policy.result }}
-          BOOTSTRAP: ${{ needs.python-free.result }}
           RUST: ${{ needs.rust.result }}
           SMOKE: ${{ needs.ecosystem-smoke.result }}
           NATIVE: ${{ needs.mypypi-linux-native.result }}
@@ -500,4 +554,4 @@ jobs:
         run: >-
           sh .ci-base/fleet/xsh .ci-base/xsh/ci/path_filter.xsh --
           aggregate changes="$CHANGES" fleet-policy="$POLICY" rust="$RUST" ecosystem-smoke="$SMOKE" mypypi-linux-native="$NATIVE"
-          dynamic-musl="$MUSL" pipeline-independence="$PIPELINE" worker-runtime="$WORKER" python-free="$BOOTSTRAP"
+          dynamic-musl="$MUSL" pipeline-independence="$PIPELINE" worker-runtime="$WORKER"
