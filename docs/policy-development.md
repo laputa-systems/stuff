@@ -258,6 +258,19 @@ workflow must cover every push there. Adding another workflow invalidates that
 qualification. Restore full product pushes before introducing releases. Outside lint, the filter
 also covers `fleet-policy.yml`, so raising its pin runs no product CI. The fixer adds the
 filter to a trigger that has none and extends one it wrote; other filters are left alone.
+
+Stuff's release preflight keeps its check for red or unfinished runs on the
+requested SHA. It also walks the default branch's first parents from that
+checkout, evaluating each diff separately with the CI path table. Only a
+change that selects no product group can inherit evidence. A mixed commit,
+a move out of a covered directory or an unrecognized path ends the walk.
+The nearest product change must have a successful default-branch push of
+`.github/workflows/ci.yml`. Its newest attempt must show successful `gate`,
+`fleet-policy` and `rust` jobs, with `fleet-tests` also sufficient in place
+of `rust` for a fleet-only change. Missing history, truncated pages and
+skipped product jobs fail preflight. Lint or policy alone cannot qualify a
+release. The preflight reads evidence and never starts a release itself.
+
 `gha-macos` requires GitHub Actions macOS runners to use the `xcode-27` image
 (`xcode-27` or `xcode-27-xlarge`); it flags `macos-latest`, version-pinned macOS labels, and
 other `xcode-*` labels in runner declarations and matrix values. Its fixer rewrites them to

@@ -45,11 +45,13 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
+          fetch-depth: 0
       - name: Require green CI for this commit
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
           WORKFLOW: ${{ github.workflow }}
+          DEFAULT_BRANCH: ${{ steps.ref.outputs.default_branch }}
         run: sh .github/workflows/scripts/require-green-ci.sh
   macos-checks:
     needs: preflight
