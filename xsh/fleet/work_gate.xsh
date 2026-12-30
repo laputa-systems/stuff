@@ -214,7 +214,7 @@ proc completed(root: Path, revision: Str, ticket: DoneTicket) {
   let commit = ticket.completion.revision
   fail f"{ticket.ref.id} has no completion commit" unless rx"^[0-9a-f]{40}$".matches(commit)
   fail f"{ticket.ref.id} completion is not in this history" unless git(root, ["merge-base", "--is-ancestor", commit, revision]) is Ok(_)
-  let changed = git(root, ["--literal-pathspecs", "show", "--format=", "--name-only", "--diff-merges=first-parent", commit, "--", @ticket.scope])?
+  let changed = git(root, ["--literal-pathspecs", "show", "--format=", "--name-only", "--no-renames", "--diff-merges=first-parent", commit, "--", @ticket.scope])?
   fail f"{ticket.ref.id} completion does not change its scope" when [name for name in changed.lines() if name != "" and !name.starts_with("work/tickets/")].is_empty()
   Ok()
 }

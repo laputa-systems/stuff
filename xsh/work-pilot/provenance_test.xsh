@@ -404,6 +404,15 @@ test done_tickets_need_a_commit_that_changed_their_scope [fs, process, env, net,
   assert work_gate.verified(directory, fixed.revision, a.repo, done, prior)? == [a.id]
   assert work_gate.verified(directory, fixed.revision, a.repo, done)? == [a.id]
   assert work_gate.verified(directory, unrelated.revision, a.repo, done, prior) is Err(_)
+  run git -C $directory mv src/main src/moved
+  (directory / "src/moved").write("fixed again")
+  run git -C $directory add src
+  let rename = commit(root, a.repo, {})?
+  let blobless = root / "blobless.git"
+  run git -C $directory config uploadpack.allowFilter true
+  run git clone -q --bare --filter=blob:none f"file://{directory}" $blobless
+  let after: Map[Str] = {"ticket.json": json.encode(finish.set("completion", completion.set("revision", rename.revision)))?}
+  assert work_gate.verified(blobless, rename.revision, a.repo, after)? == [a.id]
   for revision in [unrelated.revision, first] {
     let wrong = finish.set("completion", completion.set("revision", revision))
     assert work_gate.verified(directory, fixed.revision, a.repo, {"ticket.json": json.encode(wrong)?}, prior) is Err(_)
