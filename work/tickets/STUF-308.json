@@ -1,0 +1,20 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-308"
+  },
+  "title": "Ticket pull requests that touch the roadmap still start product CI",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The generated trigger filters skip product CI for changes under work/. In 15 repositories a ticket change that also edits docs/roadmap.md starts the full product run: ctrs, aincrad2, crabc, iphone, ish, big-pile-of-zig, img, pi-build, vpn, play, tansu, laputa-ui-dashboard, node-build, smolith and srv.",
+  "recommendation": "Check that no test or build reads docs/roadmap.md, then add it to the filter with the next change to each repository. Do not open a round of pull requests for this alone.",
+  "done_when": [
+    "In each named repository a pull request that changes only work/ and docs/roadmap.md starts no product job, or a recorded reason says why it must."
+  ],
+  "scope": [
+    "fleet/policy/ci-paths.toml",
+    "xsh/repomod/ci_paths.xsh"
+  ]
+}
