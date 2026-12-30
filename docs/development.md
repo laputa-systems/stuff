@@ -208,7 +208,9 @@ before. `worker-runtime` also runs `crates/stuff-worker/test/native.test.mjs` ag
 application it builds.
 
 The `ci.yml` and `lint.yml` workflows run the path classifier and table from the preceding
-revision. Unknown paths, pins, classifier and workflow changes run the full suite. The classifier
+revision. Unknown paths, pins, classifier and workflow changes run the full suite. A change to the
+fleet tooling, its policy or a document in `docs/` that no registry build reads runs `fleet-tests`,
+lint and the `python-free` jobs, but no registry build. The classifier
 also parses both versions of `fleet/catalog.toml` and permits the fast path only when every field
 outside `campaigns` is unchanged. Invalid TOML, an empty or unavailable diff, or a pull request
 whose first parent does not match the event's base runs the full suite. The fast path covers
@@ -218,9 +220,9 @@ changed record trees. Separate acceptance artifacts still run the full suite.
 
 On the fast path, `fleet-fast` runs the pinned XSH classifier, fleet and dashboard tests;
 `fleet-policy` and the remaining lint checks still run. The two Linux `python-free` jobs
-exercise the launchers against a fixture catalog. They run with the full PR and push
-checks, including on bootstrap, runtime and policy changes. The `gate` check requires the fast job to
-succeed when selected and requires every other job to succeed or be explicitly skipped by the
+exercise the launchers against a fixture catalog. They run unless
+the fast path is taken. The `gate` check requires whichever of `fleet-fast` and `fleet-tests` the
+filter selected to succeed and requires every other job to succeed or be explicitly skipped by the
 filter. A push is filtered only when its first parent is the replaced tip and that tip's push run
 of the same workflow passed. Manual and called workflows run the full suite.
 `sh fleet/xsht test xsh/ci/path_filter_test.xsh` covers the classifier and gate decisions.
