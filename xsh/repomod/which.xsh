@@ -606,6 +606,15 @@ proc observe_executable(
   })
 }
 
+## Where a repository keeps its tickets. A repository that has dropped TODO.md uses its typed records.
+export proc queue_path(directory: Str?) -> Str {
+  if let root = directory {
+    let typed = fp"{root}/work/tickets".is_dir() ?? false
+    return "tree/HEAD/work/tickets" when typed and ! fp"{root}/TODO.md".exists()
+  }
+  "blob/HEAD/TODO.md"
+}
+
 ## Resolve ownership without running the named executable.
 export proc resolve(
   data: intent.Object,
@@ -654,7 +663,7 @@ export proc resolve(
     url,
     upstream: producer.upstream,
     sources: producer.sources,
-    backlog: f"{url}/blob/HEAD/TODO.md",
+    backlog: f"{url}/{queue_path(checkout.path)}",
     agents: f"{url}/blob/HEAD/AGENTS.md",
     procedure: policy.procedure,
     help: entry.status,

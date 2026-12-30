@@ -951,8 +951,8 @@ means unclaimed only when `claim_unread` is false.
 A coordinator cannot see what other agents changed since it last looked. `fleet changes` is a
 read-only delta feed of external fleet activity: pull requests and issues opened, merged,
 closed or marked ready; one default-branch commit range per repository touching coordination
-files (`docs/roadmap.md`, `TODO.md`, `AGENTS.md`, `ROADMAP.md`, `docs/**/roadmap*.md`);
-releases published; and claims acquired, taken over, released or expired. It never writes
+files (`docs/roadmap.md`, `TODO.md`, `AGENTS.md`, `ROADMAP.md`, `docs/**/roadmap*.md`,
+`work/tickets/`, `work/decisions/`); releases published; and claims acquired, taken over, released or expired. It never writes
 GitHub or the catalog.
 
 ```sh

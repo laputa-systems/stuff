@@ -270,7 +270,7 @@ test receipt_scope_covers_every_module_the_gates_run [fs, error] {
     seen = seen.add(name)
     assert name in work_gate.scope or fp"{name}".parent().display() in work_gate.scope, f"{name} is outside the receipt scope"
     for line in (root / name).lines()? {
-      let parts = rx"^use ([a-z_.]+)$".captures(line)
+      let parts = rx"^use ([a-z0-9_.]+)".captures(line)
       continue when parts.is_empty() or parts[1].starts_with("stdlib.")
       let module = parts[1].replace(".", with: "/")
       let sibling = fp"{fp"{name}".parent()}/{module}.xsh".display()

@@ -175,3 +175,8 @@ test non_commit_and_unresolved_tags_fail {
   }
   assert actions_pins.commit_sha(missing_oid) == null
 }
+
+test refresh_preserves_reviewed_subaction_pin [error] {
+  let pinned = "[actions.\"laputa-systems/buildlib/ci-filter\"]\nchannel = \"v0\"\nversion = \"v0\"\nsha = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n"
+  assert actions_pins.render(pinned, {}, {})? == pinned
+}

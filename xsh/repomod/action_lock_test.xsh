@@ -173,3 +173,14 @@ test policy_failure_and_empty_lock [fs, error] {
   let pins = action_lock.read(root, root / "actions.toml")?
   assert pins.lock.workflows.is_empty() and pins.pins.len() == 2
 }
+
+test reviewed_subaction_pin_is_exact [error] {
+  let source = "[actions.\"laputa-systems/buildlib\"]\nchannel='v0'\nversion='v0.17.0'\nsha='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n[actions.\"laputa-systems/buildlib/ci-filter\"]\nchannel='v0'\nversion='v0'\nsha='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'\n"
+  let pins = action_lock.ActionPins(pins: actions_pins.parse(source)?, lock: action_lock.ActionLock(commits: {}, workflows: {}))
+  let filter = action_lock.ActionRef(name: "laputa-systems/buildlib/ci-filter", ref: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", lockable: true)
+  assert action_lock.issue(pins, filter, "ci.yml") == null
+  let wrong = action_lock.ActionRef(name: filter.name, ref: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", lockable: true)
+  assert action_lock.issue(pins, wrong, "ci.yml") != null
+  let other = action_lock.ActionRef(name: "laputa-systems/buildlib/setup", ref: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", lockable: true)
+  assert action_lock.issue(pins, other, "ci.yml") != null
+}

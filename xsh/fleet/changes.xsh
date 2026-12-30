@@ -322,6 +322,7 @@ pure repository_of(item: intent.Object) -> Str? {
 
 pure coordination(file_path: Str) -> Bool {
   return true when file_path in ["docs/roadmap.md", "TODO.md", "AGENTS.md", "ROADMAP.md"]
+  return true when file_path.starts_with("work/tickets/") or file_path.starts_with("work/decisions/")
   return false unless file_path.starts_with("docs/")
   let parts = file_path.split("/")
   let name = parts[-1]
@@ -823,10 +824,12 @@ proc tree(connection: github.Client, repository: Str, spec: Str) -> Result[Map[S
 
 proc coordination_objects(connection: github.Client, repository: Str, commit: Str) -> Result[Map[Str, Str]] {
   var files = tree(connection, repository, commit)?
-  let docs = files.get("docs") ?? ""
-  if docs.starts_with("tree ") {
-    for entry in tree(connection, repository, f"{docs["tree ".count_chars()..]}?recursive=1")? {
-      files = files.set(f"docs/{entry.key}", entry.value)
+  for name in ["docs", "work"] {
+    let object = files.get(name) ?? ""
+    if object.starts_with("tree ") {
+      for entry in tree(connection, repository, f"{object["tree ".count_chars()..]}?recursive=1")? {
+        files = files.set(f"{name}/{entry.key}", entry.value)
+      }
     }
   }
 

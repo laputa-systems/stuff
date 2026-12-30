@@ -252,6 +252,11 @@ export pure render(source: Str, tags: Map[Str, List[Str]], commits: Map[Str, Str
   let names = pins.keys() |> sort |> collect()
   var lines = []
   for name in names {
+    if name == "laputa-systems/buildlib/ci-filter" {
+      let pin = pins.get(name)?
+      lines += [f"[actions.\"{name}\"]", f"channel = \"{pin.channel}\"", f"version = \"{pin.version}\"", f"sha = \"{pin.sha}\"", ""]
+      continue
+    }
     let selected = select(name, pins.get(name)?, tags.get(name) ?? [])?
     let sha = commits.get(name) ?? ""
     fail f"GitHub tag {name}@{selected} did not resolve to a commit" unless rx"^[0-9a-f]{40}$".matches(sha)
@@ -275,7 +280,7 @@ export pure render(source: Str, tags: Map[Str, List[Str]], commits: Map[Str, Str
 ## Refresh policy text using fully paginated GitHub tag and commit reads.
 export proc refresh(source: Str) [net, process, env, time, error] -> Result[Str, Error] {
   let pins = parse(source)?
-  let names = pins.keys() |> sort |> collect()
+  let names = [name for name in pins.keys() if name != "laputa-systems/buildlib/ci-filter"] |> sort |> collect()
   let connection = github.client()
   let tags = fetch_tags(connection, names)?
   var selected: Map[Str, Str] = {}

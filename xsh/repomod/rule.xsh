@@ -191,6 +191,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
       allowed_paths: [
         ".github/workflows/ci.yml",
         ".github/workflows/actions.lock",
+        ".github/ci-changed-paths.txt",
       ],
     ),
     Rule(

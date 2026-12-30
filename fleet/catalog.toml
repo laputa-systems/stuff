@@ -26,6 +26,10 @@ standing = "demand-driven"
 tier = 3
 standing = "demand-driven"
 
+[policy."joshuarli/boss"]
+tier = 3
+standing = "demand-driven"
+
 [policy."laputa-systems/ffmpeg-build"]
 tier = 3
 standing = "demand-driven"
@@ -995,6 +999,7 @@ smolrunners = ["IGNORE"]
 tf = ["app", "zig"]
 vpn = ["tool", "rust", "linux", "macos"]
 big-pile-of-zig = ["app", "library", "zig"]
+boss = ["app", "xsh"]
 iphone = ["tool", "rust"]
 jstack = []
 box2 = ["IGNORE"]

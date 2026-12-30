@@ -953,6 +953,27 @@ template with a `make test` step; one without a `test` target, or with an existi
 manual finding. The rule covers every managed fork and reports unreadable workflows or
 undeterminable triggers as operational findings.
 
+For the explicitly reviewed single-job consumers in `fleet/policy/ci-impact.toml`, the same rule
+can plan a change-aware workflow and its action lock. The original required check name becomes an
+aggregate; the original job runs under a distinct name. The aggregate requires the classifier to
+succeed and accepts a skipped test job only when the classifier found no product change. The
+classifier uses the exact ci-filter subaction SHA in `actions.toml`; its table and workflow
+changes select the full suite, as do unknown paths and uncertain comparisons.
+
+Each scope names the original workflow revision and the exact paths that no step of the job
+reads. The generated job deletes those files right after its checkout, so a step that starts to
+need one fails in the next full run. The generator therefore accepts only a job that checks out
+its own revision once, in its first step. Deletion does not catch a step that silently does less
+when a file is absent: before enrolling a repository, inspect build scripts, tests, documentation
+tests and generated data for that case. File extensions alone do not establish that a path is safe.
+A registered consumer whose workflow or table differs from the qualified generation gets a manual
+finding. A scope can't exclude paths under `work/`: policy checks those records, so they select full CI.
+
+The candidate workflow itself cannot enforce protection against a pull request that removes or
+replaces all checks. Required workflow or independent base-controlled policy must enforce that
+boundary; merge validation should compare the proposed workflow and table with the qualified
+generation. The reviewed ci-filter pin is a Buildlib main commit newer than its last stable release.
+
 `workflow-script-checkout` reports workflow steps that execute or source a repository script
 or use a workspace-relative `uses: ./path` action before checkout in the same job. It reads
 every workflow of every repository, forks included. Checkout-free `uses: $/path` references,
@@ -1007,7 +1028,8 @@ The supported `gha-test-workflow` shape uses an unrestricted `pull_request` trig
 reopened. Path filters and `branches-ignore` are unsupported. The test job has no reusable
 workflow call or enabled `continue-on-error`. Its only accepted `if` is
 `needs.FILTER.outputs.NAME == 'true'`, for a path filter job it needs, and only when an `always()`
-job needs both the filter and the test job, so that gate can fail an unexpected skip. The gate's
+job needs both the filter and the test job. For unregistered workflows this structural check does
+not prove the gate's commands reject failures or unexpected skips; inspect them separately. The gate's
 condition may add only `!inputs.NAME` and the pull request or push event test, which cannot disable
 it on those events. Its test
 step has no `if` or enabled `continue-on-error`, uses bash or sh, and runs a single `make test` or `make test-ci` command.
