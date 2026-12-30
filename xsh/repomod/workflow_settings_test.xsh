@@ -129,7 +129,9 @@ test roadmap_only_does_not_exempt_all_docs_or_lint { |ctx|
   assert result == source.replace("[work/**,", with: "[docs/roadmap.md, work/**,")
   file.write_atomic(result)
   assert workflow_settings.check("gha-triggers", root, "joshuarli/ctrs", [])?.is_empty()
-  assert workflow_settings.check("gha-triggers", root, "acme/other", [])?.len() == 1
+  let refused = workflow_settings.check("gha-triggers", root, "acme/other", [])?
+  assert refused.len() == 1 and refused[0].file == ".github/workflows/ci.yml"
+  assert "only docs/roadmap.md skip this workflow" in refused[0].message and ! refused[0].fixable
 }
 
 test nonrelease_push_requires_the_audited_pair_and_matching_branch { |ctx|
