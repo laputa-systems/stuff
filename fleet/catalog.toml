@@ -2403,3 +2403,13 @@ disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims"
 next = "Review Buildlib #109 and current task runner; record actual historical evidence before admitting TASK-F1"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
+
+[campaigns.repoctl]
+repositories = ["laputa-systems/stuff","joshuarli/usr","joshuarli/iac","joshuarli/gh"]
+scope = "Centralize GitHub control-plane policy, inventory projections and API tooling; preserve existing holds and owner-only administrative authority"
+objective = "One typed desired-state resolver and administrative writer, real drift and canary evidence, modern GitHub settings qualified across all eligible tiers, redundant implementations retired"
+next = "Inventory current readers/writers and live capabilities, reconcile fleet-executable-policy, and create typed owning tickets from the repoctl acceptance contract"
+disposition = "active"
+priority = 1
+plan = "https://github.com/laputa-systems/stuff/blob/709f8a70afad989b9b308ec82c02359f42d1cac8/docs/repoctl.md"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/709f8a70afad989b9b308ec82c02359f42d1cac8/docs/repoctl.md", revision = "709f8a70afad989b9b308ec82c02359f42d1cac8" }] }
