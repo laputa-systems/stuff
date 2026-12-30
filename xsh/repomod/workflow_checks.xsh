@@ -21,11 +21,11 @@ type Node = {
   target: Int?,
 }
 
-type Cell = {value: Any, date: Bool, special: Str?}
+type Cell = {value: Any, date: Bool, special: Str?, source: Int}
 
 type Combination = {values: Map[Cell], order: List[Str]}
 
-const reference = rx"(?u)\$\{\{\s*matrix\.([A-Za-z0-9_-]+)\s*\}\}"
+const reference = rx"(?u)\$\{\{\s*matrix\.([A-Za-z0-9_-]+(?:\.[A-Za-z_][A-Za-z0-9_-]*)?)\s*\}\}"
 const radix_integer = rx"^[+-]?0[xob][0-9a-fA-F_]+$"
 const decimal_integer = rx"^[+-]?[0-9][0-9_]*$"
 const nonfinite = rx"(?i)^[+-]?\.(?:inf|nan)$"
@@ -171,6 +171,7 @@ pure cell(nodes: List[Node], index: Int, value: Any) -> Cell {
   let node = nodes[resolved(nodes, index)]
   let special = special_value(node)
   {
+    source: index,
     value,
     date: node.kind == "scalar" and node.style == "plain" and node.tag == null and date.matches(node.text),
     special,
@@ -398,14 +399,21 @@ pure render(item: Cell) -> Result[Str, Error] {
   Ok(result)
 }
 
-pure expand(template: Str, combo: Combination) -> Result[Str?, Error] {
+pure expand(template: Str, combo: Combination, nodes: List[Node]) -> Result[Str?, Error] {
   var output = ""
   var previous = 0
   for hit in reference.find(template) {
     let groups = reference.captures(hit.text)
-    let key = groups[1]
+    let parts = groups[1].split(".")
+    let key = parts[0]
     guard key in combo.values else { fail "unknown matrix reference" }
-    output += template.byte_slice(previous, length: hit.start - previous) + render(combo.values[key])?
+    var item = combo.values[key]
+    if let [_, member] = parts {
+      guard let fields = obj(item.value) else { fail "matrix member needs an object" }
+      guard let index = child(nodes, item.source, member) else { fail "unknown matrix member" }
+      item = cell(nodes, index, fields.get(member)?)
+    }
+    output += template.byte_slice(previous, length: hit.start - previous) + render(item)?
     previous = hit.end
   }
 
@@ -499,6 +507,10 @@ pure document(source: Str, reserved: Str? = null) -> Result[JobNames, Error] {
       continue
     }
     let raw_name = field(job, "name")
+    # An unnamed matrix job keeps its id and may append a parenthesized suffix.
+    if let check = reserved {
+      continue when "name" not in job and ! check.starts_with(f"{id} (")
+    }
     if let name_node = child(nodes, job_node, "name") {
       let value = cell(nodes, name_node, raw_name)
       fail "job name is not a string" when value.date or value.special != null
@@ -510,12 +522,12 @@ pure document(source: Str, reserved: Str? = null) -> Result[JobNames, Error] {
       continue
     }
     if combos.is_empty() {
-      let value = if let value = name { expand(value, {values: {}, order: []})? } else { id }
+      let value = if let value = name { expand(value, {values: {}, order: []}, nodes)? } else { id }
       if let check = value { names = names.add(check) } else { dynamic = true }
     } else {
       for combo in combos {
         let value = if let value = name {
-          expand(value, combo)?
+          expand(value, combo, nodes)?
         } else {
           var parts = [render(combo.values[key])? for key in combo.order]
           f"{id} ({parts.join(", ")})"
