@@ -7,7 +7,7 @@
   },
   "title": "Convert cross-repository roadmap dependencies in checked batches",
   "priority": "P0",
-  "state": "open",
+  "state": "closed",
   "campaign": "typed-work-tracking",
   "problem": "Remaining work with dependencies spanning repositories needs verified transitive input provenance; local-only cutover does not establish it.",
   "recommendation": "Reconcile actual cross-repository edges and accepted receipts from STUF-289 inventory after STUF-288. Use the existing resolver and canonical source records; preserve scoped holds and private sources locally. Do not require all independent local batches to finish before a disjoint cross-repo batch.",
@@ -25,5 +25,10 @@
       "repo": "laputa-systems/stuff",
       "id": "STUF-288"
     }
-  ]
+  ],
+  "resolution": "done",
+  "completion": {
+    "revision": "175baf55900097d181c2c3f1b4ad9435c0299dcb",
+    "verified": "On 2026-12-30 at 06:03Z `fleet/fleet work --sources` resolved the published records of 76 repositories and `--verify` accepted its output: 806 tickets, 464 ready, 342 blocked, 462 packets, 60 dependency edges and no missing record. Two edges cross repositories, IAC-2 to STUF-147 and LAP-202 to CHB-37; both hold their ticket as blocked on the exact record. Without the chromium-build source the command refuses the whole set. The prose queues went with each repository's migration. STUF-289 lists the repositories still to migrate."
+  }
 }
