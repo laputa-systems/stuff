@@ -14,6 +14,8 @@ type Reason = {code: Str, decision_id: Str?}
 type Readiness = {reasons: List[Reason]}
 type Ticket = {ref: Ref, readiness: Readiness}
 type Snapshot = {tickets: List[Ticket]}
+# Holds the largest tracked ledger, Crabc's 2.7 MB parity.toml.
+const max_surface_bytes = 8388608
 const queues = ["TODO.md", "ROADMAP.md", "docs/roadmap.md", "docs/handoff.md"]
 enum RecordKind { Decisions, Tickets }
 
@@ -75,7 +77,7 @@ proc bounded_text(root: FsRoot, rel: RelPath) -> Result[Str?, Error] {
   let chunks = collect {
     for chunk in root.read_chunks(rel)? {
       size += chunk.len()
-      return Ok(null) when size > 1048576
+      return Ok(null) when size > max_surface_bytes
       yield chunk
     }
   }
@@ -158,7 +160,7 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
       continue
     }
     fail f"policy surface is not a regular file: {name}" unless info.kind == "file"
-    let decoded = if info.size > 1048576 { null } else { bounded_text(confined, rel)? }
+    let decoded = if info.size > max_surface_bytes { null } else { bounded_text(confined, rel)? }
     if decoded == null {
       rows += [report(repository, name, .Unscannable, "policy surface is oversized or not UTF-8; coverage unverified")]
       continue
