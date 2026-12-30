@@ -117,6 +117,48 @@ test prose_and_work_records_skip_product_ci { |ctx|
   }
 }
 
+test nonrelease_push_requires_the_audited_pair_and_matching_branch { |ctx|
+  let root = test.temp_dir(ctx, name: "nonrelease")?
+  let source = "on:\n  push:\n    branches: [main]\n  pull_request:\n  workflow_dispatch:\njobs: {}\n"
+  let file = fixture(root, source)?
+  let policy = file.parent() / "fleet-policy.yml"
+  let reader = source + "env:\n  FLEET_WORK_READER_PATH: reader\n"
+  policy.write_atomic(reader)
+  (root / "policy").mkdir()
+  (root / "policy/ci-paths.toml").write_atomic("""
+docs = []
+required = ["acme/required"]
+[nonrelease]
+"acme/demo" = ".github/workflows/ci.yml"
+"acme/required" = ".github/workflows/ci.yml"
+""")
+  assert (run.capture --text git -C $root init -q).status.ok
+  assert (run.capture --text git -C $root symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main).status.ok
+  env ({REPOMOD_CATALOG: f"{root}/catalog.toml"}) {
+    let path = ".github/workflows/ci.yml"
+    let push = "  push:\n    paths-ignore: [work/**, .github/workflows/fleet-policy.yml]\n    branches: [main]\n"
+    let plan = workflow_settings.plan("gha-triggers", root, "acme/demo", [])?
+    assert plan.keys() == [path] and push in plan.get(path)?
+    assert workflow_settings.check("gha-triggers", root, "acme/demo", [])?.len() == 2
+    file.write_atomic(plan.get(path)?)
+    assert workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.is_empty()
+    assert workflow_settings.check("gha-triggers", root, "acme/demo", [])?.is_empty()
+    file.write_atomic(source)
+    assert workflow_settings.plan("gha-triggers", root, "acme/required", [])?.is_empty()
+    assert push not in workflow_settings.plan("gha-triggers", root, "acme/other", [])?.get(path)?
+    for altered in [reader.replace("[main]", with: "[other]"), reader.replace("push:", with: "push:\n    paths-ignore: [work/**]")] {
+      policy.write_atomic(altered)
+      assert push not in workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.get(path)?
+    }
+    policy.write_atomic(reader)
+    (file.parent() / "release.yml").write_atomic("on: workflow_dispatch\n")
+    assert push not in workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.get(path)?
+    file.write_atomic(plan.get(path)?)
+    let findings = workflow_settings.check("gha-triggers", root, "acme/demo", [])?
+    assert findings.len() == 1 and "on.push.paths-ignore" in findings[0].message and ! findings[0].fixable
+  }?
+}
+
 test inline_defaults_keep_unrelated_run_fields { |ctx|
   for index, defaults in [
     "defaults: {run: {shell: bash, working-directory: frontend}}\n",

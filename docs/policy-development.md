@@ -248,8 +248,12 @@ its own `fleet-policy` workflow, every other pull request workflow must list `wo
 outside their lint workflow. Add a repository there only after searching it: a build
 or test that reads its own docs must keep running. The same file lists repositories
 whose required check is a product job; a skipped workflow would leave it pending. The
-rule never filters pushes to the default branch: releases require passing CI on the
-exact commit, and that run catches a repository listed by mistake. Outside lint, the filter
+rule filters default-branch pushes only for an audited repository and product workflow
+listed under `[nonrelease]` in that file. Check that the repository cuts no releases
+and that product tests read none of the ignored paths. The product and reader workflows
+must be the only two workflows, both targeting the same default branch. The policy
+workflow must cover every push there. Adding another workflow invalidates that
+qualification. Restore full product pushes before introducing releases. Outside lint, the filter
 also covers `fleet-policy.yml`, so raising its pin runs no product CI. The fixer adds the
 filter to a trigger that has none and extends one it wrote; other filters are left alone.
 `gha-macos` requires GitHub Actions macOS runners to use the `xcode-27` image

@@ -1,9 +1,10 @@
 ##! Paths whose changes need no product CI on a pull request.
 
 type Object = Map[Str, Any]
-type Policy = {docs: List[Str], required: List[Str]}
+type Policy = {docs: List[Str], required: List[Str], nonrelease: Map[Str, Str]?}
 
-const policy_workflow = ".github/workflows/fleet-policy.yml"
+## The workflow that must still check the records skipped by product CI.
+export const policy_workflow = ".github/workflows/fleet-policy.yml"
 # The fleet-policy workflow checks these records on every pull request, once its pin has the work reader.
 const reader = "FLEET_WORK_READER_PATH:"
 const records = "work/**"
@@ -12,6 +13,13 @@ const docs = ["AGENTS.md", "TODO.md", "docs/**"]
 proc read_policy() -> Result[Policy, Error] {
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
   toml.decode((catalog.parent() / "policy/ci-paths.toml").read_text()?)?.require()
+}
+
+## Only the audited product workflow paired with fleet policy may skip nonrelease pushes.
+export proc push_candidate(repository: Str, workflow: Str, files: List[Str]) [fs, env, error] -> Result[Bool, Error] {
+  return Ok(false) unless files.len() == 2 and policy_workflow in files and workflow != policy_workflow
+  let policy = read_policy()?
+  Ok(repository not in policy.required and ((policy.nonrelease ?? {}).get(repository) ?? "") == workflow)
 }
 
 ## The paths one workflow should ignore on pull requests, or none when it must see every change.
