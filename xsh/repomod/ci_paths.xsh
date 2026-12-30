@@ -22,7 +22,9 @@ export proc expected(root: Path, repository: Str, workflow: Str) [fs, env, error
   # Lint checks prose too.
   let lint = workflow in [".github/workflows/lint.yml", ".github/workflows/lint.yaml"]
   let prose = if repository in policy.docs and ! lint { docs } else { [] }
-  Ok(if reader in (root / policy_workflow).read_text()? { [@prose, records] } else { prose })
+  return Ok(prose) unless reader in (root / policy_workflow).read_text()?
+  # Only the policy workflow reads its own file, but lint checks every workflow.
+  Ok(if lint { [records] } else { [@prose, records, policy_workflow] })
 }
 
 pure listed(value: Any) -> List[Str] {
@@ -38,8 +40,8 @@ export proc excess(repository: Str, options: Object, allowed: List[Str]) [fs, en
   Ok([path for path in ignored if path not in allowed and (required or path in docs or path.starts_with("work/") or path.starts_with("*"))])
 }
 
-## Whether a pull request trigger skips nothing but work records and prose.
+## Whether a pull request trigger skips nothing but work records, prose and the policy workflow.
 export pure light(options: Object) -> Bool {
   guard let ignored = (options.get("paths-ignore") ?? null).require(List[Str]) else { return false }
-  "paths" not in options and ! ignored.is_empty() and [path for path in ignored if path not in [@docs, records]].is_empty()
+  "paths" not in options and ! ignored.is_empty() and [path for path in ignored if path not in [@docs, records, policy_workflow]].is_empty()
 }

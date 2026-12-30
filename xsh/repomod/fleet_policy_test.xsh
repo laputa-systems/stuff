@@ -17,6 +17,12 @@ proc init(root: Path) {
   assert branch.status.ok
 }
 
+proc in_repository(root: Path, args: List[Str]) -> Result[Str, Error] {
+  let result = run.capture --text git -C $root -c user.name=test -c "user.email=test@example.invalid" @args
+  fail result.stderr unless result.status.ok
+  Ok(result.stdout.trim())
+}
+
 test install_one_pinned_check_and_detect_drift [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "consumer"
   init(root)
@@ -126,6 +132,40 @@ test new_consumer_compares_against_its_actual_base [fs, process, env, error] { |
   let extra = run.capture --text git -C $root add new.py
   assert extra.status.ok
   assert dependency_convergence.source_regressions(repo, prior, root)?[0].file == "new.py"
+}
+
+test raise_a_pin_older_than_the_minimum [fs, process, env, error] { |ctx|
+  let stuff = ctx.temp_root / "stuff"
+  (stuff / "fleet").mkdir()
+  let _ = fs.copy_tree(p"fleet/policy", stuff / "fleet/policy")?
+  let _ = in_repository(stuff, ["init", "-q"])?
+  let revisions = collect {
+    for name in ["old", "minimum", "newer"] {
+      (stuff / name).write(name)
+      let _ = in_repository(stuff, ["add", "."])?
+      let _ = in_repository(stuff, ["commit", "-qm", name])?
+      yield in_repository(stuff, ["rev-parse", "HEAD"])?
+    }
+  }
+  (stuff / "fleet/policy/fleet-policy.minimum").write(revisions[1] + "\n")
+  let root = ctx.temp_root / "consumer"
+  init(root)
+  let file = root / path
+  file.parent().mkdir()
+  env ({REPOMOD_CATALOG: f"{stuff}/fleet/catalog.toml"}) {
+    let current = fleet_policy.plan(root, repo, false)?.get(path)?
+    assert f"ref: {revisions[2]}" in current
+    for revision in revisions[1..] {
+      file.write(current.replace(revisions[2], with: revision))
+      assert fleet_policy.check(root, repo, false)?.is_empty()
+    }
+    file.write(current.replace(revisions[2], with: revisions[0]))
+    let rows = fleet_policy.check(root, repo, false)?
+    assert rows.len() == 1 and rows[0].fixable and "older than" in rows[0].message
+    assert fleet_policy.plan(root, repo, false)?.get(path)? == current
+    (stuff / "fleet/policy/fleet-policy.minimum").write("main\n")
+    assert try { fleet_policy.check(root, repo, false)? } is Err(_)
+  }
 }
 
 test upgrade_only_the_exact_pre_reader_workflow [fs, process, env, error] { |ctx|

@@ -92,6 +92,14 @@ export proc check(root: Path, repository: Str, private: Bool) -> Result[List[fin
         if previous {
           return Ok([finding.finding(repository, id, path, "upgrade the pinned fleet-policy workflow to include the decision reader", fixable: true)])
         }
+        if refs[1] != git.commit_id(checkout, "HEAD")? {
+          let minimum = (policy_root() / "fleet-policy.minimum").read_text()?.trim()
+          fail "expected a commit in fleet-policy.minimum" unless rx"^[0-9a-f]{40}$".matches(minimum)
+          let recent = run.capture --text git -C $checkout merge-base --is-ancestor $minimum refs[1]
+          if ! recent.status.ok {
+            return Ok([finding.finding(repository, id, path, f"the pinned Stuff policy is older than {minimum[..12]}", fixable: true)])
+          }
+        }
         let same = run.capture --text git -C $checkout diff --quiet refs[1] HEAD -- fleet/policy/fleet-policy.yml
         return Ok([]) when same.status.ok
       }
