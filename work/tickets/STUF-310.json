@@ -1,0 +1,20 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-310"
+  },
+  "title": "GitHub starts no checks in the ccache fork",
+  "priority": "P3",
+  "state": "open",
+  "problem": "laputa-systems/ccache has had no workflow run since 2026-12-05. Opening, reopening and pushing to pull request 8 on 2026-12-30 started none, although Actions and all three workflows are enabled. That pull request adds the fleet policy check. Graviola has had the same fault since 2026-12-22.",
+  "recommendation": "Look for the \"workflows are not running on this fork\" notice on the Actions page of both repositories, which only a signed-in owner can clear. Then rerun pull request 8.",
+  "done_when": [
+    "A push to each fork starts its workflows, or docs/fleet.md says how changes to it are verified."
+  ],
+  "scope": [
+    "docs/fleet.md",
+    "fleet/catalog.toml"
+  ]
+}
