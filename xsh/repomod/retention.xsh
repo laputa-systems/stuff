@@ -2,6 +2,7 @@
 
 use action_lock
 use checkout_tree
+use ci_paths
 use finding
 use fleet.api
 use fleet.intent
@@ -406,7 +407,7 @@ pure pr_trigger(document: Object, branch: Str?) -> Bool {
   let raw = field(events, "pull_request")
   return true when raw == null
   guard let options = raw.require(Object) else { return false }
-  return false when ! [item.key for item in options if item.key in ["paths", "paths-ignore", "branches-ignore"]].is_empty()
+  return false when ! [item.key for item in options if item.key in ["paths", "paths-ignore", "branches-ignore"] and ! (item.key == "paths-ignore" and ci_paths.light(options))].is_empty()
   if "branches" in options {
     guard let branches = field(options, "branches").require(List[Str]) else { return false }
     return false when branch == null or branch not in branches

@@ -210,6 +210,7 @@ test filtered_workflows_are_optional [error] {
     "on:\n  pull_request:\n",
     "on:\n  pull_request:\n    branches: [main]\n",
     "on:\n  pull_request:\n    types: [opened, synchronize]\n",
+    "on:\n  pull_request:\n    paths-ignore: [docs/**, work/**]\n",
   ] {
     assert merge.runs_always(source.trim() + "\njobs:\n  test: {}\n", "main")?
   }
@@ -219,6 +220,7 @@ test filtered_workflows_are_optional [error] {
     "on: [push]",
     "on:\n  push:\n",
     "on:\n  pull_request:\n    paths: [docs/**]\n",
+    "on:\n  pull_request:\n    paths-ignore: [src/**, work/**]\n",
     "on:\n  pull_request:\n    branches: [release]\n",
     "on:\n  pull_request:\n    types: [labeled]\n",
   ] {

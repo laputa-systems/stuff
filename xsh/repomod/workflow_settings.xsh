@@ -1,5 +1,6 @@
 ##! Workflow settings and trigger policies.
 
+use ci_paths
 use finding
 use workflows
 
@@ -631,6 +632,32 @@ pure scope_trigger(lines: List[Str], branch: Str) -> List[Str] {
   insert(updated, target.index + 1, [padding(child) + f"branches: [{branch}]"])
 }
 
+# The options of an unfiltered or partly filtered pull request trigger.
+pure pull_options(document: Map[Str, Any]?) -> Map[Str, Any]? {
+  return null unless "pull_request" in event_names(document)
+  let unfiltered: Map[Str, Any] = {}
+  guard let events = ((document ?? {}).get("on") ?? null).require(Map[Str, Any]) else { return unfiltered }
+  let options = (events.get("pull_request") ?? null).require(Map[Str, Any]) ?? {}
+  if "paths" in options { null } else { options }
+}
+
+# Paths that a pull request trigger should ignore but does not.
+pure unignored(document: Map[Str, Any]?, wanted: List[Str]) -> List[Str] {
+  guard let options = pull_options(document) else { return [] }
+  let ignored = (options.get("paths-ignore") ?? null).require(List[Str]) ?? []
+  [path for path in wanted if path not in ignored]
+}
+
+# Only a block trigger without its own path filter can take the generated line.
+pure ignore_paths(lines: List[Str], wanted: List[Str]) -> List[Str] {
+  return lines unless locate(lines, ["on"]).value == "" and locate(lines, ["on", "pull_request", "paths-ignore"]).value == null
+  let target = locate(lines, ["on", "pull_request"])
+  return lines unless target.value == ""
+  let end = block_end(lines, target.line - 1, target.column - 1)
+  let indent = child_indent(lines, target.line - 1, end, target.column - 1)
+  insert(lines, target.line, [padding(indent) + f"paths-ignore: [{wanted.join(", ")}]"])
+}
+
 pure render(lines: List[Str], source: Str, force_newline: Bool) -> Str {
   let newline = if "\r\n" in source { "\r\n" } else { "\n" }
   let body = lines.join(newline)
@@ -643,7 +670,7 @@ export proc check(
   root: Path,
   repository: Str,
   tags: List[Str],
-) [fs, process, error] -> Result[List[finding.Finding], Error] {
+) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   let selected = policy(id)?
   let files = workflows.files(root, repository, id, "fork" in tags)?
   var problems = files.problems
@@ -660,7 +687,31 @@ export proc check(
     }
     if selected == .Settings {
       rows = rows + setting_findings(repository, relative, source)
-    } else if let target = trigger(text_lines(source)) {
+      continue
+    }
+
+    let lines = text_lines(source)
+    let wanted = ci_paths.expected(root, repository, relative)?
+    let missing = unignored(document_map(source), wanted)
+    if ! missing.is_empty() {
+      let found = locate(lines, ["on", "pull_request"])
+      rows += [
+        finding.Finding(
+          repository:,
+          rule: id,
+          file: relative,
+          message: f"pull requests that change only {missing.join(", ")} still run this workflow; add them to on.pull_request.paths-ignore",
+          severity: "error",
+          fixable: ignore_paths(lines, wanted) != lines,
+          kind: "violation",
+          line: found.line,
+          column: found.column,
+          code: null,
+        ),
+      ]
+    }
+
+    if let target = trigger(lines) {
       let message = if ! target.mapping {
         "on.push shares unfiltered runs with on.pull_request; convert on to a mapping with push scoped to the default branch"
       } else if branch == null {
@@ -695,12 +746,11 @@ export proc plan(
   root: Path,
   repository: Str,
   tags: List[Str],
-) [fs, process, error] -> Result[Map[Str, Str], Error] {
+) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
   let selected = policy(id)?
   let files = workflows.files(root, repository, id, "fork" in tags)?
   fail [f"{problem.file ?? ""}: {problem.message}" for problem in files.problems].join("; ") unless files.problems.is_empty()
   let branch = if selected == .Triggers { default_branch(root) } else { null }
-  return Ok({}) when selected == .Triggers and branch == null
   var result: Map[Str, Str] = {}
   for relative in files.paths {
     let read = (root / relative).read_text()
@@ -724,7 +774,9 @@ export proc plan(
         rendered
       }
     } else {
-      let repaired = scope_trigger(lines, branch ?? "")
+      let wanted = ci_paths.expected(root, repository, relative)?
+      let light = if unignored(document_map(source), wanted).is_empty() { lines } else { ignore_paths(lines, wanted) }
+      let repaired = if branch == null { light } else { scope_trigger(light, branch) }
       if repaired == lines { source } else { render(repaired, source, false) }
     }
     if updated != source { result = result.set(relative, updated) }

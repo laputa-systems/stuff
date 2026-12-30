@@ -1,5 +1,6 @@
 ##! List and merge repomod pull requests with their observed head commits.
 
+use ci_paths
 use fleet.github
 use fleet.intent
 use fleet_policy
@@ -100,7 +101,8 @@ pure rows(document: intent.Object, name: Str) -> Result[List[intent.Object], Err
 
 ## Whether a workflow always does work on a pull request into this base. A path filter, a branch
 ## pattern, a narrowed event type or a condition on every job can leave it out, so such a
-## workflow is optional.
+## workflow is optional. One that skips only prose and work records stays required, so a pull
+## request that changes nothing else is left for a manual merge.
 export pure runs_always(source: Str, base: Str) -> Result[Bool, Error] {
   let document: intent.Object = yaml.decode(source)?.require()?
   let jobs = object(field(document, "jobs"))
@@ -112,6 +114,7 @@ export pure runs_always(source: Str, base: Str) -> Result[Bool, Error] {
   return Ok(false) unless "pull_request" in events
   let filters = object(field(events, "pull_request"))
   for key in ["paths", "paths-ignore", "branches-ignore"] {
+    continue when key == "paths-ignore" and ci_paths.light(filters)
     return Ok(false) when key in filters
   }
 

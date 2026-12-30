@@ -66,6 +66,37 @@ test unknown_branch_and_flow_trigger_are_not_fixed { |ctx|
   assert flow.len() == 1 and ! flow[0].fixable
 }
 
+test prose_and_work_records_skip_product_ci { |ctx|
+  let root = test.temp_dir(ctx, name: "light")?
+  let source = "name: ci\non:\n  pull_request:\n  push:\n    branches: [main]\njobs: {}\n"
+  let file = fixture(root, source)?
+  assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+
+  # Without the policy workflow nothing would check a work record.
+  (root / "work/tickets").mkdir()
+  assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+  (file.parent() / "fleet-policy.yml").write_atomic(source)
+  (file.parent() / "lint.yml").write_atomic(source)
+  let rows = workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?
+  assert [row.file ?? "" for row in rows] == [".github/workflows/ci.yml", ".github/workflows/lint.yml"]
+  assert rows[0].fixable and rows[0].line == 3
+  let plan = workflow_settings.plan("gha-triggers", root, "joshuarli/lz", [])?
+  assert plan.keys() == [".github/workflows/ci.yml", ".github/workflows/lint.yml"]
+  let light = "  pull_request:\n    paths-ignore: [AGENTS.md, TODO.md, docs/**, work/**]\n  push:\n    branches: [main]\n"
+  assert light in plan.get(".github/workflows/ci.yml")?
+  assert "    paths-ignore: [work/**]\n" in plan.get(".github/workflows/lint.yml")?
+  assert "    paths-ignore: [work/**]\n" in workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  for entry in plan { (root / entry.key).write_atomic(entry.value) }
+  assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+
+  file.write_atomic("on:\n  pull_request:\n    paths: [src/**]\n")
+  assert workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+  file.write_atomic("on:\n  pull_request:\n    paths-ignore: [boxes/**]\n")
+  let partial = workflow_settings.check("gha-triggers", root, "joshuarli/lz", [])?
+  assert partial.len() == 1 and ! partial[0].fixable
+  assert workflow_settings.plan("gha-triggers", root, "joshuarli/lz", [])?.is_empty()
+}
+
 test inline_defaults_keep_unrelated_run_fields { |ctx|
   for index, defaults in [
     "defaults: {run: {shell: bash, working-directory: frontend}}\n",

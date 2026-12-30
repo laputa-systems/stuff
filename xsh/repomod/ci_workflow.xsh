@@ -1,5 +1,5 @@
 ##! Require a pull request workflow that runs the root test target.
-use ci_impact
+use ci_paths
 use finding
 use language_sources
 use lint_workflow
@@ -116,6 +116,7 @@ export proc trigger_problem(document: Object, root: Path) -> Result[Trigger, Err
     return Ok({pull_request: true, problem: "unsupported pull_request configuration"})
   }
   for key in ["paths", "paths-ignore", "branches-ignore"] {
+    continue when key == "paths-ignore" and ci_paths.light(config)
     return Ok({pull_request: true, problem: f"unsupported pull_request {key}"}) when key in config
   }
 
@@ -241,7 +242,6 @@ proc has_target(root: Path) -> Result[Bool] {
 ## Inspect every workflow, retaining operational failures before violations.
 export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[finding.Finding], Error] {
   let _ = tags
-  let adoption = ci_impact.plan(root, repository)?
   let selected = workflows.files(root, repository, id, false)?
   var problems = selected.problems
   var found: List[Workflow] = []
@@ -289,13 +289,6 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
   }
 
   return Ok(problems) unless problems.is_empty()
-  if ! adoption.is_empty() {
-    return Ok([finding.finding(repository, id, ".github/workflows/ci.yml", "adopt the reviewed change-aware CI scope", fixable: true)])
-  }
-  if ci_impact.scope(repository)? != null {
-    return Ok([]) when ci_impact.qualified(root, repository)
-    return Ok([finding.finding(repository, id, ".github/workflows/ci.yml", "change-aware CI differs from its reviewed generation; requalify the input scope")])
-  }
   return Ok([]) when supported
   let unsupported = [
     finding.finding(repository, id, item.path, message)
@@ -360,8 +353,6 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
 
 ## Build an action-locked plan for a missing workflow without modifying the repository.
 export proc plan(root: Path, repository: Str, tags: List[Str]) -> Result[Map[Str, Str], Error] {
-  let adoption = ci_impact.plan(root, repository)?
-  return workflow_plan.lock(root, adoption) unless adoption.is_empty()
   let findings = check(root, repository, tags)?
   return Ok({}) when [item for item in findings if item.fixable].is_empty()
   for name in ["ci.yml", "ci.yaml"] {
