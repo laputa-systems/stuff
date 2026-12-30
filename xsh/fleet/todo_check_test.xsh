@@ -70,6 +70,24 @@ test a_clean_merge_with_reused_or_twice_moved_tickets_is_refused [fs, process, e
   }?
 }
 
+test a_retired_backlog_has_nothing_to_check [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "retired"
+  root.mkdir()
+  git(root, ["init", "-q", "--initial-branch=main"])
+  env ({PATH: tool_path()?}) {
+    commit(root, backlog(2, [ticket(1, "P1")]))
+    git(root, ["checkout", "-qb", "retire"])
+    git(root, ["rm", "-q", "TODO.md"])
+    git(root, ["commit", "-qm", "docs(todo): retire the backlog"])
+    assert todo_check.problems(root, null)?.is_empty()
+    assert todo_check.problems(root, "main")?.is_empty()
+    git(root, ["checkout", "-q", "main"])
+    commit(root, backlog(3, [ticket(1, "P1"), ticket(2, "P2")]))
+    git(root, ["checkout", "-q", "retire"])
+    assert todo_check.problems(root, "main") is Err(_), "an edit on main must not vanish with the file"
+  }?
+}
+
 test invalid_records_and_order_are_reported [fs, process, env, error] { |ctx|
   let file = ctx.temp_root / "TODO.md"
   env ({PATH: tool_path()?}) {
