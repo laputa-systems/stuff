@@ -119,9 +119,11 @@ a provider or public artifact. An incomplete view grants no permission.
 For migrated scopes use the typed work packet and current claim. Do not
 reconstruct execution order or acceptance from a roadmap.
 
-Do not file an owner decision for an ordinary engineering choice within an
-existing contract. This changes no existing hold or recorded decision, and a
-recommendation carries no authority to act.
+Apply [engineering delegation](docs/work-tracking.md#engineering-delegation)
+before opening a decision. Maintainers handle reference conformance, preserving
+supported contracts and declining optional costs. Get independent review for
+disputed compatibility. Keep existing holds and recorded decisions. A review
+label carries no authority to act.
 
 Include the [Fleet Creed](docs/charter.md) in campaign briefs and delegated
 work packets, including sessions that do not open Stuff. Managed repositories
