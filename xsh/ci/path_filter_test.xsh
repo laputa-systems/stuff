@@ -22,9 +22,9 @@ proc lines(paths: List[Str]) -> Result[List[Str]] {
   Ok(changes.report(real_table()?, paths))
 }
 
-proc expect_build(paths: List[Str], want: Bool) {
+proc expect_build(paths: List[Str], build: Bool, fleet: Bool? = null) {
   let got = lines(paths)?
-  assert got == [f"build={want}"], f"{paths.join(" ")}: {got.join(" ")}"
+  assert got == [f"build={build}", f"fleet={fleet ?? build}"], f"{paths.join(" ")}: {got.join(" ")}"
 }
 
 test test_records_that_ci_does_not_read_run_nothing {
@@ -60,8 +60,6 @@ test test_inputs_and_unnamed_paths_run_everything {
     ["buildlib.toml"],
     ["xsht-config.ini"],
     ["xsh/ci/path_filter.xsh"],
-    ["xsh/repomod/cli.xsh"],
-    ["fleet/catalog.toml"],
     ["fleet/policy/platforms.toml"],
     ["fleet/xsh-runtime.toml"],
     ["deploy/ecosystem-smoke.sh"],
@@ -70,16 +68,68 @@ test test_inputs_and_unnamed_paths_run_everything {
     ["scripts/devtools.xsh"],
     ["tests/fixtures/oci/layout/index.json"],
     ["mirror/manifest.toml"],
-    ["AGENTS.md"],
-    ["README.md"],
     ["docs/evidence/data.json"],
     ["docs/evidence/new-check.xsh"],
     ["docs/roadmap.json"],
-    ["docs/new-page.md"],
     ["brand-new-file.xyz"],
     ["tests/fixtures/sp ace/a b.txt"],
   ] {
     expect_build(paths, true)
+  }
+}
+
+test test_fleet_tooling_skips_the_registry_builds {
+  for paths in [
+    ["xsh/repomod/cli.xsh"],
+    ["xsh/fleet/decisions.xsh"],
+    ["fleet/catalog.toml"],
+    ["fleet/policy/decision-sources.toml"],
+    ["AGENTS.md"],
+    ["README.md"],
+    ["docs/new-page.md"],
+    [".agents/skills/fleet-green/SKILL.md", "docs/roadmap.md", "work/tickets/STUF-301.json"],
+    ["fleet/policy/ci-paths.toml", "xsh/repomod/ci_paths.xsh", "xsh/repomod/fleet_policy_test.xsh"],
+  ] {
+    expect_build(paths, false, fleet: true)
+  }
+
+  expect_build(["xsh/repomod/cli.xsh", "crates/stuff/src/cli.rs"], true)
+}
+
+test test_policy_that_a_registry_build_names_runs_everything {
+  let found = run.capture --text git grep -hoE "fleet/policy/[a-z0-9_./-]+" -- crates deploy docker scripts ":!*.md"
+  assert found.status.ok, found.stderr
+  let names = [name for name in found.stdout.lines() if name != ""]
+  assert "fleet/policy/platforms.toml" in names
+  let table = real_table()?
+  # scripts/dynamic_musl_cli.xsh assembles this path from parts.
+  for name in [@names, "fleet/policy/release-policy.toml"] {
+    assert "build" in changes.groups_of(table, name), name
+  }
+}
+
+test test_modules_that_a_registry_job_loads_run_everything {
+  let table = real_table()?
+  var pending = [p"scripts/devtools_cli.xsh", p"scripts/dynamic_musl_cli.xsh", p"scripts/worker_readiness_cli.xsh"]
+  var seen = []
+  while ! pending.is_empty() {
+    let at = pending[0]
+    pending = pending[1..]
+    for line in at.read_text()?.lines() {
+      let words = line.fields()
+      continue when words.len() < 2 or words[0] != "use"
+      let name = words[1].replace(".", with: "/")
+      for candidate in [f"scripts/{name}.xsh", f"xsh/{name}.xsh", f"xsh/repomod/{name}.xsh"] {
+        continue when candidate in seen or ! (fp"{candidate}".is_file() ?? false)
+        seen += [candidate]
+        pending += [fp"{candidate}"]
+      }
+    }
+  }
+
+  assert "xsh/repomod/elf_reader.xsh" in seen
+  for name in seen {
+    assert "build" in changes.groups_of(table, name), name
   }
 }
 
@@ -116,7 +166,7 @@ test test_every_document_a_job_or_check_reads_is_not_skipped {
     "docs/PUBLISHING.md",
     "crates/mycrates/README.md",
   ] {
-    assert changes.groups_of(table, path) == ["build"], path
+    assert "fleet" in changes.groups_of(table, path), path
   }
 }
 
@@ -306,7 +356,7 @@ test test_only_campaign_catalog_changes_skip_native_suites { |ctx|
   })?
   let _ = expect_ci(ctx, "campaign", catalog, false, "pull_request")?
   let mixed = merge(root, "mixed", {"fleet/catalog.toml": campaign.replace("name = 'a'", with: "name = 'b'")})?
-  let _ = expect_ci(ctx, "repository changes", mixed, true, "pull_request")?
+  let _ = expect_ci(ctx, "repository changes", mixed, false, "pull_request", fleet: true)?
   let malformed = merge(root, "malformed", {"fleet/catalog.toml": "bad = ["})?
   let _ = expect_ci(ctx, "invalid catalog", malformed, true, "pull_request")?
   let with_pin = merge(root, "pin", {"fleet/catalog.toml": campaign, "fleet/xsh-runtime.toml": "pin\n"})?
@@ -377,7 +427,7 @@ test test_an_untrusted_base_or_empty_diff_runs_everything { |ctx|
   let root = base_repository(ctx)?
   let docs = merge(root, "docs", {"docs/roadmap.md": "more\n"})?
   let mismatched = ci(ctx, docs, "pull_request", event_base: BEFORE)?
-  assert mismatched.status.ok and mismatched.stdout == "build=true\n"
+  assert mismatched.status.ok and mismatched.stdout == "build=true\nfleet=true\n"
   let _ = git(root, "switch", "-q", "-c", "empty")?
   let _ = git(root, "commit", "-q", "--allow-empty", "-m", "empty")?
   let head = git(root, "rev-parse", "HEAD")?
@@ -385,7 +435,7 @@ test test_an_untrusted_base_or_empty_diff_runs_everything { |ctx|
   let _ = git(root, "merge", "-q", "--no-ff", "-m", "merge empty", "empty")?
   let at = Checkout(root:, merge: git(root, "rev-parse", "HEAD")?, base: docs.merge, head:)
   let found = ci(ctx, at, "pull_request")?
-  assert found.status.ok and found.stdout == "build=true\n"
+  assert found.status.ok and found.stdout == "build=true\nfleet=true\n"
 }
 
 proc expect_ci(
@@ -400,9 +450,11 @@ proc expect_ci(
   tip = "",
   fail_lookup = false,
   unlisted = 0,
+  fleet: Bool? = null,
 ) -> Result[Capture] {
   let got = ci(ctx, at, event, before:, ref:, rows:, tip:, fail_lookup:, unlisted:)?
-  assert got.status.ok and got.stdout == f"build={want}\n", f"{label}: want build={want}, got {got.stdout} {got.stderr}"
+  let expected = f"build={want}\nfleet={fleet ?? want}\n"
+  assert got.status.ok and got.stdout == expected, f"{label}: want {expected}, got {got.stdout} {got.stderr}"
   got
 }
 
@@ -419,7 +471,7 @@ test test_a_pull_request_is_diffed_against_the_base_it_merges_into { |ctx|
   let workflow = merge(root, "workflow", {".github/workflows/ci.yml": "name: Test\n"})?
   let _ = expect_ci(ctx, "a workflow edit", workflow, true, "pull_request")?
   let spec = merge(root, "spec", {"docs/fleet.md": "fleet 2\n"})?
-  let _ = expect_ci(ctx, "an edit of a document that checks read", spec, true, "pull_request")?
+  let _ = expect_ci(ctx, "an edit of a document that checks read", spec, false, "pull_request", fleet: true)?
 }
 
 test test_a_move_out_of_a_covered_path_counts { |ctx|
@@ -646,9 +698,9 @@ test test_the_command_line_is_checked { |ctx|
   let missing = run.capture --text $ctx.xsh_bin $script -- paths /nonexistent/table.txt TODO.md
   assert ! missing.status.ok and missing.stdout == "", missing.stderr
   let printed = run.capture --text $ctx.xsh_bin $script -- paths $table docs/roadmap.md
-  assert printed.status.ok and printed.stdout == "build=false\n", printed.stderr
+  assert printed.status.ok and printed.stdout == "build=false\nfleet=false\n", printed.stderr
   let everything = run.capture --text $ctx.xsh_bin $script -- paths $table TODO.md src/lib.rs
-  assert everything.status.ok and everything.stdout == "build=true\n", everything.stderr
+  assert everything.status.ok and everything.stdout == "build=true\nfleet=true\n", everything.stderr
 }
 
 test test_aggregate_exits_nonzero_unless_every_job_passed { |ctx|

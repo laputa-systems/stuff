@@ -7,9 +7,11 @@
 # The first rule that matches a path decides it. A path that matches no rule runs every group, so a
 # new kind of file runs everything until a rule below names it.
 #
-# build: every job of ci.yml, the Rust workspace test, the musl-image smokes, the native wheel and
-# pipeline checks and the Worker runtime.
-@groups build
+# build: the Rust workspace test, the musl-image smokes, the native wheel and pipeline checks and the
+#   Worker runtime. It includes the fleet tooling's suite.
+# fleet: that suite, lint and the launcher checks. A path belongs here when no registry build reads
+#   it; xsh/ci/path_filter_test.xsh checks the policy files and the modules those jobs load.
+@groups build fleet
 
 # The workflows, this table and the pinned tools run everything.
 .github/**                           *
@@ -20,3 +22,37 @@ docs/stack.md                        -
 docs/evidence/*.md                   -
 work/tickets/*.json                  -
 work/decisions/*.json                -
+
+# The CI helpers, and the modules the tool provers in scripts/ load.
+xsh/ci/**                            *
+xsh/registry/**                      *
+xsh/repomod/ownedpolicy.xsh          *
+xsh/repomod/jsonout.xsh              *
+xsh/repomod/scalar.xsh               *
+xsh/repomod/dynamic_musl*            *
+xsh/repomod/elf_reader.xsh           *
+xsh/fleet/intent.xsh                 *
+xsh/repomod/**                       fleet
+xsh/fleet/**                         fleet
+xsh/upgrades/**                      fleet
+xsh/work-pilot/**                    fleet
+
+# The policy that registry builds, their images and the provers read.
+fleet/policy/actions.toml            *
+fleet/policy/buildlib*               *
+fleet/policy/musl-toolchain.toml     *
+fleet/policy/owned-*                 *
+fleet/policy/platforms.toml          *
+fleet/policy/release-components.toml *
+fleet/policy/release-policy.toml     *
+fleet/policy/tools-lock.toml         *
+fleet/policy/**                      fleet
+fleet/catalog.toml                   fleet
+fleet/dependencies/**                fleet
+fleet/languages/**                   fleet
+fleet/loc/**                         fleet
+
+.agents/**                           fleet
+AGENTS.md                            fleet
+README.md                            fleet
+docs/*.md                            fleet
