@@ -8,6 +8,7 @@ public = [
   "joshuarli/defuddle-rs",
   "joshuarli/gdrive",
   "joshuarli/iac",
+  "joshuarli/ish",
   "joshuarli/stats",
   "joshuarli/usr",
   "laputa-systems/chromium-build",
