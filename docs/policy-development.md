@@ -242,7 +242,7 @@ requires `push` to scope branches to the local default branch whenever `pull_req
 is present, so a commit pushed to a PR branch runs CI once. Its fixer resolves the
 default branch from local Git and leaves an unactionable manual finding when it cannot.
 It also keeps ticket and prose pull requests light. In a repository with
-`work/tickets` and its own `fleet-policy` workflow, every other pull request workflow must list `work/**` in
+its own `fleet-policy` workflow, every other pull request workflow must list `work/**` in
 `paths-ignore`, because `fleet-policy` checks those records. Repositories in
 `fleet/policy/ci-paths.toml` also ignore `docs/**`, `TODO.md` and `AGENTS.md`
 outside their lint workflow. Add a repository there only after searching it: a build
