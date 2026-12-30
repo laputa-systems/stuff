@@ -15,7 +15,6 @@ docs = [
   "joshuarli/view",
   "laputa-systems/ast-grep",
   "laputa-systems/crabtables",
-  "laputa-systems/diff-pretty",
   "laputa-systems/doas-rs",
   "laputa-systems/e",
   "laputa-systems/fastermod",
@@ -44,6 +43,7 @@ docs = [
 required = [
   "joshuarli/gh",
   "joshuarli/ghostty",
+  "laputa-systems/diff-pretty",
   "laputa-systems/fd",
   "laputa-systems/git-build",
   "laputa-systems/jaq",
