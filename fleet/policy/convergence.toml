@@ -5,6 +5,10 @@ repository = "laputa-systems/stuff"
 rules = ["compile-cache", "legacy-scripting"]
 
 [[ratchets]]
+repository = "laputa-systems/chromium-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
 repository = "laputa-systems/xsh"
 rules = ["compile-cache", "legacy-scripting"]
 
@@ -298,6 +302,10 @@ rules = ["compile-cache", "legacy-scripting"]
 
 [[ratchets]]
 repository = "laputa-systems/mac"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/manganese"
 rules = ["compile-cache", "legacy-scripting"]
 
 [[ratchets]]
