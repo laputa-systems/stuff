@@ -885,13 +885,8 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
     - The `laputa-rustix` rollout through the existing fixer (lane fleetRoll): ish, play, tansu, diff-pretty, doas-rs, fastermod, fz, manganese, oxish, ptytest, ssh-build, turso, vault and xsh.
     - The final fleet release and a rerun of the combined fleet qualification. The cmake-build pin roll to `release-e1ea9105` (11 entries in 10 repositories still on `release-973009dec3f6`: ghostty, img, kache, bun-build, ffmpeg-build, zig-build, llvm-prebuilt-musl, python-build and Stuff's tools-lock and owned-tools lock; laputa's PKGBUILD pins an older prerelease) and the producer releases that bring the CPU floor flags into binaries wait for it.
 - **Blocked.**
-  - **Owner-gated:** the [observation](evidence/native-host-observation-20261205.md)'s procedures: A resumes NM7 GC, B1 rolls out the NM8/STUF-147 header rename in its order, B2 accepts the 2026-11-30 reboot, and B3 cleans up the rollback set. Proposal C is done: since 2026-12-17 earlyoom on Threadripper runs with `--avoid ^qemu-system-` (`avoid_cmds` in `/etc/conf.d/earlyoom`), after it killed the Stuff guest at 01:23 UTC on 2026-12-04 for a 41 s origin outage. Proposal D retires `openorange-rollout-watchdog`. Deploy hazard: the guest runs `db5c4ad01313`, which accepts only `X-OO-Ingress`, while main requires `X-Stuff-Ingress`, so `make deploy` from main now breaks tailnet publication. Also STUF-133/134/75 and STUF-136 (an 80 GiB macOS runner). On Threadripper, `~/.cargo/git/db/hickory-dns-*` is owned by root, left by a container run, so cargo cannot fetch Hickory from git there without a separate `CARGO_HOME` until the owner changes its ownership. GitHub Actions on the joshuarli account refuses to start jobs in some repositories ("recent account payments have failed or your spending limit needs to be increased"): github-actions-report #5 and its main run 47525741973, discover, whose #54 merged without CI, and the bctl, bt and obscura PRs parked below. Private-repository CI stays blocked until the owner fixes billing.
-  - **Owner decisions pending:**
-    - The pnpm libc choice: the coordinator decided that discover drops `libc: [musl]`, which departs from the usr standard that discover follows.
-    - The production trust-update key ceremony tool: laputa's `docs/CERTIFICATE-TRUST.md` still documents `openssl genpkey`, `pkey` and `pkeyutl` for the offline trust-update signing key.
-    - gh's Intel macOS release asset: joshuarli/gh still builds `x86_64-apple-darwin`, which the platform standard excludes.
-    - Whether to delete the rooster 0.1.1 mirror hold, which has no fleet consumer, and, on sentry, the stale `~/.local/bin/ig` wrapper and the untracked `~/repos/shadowdriver/ig/` with `instagram.db` that shadowdriver's IG retirement left.
-    - The OCI mirror seed and separate publication choices: decision:STUF-186/seed and decision:STUF-186/publication.
+  - **Owner-gated:** STUF-133, STUF-75, STUF-147, STUF-301, STUF-302 and STUF-305 hold the records; the procedures are in the [observation](evidence/native-host-observation-20261205.md). Deploy hazard: the guest runs `db5c4ad01313`, which accepts only `X-OO-Ingress`, while main requires `X-Stuff-Ingress`, so `make deploy` from main now breaks tailnet publication.
+  - **Owner decisions:** decision:STUF-186/seed, decision:STUF-186/publication, decision:STUF-301/collect, decision:STUF-302/watchdog and decision:STUF-302/instagram.
   - **Lane incidents, 2026-12-05:**
     - Lane pl5Standalone ran `docker ps -q | xargs -r docker rm -f` on m1-max and force-removed three running containers (48633f3ac804, cb2fcfcd4a81 and 0f86abadc8a9) that may have belonged to other lanes or sessions. No owner is identified. Lanes now touch only their own named containers.
     - Lane ctrs-wedge's shell helper sent commands to sentry's live engine at 15:55–15:58 UTC: it pulled public.ecr.aws alpine:3.22, re-tagged alpine:3.22 to the same image ID, ran two `--rm` containers and built wedgebox:latest. Nothing was stopped or reconfigured, and the coordinator removed wedgebox:latest.
@@ -1546,15 +1541,6 @@ The phase is complete when:
   measurably decreased.
 
 These are the targets, not claims about the current state.
-
-### Coordinator proposals awaiting owner confirmation
-
-The owner declined lane limits on 2026-12-17. Two proposals remain open.
-
-- Run Laputa's system proofs nightly and before releases, not on every pull
-  request, so that bug fixes and features still merge on green Test and Lint.
-- STUF-205 closes #455 through an XSH or native installer rather than the npm
-  installer.
 
 ## Campaign: XSH-native fleet (approved 2026-12-17)
 
@@ -2634,7 +2620,7 @@ libraries.
 
 ### Open
 
-- NM7: resume GC. The post-cutover observation is recorded in
+- NM7: garbage collection waits on [STUF-301](../work/tickets/STUF-301.json). The post-cutover observation is recorded in
   [native host observation 2026-12-05](evidence/native-host-observation-20261205.md),
   with the GC procedure. The native Node reader is the decision; operations,
   rollout and recovery are in [native host](native-host.md).

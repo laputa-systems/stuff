@@ -1,0 +1,23 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-303"
+  },
+  "title": "Choose when Laputa runs its system proofs",
+  "priority": "P3",
+  "state": "open",
+  "problem": "A coordinator proposed running Laputa's system proofs nightly and before releases instead of on every pull request. The proposal was never answered and was recorded only as prose.",
+  "recommendation": "Measure the proofs' share of pull request time and list the defects only they caught before asking.",
+  "done_when": [
+    "The owner has chosen a schedule from measured cost and coverage.",
+    "Laputa's workflow follows it."
+  ],
+  "scope": [
+    "docs/roadmap.md"
+  ],
+  "decision_ids": [
+    "STUF-303/schedule"
+  ]
+}
