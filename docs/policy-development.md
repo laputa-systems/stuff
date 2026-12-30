@@ -266,7 +266,7 @@ change that selects no product group can inherit evidence. A mixed commit,
 a move out of a covered directory or an unrecognized path ends the walk.
 The nearest product change must have a successful default-branch push of
 `.github/workflows/ci.yml`. Its newest attempt must show successful `gate`,
-`fleet-policy` and `rust` jobs, with `fleet-tests` also sufficient in place
+`fleet-policy` and `rust (ubuntu-26.04)` jobs, with `fleet-tests` also sufficient in place
 of `rust` for a fleet-only change. Missing history, truncated pages and
 skipped product jobs fail preflight. Lint or policy alone cannot qualify a
 release. The preflight reads evidence and never starts a release itself.

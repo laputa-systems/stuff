@@ -26,6 +26,8 @@
 ##! output). Failure, cancellation, a skip the filter did not ask for, an empty result
 ##! and a list with no jobs all fail the check.
 
+const build_job = "rust (ubuntu-26.04)"
+
 ## A workflow run as GitHub lists it.
 export type RunRow = {path: Str, status: Str, conclusion: Str?, run_number: Int, run_attempt: Int}
 
@@ -400,7 +402,7 @@ proc prove_product(repository: Str, workflow: Str, branch: Str, commit: Str, bui
   fail "incomplete push history" unless page.total_count == page.workflow_runs.len()
   var latest: PushRun? = null
   for row in page.workflow_runs {
-    fail "mismatched push evidence" unless row.head_sha == commit and row.event == "push"
+    fail "mismatched push evidence" unless row.head_sha == commit and event_of(row.event) == .PushEvent
     continue unless row.path == workflow and row.head_branch == branch
     fail "invalid run identity" unless row.id > 0 and row.run_number > 0 and row.run_attempt > 0
     if let known = latest {
@@ -413,8 +415,8 @@ proc prove_product(repository: Str, workflow: Str, branch: Str, commit: Str, bui
   fail f"product push did not pass at {commit}" unless outcome(proof.status, proof.conclusion) == .Passed
   let jobs = json.decode(api(f"{route}/{proof.id}/attempts/{proof.run_attempt}/jobs?per_page=100")?)?.require(JobPage)?
   fail "incomplete job history" unless jobs.total_count == jobs.jobs.len()
-  let full = [job for job in jobs.jobs if job.name == "rust" and job.conclusion == "success"]
-  for name in ["gate", "fleet-policy", if build or ! full.is_empty() { "rust" } else { "fleet-tests" }] {
+  let full = [job for job in jobs.jobs if job.name == build_job and outcome(job.status, job.conclusion) == .Passed]
+  for name in ["gate", "fleet-policy", if build or ! full.is_empty() { build_job } else { "fleet-tests" }] {
     let matches = [job for job in jobs.jobs if job.name == name]
     fail f"missing or ambiguous {name} at {commit}" unless matches.len() == 1
     let job = matches[0]

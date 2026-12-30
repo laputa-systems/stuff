@@ -709,7 +709,7 @@ esac
   }
   let jobs = [
     {name, run_id: 51, run_attempt: 2, head_sha: commit, status: "completed", conclusion: "success"}
-    for name in ["gate", "fleet-policy", "rust"]
+    for name in ["gate", "fleet-policy", "rust (ubuntu-26.04)"]
   ]
   let page = json.encode({total_count: 1, workflow_runs: [release_run]})?
   let proof = json.encode({total_count: 3, jobs})?
@@ -741,7 +741,8 @@ esac
       }
       (fake / "runs").write(page)
       for invalid in [
-        proof.replace("rust", with: "fleet-tests"), proof.replace("success", with: "cancelled"),
+        proof.replace("rust (ubuntu-26.04)", with: "fleet-tests"), proof.replace("success", with: "cancelled"),
+        proof.replace("rust (ubuntu-26.04)", with: "rust"), proof.replace("ubuntu-26.04", with: "xcode-27"),
         proof.replace(commit, with: head), proof.replace("\"run_id\":51", with: "\"run_id\":52"),
         proof.replace("\"run_attempt\":2", with: "\"run_attempt\":1"),
         json.encode({total_count: 3, jobs: jobs[..2]})?,
