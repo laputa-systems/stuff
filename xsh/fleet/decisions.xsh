@@ -1,6 +1,7 @@
 ##! Project reviewed public decision sources through the pinned usr work reader.
 use api
 use checkout
+use decision_audit
 use decision_sources
 use intent
 use views
@@ -106,7 +107,13 @@ pure rank(row: Decision) -> Rank {
   Rank(-row.blocked.len(), row.id)
 }
 
-pure summary(row: Decision) -> Str {
+pure review_label(row: Decision, classes: Map[Str, decision_audit.Classification]) -> Str {
+  return "" unless row.kind == .Choice and row.status == .Answerable and row.prerequisites.is_empty()
+  guard let review = decision_audit.route(classes, row.repo, row.id, row.fingerprint) else { return "" }
+  f" · maintainer review ({review}, no authority)"
+}
+
+pure summary(row: Decision, classes: Map[Str, decision_audit.Classification]) -> Str {
   let blocks = [if item.repo == row.repo { item.id } else { f"{item.repo}#{item.id}" } for item in row.blocked]
   let choice = if let option = row.recommendation {
     f" · recommend {option}"
@@ -115,11 +122,11 @@ pure summary(row: Decision) -> Str {
   } else if row.status != .Answerable {
     f" · {row.status}"
   } else { "" }
-  f"{row.id}{choice} · {row.question} · blocks {blocks.join(", ")}"
+  f"{row.id}{review_label(row, classes)}{choice} · {row.question} · blocks {blocks.join(", ")}"
 }
 
-proc render(row: Decision) {
-  print f"\n{row.id} · {row.status} · {row.repo}"
+proc render(row: Decision, classes: Map[Str, decision_audit.Classification]) {
+  print f"\n{row.id} · {row.status} · {row.repo}{review_label(row, classes)}"
   print $row.question
   print $row.reason
   print f"Blocks { [f"{item.repo} · {item.id}" for item in row.blocked].join(", ") }"
@@ -251,6 +258,7 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
   if machine {
     print ${json.encode({schema: "stuff.fleet.decisions.v1", coverage, inputs, reader_commit: work_reader.reader_commit, decisions: selected})?}
   } else {
+    let classes = codec.read("toml", root / "fleet/policy/decision-review.toml")?.require(Map[Str, decision_audit.Classification])?
     print f"INCOMPLETE · {visibility} · {inputs.len()} of {names.len()} sources loaded · {coverage.freshness}"
     if all {
       for input in inputs { print f"  {input.repo} @ {input.revision}" }
@@ -264,9 +272,9 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
     } else if id == "" and filter == .Inbox {
       let detail = if owner { " --owner" } else { "" }
       print f"Read-only · fleet/fleet decision show ID{detail} for options, risks and evidence"
-      for row in selected { print (summary(row)) }
+      for row in selected { print (summary(row, classes)) }
     } else {
-      for row in selected { render(row) }
+      for row in selected { render(row, classes) }
     }
   }
 }

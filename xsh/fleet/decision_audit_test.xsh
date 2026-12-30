@@ -1,6 +1,14 @@
 ##! The audit reports candidate locations and refuses unavailable revisions.
 use decision_audit
 
+test review_is_bound_to_the_question_and_repository {
+  let classes: Map[Str, decision_audit.Classification] = {"A-1/api": {repo: "org/a", fingerprint: "old", review: .Compatibility}}
+  assert decision_audit.route(classes, "org/a", "A-1/api", "old") == .Compatibility
+  assert decision_audit.route(classes, "org/a", "A-1/api", "changed") == null
+  assert decision_audit.route(classes, "org/b", "A-1/api", "old") == null
+  assert decision_audit.route(classes, "org/a", "A-2/api", "old") == null
+}
+
 proc git(root: Path, arguments: List[Str]) {
   let result = run.capture --text git -C $root @arguments
   fail result.stderr unless result.status.ok

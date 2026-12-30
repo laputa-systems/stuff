@@ -71,6 +71,30 @@ Without the inventory option the scan covers only catalog entries and uses
 local tracking refs. The output includes locations for work obligations
 and possible owner gates. No match is a disposition.
 
+### Engineering delegation
+
+At intake, check for an existing hold, decision or unmet prerequisite first.
+Keep it in force. Reserve production changes, destructive operations, security
+acceptance, secrets, spending, releases, breaking contracts and major changes
+to scope or architecture for the owner. For new work inside an existing
+contract, use the first applicable rule below. Record the proof in the owning
+ticket. Do not open an owner decision for the engineering review.
+
+| Class | Maintainer action | Required proof |
+| --- | --- | --- |
+| `reference-conformance` | Follow the named reference exactly and remove conflicting tolerances together | Pinned differential cases including a previous mismatch |
+| `preserve-contract` | Keep supported behavior even when the current consumer omits it | Consumer audit and a compatibility test |
+| `decline-optional-cost` | Leave an optional tool or job out until it adds measurable value | Independent control showing what the current suite misses before adoption |
+| `independent-review` | Ask a qualified reviewer to adjudicate conflicting evidence | Record the affected interfaces, alternatives, decision and executable checks |
+
+An unknown class or disputed contract gets review, never implicit permission.
+If review establishes a change outside the contract, escalate that change.
+For existing public questions, `fleet/policy/decision-review.toml` identifies
+the reviewed repository, decision ID and fingerprint. A changed question loses
+its label. Human inbox and detail views annotate only answerable questions
+without prerequisite decisions. They never hide a record or change the
+machine projection, proposal, reservation or work packet.
+
 Under decision:STUF-285/authority the inbox stays read-only. The answer
 command only prints a proposal with `authority: none`. It cannot record
 an answer, release a hold or perform a production action. The current reader
