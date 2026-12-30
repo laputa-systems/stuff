@@ -69,7 +69,7 @@ export proc select(report: Str, id: Str, revision: Str, held: Object) -> Result[
     null
   }
   # Only registered gates have a known check. A ticket without gates is judged by its own done_when list.
-  let checks = [work_gate.checked_gate(revision, id)? for _ in ticket.gate_ids]
+  let checks = if work_gate.registered(id) or !ticket.gate_ids.is_empty() { [work_gate.checked_gate(revision, id)?] } else { [] }
   let {problem, recommendation, done_when, ..} = record(revision, id)?.require(Notes)?
   let proof = [finished(revision, dep.id)? for dep in ticket.depends_on]
   Ok({

@@ -414,6 +414,8 @@ test done_tickets_need_a_commit_that_changed_their_scope [fs, process, env, net,
     assert work_gate.verified(directory, fixed.revision, a.repo, done, held) is Err(_)
     assert work_gate.verified(directory, fixed.revision, a.repo, kept, prior) is Err(_)
   }
+  let moved: Map[Str] = {"ticket.json": json.encode(opened.set("scope", ["other"]))?}
+  assert work_gate.verified(directory, fixed.revision, a.repo, done, moved) is Err(_)
   let registered = finish.set("ref", Ref(repo: reviewed.repo, id: "STUF-287"))
   assert work_gate.verified(directory, fixed.revision, reviewed.repo, {"ticket.json": json.encode(registered)?}) is Err(_)
 }

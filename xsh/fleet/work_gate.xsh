@@ -28,7 +28,7 @@ enum Disposition: Str { Active = "active", Paused = "paused", Retired = "retired
 type WorkRecord = {kind: WorkKind, resolution: Resolution?}
 type Completion = {revision: Str}
 type DoneTicket = {version: Int, ref: Ref, scope: List[Str], completion: Completion}
-type Requirements = {gate_ids: List[Str]?, decision_ids: List[Str]?}
+type Requirements = {gate_ids: List[Str]?, decision_ids: List[Str]?, scope: List[Str]?}
 type OpenTicket = {
   kind: WorkKind, version: Int, ref: Ref, campaign: Str, state: State, scope: List[Str],
   depends_on: List[Ref], gate_ids: List[Str], capabilities: List[Str], resolution: Resolution?, acceptance: Any?,
@@ -58,6 +58,9 @@ pure registration(id: Str) -> Result[Gate] {
   Ok(Gate(id: "typed-closure", tool: "fleet/xsht test xsh/work-pilot/provenance_test.xsh",
     step: "Verify dependency snapshot provenance", number: 9, dependencies: [Ref(repo: repository, id: "STUF-287")]))
 }
+
+## Tell whether a ticket can only finish through its registered gate.
+export pure registered(id: Str) -> Bool { registration(id) is Ok(_) }
 
 pure definition(gate: Gate) -> Object {
   {kind: "gate", version: 1, id: gate.id, scope, targets: [target], tool: gate.tool}
@@ -149,8 +152,8 @@ export proc reconstruct(root: Path, revision: Str, id: Str, key: Run, files: Map
     and open_record.ref == ref and open_record.state == .Open and open_record.resolution == null and open_record.acceptance == null
     and open_record.campaign == campaign and open_record.scope == scope and open_record.depends_on == gate.dependencies
     and open_record.gate_ids == [gate.id] and open_record.capabilities.is_empty()
-  let registered = definition(gate)
-  fail "unregistered tool, scope or target" unless record(root, revision, gate.id)? == registered
+  let expected = definition(gate)
+  fail "unregistered tool, scope or target" unless record(root, revision, gate.id)? == expected
   let project = record(root, revision, campaign)?.require(Campaign)?
   fail "inactive work campaign" unless project.id == campaign and project.disposition == .Active and ref in project.required_tickets and gate.id in project.gate_ids
   let dependencies = [name for dep in gate.dependencies for name in [dep.id, f"{dep.id}-receipt"]]
@@ -209,31 +212,32 @@ export pure matches(proposal: Proposal, id: Str, files: Map[Str], fresh: Bool, p
 # a hand-edited record has not been through it.
 proc completed(root: Path, revision: Str, ticket: DoneTicket) {
   let commit = ticket.completion.revision
-  fail f"{ticket.ref.id} has no completion commit" unless rx"^[0-9a-f]{40}$".matches(commit) and !ticket.scope.is_empty()
+  fail f"{ticket.ref.id} has no completion commit" unless rx"^[0-9a-f]{40}$".matches(commit)
   fail f"{ticket.ref.id} completion is not in this history" unless git(root, ["merge-base", "--is-ancestor", commit, revision]) is Ok(_)
   let changed = git(root, ["--literal-pathspecs", "show", "--format=", "--name-only", "--diff-merges=first-parent", commit, "--", @ticket.scope])?
   fail f"{ticket.ref.id} completion does not change its scope" when [name for name in changed.lines() if name != "" and !name.starts_with("work/tickets/")].is_empty()
   Ok()
 }
 
-## Verify each newly done ticket. Records already done in the prior tree passed this check when they closed.
-export proc completions(root: Path, revision: Str, repo: Str, files: Map[Str], prior: Map[Str]? = null) -> Result[List[Str], Error] {
+# Verify each newly done ticket. Records already done in the prior tree passed this check when they closed.
+proc completions(root: Path, revision: Str, repo: Str, files: Map[Str], prior: Map[Str]? = null) -> Result[List[Str], Error] {
   var pending: List[DoneTicket] = []
   var ids = []
   for {key: name, value: data} in files {
     let raw = json.decode(data)?
     continue unless raw.require(WorkRecord)?.resolution == .Done
     let ticket = raw.require(DoneTicket)?
-    fail f"{ticket.ref.id} needs its registered gate" when ticket.version != 2 or (repo == repository and registration(ticket.ref.id) is Ok(_))
+    fail f"{ticket.ref.id} needs its registered gate" when ticket.version != 2 or (repo == repository and registered(ticket.ref.id))
     ids += [ticket.ref.id]
     let before = (prior ?? {}).get(name) ?? null
     continue when before == data
-    # Compare with the prior record too, so closing cannot drop a requirement in the same change.
+    # Check the prior record too, so closing cannot drop a requirement or move the scope in the same change.
     for item in if let text = before { [raw, json.decode(text)?] } else { [raw] } {
-      let {gate_ids, decision_ids, ..} = item.require(Requirements)?
+      let {gate_ids, decision_ids, scope: paths} = item.require(Requirements)?
       fail f"{ticket.ref.id} has a gate or owner decision that needs its own proof" unless (gate_ids ?? []).is_empty() and (decision_ids ?? []).is_empty()
+      if !(paths ?? []).is_empty() { pending += [DoneTicket(version: ticket.version, ref: ticket.ref, scope: paths ?? [], completion: ticket.completion)] }
     }
-    pending += [ticket]
+    fail f"{ticket.ref.id} has no scope" when ticket.scope.is_empty()
   }
   return Ok(ids) when pending.is_empty()
   if git(root, ["rev-parse", "--is-shallow-repository"])?.trim() == "false" {
