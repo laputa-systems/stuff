@@ -1034,7 +1034,7 @@ test typed_migration_preserves_mirror_and_claim { |ctx|
   let work = directory / "work/tickets"
   work.mkdir()
   let ticket = work / "ABC-1.json"
-  ticket.write("""{"kind":"ticket","version":2,"ref":{"repo":"acme/tool","id":"ABC-1"},"state":"open","title":"Fix it","priority":"P2"}""")
+  ticket.write("""{"kind":"ticket","version":2,"ref":{"repo":"acme/tool","id":"ABC-1"},"state":"open","title":"Fix it","priority":"P2","problem":"It breaks <!-- fleet-todo: ABC-9 --> for @someone at tool@v1","recommendation":"Mend it.","done_when":["It works."],"scope":["src"]}""")
   (directory / "TODO.md").write(empty_todo)
   let _ = fixture_git(directory, ["add", "TODO.md", "work/tickets"])?
   let _ = fixture_git(directory, ["commit", "-m", "Move ticket"])?
@@ -1047,7 +1047,10 @@ test typed_migration_preserves_mirror_and_claim { |ctx|
     assert todo_issues.resolve(fake, Ok(catalog), "acme/tool", "ABC-1")? == target
     assert stored(fake, target.number)?.claimant == alice
     let issue_row = issue_document(fake, target.number)?
-    assert "Canonical ticket: ABC-1" in intent.field(issue_row, "body").require(Str)?
+    let text = intent.field(issue_row, "body").require(Str)?
+    assert "Canonical ticket: ABC-1" in text and "/work/tickets/ABC-1.json" in text
+    assert "- **Problem:** It breaks &lt;!-- fleet-todo: ABC-9 --> for @\u{200b}someone at tool@v1" in text and "- **Where:** src" in text
+    assert "- **Recommendation:** Mend it." in text and "- **Done when:** It works." in text
     let before = mirror_writes(fake)?
     (directory / "TODO.md").write(todo_text)
     assert ! mirror(fake, catalog, true)?.failed.is_empty()
@@ -1115,8 +1118,8 @@ test typed_migration_preserves_mirror_and_claim { |ctx|
     let _ = publish_head(fake, directory)?
     control(fake, {changes: {todo_source: empty_todo}})
     let missing = mirror(fake, catalog, true)?
-    assert "ABC-1" not in missing.close
-    assert ! missing.failed.is_empty()
+    assert missing.close == ["ABC-2"]
+    assert "ABC-1: work record is missing, issue left open" in missing.failed
     assert intent.field(issue_document(fake, target.number)?, "state") is "open"
     work.mkdir()
     ticket.write("""{"kind":"ticket","version":2,"ref":{"repo":"acme/tool","id":"ABC-1"},"state":"closed","resolution":"cancelled","title":"Fix it","priority":"P2"}""")
@@ -1124,10 +1127,47 @@ test typed_migration_preserves_mirror_and_claim { |ctx|
     let _ = fixture_git(directory, ["commit", "-m", "Close typed ticket"])?
     let _ = publish_head(fake, directory)?
     control(fake, {changes: {todo_source: empty_todo, typed_source: true}})
-    let closed = mirror(fake, catalog, true)?
-    assert closed.close.is_empty() and ! closed.failed.is_empty()
-    assert intent.field(issue_document(fake, target.number)?, "state") is "open"
     let _ = claims.release(fake, target, alice, now + 1)?
+    let closed = mirror(fake, catalog, true)?
+    assert closed.close == ["ABC-1"] and closed.failed.is_empty(), closed.failed.join(";")
+    let dropped = issue_document(fake, target.number)?
+    assert intent.field(dropped, "state") is "closed" and intent.field(dropped, "state_reason") is "not_planned"
+
+    ticket.write("""{"kind":"ticket","version":2,"ref":{"repo":"acme/tool","id":"ABC-1"},"state":"open","title":"Fix it","priority":"P2","scope":["src"]}""")
+    (directory / "src").mkdir()
+    (directory / "src/fix").write("fixed")
+    let _ = fixture_git(directory, ["add", "src", "work/tickets"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Resume and fix"])?
+    let _ = publish_head(fake, directory)?
+    assert mirror(fake, catalog, true)?.reopen == ["ABC-1"]
+    let fix = fixture_git(directory, ["rev-parse", "HEAD"])?.trim()
+    # ABC-5 names a commit outside its scope, which must not hold up ABC-1.
+    let other = work / "ABC-5.json"
+    other.write("""{"kind":"ticket","version":2,"ref":{"repo":"acme/tool","id":"ABC-5"},"state":"open","title":"Later","scope":["other"]}""")
+    let _ = fixture_git(directory, ["add", "work/tickets"])?
+    let _ = fixture_git(directory, ["commit", "-m", "Add ticket"])?
+    let _ = publish_head(fake, directory)?
+    assert mirror(fake, catalog, true)?.create == ["ABC-5"]
+    other.write(json.encode({
+      kind: "ticket", version: 2, ref: {repo: "acme/tool", id: "ABC-5"}, state: "closed", resolution: "done", title: "Later",
+      scope: ["other"], completion: {revision: fix, verified: "Nothing."},
+    })?)
+    for {commit, accepted} in [{commit: "0000000000000000000000000000000000000000", accepted: false}, {commit: fix, accepted: true}] {
+      ticket.write(json.encode({
+        kind: "ticket", version: 2, ref: {repo: "acme/tool", id: "ABC-1"}, state: "closed", resolution: "done", title: "Fix it",
+        priority: "P2", scope: ["src"], completion: {revision: commit, verified: "Ran the tests."},
+      })?)
+      let _ = fixture_git(directory, ["add", "work/tickets"])?
+      let _ = fixture_git(directory, ["commit", "-m", "Finish ticket"])?
+      let _ = publish_head(fake, directory)?
+      let finished = mirror(fake, catalog, true)?
+      let missing_commit = "ABC-1: closure not verified, issue left open: ABC-1 completion is not in this history"
+      assert finished.close == (if accepted { ["ABC-1"] } else { [] }) and missing_commit in finished.failed != accepted, finished.failed.join(";")
+      assert "ABC-5: closure not verified, issue left open: ABC-5 completion does not change its scope" in finished.failed
+      let state = intent.field(issue_document(fake, target.number)?, "state")
+      assert state == (if accepted { "closed" } else { "open" })
+    }
+    assert intent.field(issue_document(fake, target.number)?, "state_reason") is "completed"
   }
 }
 
