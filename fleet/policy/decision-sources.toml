@@ -12,6 +12,7 @@ public = [
   "joshuarli/slsk",
   "joshuarli/stats",
   "joshuarli/usr",
+  "laputa-systems/arm64emu-user",
   "laputa-systems/chromium-build",
   "laputa-systems/gluon",
   "laputa-systems/hi-lite",
