@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-258"
+  },
+  "title": "The running container engine can still turn off the host's memory protection",
+  "priority": "P3",
+  "state": "open",
+  "problem": "`memory.min` and `memory.low` of a service protect its whole tree only while the cgroup2 mount has `memory_recursiveprot`. The option was lost once and restored by hand on 2026-12-25, together with `nsdelegate`. usr's service sets it at each boot, and the provisioner's verify step fails without it. A cgroup2 mount from the host's cgroup namespace that doesn't name the options clears both. The ctrs on the host (`93944248`) does that when an engine or container runs in that namespace; ctrs #143 fixes it and is merged, but not installed. Where: ctrs on Threadripper; the cgroup2 mount there.",
+  "recommendation": "Install a ctrs release that has #143 at the next planned engine restart, which takes the crate registry offline for about 40 seconds. After the next reboot, check the mount.",
+  "done_when": [
+    "The mount on Threadripper shows `memory_recursiveprot` after a boot and still does after a container has run in the host's cgroup namespace."
+  ],
+  "scope": [
+    "docs/native-host.md"
+  ]
+}

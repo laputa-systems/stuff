@@ -1,0 +1,24 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-186"
+  },
+  "title": "The OCI mirror inventory still mirrors the glibc manylinux_2_28 images",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The mirror's two seed entries copy quay.io/pypa/manylinux_2_28_x86_64 and _aarch64, chosen because the writer image was built on them. After STUF-167 nothing in stuff consumes them, so deploy/ still names manylinux. Replacing or dropping them changes what stuff publish oci mirrors into R2, and what happens to the already published destinations when an entry leaves the inventory is unverified.",
+  "recommendation": "Pick the replacement seed (the musl toolchain index the Linux images build from is the natural one), resolve its lock, rewrite the mirror seed test around the new entries, prove with a fake S3 that removing an entry keeps its published repositories readable, then publish with stuff publish oci.",
+  "scope": [
+    "deploy/oci-mirror.toml",
+    "deploy/oci-mirror.lock",
+    "crates/myoci/tests/mirror.rs",
+    "crates/myoci/README.md",
+    "docs/PUBLISHING.md"
+  ],
+  "decision_ids": [
+    "STUF-186/seed",
+    "STUF-186/publication"
+  ]
+}

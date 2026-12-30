@@ -1,0 +1,21 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-180"
+  },
+  "title": "Move owned build, test and guest images off stock Alpine roots that ship OpenSSL",
+  "priority": "P2",
+  "state": "open",
+  "problem": "Stock Alpine images ship libssl3 and libcrypto3 because their apk-tools links them; the fleet Alpine root ships neither. A survey of every Dockerfile at origin/HEAD on 2026-12-25 found these owned images still on a stock root. Built and published by digest: Stuff's musl toolchain image (BASE_IMAGE alpine:3.24.2) and laputa's host-tools base (alpine:3.21, digest in seed/images.lock). Running on the live host: the Caddy and identity images in deploy/native/edge. Built only on arm64: crabc's three AArch64 images and oxwifid's release builder. Needs a Chromium build: chromium-build. Examples and test tools: ctrs's devbox (alpine:3.23), lab's guest (python:3.15-alpine) and gamefab's FFmpeg image (alpine:3.23). Paused: bctl's Hydrogen rootfs base, guest harness and webmcp images, and three manganese oracle images. Two more move on the unmerged branches `fix/alpine-roots` of python-build (benchmarks/Dockerfile) and xsh (dev/verify/aeneas/extract.Dockerfile). The musl-toolchain lock still approves stock alpine:3.24.2 as the stable channel. Where: Stuff docker/musl/Dockerfile and deploy/native/edge; laputa seed/Dockerfile.host-tools; crabc docker/Dockerfile, docker/Dockerfile.aarch64 and compat/allocator/Dockerfile.aarch64; chromium-build Dockerfile; oxwifid Dockerfile.release; ctrs examples/devbox/Dockerfile; lab lab/guest/Containerfile; gamefab dev/native/ffmpeg.Dockerfile; bctl and manganese; fleet/policy/musl-toolchain.toml [channels.stable].",
+  "recommendation": "Merge the two branches. Repin the test and example images next, then each published image together with its next publication. The AArch64 images need an arm64 host. The edge images need an owned base for Caddy and Python and a deployment. The owner approved exemptions (2026-12-12) for python-build's toolchain stages and bootstrap lock, laputa xinfra/fixtures/alpine, xsh crates/oxish-client/fixture, and bctl's reference images. [[stock_alpine_exemptions]] in musl-toolchain.toml carries python-build bootstrap.lock.json, the only one linux-musl-toolchain reports today. Add an entry for each of the others when the rule reports it.",
+  "done_when": [
+    "Every owned Dockerfile outside the approved exemptions starts from the fleet Alpine root or the canonical musl image, and [channels.stable] no longer names a stock image as a base."
+  ],
+  "scope": [
+    "docker/musl/Dockerfile",
+    "deploy/native/edge",
+    "fleet/policy/musl-toolchain.toml"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-91"
+  },
+  "title": "Upgrade all Solid consumers to stable 2.0 using the changelog",
+  "priority": "P2",
+  "state": "open",
+  "problem": "The owner reports Solid 2.0 left RC on 2026-11-17 and explicitly requests upgrading every consumer on campaign resumption. Existing consumers and migration requirements have not yet been inventoried. P2 assumed for the requested fleet upgrade; no production defect is claimed. Where: fleet/catalog.toml; affected Solid consumer manifests and lockfiles. Blocked by: external: a smolvm runtime and a Hydrogen image built with a Chromium archive for bctl's VM acceptance.",
+  "recommendation": "Remaining: bctl's VM acceptance, which needs a smolvm runtime and a Hydrogen image built with a Chromium archive (bctl#10 moved its web UI to Solid 2.0.4 with typecheck, build and browser specs passing). Done: laputa-ui-dashboard 0.12.0 (#22), smolrunners (#2), stats (#55), bctl (#10) and discover (#48, 1f998fd2, solid-js 2.0.0) are on stable Solid 2; stonks, niceforge and agentctl are IGNORE in the catalog. Stable dev builds throw PRIMITIVE_IN_EFFECT_CALLBACK when an effect is created in a ref callback.",
+  "scope": [
+    "fleet/catalog.toml"
+  ],
+  "capabilities": [
+    "hydrogen-chromium-image"
+  ]
+}

@@ -1,28 +1,29 @@
 {
   "kind": "ticket",
-  "version": 1,
+  "version": 2,
   "ref": {
     "repo": "laputa-systems/stuff",
     "id": "STUF-291"
   },
   "title": "Convert cross-repository roadmap dependencies in checked batches",
   "priority": "P0",
+  "state": "open",
   "campaign": "typed-work-tracking",
+  "problem": "Remaining work with dependencies spanning repositories needs verified transitive input provenance; local-only cutover does not establish it.",
+  "recommendation": "Reconcile actual cross-repository edges and accepted receipts from STUF-289 inventory after STUF-288. Use the existing resolver and canonical source records; preserve scoped holds and private sources locally. Do not require all independent local batches to finish before a disjoint cross-repo batch.",
+  "done_when": [
+    "All reviewed cross-repo obligations map once to authoritative records, real ready/blocked packets match verified source revisions and accepted gates, stale inputs and missing records fail closed, old mutable prose retired per qualified batch."
+  ],
   "scope": [
     "fleet/catalog.toml",
     "xsh/fleet",
     "xsh/work-pilot",
     "work"
   ],
-  "gate_ids": [],
-  "capabilities": [],
   "depends_on": [
     {
       "repo": "laputa-systems/stuff",
       "id": "STUF-288"
     }
-  ],
-  "state": "open",
-  "resolution": null,
-  "acceptance": null
+  ]
 }

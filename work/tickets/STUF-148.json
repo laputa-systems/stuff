@@ -1,0 +1,36 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-148"
+  },
+  "title": "Remove OpenSSL from fleet products, images, and ordinary CI",
+  "priority": "P1",
+  "state": "open",
+  "problem": "The fleet's products, owned images and ordinary CI must use the owner's `laputa-systems/graviola` fork rather than OpenSSL. The 2026-12-05 audit found no inspected release binary that links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL. The Graviola toolchain image, the fleet Alpine root and the CI migrations in docs/evidence/stuf148-openssl-ledger.md are merged. What remains is in STUF-180, STUF-181 and STUF-182, and node-build's bundled OpenSSL, which its own crypto campaign owns. Measurements and history: https://github.com/laputa-systems/stuff/blob/8148b5d073318dfcbb1ac82e177e75b5596614e7/TODO.md (STUF-148).",
+  "recommendation": "Finish the prerequisites, then audit again. Keep the owner-exempt interop peers: BIND and unbound in hickory-dns, LibreSSL OpenSSH in big-pile-of-zig, smolith's aws-lc nginx box, and the Alpine openssh-server fixtures in ssh-build, xsh and laputa. The asterinas osdk image keeps the TLS libraries of its Ubuntu base. BoringSSL bundled in Bun and Chromium is a separate upstream boundary. Keep the reference lanes of ledger item 10 out of ordinary CI.",
+  "done_when": [
+    "No fleet product, owned image or ordinary CI job uses OpenSSL outside a recorded exemption.",
+    "A new audit in docs/evidence records the inspected artifacts."
+  ],
+  "scope": [
+    "docs/evidence/stuf148-crypto-audit-20261205.md",
+    "docs/evidence/stuf148-openssl-ledger.md",
+    "fleet/policy/musl-toolchain.toml"
+  ],
+  "depends_on": [
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-180"
+    },
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-181"
+    },
+    {
+      "repo": "laputa-systems/stuff",
+      "id": "STUF-182"
+    }
+  ]
+}

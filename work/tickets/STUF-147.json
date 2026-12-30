@@ -1,0 +1,31 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-147"
+  },
+  "title": "Finish the live native host naming cutover",
+  "priority": "P2",
+  "state": "open",
+  "problem": "Four parts of the rename are left. (1) The identity service runs `stuff-native/identity:1`, which reads only `X-OO-Peer`; image `:3` is on the host and reads only `X-Stuff-Peer`. (2) No reboot has proved the start order: on 2026-12-19 `stuff-store` failed because the Docker daemon was not up and the registries answered 500 for nearly four hours, and the unit that now waits for it (9abf01d5) has not been through a boot. (3) The non-Stuff sites still send `X-OO-Ingress`, because Nanoshop requires it (`src/identity/tailnet_gateway.ts` at 2621d37). (4) Old paths are left on the guest, and Threadripper still has `openorange-rollout-watchdog` and `/opt/openorange-rollout`. Measurements and history: https://github.com/laputa-systems/stuff/blob/8148b5d073318dfcbb1ac82e177e75b5596614e7/TODO.md (STUF-147).",
+  "recommendation": "Each step needs its own approval. Identity: set `:3` in iac and restart `stats-edge-identity`; tailnet sites refuse requests for a few seconds, and `:1` is the rollback. Reboot: follow procedure B2 in docs/evidence/native-host-observation-20261205.md; public reads fail for 25 to 45 seconds. Ingress: remove the old header after Nanoshop accepts `X-Stuff-Ingress`. Cleanup: use procedure B3 after identity and reboot. The 521 MiB Engine depot has its own decision.",
+  "done_when": [
+    "Identity runs `:3` and Caddy no longer sends `X-OO-Peer`.",
+    "After a reboot the log shows `stuff-store` starting before the publisher and both readers.",
+    "No site sends `X-OO-Ingress`.",
+    "The old paths named in procedure B3 are gone."
+  ],
+  "scope": [
+    "deploy/native",
+    "docs/native-host.md"
+  ],
+  "decision_ids": [
+    "STUF-147/identity",
+    "STUF-147/reboot",
+    "STUF-147/cleanup",
+    "STUF-147/ingress",
+    "STUF-147/peer-header",
+    "STUF-147/depot"
+  ]
+}

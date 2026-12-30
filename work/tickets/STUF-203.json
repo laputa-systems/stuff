@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-203"
+  },
+  "title": "usr's sync still requires bctl's image zip, and buildlib accepts older mold .tar.gz names",
+  "priority": "P3",
+  "state": "open",
+  "problem": "`install_bctl` installs the `bctl-*-<triple>.tar.xz` archive and still requires the `nanos-hydrogen-<triple>.zip` image. That zip has a consumer: on 2026-12-25 the newest bctl release (`445499b`, also usr's pin) publishes the image in no other format, and bctl's `image pull --archive` reads a zip. usr and Stuff (#297) pin mold-musl-3.0.0-967cac2 tar.xz; buildlib still accepts older mold .tar.gz asset names in tool_lock and tool_install. [aincrad2 #6](https://github.com/joshuarli/aincrad2/pull/6) migrated mold to tar.xz and [usr #357](https://github.com/joshuarli/usr/pull/357) removed the dated FFmpeg runtime path. Where: usr tools/sync/sync_archive_tools.xsh (`install_bctl`); buildlib src/buildlib/xsh/tool_lock.xsh and tool_install.xsh.",
+  "recommendation": "Have bctl publish and read the image as tar.xz, then move `install_bctl` to it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz.",
+  "done_when": [
+    "usr installs a pinned bctl release whose image is a tar.xz, and buildlib refuses a mold .tar.gz name with no consumer pin naming one."
+  ],
+  "scope": [
+    "docs/build-repos.md"
+  ]
+}

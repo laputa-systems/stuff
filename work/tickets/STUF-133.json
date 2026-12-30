@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-133"
+  },
+  "title": "Return the Stuff guest's idle memory to the host",
+  "priority": "P3",
+  "state": "open",
+  "problem": "QEMU keeps every page the guest has touched, so the host holds about 8.2 GiB for the guest regardless of its use; the Stats guest showed the same pattern (4.1 GiB held, under 300 MiB used) until it got a balloon with free page reporting on 2026-11-26 (Stats `e41da366`). Where: threadripper's Stuff VM unit (`qemu-system-x86_64 ... -m 8192 -drive file=os.qcow2 ...`).",
+  "recommendation": "Add `-device virtio-balloon-pci,free-page-reporting=on` and size `-m` to measured need. The change needs a VM restart, which interrupts public reads; do it only with a second serving guest or in an announced window.",
+  "scope": [
+    "docs/native-host.md"
+  ],
+  "decision_ids": [
+    "STUF-133/restart"
+  ]
+}

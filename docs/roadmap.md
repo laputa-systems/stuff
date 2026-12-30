@@ -1,6 +1,6 @@
 # Roadmap
 
-This document records strategic direction, design and acceptance contracts. Execution intent and prerequisites live in [fleet/catalog.toml](../fleet/catalog.toml); concrete work lives in the owning repository's existing TODO/work records. Resume with `fleet/fleet brief`, `fleet/fleet ready` and the owning tracker. The [structured work cutover](work-tracking.md#rollout) is tracked by STUF-287–291. Unconverted legacy sections remain authoritative only until their checked migration; do not add a second mutable queue.
+This document records strategic direction, design and acceptance contracts. Execution intent and prerequisites live in [fleet/catalog.toml](../fleet/catalog.toml); concrete work lives in the owning repository's `work/tickets/` records, or its TODO.md until it is converted. Resume with `fleet/fleet brief`, `fleet/fleet ready` and the owning tracker. The [structured work cutover](work-tracking.md#rollout) is tracked by STUF-287–291. Unconverted legacy sections remain authoritative only until their checked migration; do not add a second mutable queue.
 
 ## Status
 
@@ -233,7 +233,7 @@ publication and offline test on native arm64 before replacing host `cc`.
 
 ### Owned-tools v12
 
-[STUF-280](../TODO.md#stuf-280--p2--move-consumers-to-owned-tools-v12-and-the-musl-image-built-on-it)
+[STUF-280](../work/tickets/STUF-280.json)
 remains open. At the December 27 checkpoint, 31 consumer PRs had merged,
 including [Smolith #106](https://github.com/laputa-systems/smolith/pull/106)
 and [Vault #91](https://github.com/laputa-systems/vault/pull/91). Keep the
@@ -511,7 +511,7 @@ decisions in force.
 
 **Owner direction, 2026-12-19: CI optimization and the XSH-native migration run in parallel.** They are complementary and no longer serialize. The migration has dedicated lanes again: Buildlib's native XSH executor qualification, its default flip and the remaining Python consumers; Stuff's worker ports and authoritative XSH task graph; usr's Python retirement; and Niceforge's eligible Python and TypeScript ports, started independently. The shell-based CI path filtering, aggregation and release selection that the CI campaign duplicated across repositories is consolidating into reusable XSH-native Buildlib primitives, built from the working XSH, Stuff and Laputa implementations. A lightweight repomod language inventory tracks the remaining eligible entry points and interpreter dependencies by role: first-party orchestration, application, upstream, independent test oracle, and unavoidable bootstrap. A repomod rule keeps new legacy scripting out of migrated surfaces. POSIX sh only acquires and verifies the pinned XSH runtime and hands off; necessary shell configuration and real Make file-dependency graphs stay. XSH deficiencies are reported upstream and their qualified fixes consumed promptly. There is no new tracker, framework or speculative rewrite.
 
-**CI optimization (P0).** Keep [CI optimization](#campaign-ci-optimization) alongside the adoption campaign. The target is a bottleneck job of about 8 minutes at p90 in every repository ([STUF-225](../TODO.md#stuf-225--p0--bring-every-repositorys-bottleneck-ci-job-to-about-8-minutes-at-p90)); the slowest first, starting with XSH (about 22 minutes on master) and Kache (about 23). Work already in flight finishes; keep delivery capacity reserved for adoption.
+**CI optimization (P0).** Keep [CI optimization](#campaign-ci-optimization) alongside the adoption campaign. The target is a bottleneck job of about 8 minutes at p90 in every repository ([STUF-225](../work/tickets/STUF-225.json)); the slowest first, starting with XSH (about 22 minutes on master) and Kache (about 23). Work already in flight finishes; keep delivery capacity reserved for adoption.
 
 **Owner direction, 2026-12-17: consumer-shaped forks.** [Source minimization](#campaign-consumer-shaped-forks-and-source-minimization-approved-2026-12-17) follows the Forge/FX precedent: physically remove unused product surfaces where a stable consumer contract and sustained ownership justify divergence. Prioritize FX, then bounded oMLX, Kache, Asterinas, Rustix and Ghostty slices in their existing campaigns; Hickory, Rustls, curl, Pi and media work stay consumer-driven. SmolVM, libkrun and Turso specialization are **paused pending explicit owner decision**. Fast CI remains P0; existing holds, compatibility and security gates remain in force.
 
@@ -2640,7 +2640,7 @@ libraries.
   rollout and recovery are in [native host](native-host.md).
 - NM8: the guest rename landed in `d1dadbccf53`. The cutover and bucket-copy
   receipts are `5edb1a088ab` and `ed3d84ea3c1`. The remaining live checks and
-  cleanup are in [STUF-147](../TODO.md#stuf-147--p2--finish-the-live-native-host-naming-cutover).
+  cleanup are in [STUF-147](../work/tickets/STUF-147.json).
 
 ## Campaign: Platform floor
 

@@ -1,0 +1,23 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-249"
+  },
+  "title": "Owned-tool coverage still has real gaps in usr and in newer repositories",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Three owned commands are left. `xgit` prints help without the maintainer footer. usr installs `bun` and `xfx`, but bun-build has no tags and `xfx` is not in the catalog, so `repomod tools coverage` reports one as an error and the other as missing. `xfx`'s help has no footer either. Where: fleet/policy/owned-tools.toml (the xgit `gap`); fleet/catalog.toml (`bun-build = []`, and no `xfx` entry); `xgit`'s and `xfx`'s help and tests, in their own repositories.",
+  "recommendation": "The xgit campaign ends xgit's help with the footer from usr's design-cli standard and checks its link in a test; then turn the gap into a `help` entry. Do the same for `xfx` when it enters the catalog. Tags enroll a repository in sync, lint and fix, so its own policy findings come with them.",
+  "done_when": [
+    "`sh fleet/repomod tools coverage` exits 0, and `sh fleet/repomod lint --rule owned-tool-support` reports nothing."
+  ],
+  "scope": [
+    "fleet/policy/owned-tools.toml",
+    "fleet/catalog.toml"
+  ],
+  "decision_ids": [
+    "STUF-249/tags"
+  ]
+}

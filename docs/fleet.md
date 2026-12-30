@@ -621,7 +621,7 @@ fleet/repomod clean --tag rust
 After syncing, check live GitHub issues and pull requests before starting or resuming a fleet task.
 Search the repositories you plan to change and any producer or upstream repository that owns the
 same problem. Start with the ticket ID, dependency, or affected component and check the target
-repository's `TODO.md` and any active campaign notes for related work.
+repository's `work/tickets/` (or its `TODO.md` if it still has one) and any active campaign notes for related work.
 
 ```sh
 gh issue list --repo OWNER/REPO --state open --search 'KEYWORDS'
@@ -686,7 +686,9 @@ claim over only 5 minutes after it. The gap reduces overlap from clock differenc
 
 ### Checking TODO.md
 
-`make lint` runs `fleet todo check`, which validates the backlog with the owned `todo` CLI. A pull
+A repository that still keeps its tickets in `TODO.md` checks them with `fleet todo check`, which
+uses the owned `todo` CLI. It has nothing to check once the tickets are typed records; the source
+policy validates those. A pull
 request's lint job checks out the merge with its base, so it sees the tickets as they would land.
 
 Two branches can both file the next free ID, or move one ticket to two places, and still merge
@@ -701,9 +703,9 @@ sh /path/to/stuff/fleet/fleet todo check --onto origin/main
 It reads the `TODO.md` that merging `HEAD` into that revision would produce and changes no branch
 or file. On a collision keep both tickets: give one a new ID, then raise `Next`.
 
-### Mirroring TODO.md tickets
+### Mirroring tickets
 
-`TODO.md` is the backlog. To make its tickets claimable, preview the issues Fleet would
+A repository's backlog is `work/tickets/`, or `TODO.md` until it is converted. To make its tickets claimable, preview the issues Fleet would
 create, update, reopen, relabel or close.
 
 ```sh
@@ -715,7 +717,7 @@ Repeat `--repo OWNER/NAME` to select several repositories, or use `--all` for th
 Fleet reads the canonical checkout's local `origin/<default branch>` ref and verifies that it
 matches GitHub's branch head before planning any changes. The owned `todo` CLI must be on
 `PATH`. Unreadable or invalid backlogs fail the repository. Repositories without a local
-checkout, repositories without a `TODO.md`, archived repositories, repositories with issues disabled and repositories
+checkout, repositories without a backlog, archived repositories, repositories with issues disabled and repositories
 that return HTTP 404 from GitHub are skipped.
 
 After reviewing the plan, add `--apply` to write it. Applies that share the repomod cache use
@@ -737,7 +739,7 @@ set. Fleet skips a ticket if its reported priority is invalid. A `P0` ticket req
 Fleet reports duplicate mirrors and markers outside the backlog's `Prefix` and leaves those
 issues alone. Removing a ticket closes its issue as completed and records the backlog
 revision in a comment. Restoring the ticket reopens the issue. Claiming by ticket ID requires
-an open mirror. Edit ticket content in `TODO.md`. The issue body links to the ticket on the
+an open mirror. Edit ticket content in the backlog. The issue body links to the ticket on the
 default branch. Existing claim comments and labels stay on the issue. Use `--json` to read
 per-repository plans and the writes confirmed by GitHub.
 
@@ -1286,7 +1288,7 @@ label. A consumer keeps the upstream tool only for a stated reason: the producer
 no release for the consumer's platform, the consumer is an effectively upstream fork whose
 inherited build must stay unchanged, or the substitution is deferred until a named producer gap
 is fixed. Record that reason next to the install and file the producer gap in the producer's
-`TODO.md`. A producer's own repository may install the upstream tool it reproduces, for example
+backlog. A producer's own repository may install the upstream tool it reproduces, for example
 as a parity oracle or build reference; the rule does not report that. Build repositories acquire owned tools the same way they acquire other inputs; see
 [build repositories](build-repos.md#owned-toolchain-inputs).
 
@@ -1306,7 +1308,7 @@ not flagged, because they resolve to whatever compiler the environment provides.
 instead and points at buildlib's setup action and `buildlib.tools`. To exempt a repository,
 add `[exempt."owner/repo".producers."producer/id"]` entries with a `reason` drawn from the
 grounds above and a `reassess` condition; an exemption that matches no finding is itself a
-finding. Each shipped exemption names its producer gap in a `TODO.md` ticket.
+finding. Each shipped exemption names its producer gap in a ticket.
 
 ### Third-party code licenses
 
@@ -2056,7 +2058,7 @@ commands, behavioral evidence, and open gaps for that repository.
   or removed an escape hatch, at no more than one suppression per 5k lines.
 - **Removals of live behavior are the owner's.** Behavior-preserving cuts land on their own.
   Removing a CLI flag, public API, compatibility path or format is filed as a `Needs owner ·`
-  ticket in the repository's `TODO.md`.
+  ticket in the repository's backlog.
 - **Library changes run their consumers.** A change to a published or consumed library (smolith,
   ptytest, hi-lite, rustybench, laputa-ui-dashboard, buildlib, pytest-parallel) also runs its
   known consumers' tests against the candidate; `repomod deps` finds them.

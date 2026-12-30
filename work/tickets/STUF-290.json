@@ -1,21 +1,28 @@
 {
   "kind": "ticket",
-  "version": 1,
+  "version": 2,
   "ref": {
     "repo": "laputa-systems/stuff",
     "id": "STUF-290"
   },
   "title": "Ratchet structured work and remove superseded Markdown scheduler paths",
   "priority": "P0",
+  "state": "open",
   "campaign": "typed-work-tracking",
+  "problem": "Roadmap parsing and manually maintained status/sequence permit drift after a structured cutover.",
+  "recommendation": "For enrolled repositories, enforce one authoritative record per obligation and derive status/sequence from existing resolver output. Keep Markdown for charter/design/acceptance rationale and operating instructions. Remove old reader and mutable queue only after consumer qualification, and use existing CI rules and negative fixtures.",
+  "done_when": [
+    "Duplicate execution state, missing prerequisite/evidence, stale source, hidden fallback and held-work dispatch fail the enrolled checks.",
+    "Ordinary resume uses the existing ready/show packet.",
+    "Verify stable links, actual agent adoption and rollback.",
+    "No new framework."
+  ],
   "scope": [
     "xsh/fleet",
     "xsh/repomod",
     "docs/work-tracking.md",
     "AGENTS.md"
   ],
-  "gate_ids": [],
-  "capabilities": [],
   "depends_on": [
     {
       "repo": "laputa-systems/stuff",
@@ -25,8 +32,5 @@
       "repo": "laputa-systems/stuff",
       "id": "STUF-291"
     }
-  ],
-  "state": "open",
-  "resolution": null,
-  "acceptance": null
+  ]
 }
