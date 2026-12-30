@@ -921,10 +921,12 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
 scope = "STUF-287: first owner-authorized live repository-local typed ticket cutover; no new tracker, owner-answer writer or deployment authority"
 objective = "One real single-repository campaign has a single authoritative Git work record, deterministic dependencies/gates, authenticated acceptance and rollback"
-disposition = "active"
+disposition = "completed"
+outcome = "accepted"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
-next = "Resolve STUF-287 with fleet/fleet work and revalidate the local packet under the existing reservation"
+decision = { reason = "STUF-287 closed on a verified receipt from the required gate", source = "https://github.com/laputa-systems/stuff/blob/b3f5ea376049caead24ac62f2eed1fc7bf120a11/work/tickets/STUF-287.json" }
+evidence = [{ stage = "accepted", source = "https://github.com/laputa-systems/stuff/blob/b3f5ea376049caead24ac62f2eed1fc7bf120a11/work/tickets/STUF-287.json", revision = "b3f5ea376049caead24ac62f2eed1fc7bf120a11" }]
 assignment = "Existing Git-native work tracking campaign"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
@@ -1544,11 +1546,11 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 repositories = ["laputa-systems/laputa","laputa-systems/xsh"]
 scope = "Event-driven station client; incumbent retained until authenticated Wi-Fi qualified"
 objective = "Simulated WPA2-PSK with incumbent stopped; interruption/reconnect/recovery, wired failover and locked session"
-next = "Reconcile station branch and authenticated XSH support; run existing gate"
+next = "Read the tickets in Laputa. Landing the station waits for the owner's answer to LAP-231/xsh"
 disposition = "active"
-plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#fleet-restart-2026-12-27"
+plan = "https://github.com/laputa-systems/laputa/blob/master/work/tickets/laputa-station.json"
 assignment = "Existing Laputa networking lane"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#fleet-restart-2026-12-27", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/laputa/blob/master/work/tickets/laputa-station.json", revision = "3e09e437a6ca676728f28f7bae97c9e79e92bfcd" }] }
 
 [campaigns.laputa-remote-desktop]
 repositories = ["laputa-systems/laputa","laputa-systems/tinyland","laputa-systems/xsh"]
@@ -2072,10 +2074,12 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 repositories = ["joshuarli/usr", "laputa-systems/stuff", "laputa-systems/xsh"]
 scope = "STUF-288: full verified dependency revision set and snapshot provenance; no new resolver"
 objective = "A1/B1 ready, old A1/B1 paired with B2 blocked, fresh A1/B2 blocked; missing/cyclic/stale inputs fail closed"
-disposition = "active"
+disposition = "completed"
+outcome = "accepted"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
-next = "Bind exact dependency revisions and snapshot bytes in the existing usr resolver/Stuff projection"
+decision = { reason = "STUF-288 closed on a verified receipt from the required gate", source = "https://github.com/laputa-systems/stuff/blob/866d67690f7077ffb105bcab7909c272110b04ae/work/tickets/STUF-288.json" }
+evidence = [{ stage = "accepted", source = "https://github.com/laputa-systems/stuff/blob/866d67690f7077ffb105bcab7909c272110b04ae/work/tickets/STUF-288.json", revision = "866d67690f7077ffb105bcab7909c272110b04ae" }]
 requires = { start = ["typed-work-tracking"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md#rollout", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
@@ -2086,7 +2090,7 @@ objective = "Per-repo exact-pin inventory, stable IDs, scope, holds, edges, evid
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
-next = "Reconcile all managed repository default branches; convert bounded local-only batches and preserve provenance"
+next = "Read STUF-289. Four repositories remain: Kache, Forge and Buildlib wait for STUF-306/release, and STUF-309 covers the macOS emulation campaign"
 requires = { start = ["typed-work-tracking"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md#rollout", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
@@ -2097,7 +2101,7 @@ objective = "Verified transitive source revisions, actual gates and acceptance, 
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
-next = "Convert disjoint cross-repo batches after STUF-288; use inventory and existing owners"
+next = "Close STUF-291 on the verified resolution of every typed repository"
 requires = { start = ["typed-work-cross-repo"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md#rollout", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
@@ -2108,7 +2112,7 @@ objective = "Enrolled duplicate/stale/missing/held-work controls fail; ordinary 
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/work-tracking.md#rollout"
-next = "Finish rollout, use existing repomod policy to enforce single source, retire old readers; no new scheduler"
+next = "Read STUF-290 once STUF-289 and STUF-291 are closed"
 requires = { start = ["typed-work-local-migration","typed-work-cross-repo-migration"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/work-tracking.md#rollout", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
