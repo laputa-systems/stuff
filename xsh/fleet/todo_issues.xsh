@@ -6,6 +6,7 @@ use claims
 use github
 use intent
 use typed_mirrors
+use work_gate
 
 const marker = rx"<!-- fleet-todo: ([A-Z]{3,4}-[1-9][0-9]*) -->"
 const work_marker = rx"<!-- fleet-work: ([A-Z]{3,4}-[1-9][0-9]*) -->"
@@ -37,7 +38,7 @@ error SyncError = Interrupted
 
 type Ticket = {id: Str, title: Str, body: Str, priority: MirrorLabel?, priority_text: Str, allow_unprioritized: Bool}
 
-type Backlog = {prefix: Str, tickets: List[Ticket], allow_absent_closures: Bool, closed_typed: List[Str]}
+type Backlog = {prefix: Str, tickets: List[Ticket], allow_absent_closures: Bool, closed_typed: List[typed_mirrors.Row]}
 
 type Issue = {number: Int, title: Str, body: Str, closed: Bool, ambiguous: Bool, priorities: List[Str]}
 
@@ -45,7 +46,7 @@ type Mirror = {ids: List[Str], issue: Issue}
 
 type Labels = {add: List[MirrorLabel], remove: List[Str]}
 
-type Action = {verb: Verb, id: Str, number: Int?, payload: intent.Object, labels: Labels?}
+type Action = {verb: Verb, id: Str, number: Int?, payload: intent.Object, labels: Labels?, note: Str?}
 
 enum Verb: Str {
     Create = "create",
@@ -112,6 +113,11 @@ pure priority_label(priority: Str) -> MirrorLabel? {
   }
 }
 
+# Ticket text must not carry a marker that sync would read as its own.
+pure inert(text: Str) -> Str {
+  work_marker.replace(marker.replace(text, with: r"""&lt;!-- fleet-todo: ${1} -->"""), with: r"""&lt;!-- fleet-work: ${1} -->""")
+}
+
 pure render_ticket(repository: Str, branch: Str, id: Str, row: intent.Object) -> Result[Ticket] {
   fail f"todo show returned a different ID for {id}" unless text_at(row, "id")? == id
   let priority_text = text_at(row, "priority") ?? ""
@@ -128,8 +134,7 @@ pure render_ticket(repository: Str, branch: Str, id: Str, row: intent.Object) ->
 
   let anchor = rx"[!-,./:;<=>?@\[\\\]\^`{|}~·‘’“”–—…]".replace(title.lower(), with: "").replace(" ", with: "-")
   let source = f"https://github.com/{repository}/blob/{branch}/TODO.md#{anchor}"
-  let rendered = work_marker.replace(marker.replace(fields.join("\n"), with: r"""&lt;!-- fleet-todo: ${1} -->"""), with: r"""&lt;!-- fleet-work: ${1} -->""")
-  let body = rendered + f"\n\n[TODO.md]({source})\n\n"
+  let body = inert(fields.join("\n")) + f"\n\n[TODO.md]({source})\n\n"
     + "Edit TODO.md, not this issue; fleet todo sync overwrites it.\n\n"
     + f"<!-- fleet-todo: {id} -->"
   Ok(Ticket(id:, title:, body:, priority: priority_label(priority_text), priority_text:, allow_unprioritized: false))
@@ -158,26 +163,37 @@ proc backlog(repository: Str, branch: Str, source: Str) -> Result[Backlog] {
   }
 }
 
-pure typed_ticket(repository: Str, branch: Str, row: typed_mirrors.Ticket) -> Ticket {
-  let id = row.ref.id
-  let priority_text = if let value = row.priority { f"{value}" } else { "" }
-  let title = if priority_text == "" { f"{id} · {row.title}" } else { f"{id} · {priority_text} · {row.title}" }
-  let source = f"https://github.com/{repository}/tree/{branch}/work/tickets"
-  let body = f"Canonical ticket: {id}\n\n[Work records]({source})\n\nEdit the canonical work record, not this issue; fleet todo sync overwrites it.\n\n<!-- fleet-work: {id} -->\n<!-- fleet-todo: {id} -->"
+pure typed_ticket(repository: Str, branch: Str, row: typed_mirrors.Row) -> Ticket {
+  let {ticket, notes, ..} = row
+  let id = ticket.ref.id
+  let priority_text = if let value = ticket.priority { f"{value}" } else { "" }
+  let title = if priority_text == "" { f"{id} · {ticket.title}" } else { f"{id} · {priority_text} · {ticket.title}" }
+  let source = f"https://github.com/{repository}/blob/{branch}/work/tickets"
+  let blockers = [f"{ref.repo}#{ref.id}" for ref in ticket.depends_on] + (notes.decision_ids ?? [])
+  let fields = [
+    {label: "Problem", value: notes.problem ?? ""},
+    {label: "Recommendation", value: notes.recommendation ?? ""},
+    {label: "Done when", value: (notes.done_when ?? []).join(" ")},
+    {label: "Where", value: ticket.scope.join(", ")},
+    {label: "Blocked by", value: blockers.join(", ")},
+  ]
+  let text = [f"- **{label}:** {value}" for {label, value} in fields if value != ""]
+  let shown = if text.is_empty() { "" } else { inert(text.join("\n")) + "\n\n" }
+  let body = shown + f"Canonical ticket: {id}\n\n[Work record]({source}/{id}.json)\n\nEdit the canonical work record, not this issue; fleet todo sync overwrites it.\n\n<!-- fleet-work: {id} -->\n<!-- fleet-todo: {id} -->"
   Ticket(id:, title:, body:, priority: priority_label(priority_text), priority_text:, allow_unprioritized: true)
 }
 
-pure combine(repository: Str, branch: Str, legacy: Backlog?, typed: List[typed_mirrors.Ticket]) -> Result[Backlog] {
-  let prefixes = [row.ref.id.split("-")[0] for row in typed] |> unique-by .
+pure combine(repository: Str, branch: Str, legacy: Backlog?, typed: List[typed_mirrors.Row]) -> Result[Backlog] {
+  let prefixes = [row.ticket.ref.id.split("-")[0] for row in typed] |> unique-by .
   fail "ambiguous typed ticket prefixes" when prefixes.len() > 1
   fail "typed work has no ticket prefix" when legacy == null and prefixes.is_empty()
   let prefix = if let found = legacy { found.prefix } else { prefixes[0] }
   fail "typed and TODO prefixes differ" when ! prefixes.is_empty() and prefixes[0] != prefix
   let old = if let found = legacy { found.tickets } else { [] }
   let ids = [ticket.id for ticket in old]
-  fail "duplicate mutable ticket ID" unless [row for row in typed if row.ref.id in ids].is_empty()
-  let open = [typed_ticket(repository, branch, row) for row in typed if row.state == .Open]
-  let closed = [row.ref.id for row in typed if row.state == .Closed]
+  fail "duplicate mutable ticket ID" unless [row for row in typed if row.ticket.ref.id in ids].is_empty()
+  let open = [typed_ticket(repository, branch, row) for row in typed if row.ticket.state == .Open]
+  let closed = [row for row in typed if row.ticket.state == .Closed]
   Ok(Backlog(prefix:, tickets: old + open, allow_absent_closures: legacy != null, closed_typed: closed))
 }
 
@@ -406,7 +422,7 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     if existing.is_empty() {
       let add = if let label = ticket.priority { [Todo, label] } else { [Todo] }
       let labels = Labels(add:, remove: [])
-      actions = [@actions, Action(.Create, ticket.id, null, content, labels:)]
+      actions = [@actions, Action(.Create, ticket.id, null, content, labels:, note: null)]
       continue
     }
 
@@ -422,21 +438,21 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     }
 
     if ! changes.is_empty() {
-      actions = [@actions, Action(.Update, ticket.id, current.number, changes, labels: null)]
+      actions = [@actions, Action(.Update, ticket.id, current.number, changes, labels: null, note: null)]
     }
 
     if current.closed {
       let reopen: intent.Object = {state: "open"}
-      actions = [@actions, Action(.Reopen, ticket.id, current.number, reopen, labels: null)]
+      actions = [@actions, Action(.Reopen, ticket.id, current.number, reopen, labels: null, note: null)]
     }
 
     let remove = [name for name in current.priorities if priority_label(name.upper()) != ticket.priority]
     let add = if let label = ticket.priority { if remove.len() == current.priorities.len() { [label] } else { [] } } else { [] }
     if ! add.is_empty() or ! remove.is_empty() {
       let labels = Labels(add:, remove:)
-      actions = [@actions, Action(.Relabel, ticket.id, current.number, {}, labels:)]
+      actions = [@actions, Action(.Relabel, ticket.id, current.number, {}, labels:, note: null)]
     } else if changes.is_empty() and ! current.closed {
-      actions = [@actions, Action(.Unchanged, ticket.id, current.number, {}, labels: null)]
+      actions = [@actions, Action(.Unchanged, ticket.id, current.number, {}, labels: null, note: null)]
     }
   }
 
@@ -445,14 +461,22 @@ pure plan(source: Backlog, issues: Map[Str, List[Issue]]) -> Plan {
     continue when entry.key in ids or ! entry.key.starts_with(source.prefix + "-") or conflict(entry.key, entry.value) != null
     let issue = entry.value[0]
     continue when issue.closed
-    if entry.key in source.closed_typed or f"<!-- fleet-work: {entry.key} -->" in issue.body {
+    let ended = [row for row in source.closed_typed if row.ticket.ref.id == entry.key and row.verified]
+    if !ended.is_empty() {
+      let {resolution, completion, ..} = ended[0].notes
+      let close: intent.Object = {state: "closed", state_reason: if resolution == .Cancelled { "not_planned" } else { "completed" }}
+      let note = if let work = completion { f"Done in {work.revision}. Checked: {inert(work.verified)}" } else if resolution == .Cancelled { "Ticket cancelled." } else { "Ticket accepted through its registered gate." }
+      actions = [@actions, Action(.Close, entry.key, issue.number, close, labels: null, note:)]
+      continue
+    }
+    if entry.key in [row.ticket.ref.id for row in source.closed_typed] or f"<!-- fleet-work: {entry.key} -->" in issue.body {
       errors += [f"{entry.key}: typed closure or removal is not authenticated; issue left open"]
       unverifiable = true
       continue
     }
     continue unless source.allow_absent_closures
     let close: intent.Object = {state: "closed", state_reason: "completed"}
-    actions = [@actions, Action(.Close, entry.key, issue.number, close, labels: null)]
+    actions = [@actions, Action(.Close, entry.key, issue.number, close, labels: null, note: null)]
   }
 
   Plan(actions:, errors:, blocked: unverifiable)
@@ -498,8 +522,7 @@ proc create_label(connection: github.Client, route: Str, label: MirrorLabel) -> 
   Ok(Label(existing, made.status != 422))
 }
 
-proc record_removal(connection: github.Client, route: Str, revision: Str, login: Str) -> Result[Bool] {
-  let body = f"Ticket removed from TODO.md at `{revision}`."
+proc record_closure(connection: github.Client, route: Str, body: Str, login: Str) -> Result[Bool] {
   let comments = list_rows(connection, route + "?per_page=100")?
   for comment in comments {
     return Ok(false) when claims.trusted_row(comment, login) and (intent.field(comment, "body").require(Str) ?? "") == body
@@ -598,7 +621,8 @@ proc reconcile(
         result.failed = [@result.failed, "missing TODO revision"]
         return RepoRun(result, false)
       }
-      let recorded = record_removal(connection, f"{issues}/{number}/comments", revision, login)
+      let note = action.note ?? f"Ticket removed from TODO.md at `{revision}`."
+      let recorded = record_closure(connection, f"{issues}/{number}/comments", note, login)
       guard let wrote = recorded else { |problem|
         result.failed = [@result.failed, f"{action.id}: {problem.message}"]
         return RepoRun(result, halted(problem))
