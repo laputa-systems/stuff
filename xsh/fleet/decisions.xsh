@@ -107,9 +107,13 @@ pure rank(row: Decision) -> Rank {
   Rank(-row.blocked.len(), row.id)
 }
 
-pure review_label(row: Decision, classes: Map[Str, decision_audit.Classification]) -> Str {
+## Only these fields can affect a nonbinding review label.
+export type ReviewInput = {id: Str, repo: Str, fingerprint: Str, kind: DecisionKind, status: DecisionStatus, prerequisites: List[Str]}
+
+## Preserve holds, actions and evidence gates even if a classification exists.
+export pure review_label(row: ReviewInput, classes: Map[Str, decision_audit.Classification]) -> Str {
   return "" unless row.kind == .Choice and row.status == .Answerable and row.prerequisites.is_empty()
-  guard let review = decision_audit.route(classes, row.repo, row.id, row.fingerprint) else { return "" }
+  guard let review = decision_audit.route(classes, repo: row.repo, id: row.id, fingerprint: row.fingerprint) else { return "" }
   f" · maintainer review ({review}, no authority)"
 }
 
