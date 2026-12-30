@@ -16,11 +16,5 @@
   "scope": [
     "docs/upgrades.md",
     "fleet/upgrades.toml"
-  ],
-  "depends_on": [
-    {
-      "repo": "laputa-systems/xsh",
-      "id": "XSH-623"
-    }
   ]
 }
