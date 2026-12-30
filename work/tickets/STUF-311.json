@@ -6,7 +6,7 @@
     "id": "STUF-311"
   },
   "title": "A merged ticket, docs or pin change still runs product CI on the default branch",
-  "priority": "P2",
+  "priority": "P1",
   "state": "open",
   "problem": "The generated filters skip product CI for light changes on pull requests only. The push after the merge still runs everything. At 2026-12-30T05:59Z laputa-systems had 126 unfinished hosted jobs, about 14 of them running, and 57 belonged to pushes to a default branch. Among them were full runs in Laputa for work/tickets/LAP-202.json and in Manganese for a commit that changed only docs/roadmap.md. The filter cannot simply be copied to pushes: .github/workflows/scripts/require-green-ci.sh accepts any passing run on the released commit, so lint and fleet-policy alone would then count as green CI for a commit whose product jobs never ran.",
   "recommendation": "First make the release gate name the product workflow it needs and accept that workflow's passing run from the newest ancestor when every later commit is light. Then let the gha-triggers rule add the same paths to the default-branch push trigger, only in repositories whose release gate has that check or that cut no releases. Roll it out with each repository's next change, not as a separate wave.",

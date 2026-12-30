@@ -81,11 +81,12 @@ proc stage(directory: Path, source: Source) -> Result[Catalog] {
   Ok(Catalog(tickets:, decisions:, blockers:, verified:, sha256: digest(json.encode(records)?)))
 }
 
-type Reason = {decision_id: Str?}
-type Readiness = {reasons: List[Reason]}
+enum ReadinessStatus: Str { Ready = "ready", Blocked = "blocked", Ineligible = "not-eligible" }
+type Reason = {ref: Ref, decision_id: Str?}
+type Readiness = {status: ReadinessStatus, reasons: List[Reason]}
 type Row = {ref: Ref, depends_on: List[Ref], readiness: Readiness}
 
-pure complete(rows: List[Object], blockers: List[Decision]) -> Result[Unit] {
+pure complete(rows: List[Object], blockers: List[Decision], local_only: Bool) -> Result[Unit] {
   let tickets = [row.require(Row)? for row in rows]
   let declared = set.from([f"{ticket.ref.repo.lower()}:{ticket.ref.id}" for ticket in tickets])
   for ticket in tickets {
@@ -96,7 +97,10 @@ pure complete(rows: List[Object], blockers: List[Decision]) -> Result[Unit] {
       ]
     }
     for dependency in ticket.depends_on {
-      fail "incomplete work dependency set" unless f"{dependency.repo.lower()}:{dependency.id}" in declared
+      continue when f"{dependency.repo.lower()}:{dependency.id}" in declared
+      # In a single-source replay only an unavailable dependency can name a foreign ref.
+      fail "incomplete work dependency set" unless local_only and dependency.repo.lower() != ticket.ref.repo.lower() and
+        ticket.readiness.status == .Blocked and dependency in [reason.ref for reason in ticket.readiness.reasons]
     }
   }
   Ok()
@@ -126,7 +130,9 @@ export proc replay(
   reader_code: Str,
   verified: List[Source],
   prior: Bundle? = null,
+  local_only: Bool = false,
 ) [fs, process, env, net, error] -> Result[Report, Error] {
+  fail "expected one local source" when local_only and verified.len() != 1
   fail "usr work reader digest mismatch" unless digest(reader_code) == work_reader.reader_digest
   fail "empty work source set" when verified.is_empty()
   with scratch = fs.tempdir()? {
@@ -170,7 +176,7 @@ export proc replay(
     fail "invalid work snapshot" unless report.exit_code == 0
     let ready = report.body.get("ready")?.require(List[Object])?
     let blocked = report.body.get("blocked")?.require(List[Object])?
-    complete(ready + blocked, [decision for catalog in catalogs.values() for decision in catalog.blockers])
+    complete(ready + blocked, [decision for catalog in catalogs.values() for decision in catalog.blockers], local_only)
     let packets = report.body.get("packets")?.require(List[Object])?
     let rows = [row.require(Row)? for row in ready + blocked]
     let bound = [
