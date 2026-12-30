@@ -32,6 +32,39 @@ test typed_tickets_do_not_gain_a_second_writer [fs, net, env, process, time, err
   owner_gate.validate_changes(base, updated, "fixture/usr", revision)
 }
 
+test typed_repositories_do_not_grow_a_second_queue [fs, net, env, process, time, error] { |ctx|
+  let base = ctx.temp_root / "base"
+  let updated = ctx.temp_root / "changed"
+  let revision = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let ticket = json.encode({kind: "ticket", version: 2, ref: {repo: "fixture/usr", id: "WRK-3"}, title: "Typed", state: "open"})?
+  let old = "# Roadmap\n- [ ] Measure the cache.\n"
+  for root in [base, updated] {
+    (root / "work/tickets").mkdir()
+    (root / "work/tickets/typed.json").write(ticket)
+    (root / "docs").mkdir()
+    (root / "docs/roadmap.md").write(old)
+  }
+  let roadmap = updated / "docs/roadmap.md"
+  for text in [old + "- [x] Measured.\n", "# Plan\n- [ ] Measure the cache.\n", "# Roadmap\n"] {
+    roadmap.write(text)
+    owner_gate.validate_changes(base, updated, "fixture/usr", revision)
+  }
+  for line in ["- [ ] Ship it.", "  * [ ] Ship it.", "- [ ] Measure the cache."] {
+    roadmap.write(old + line + "\n")
+    assert try { owner_gate.validate_changes(base, updated, "fixture/usr", revision)? } is Err(_), line
+  }
+  roadmap.write(old)
+  (updated / "TODO.md").write("Ship it.\n")
+  assert try { owner_gate.validate_changes(base, updated, "fixture/usr", revision)? } is Err(_)
+
+  # The rule starts once the repository has tickets.
+  (base / "work/tickets/typed.json").remove()
+  (updated / "TODO.md").remove()
+  roadmap.write(old + "- [ ] Ship it.\n")
+  (updated / "work/tickets/typed.json").remove()
+  owner_gate.validate_changes(base, updated, "fixture/usr", revision)
+}
+
 test rollback_returns_only_open_tickets_with_their_ids [fs, net, env, process, time, error] { |ctx|
   let base = ctx.temp_root / "base"
   let reverted = ctx.temp_root / "reverted"

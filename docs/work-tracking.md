@@ -90,7 +90,9 @@ usr reader, checks typed ticket references in `work/tickets`, and blocks
 new violations in explicit `- **Blocked by:** owner:` fields in `TODO.md`.
 Keep record filenames and identities stable. Each typed ticket named by
 a local decision must list that ID. Removing a blocked edge requires a
-verified retirement. The policy rejects new self-asserted evidence and
+verified retirement. Once a repository has typed tickets, the policy refuses a
+new `TODO.md` and new unchecked boxes in its roadmap or handoff, except when a
+rollback returns tickets to `TODO.md`. The policy rejects new self-asserted evidence and
 acceptance until a registered verifier authenticates that transition.
 Managed consumer workflows provision the reader at the shared usr pin.
 
