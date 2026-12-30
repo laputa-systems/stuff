@@ -8,6 +8,7 @@ type Decision = {id: Str, answers: List[Any]?, blocked: List[Ref]?}
 type Ref = {repo: Str, id: Str}
 type WorkIdentity = {ref: Ref?}
 type RemovedRecord = {kind: work_gate.WorkKind, ref: Ref?, state: work_gate.State?}
+type Gates = {gate_ids: List[Str]?}
 type Blocker = {id: Str, blocked: List[Ref]}
 type Reason = {code: Str, decision_id: Str?}
 type Readiness = {reasons: List[Reason]}
@@ -343,6 +344,8 @@ export proc validate_changes(previous: Path, current: Path, repository: Str, rev
     for field in ["kind", "ref", "id"] {
       fail "keep stable work identities" unless (old.get(field) ?? null) == (current_record.get(field) ?? null)
     }
+    let gates = current_record.require(Gates)?.gate_ids ?? []
+    fail "keep required gates" unless [gate for gate in old.require(Gates)?.gate_ids ?? [] if gate not in gates].is_empty()
   }
   for {key: name, value: prior} in before {
     let old = json.decode(prior)?.require(Blocker)?

@@ -20,11 +20,15 @@ enum Outcome: Str { Pass = "success", Skip = "skipped", Fail = "failure", Aborte
 enum Event: Str { Push = "push", Pull = "pull_request" }
 ## Closed set of typed work record kinds.
 export enum WorkKind: Str { Project = "project", CampaignRecord = "campaign", GateRecord = "gate", Ticket = "ticket", Evidence = "evidence" }
-enum Resolution: Str { Accepted = "accepted", Cancelled = "cancelled" }
+## How a closed ticket ended.
+export enum Resolution: Str { Accepted = "accepted", Cancelled = "cancelled", Done = "done" }
 ## Ticket lifecycle states.
 export enum State: Str { Open = "open", Closed = "closed" }
 enum Disposition: Str { Active = "active", Paused = "paused", Retired = "retired" }
 type WorkRecord = {kind: WorkKind, resolution: Resolution?}
+type Completion = {revision: Str}
+type DoneTicket = {version: Int, ref: Ref, scope: List[Str], completion: Completion}
+type Requirements = {gate_ids: List[Str]?, decision_ids: List[Str]?, scope: List[Str]?}
 type OpenTicket = {
   kind: WorkKind, version: Int, ref: Ref, campaign: Str, state: State, scope: List[Str],
   depends_on: List[Ref], gate_ids: List[Str], capabilities: List[Str], resolution: Resolution?, acceptance: Any?,
@@ -54,6 +58,9 @@ pure registration(id: Str) -> Result[Gate] {
   Ok(Gate(id: "typed-closure", tool: "fleet/xsht test xsh/work-pilot/provenance_test.xsh",
     step: "Verify dependency snapshot provenance", number: 9, dependencies: [Ref(repo: repository, id: "STUF-287")]))
 }
+
+## Tell whether a ticket can only finish through its registered gate.
+export pure registered(id: Str) -> Bool { registration(id) is Ok(_) }
 
 pure definition(gate: Gate) -> Object {
   {kind: "gate", version: 1, id: gate.id, scope, targets: [target], tool: gate.tool}
@@ -136,7 +143,7 @@ export proc reconstruct(root: Path, revision: Str, id: Str, key: Run, files: Map
   let workflow = git(root, ["cat-file", "blob", f"{revision}:{scope[0]}"])?
   # The checkout, shell and fleet-policy steps precede the independent changes job.
   let policy = workflow.split("\n  changes:")[0]
-  fail "unreviewed checkout or gate commands" unless bytes.from_text(policy).sha256().hex() == "aba88297e1889d090f565c7cae48d13f902f2cd482eb8c3e6fe477ea91041284"
+  fail "unreviewed checkout or gate commands" unless bytes.from_text(policy).sha256().hex() == "f74d4740ff79a2a1aae2da1b7243d03cb4d6804221d7767fb19487f9fca9d3d7"
   let input_digest = digest(root, revision, scope)?
   let ticket = record(root, revision, id)?
   let ref = Ref(repo: repository, id:)
@@ -145,8 +152,8 @@ export proc reconstruct(root: Path, revision: Str, id: Str, key: Run, files: Map
     and open_record.ref == ref and open_record.state == .Open and open_record.resolution == null and open_record.acceptance == null
     and open_record.campaign == campaign and open_record.scope == scope and open_record.depends_on == gate.dependencies
     and open_record.gate_ids == [gate.id] and open_record.capabilities.is_empty()
-  let registered = definition(gate)
-  fail "unregistered tool, scope or target" unless record(root, revision, gate.id)? == registered
+  let expected = definition(gate)
+  fail "unregistered tool, scope or target" unless record(root, revision, gate.id)? == expected
   let project = record(root, revision, campaign)?.require(Campaign)?
   fail "inactive work campaign" unless project.id == campaign and project.disposition == .Active and ref in project.required_tickets and gate.id in project.gate_ids
   let dependencies = [name for dep in gate.dependencies for name in [dep.id, f"{dep.id}-receipt"]]
@@ -201,6 +208,51 @@ export pure matches(proposal: Proposal, id: Str, files: Map[Str], fresh: Bool, p
   Ok()
 }
 
+# Require a commit in this history that changed the ticket's scope. The usr intake writer applies the same rule;
+# a hand-edited record has not been through it.
+proc completed(root: Path, revision: Str, ticket: DoneTicket) {
+  let commit = ticket.completion.revision
+  fail f"{ticket.ref.id} has no completion commit" unless rx"^[0-9a-f]{40}$".matches(commit)
+  fail f"{ticket.ref.id} completion is not in this history" unless git(root, ["merge-base", "--is-ancestor", commit, revision]) is Ok(_)
+  let changed = git(root, ["--literal-pathspecs", "show", "--format=", "--name-only", "--diff-merges=first-parent", commit, "--", @ticket.scope])?
+  fail f"{ticket.ref.id} completion does not change its scope" when [name for name in changed.lines() if name != "" and !name.starts_with("work/tickets/")].is_empty()
+  Ok()
+}
+
+# Verify each newly done ticket. Records already done in the prior tree passed this check when they closed.
+proc completions(root: Path, revision: Str, repo: Str, files: Map[Str], prior: Map[Str]? = null) -> Result[List[Str], Error] {
+  var pending: List[DoneTicket] = []
+  var ids = []
+  for {key: name, value: data} in files {
+    let raw = json.decode(data)?
+    continue unless raw.require(WorkRecord)?.resolution == .Done
+    let ticket = raw.require(DoneTicket)?
+    fail f"{ticket.ref.id} needs its registered gate" when ticket.version != 2 or (repo == repository and registered(ticket.ref.id))
+    ids += [ticket.ref.id]
+    let before = (prior ?? {}).get(name) ?? null
+    continue when before == data
+    # Check the prior record too, so closing cannot drop a requirement or move the scope in the same change.
+    for item in if let text = before { [raw, json.decode(text)?] } else { [raw] } {
+      let {gate_ids, decision_ids, scope: paths} = item.require(Requirements)?
+      fail f"{ticket.ref.id} has a gate or owner decision that needs its own proof" unless (gate_ids ?? []).is_empty() and (decision_ids ?? []).is_empty()
+      if !(paths ?? []).is_empty() { pending += [DoneTicket(version: ticket.version, ref: ticket.ref, scope: paths ?? [], completion: ticket.completion)] }
+    }
+    fail f"{ticket.ref.id} has no scope" when ticket.scope.is_empty()
+  }
+  return Ok(ids) when pending.is_empty()
+  if git(root, ["rev-parse", "--is-shallow-repository"])?.trim() == "false" {
+    for ticket in pending { completed(root, revision, ticket) }
+    return Ok(ids)
+  }
+  with scratch = fs.tempdir()? {
+    let bare = scratch.host_path()?
+    let _ = git(bare, ["init", "--bare", "-q"])?
+    let _ = git(bare, ["fetch", "--filter=blob:none", "--no-tags", f"https://github.com/{repo}.git", revision])?
+    for ticket in pending { completed(bare, revision, ticket) }
+  }
+  Ok(ids)
+}
+
 ## Require independently reconstructed receipts. Historical closures survive later source changes.
 export proc verified(root: Path, revision: Str, repo: Str, files: Map[Str], prior: Map[Str]? = null) -> Result[List[Str], Error] {
   let locked = work_reader.verified_tickets(repo, files)?
@@ -224,6 +276,7 @@ export proc verified(root: Path, revision: Str, repo: Str, files: Map[Str], prio
     allowed += [name, f"{id}-receipt.json"]
     if fresh { current += [id] }
   }
+  current += completions(root, revision, repo, files, prior)?
   for {key: name, value: data} in files {
     let row = json.decode(data)?.require(WorkRecord)?
     if row.kind == .Evidence or row.resolution == .Accepted {

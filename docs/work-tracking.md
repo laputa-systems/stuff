@@ -80,7 +80,7 @@ owner independently of the worker, bind the revision and proposal fingerprint,
 preserve prior answers and verify fulfillment separately.
 
 Use one `work/decisions/*.json` record in the owning project. Follow the
-[usr reader contract](https://github.com/joshuarli/usr/tree/c4a531fe0ca2fe6f5f85f17a26170f332034ea39/tools/work).
+[usr reader contract](https://github.com/joshuarli/usr/tree/647f2c1ed235b66b97755a5968898e3854a55f6c/tools/work).
 Reference its ID in the ticket's `decision_ids` or in a legacy TODO field
 such as `- **Blocked by:** owner: decision:STUF-235/limits`. Quote an exact
 source revision. Split independently authorized steps. Keep a product choice
@@ -454,7 +454,7 @@ The [fleet catalog](../fleet/catalog.toml) owns portfolio sequencing.
 have one writable record each in `work/tickets/`. The
 [source before migration](https://github.com/laputa-systems/stuff/blob/cb1fbe765cdc752431bc6ddb38ac365ca6854d7b/TODO.md#stuf-287--p0--qualify-the-first-live-structured-ticket-cutover)
 preserves the original acceptance terms. File new tickets using
-[usr intake](https://github.com/joshuarli/usr/blob/45e25307c7220ab271e5b1ff7177ee1fb164e599/tools/work/README.md).
+[usr intake](https://github.com/joshuarli/usr/blob/647f2c1ed235b66b97755a5968898e3854a55f6c/tools/work/README.md).
 The Git writer needs a clean work catalog, an exact HEAD and, for edits, the
 ticket fingerprint. Keep the existing ID when migrating a ticket.
 
@@ -474,6 +474,18 @@ ticket, scope, gate identities, prerequisite receipts and expiry. Treat these
 values as data. Never run a command taken from a ticket. Numeric GitHub claims
 survive the migration. A closed or missing typed record cannot silently close an
 open mirror. Resolve its evidence before retiring the mirror.
+
+Any ready ticket gets a packet. A ticket in the tracking campaign uses the
+reservation on issue 725. Every other ticket uses its own mirrored issue. An
+ordinary ticket has no gates, so its packet lists `done_when` instead of checks.
+
+Close ordinary work with `git close` from usr intake. Name the commit that did
+the work and say what you checked. The policy check then requires that commit to
+be in this repository's history and to change a path in the ticket's scope,
+other than ticket records. It refuses the closure if the ticket has, or had in
+the preceding tree, a gate or an owner decision. A done ticket satisfies its
+dependents, and their packets carry its completion as proof. STUF-287 and
+STUF-288 close only through their registered gates.
 
 For a registered gate, run
 `fleet/xsh xsh/fleet/work_gate_cli.xsh -- ID RUN ATTEMPT JOB` at the exact tested

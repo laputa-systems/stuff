@@ -1,4 +1,5 @@
 use fleet.work_gate
+use fleet.work_packet
 use fleet.work_reader
 use provenance
 
@@ -37,6 +38,12 @@ proc commit(root: Path, repo: Str, records: Map[Str, Str]) -> Result[provenance.
   run git -C $directory -c user.name=Fixture -c "user.email=test@example.invalid" commit -qm "test: record fixture"
   let revision = (run.text git -C $directory rev-parse HEAD).trim()
   Ok(provenance.Source(repo:, revision:, directory:))
+}
+
+# Select one ticket's packet the way `fleet work` does, from inside the source checkout.
+proc packet_for(directory: Path, source: provenance.Source, id: Str, held: Object) -> Result[Object, Error] {
+  let report = json.encode(provenance.replay(reader()?, [source])?)?
+  cd (directory) { work_packet.select(report, id, source.revision, held)? }?
 }
 
 proc primary(root: Path, dependencies: List[Ref]) -> Result[provenance.Source] {
@@ -379,4 +386,67 @@ test reconstruct_open_ticket_and_reject_untrusted_closures [fs, process, env, ne
   let cancelled = ticket.set("state", "closed").set("resolution", "cancelled")
   let stale = commit(root, ref.repo, {"STUF-287.json": json.encode(cancelled)?})?
   assert work_gate.reconstruct(directory, stale.revision, ref.id, key, files) is Err(_)
+}
+
+test done_tickets_need_a_commit_that_changed_their_scope [fs, process, env, net, error, io] { |ctx|
+  let root = ctx.temp_root
+  let directory = root / "alpha"
+  let opened: Object = {kind: "ticket", version: 2, ref: a, state: "open", title: "Build alpha", scope: ["src"]}
+  let unrelated = commit(root, a.repo, {"ticket.json": json.encode(opened)?})?
+  (directory / "src").mkdir()
+  (directory / "src/main").write("fixed")
+  run git -C $directory add src
+  let fixed = commit(root, a.repo, {})?
+  let completion: Object = {revision: fixed.revision, verified: "Read it"}
+  let finish = opened.set("state", "closed").set("resolution", "done").set("completion", completion)
+  let prior: Map[Str] = {"ticket.json": json.encode(opened)?}
+  let done: Map[Str] = {"ticket.json": json.encode(finish)?}
+  assert work_gate.verified(directory, fixed.revision, a.repo, done, prior)? == [a.id]
+  assert work_gate.verified(directory, fixed.revision, a.repo, done)? == [a.id]
+  assert work_gate.verified(directory, unrelated.revision, a.repo, done, prior) is Err(_)
+  for revision in [unrelated.revision, first] {
+    let wrong = finish.set("completion", completion.set("revision", revision))
+    assert work_gate.verified(directory, fixed.revision, a.repo, {"ticket.json": json.encode(wrong)?}, prior) is Err(_)
+  }
+  for {key, value} in [{key: "gate_ids", value: "linux"}, {key: "decision_ids", value: "ALP-1/choice"}] {
+    let held: Map[Str] = {"ticket.json": json.encode(opened.set(key, [value]))?}
+    let kept: Map[Str] = {"ticket.json": json.encode(finish.set(key, [value]))?}
+    assert work_gate.verified(directory, fixed.revision, a.repo, done, held) is Err(_)
+    assert work_gate.verified(directory, fixed.revision, a.repo, kept, prior) is Err(_)
+  }
+  let moved: Map[Str] = {"ticket.json": json.encode(opened.set("scope", ["other"]))?}
+  assert work_gate.verified(directory, fixed.revision, a.repo, done, moved) is Err(_)
+  let registered = finish.set("ref", Ref(repo: reviewed.repo, id: "STUF-287"))
+  assert work_gate.verified(directory, fixed.revision, reviewed.repo, {"ticket.json": json.encode(registered)?}) is Err(_)
+}
+
+test an_ordinary_ticket_gets_a_packet_once_its_prerequisite_is_done [fs, process, env, net, error, io] { |ctx|
+  let root = ctx.temp_root
+  let repo = reviewed.repo
+  let directory = root / "stuff"
+  let before = Ref(repo:, id: "STUF-901")
+  let after = Ref(repo:, id: "STUF-902")
+  let opened: Object = {kind: "ticket", version: 2, ref: before, state: "open", title: "First", scope: ["src"]}
+  let next = {kind: "ticket", version: 2, ref: after, state: "open", title: "Second", scope: ["src"], depends_on: [before],
+    problem: "It breaks", recommendation: "Fix it", done_when: ["It works"]}
+  let waiting = commit(root, repo, {"STUF-901.json": json.encode(opened)?, "STUF-902.json": json.encode(next)?})?
+  let held: Object = {branch: "fixture"}
+  assert packet_for(directory, waiting, after.id, held) is Err(_)
+  assert packet_for(directory, waiting, before.id, held) is Ok(_)
+  (directory / "src").mkdir()
+  (directory / "src/main").write("fixed")
+  run git -C $directory add src
+  let fixed = commit(root, repo, {})?
+  let completion: Object = {revision: fixed.revision, verified: "Read it"}
+  let finish = opened.set("state", "closed").set("resolution", "done").set("completion", completion)
+  let done = commit(root, repo, {"STUF-901.json": json.encode(finish)?})?
+  assert packet_for(directory, done, before.id, held) is Err(_)
+  let result = packet_for(directory, done, after.id, held)?
+  assert result.get("problem")? is "It breaks" and result.get("done_when")?.require(List[Str])? == ["It works"]
+  assert result.get("checks")?.require(List[Object])?.is_empty() and result.get("objective")? is null
+  let proof = result.get("proof")?.require(List[Object])?
+  assert proof.len() == 1 and proof[0].get("completion")?.require(Object)?.get("revision")? == fixed.revision
+  let forged = finish.set("completion", completion.set("revision", waiting.revision))
+  let unproven = commit(root, repo, {"STUF-901.json": json.encode(forged)?})?
+  assert packet_for(directory, unproven, after.id, held) is Err(_)
 }
