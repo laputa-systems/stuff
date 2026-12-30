@@ -12,8 +12,10 @@ inputs and results local. The reader defaults to the pinned Git object
 in `~/usr`. Set `FLEET_WORK_READER_CHECKOUT` for another checkout.
 
 Save stdout and rerun with the same inputs and `--verify REPORT`
-before using the result. The replay rejects dirty work records, missing
-dependencies, moved heads and altered output. It checks local HEADs,
+before using the result. A local query blocks tickets whose external
+prerequisites are unavailable. It rejects missing local tickets. Explicit
+`--sources` queries require the complete dependency set. Both modes reject
+dirty work records, moved heads and altered output. They check local HEADs,
 so refresh each checkout separately to assess upstream freshness.
 Only independent rows get query packets. Claims remain separate and
 this view grants no dispatch authority.
