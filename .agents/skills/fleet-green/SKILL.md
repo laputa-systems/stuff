@@ -69,7 +69,7 @@ Read `open_prs` entries with `mergeable == "CONFLICTING"` with `gh pr view <n> -
 
 For a possible flake, list the last runs of that workflow and look for the same step failing intermittently. Report it as needing judgment; reruns belong to `green`, which stops after two.
 
-Read the target repository's local `AGENTS.md`, `TODO.md`, and `docs/roadmap.md` under `~/repos/` only when the log does not explain the failure. Read only. If `gh` is unauthenticated or a log cannot be fetched, record that gap instead of guessing a cause.
+Read the target repository's local `AGENTS.md`, `work/tickets/`, and `docs/roadmap.md` under `~/repos/` only when the log does not explain the failure. Read only. If `gh` is unauthenticated or a log cannot be fetched, record that gap instead of guessing a cause.
 
 ## 3. Classify each failure
 

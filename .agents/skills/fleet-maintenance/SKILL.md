@@ -55,7 +55,7 @@ A sweep grants no extra merge, release, deployment or campaign authority.
    against the submission goal even when the fork already contains the patch.
 4. Keep successful plans even when another repo fails. For stale refs fetch the
    default branch from the verified origin. For a missing blob in a partial clone
-   read `git show REV:TODO.md` at the reported revision. Retry only affected repos
+   read `work/tickets/` (or `TODO.md` where a repository still has one) at the reported revision. Retry only affected repos
    and replace their earlier results. Count invalid backlogs, disabled issues and
    absent files separately. Check the parser error against the published file.
 5. Run `fleet/repomod lint --json` with the same scope. For the whole managed

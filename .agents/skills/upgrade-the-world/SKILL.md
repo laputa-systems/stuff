@@ -1,6 +1,6 @@
 ---
 name: upgrade-the-world
-description: "Use for /upgrade-the-world: upgrade the fleet in dependency order, from qualified foundations and upstream refreshes through every affected consumer, including maintained forks; loop until each planned action is completed, blocked or held, and file hard blockers as deferred TODO.md tickets."
+description: "Use for /upgrade-the-world: upgrade the fleet in dependency order, from qualified foundations and upstream refreshes through every affected consumer, including maintained forks; loop until each planned action is completed, blocked or held, and file hard blockers as deferred tickets."
 disable-model-invocation: true
 ---
 
@@ -88,7 +88,7 @@ Run at most `concurrency` actions from the plan at a time, in separate lanes rou
 - the repository's `AGENTS.md` pointers
 - a detached worktree under that repository's `.work/wt/`, on an `upgrade-the-world/<short-name>` branch from the default tip; add `.work/` to `.git/info/exclude` first
 
-Lanes never touch the canonical checkout, never use a `repomod/fix/*` branch, never weaken a test that is not wrong, and never write `TODO.md`. They report each milestone's evidence to the parent, which records it in `.work/tmp/upgrades/evidence.json`.
+Lanes never touch the canonical checkout, never use a `repomod/fix/*` branch, never weaken a test that is not wrong, and never write tickets. They report each milestone's evidence to the parent, which records it in `.work/tmp/upgrades/evidence.json`.
 
 ### Refresh (upstream sync)
 
@@ -181,10 +181,10 @@ A hard blocker is in-scope work that cannot finish in this run:
 - three rounds without progress
 
 Only the parent files tickets, after the lanes report:
-- Follow the `todo` skill, in the affected repository's root `TODO.md`, extending a matching ticket rather than adding another.
-- Name the blocked action, the evidence, and the condition that unblocks it. Set `Fix with` to `upgrade-the-world`.
+- Follow the `todo` skill, in the affected repository, extending a matching ticket rather than adding another.
+- Name the blocked action, the evidence, and the condition that unblocks it. Name `upgrade-the-world` in its recommendation.
 - Commit tickets on an `upgrade-the-world/todos` branch in a worktree, open a pull request and merge it when green.
-- At the start of a run, retry each open `upgrade-the-world` ticket once. Delete a ticket when its blocker clears, and end that commit's body with `Closes ABC-123`.
+- At the start of a run, retry each open `upgrade-the-world` ticket once. Close a ticket when its blocker clears, with the revision and the check that proved it.
 
 ## Finish
 
