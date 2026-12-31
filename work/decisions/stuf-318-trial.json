@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "STUF-318/trial",
+  "repo": "laputa-systems/stuff",
+  "kind": "action",
+  "question": "Designate an isolated public organization repository for merge queue qualification and authorize temporary queue rules, synthetic PRs, checks and restoration of its original settings there.",
+  "options": [],
+  "reason": "STUF-318 requires a live failed member, eviction, rebuild, successful merge and rollback. No disposable repository is designated. The trial excludes production repositories, releases, deployments and billing changes.",
+  "risk": "The trial changes integration rules temporarily, runs CI and leaves visible synthetic PRs and commits. Capture the original settings and verify recovery access before any change.",
+  "recommendation": null,
+  "blocked": [{"repo": "laputa-systems/stuff", "id": "STUF-318"}],
+  "evidence": [{"ref": "docs/repoctl.md", "revision": "21ad7aa72eca58d99b0501972d30dbca401eb54e", "status": "ready"}],
+  "prerequisites": [],
+  "answers": [],
+  "fulfillment": []
+}
