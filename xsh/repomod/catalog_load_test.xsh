@@ -626,11 +626,14 @@ test owner_gate_scans_versioned_surfaces_and_reports_coverage_gaps [fs, process,
   let gate = owner_gate.regressions(before, after, "acme/demo")?
   assert gate.len() == 1 and gate[0].code == "missing-reference"
   (after / "TODO.md").write("x".repeat(1048577)? + "\nWaiting for owner approval\n")
+  let long = owner_gate.regressions(before, after, "acme/demo")?
+  assert [row for row in long if row.code == "missing-reference" and row.file == "TODO.md"].len() == 1
+  (after / "TODO.md").write("x".repeat(8388609)? + "\nWaiting for owner approval\n")
   owner_gate.validate_changes(before, after, "acme/demo", "1111111111111111111111111111111111111111")
   assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].len() == 1
   (before / "TODO.md").write((after / "TODO.md").read_bytes()?)
   assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].is_empty()
-  (after / "TODO.md").write("y".repeat(1048577)?)
+  (after / "TODO.md").write("y".repeat(8388609)?)
   assert [row for row in owner_gate.regressions(before, after, "acme/demo")? if row.code == "unscannable"].len() == 1
 }
 

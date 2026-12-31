@@ -974,7 +974,11 @@ baseline; a read never advances the cursor. Review the rendered read, then run
 `fleet changes --as NAME --ack AS_OF` with that exact printed `as_of` and the same filter. `--ack`
 does no GitHub read and writes the cursor atomically only when the pending record has that
 `as_of`, the same canonical filter, no errors, and a window start no later than the stored
-cursor's `as_of`. Otherwise it refuses with exit 4 and changes nothing. The cursor at
+cursor's `as_of`. Otherwise it refuses with exit 4 and changes nothing.
+A storage conflict with a different claimant or a newer cursor returns exit 1
+without overwriting the stored observation. Repeating an identical acknowledgement
+succeeds. Serialize reads and acknowledgements for a claimant. The timestamp
+has second precision and cannot distinguish concurrent reads. The cursor at
 `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json` holds
 `{schema, claimant, scope, as_of, heads: {repo: sha}, claims: {subject: [ClaimMark]}}` with
 cursor schema `stuff.fleet.changes-cursor.v3`. A v2 cursor retains its window, filter and

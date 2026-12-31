@@ -1,5 +1,28 @@
 ##! The audit reports candidate locations and refuses unavailable revisions.
 use decision_audit
+use decisions
+
+test only_an_answerable_choice_without_prerequisites_gets_a_label {
+  let classes: Map[Str, decision_audit.Classification] = {"A-1/api": {repo: "org/a", fingerprint: "old", review: .Compatibility}}
+  for kind in ["decision", "hold", "action"] {
+    for status in ["answerable-now", "owner-action", "waiting-on-evidence", "standing-hold", "resolved"] {
+      for prerequisites in [[], ["A-2/review"]] {
+        let input: Any = {id: "A-1/api", repo: "org/a", fingerprint: "old", kind, status, prerequisites}
+        let label = decisions.review_label(input.require()?, classes)
+        let eligible = kind == "decision" and status == "answerable-now" and prerequisites.is_empty()
+        assert label == (if eligible { " · maintainer review (preserve-contract, no authority)" } else { "" })
+      }
+    }
+  }
+}
+
+test review_is_bound_to_the_question_and_repository {
+  let classes: Map[Str, decision_audit.Classification] = {"A-1/api": {repo: "org/a", fingerprint: "old", review: .Compatibility}}
+  assert decision_audit.route(classes, "org/a", "A-1/api", "old") == .Compatibility
+  assert decision_audit.route(classes, "org/a", "A-1/api", "changed") == null
+  assert decision_audit.route(classes, "org/b", "A-1/api", "old") == null
+  assert decision_audit.route(classes, "org/a", "A-2/api", "old") == null
+}
 
 proc git(root: Path, arguments: List[Str]) {
   let result = run.capture --text git -C $root @arguments

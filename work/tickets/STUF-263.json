@@ -13,6 +13,12 @@
   "done_when": [
     "Every Lean project in the catalog resolves the locked toolchain, or its exception is recorded here with a reason; its proofs pass on Linux x86-64, and on arm64 where supported; each commit gives cold and warm proof build times before and after on the same machine."
   ],
+  "depends_on": [
+    {
+      "repo": "laputa-systems/xsh",
+      "id": "XSH-623"
+    }
+  ],
   "scope": [
     "docs/upgrades.md",
     "fleet/upgrades.toml"
