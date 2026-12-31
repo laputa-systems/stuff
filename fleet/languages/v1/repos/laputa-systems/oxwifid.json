@@ -1,12 +1,12 @@
 {
- "commit": "16f3c0ee9b386aae1022a8c06cd463ccb5a8bd73",
+ "commit": "12a1fd24a058536200aee13fdeef5df084b699cf",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "rustc --version --verbose",
     "kind": "ci-run",
-    "line": 33,
+    "line": 34,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -66,7 +66,8 @@
   "ci_runs": {
    "legacy": 1,
    "script": 4,
-   "tool": 5
+   "tool": 5,
+   "xsh": 1
   },
   "make_recipes": {}
  },

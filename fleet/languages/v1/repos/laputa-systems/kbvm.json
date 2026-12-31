@@ -1,12 +1,12 @@
 {
- "commit": "9d10d8f333b2a20d9a759ce6c848252cee7f0d80",
+ "commit": "ddd6f3893a5836beb3396bf182c5c5dc7a2447e0",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "sudo apt-get update",
     "kind": "ci-run",
-    "line": 36,
+    "line": 37,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "script"
@@ -14,7 +14,7 @@
    {
     "command": "sudo apt-get update",
     "kind": "ci-run",
-    "line": 36,
+    "line": 37,
     "name": "run",
     "path": ".github/workflows/test.yml",
     "shape": "script"
@@ -22,7 +22,7 @@
    {
     "command": "mkdir -p .work/src",
     "kind": "ci-run",
-    "line": 42,
+    "line": 43,
     "name": "run",
     "path": ".github/workflows/test.yml",
     "shape": "script"
@@ -43,7 +43,8 @@
  "shapes": {
   "ci_runs": {
    "make": 2,
-   "script": 3
+   "script": 3,
+   "xsh": 1
   },
   "make_recipes": {}
  },

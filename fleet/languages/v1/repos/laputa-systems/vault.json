@@ -1,12 +1,12 @@
 {
- "commit": "fbbdbe0a284d2d883ce5ce505efff021f8e662e5",
+ "commit": "a135918becd80c425ffd9c17aad11a9c617e5f1d",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "mkdir -p \"$KACHE_CACHE_DIR\"",
     "kind": "ci-run",
-    "line": 70,
+    "line": 71,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -70,7 +70,7 @@
    {
     "command": "$(if $(filter Darwin,$MAKEVAR),codesign --sign \"$MAKEVAR\" --force --timestamp=none target/$MAKEVAR/d...",
     "kind": "make-recipe",
-    "line": 40,
+    "line": 44,
     "name": "install",
     "path": "Makefile",
     "shape": "script"
@@ -78,7 +78,7 @@
    {
     "command": "cargo clean -p $MAKEVAR --profile dist --target $MAKEVAR",
     "kind": "make-recipe",
-    "line": 45,
+    "line": 49,
     "name": "dist",
     "path": "Makefile",
     "shape": "script"
@@ -86,7 +86,7 @@
    {
     "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 53,
+    "line": 57,
     "name": "verify-dist",
     "path": "Makefile",
     "shape": "script"
@@ -94,7 +94,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 68,
+    "line": 72,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -133,9 +133,10 @@
  "shapes": {
   "ci_runs": {
    "legacy": 1,
-   "make": 4,
+   "make": 5,
    "script": 7,
-   "tool": 5
+   "tool": 5,
+   "xsh": 1
   },
   "make_recipes": {
    "script": 4,

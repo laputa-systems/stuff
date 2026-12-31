@@ -1,12 +1,12 @@
 {
- "commit": "050bd67001b50ca36f909726d58af8ee9e951677",
+ "commit": "3f27e2aeeb55be2435c80a04a08eab4dc25b46f1",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "mkdir -p \"$KACHE_CACHE_DIR\"",
     "kind": "ci-run",
-    "line": 108,
+    "line": 109,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -14,7 +14,7 @@
    {
     "command": "gh release download \"$LINEJUDGE_VERSION\" -R loc-conformance/linejudge -p \"linejudge-$LINEJUDGE_VERSI...",
     "kind": "ci-run",
-    "line": 147,
+    "line": 148,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -22,7 +22,7 @@
    {
     "command": "rustup target add \"$CARGO_BUILD_TARGET\"",
     "kind": "ci-run",
-    "line": 50,
+    "line": 51,
     "name": "run",
     "path": ".github/workflows/mutation-trial.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "linker=\"CARGO_TARGET_${CARGO_BUILD_TARGET^^}_LINKER\"",
     "kind": "ci-run",
-    "line": 55,
+    "line": 56,
     "name": "run",
     "path": ".github/workflows/mutation-trial.yml",
     "shape": "script"
@@ -38,7 +38,7 @@
    {
     "command": "printf '\\n.work/\\n' >> \"$(git rev-parse --git-path info/exclude)\"",
     "kind": "ci-run",
-    "line": 63,
+    "line": 64,
     "name": "run",
     "path": ".github/workflows/mutation-trial.yml",
     "shape": "script"
@@ -270,7 +270,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 23,
+    "lines": 24,
     "path": "tools/test_mutants_gate.py"
    }
   ]
@@ -355,7 +355,8 @@
    "legacy": 1,
    "make": 6,
    "script": 12,
-   "tool": 10
+   "tool": 10,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 5,

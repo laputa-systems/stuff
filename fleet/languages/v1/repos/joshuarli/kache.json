@@ -1,5 +1,5 @@
 {
- "commit": "4d4f853d3c7c0276d733f7c21bcebb2dd947c9e3",
+ "commit": "641def0cbdc5fd89508f5aa842461854d246fcae",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -46,7 +46,7 @@
    {
     "command": "./scripts/ci/image.sh keys >>\"$GITHUB_OUTPUT\"",
     "kind": "ci-run",
-    "line": 64,
+    "line": 68,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -54,7 +54,7 @@
    {
     "command": "./scripts/ci/freight.sh key >>\"$GITHUB_OUTPUT\"",
     "kind": "ci-run",
-    "line": 90,
+    "line": 94,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -62,7 +62,7 @@
    {
     "command": "./scripts/ci/reuse.sh find \"$GITHUB_REPOSITORY\" \"$GITHUB_SHA\" .github/workflows/ci.yml ci-tree 'ci r...",
     "kind": "ci-run",
-    "line": 135,
+    "line": 139,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -70,7 +70,7 @@
    {
     "command": "docker save --output kache-builder.tar kache-builder:${{ matrix.target }} && ls -l kache-builder.tar",
     "kind": "ci-run",
-    "line": 272,
+    "line": 276,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -78,7 +78,7 @@
    {
     "command": "./scripts/ci/test-shard.sh check 3",
     "kind": "ci-run",
-    "line": 334,
+    "line": 338,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -86,7 +86,7 @@
    {
     "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
     "kind": "ci-run",
-    "line": 347,
+    "line": 351,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -94,7 +94,7 @@
    {
     "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
     "kind": "ci-run",
-    "line": 415,
+    "line": 421,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -102,7 +102,7 @@
    {
     "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
     "kind": "ci-run",
-    "line": 497,
+    "line": 498,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -110,7 +110,15 @@
    {
     "command": "sudo ./scripts/ci/freight.sh runtime",
     "kind": "ci-run",
-    "line": 522,
+    "line": 543,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/freight.sh pair_cache",
+    "kind": "ci-run",
+    "line": 560,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -118,7 +126,7 @@
    {
     "command": "./scripts/ci/freight.sh dependencies",
     "kind": "ci-run",
-    "line": 546,
+    "line": 586,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -126,7 +134,7 @@
    {
     "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
     "kind": "ci-run",
-    "line": 621,
+    "line": 661,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -134,7 +142,7 @@
    {
     "command": "./scripts/ci/freight.sh report .work/cargo-bins \"$GITHUB_REPOSITORY\" \"$GITHUB_RUN_ID\" \"$ARCH\" >>\"$GI...",
     "kind": "ci-run",
-    "line": 650,
+    "line": 690,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -142,7 +150,7 @@
    {
     "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
     "kind": "ci-run",
-    "line": 714,
+    "line": 754,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -150,7 +158,7 @@
    {
     "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
     "kind": "ci-run",
-    "line": 841,
+    "line": 839,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -158,7 +166,7 @@
    {
     "command": "./scripts/ci/test-reuse.sh",
     "kind": "ci-run",
-    "line": 910,
+    "line": 908,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -166,7 +174,7 @@
    {
     "command": "./scripts/ci/reuse.sh tree >>\"$GITHUB_OUTPUT\"",
     "kind": "ci-run",
-    "line": 927,
+    "line": 925,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -174,7 +182,7 @@
    {
     "command": "sudo apt-get update",
     "kind": "ci-run",
-    "line": 1002,
+    "line": 1000,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -182,7 +190,7 @@
    {
     "command": "sudo apt-get update",
     "kind": "ci-run",
-    "line": 1053,
+    "line": 1051,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -952,7 +960,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 129,
+    "lines": 224,
     "path": "scripts/ci/freight.sh"
    },
    {
@@ -970,7 +978,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 52,
+    "lines": 106,
     "path": "scripts/ci/test-ci-jobs.sh"
    },
    {
@@ -1006,7 +1014,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 76,
+    "lines": 77,
     "path": "scripts/ci/test-table.sh"
    },
    {
@@ -1120,6 +1128,9 @@
   "shell": {
    "application": 5,
    "orchestration": 35
+  },
+  "xsh": {
+   "orchestration": 4
   }
  },
  "interpreters": [
@@ -1409,10 +1420,11 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 15,
-   "make": 25,
+   "legacy": 16,
+   "make": 27,
    "script": 18,
-   "tool": 28
+   "tool": 32,
+   "xsh": 2
   },
   "make_recipes": {
    "graph": 17,
@@ -1431,7 +1443,7 @@
    "python": 39,
    "shell": 35
   },
-  "ci_runs": 33,
+  "ci_runs": 34,
   "eligible_files": 74,
   "executables": 40,
   "interpreters": [

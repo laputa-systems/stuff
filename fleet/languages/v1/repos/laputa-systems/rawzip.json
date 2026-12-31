@@ -1,23 +1,59 @@
 {
- "commit": "ba5cd20b1488e3446a005dcb398fe5502e7f40d3",
+ "commit": "f28c45ec13dfd05fc4cc7664831cebecd53a8cb9",
  "compiled": [],
  "eligible": {
-  "entries": [],
-  "files": []
+  "entries": [
+   {
+    "command": ".github/forge-run.sh lint",
+    "kind": "ci-run",
+    "line": 37,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": ".github/forge-run.sh test",
+    "kind": "ci-run",
+    "line": 41,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 34,
+    "path": ".github/forge-run.sh"
+   }
+  ]
  },
  "error": null,
  "files": {
   "make": {
    "vendored": 1
+  },
+  "shell": {
+   "orchestration": 1
   }
  },
- "interpreters": [],
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/forge-run.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  }
+ ],
  "problems": [],
  "repository": "laputa-systems/rawzip",
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 2
+   "legacy": 2,
+   "xsh": 1
   },
   "make_recipes": {}
  },
@@ -28,12 +64,18 @@
   "rust"
  ],
  "totals": {
-  "by_language": {},
-  "ci_runs": 0,
-  "eligible_files": 0,
-  "executables": 0,
-  "interpreters": [],
-  "legacy_runtimes": [],
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 2,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [
+   "bash"
+  ],
+  "legacy_runtimes": [
+   "bash"
+  ],
   "make_recipes": 0
  }
 }

@@ -1,12 +1,12 @@
 {
- "commit": "fba1eee8746c82a1c51d4d345bcdcb968053e293",
+ "commit": "131fdde53683dd7ef8ec7e52c487959df8d212ed",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "pnpm install --frozen-lockfile",
     "kind": "ci-run",
-    "line": 58,
+    "line": 59,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -14,7 +14,7 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "ci-run",
-    "line": 70,
+    "line": 71,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -22,7 +22,7 @@
    {
     "command": "cd deploy/orange && pnpm install --frozen-lockfile",
     "kind": "ci-run",
-    "line": 77,
+    "line": 78,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "ci-run",
-    "line": 113,
+    "line": 114,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -46,7 +46,7 @@
    {
     "command": "node --test .github/workflows/scripts/outside-watch.test.ts",
     "kind": "ci-run",
-    "line": 35,
+    "line": 36,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "legacy"
@@ -54,7 +54,7 @@
    {
     "command": "node cloudflare/scripts/run-tests.mjs --list --json",
     "kind": "ci-run",
-    "line": 37,
+    "line": 38,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "legacy"
@@ -1042,7 +1042,7 @@
    {
     "executable": false,
     "language": "typescript",
-    "lines": 40,
+    "lines": 43,
     "path": "deploy/native/agent-openrc.test.mts"
    },
    {
@@ -1438,7 +1438,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 227,
+    "lines": 240,
     "path": "install.sh"
    },
    {
@@ -1496,7 +1496,7 @@
    "vendored": 1
   },
   "xsh": {
-   "application": 9
+   "application": 23
   }
  },
  "interpreters": [
@@ -1719,7 +1719,8 @@
    "legacy": 3,
    "make": 3,
    "script": 14,
-   "tool": 11
+   "tool": 14,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 17,

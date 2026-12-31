@@ -1,68 +1,73 @@
 {
  "repositories": {
   "joshuarli/aincrad2": {
-   "commit": "f09e3825f7b64da094095a39e5411e04de6e76c1",
-   "fingerprint": "744ed593176def37f1a726149a6c45aeb38e080f75491a7b6f03ce5a099d6573",
+   "commit": "5f3054f52442a971c89736b986d9acf76c667d7a",
+   "fingerprint": "3e618e50e62c81a5bafb76eee65bfa9428f3549a9c1bd8ffc7075c1828d91fb6",
    "state": "complete"
   },
   "joshuarli/bctl": {
-   "commit": "8216b0d77ac556e7c567b6482cfa323c7e7968d5",
+   "commit": "ff7f38037fd22cb169b7494d1997729d8a01556b",
    "fingerprint": "33d3f4bdde227473490ab1a543d244b87f76ebd53879ecab31357f2ff58d9893",
    "state": "complete"
   },
   "joshuarli/big-pile-of-zig": {
-   "commit": "e5cf0eae5a22092e9033cd3f337409a6ecf9b39c",
-   "fingerprint": "f98db6f10af25d5a0540a2375f60eccdb34f089343aea9fc3d51a5126474f2f4",
+   "commit": "c471ac966b32e6aafa51f4c6c9ee715c1db9b773",
+   "fingerprint": "0ea5161f90b8a7ddb493209c94ff2cb6baf5efc1d9473b461a87052cad32e105",
+   "state": "complete"
+  },
+  "joshuarli/boss": {
+   "commit": "d47b7d505d7bec4f24180d08676d0ba5d42b0a7c",
+   "fingerprint": "e039e6708c255292ec4a33cff4926d1cdfe63b41530e6924d197ed0f7a1e25c4",
    "state": "complete"
   },
   "joshuarli/bt": {
-   "commit": "d9efcf1367f1b32e68aa9996a1d9e465c5d23314",
+   "commit": "a46ec8560fb1abd1a2eb23c1a1645998229dd492",
    "fingerprint": "605709f83236a469bc87e1d97f60b7af17197f9435b54c3d2a912c17096de2c6",
    "state": "complete"
   },
   "joshuarli/crabc": {
-   "commit": "31ea7b81350ac40bdbd284832f2d7377720699bf",
-   "fingerprint": "0988dabc6138bfaef901ae2a020a5da52611e5cc54ef12d46b0d32f40e299dd4",
+   "commit": "53a0dbb2155fde6f5765e62eccef0622079d8e4e",
+   "fingerprint": "ca716a584bf9f459ddc312f3a37c42c5993a8fe2a31d84032b634416e9311e91",
    "state": "complete"
   },
   "joshuarli/ctrs": {
-   "commit": "390b8cb01ec41eaa8eb347590e98837917f3cc59",
-   "fingerprint": "ab749538a09ac8ffe8ba88ab6d320c67fd722e4ae0ab87793910b4aa6ba80d14",
+   "commit": "b4d6af8dce74228c3f2d36220749d8e811fb43ea",
+   "fingerprint": "3df6345cbc8ba93699bba45c7fbab0c4b40fcbd58e017830b52201a1b8c19aba",
    "state": "complete"
   },
   "joshuarli/defuddle-rs": {
-   "commit": "9f8b2e4159008dd56c7e809e679d2f8109d331d3",
-   "fingerprint": "e966129dfb632bad800b30f0c242427313fb477d180862a08fe75486a5f5f6d7",
+   "commit": "5237675b5ec83508b20967d8f98f9ff5d9808884",
+   "fingerprint": "5f79324bbd89da0c498045e3d20093e9d5ad94b19829822a3b473b7f8b0138d9",
    "state": "complete"
   },
   "joshuarli/discover": {
-   "commit": "f252742ade4751542f3166eebd82b9a44fa1fee3",
+   "commit": "d35238d8e1723a676b14110125f7020eac21ea92",
    "fingerprint": "8720f8c16e5333a381c8796640f6f9db91463353776091be730765e445fe3c04",
    "state": "complete"
   },
   "joshuarli/extensions": {
-   "commit": "29c48c4f25322ab17d995267e2ae0f7d948e62d9",
-   "fingerprint": "07cedfe2738ce292790f78bfcf9ae820d66e774a020cedcb687858c84e7d8768",
+   "commit": "a5b5f69efcd90f696fd86ac4b342ebaf99777c0f",
+   "fingerprint": "7ae1d016f8c37b25362fcb4cc0ce121c2da890ad28ad38e1e37e1f10347f9339",
    "state": "complete"
   },
   "joshuarli/gamefab": {
-   "commit": "54b22fedd4365d1252583a31ffe08c9754834be1",
+   "commit": "2a09d47ef7af638521c6c20eaf2d1570e38bda74",
    "fingerprint": "aa806dd566d9f6b6873b20f80b49e9d04d057fe299db053f1028fa2e6a1ed20b",
    "state": "complete"
   },
   "joshuarli/gdrive": {
-   "commit": "f2d32ef0764f25958f8aff0c2d222f160eeec574",
-   "fingerprint": "76f3e716dbd5306de966170a82b3371b402398a280832cc6592d7abef3030e7a",
+   "commit": "7c8586a7a851c6ee67d1867e98df3d3d63c9f150",
+   "fingerprint": "8dfad81c60fda0573d4c5f8cd8a5d07a5a80176011506b1ec2e755971540d49c",
    "state": "complete"
   },
   "joshuarli/gh": {
-   "commit": "48039e33524408eecdd2828e8a00b4390ce50188",
-   "fingerprint": "41b2e4dd9a2bacf3dea9965f0ba174ecd9a9c9f5654a0f4a6e52b4d5d23885e0",
+   "commit": "77406caa3ec61a39029d29a331f5ce7cc54b4472",
+   "fingerprint": "133d79210d77e8a1639b7458a0afcc73d76703f5bd274ef4230e0e1543e8ade2",
    "state": "complete"
   },
   "joshuarli/ghostty": {
-   "commit": "ec2dbee3a0c438517c0aebface9178e75838ae38",
-   "fingerprint": "e6a2e67593bdcd4ac8d3545c192378877ad9df15028b0e3eac3aebfa1763c07e",
+   "commit": "795ce7747408a1540d80a265c94728ead7649c32",
+   "fingerprint": "1350e71a72192d331792d5900f873428b4f5773e4c117c748f749c44ffcaddeb",
    "state": "complete"
   },
   "joshuarli/github-actions-report": {
@@ -71,123 +76,123 @@
    "state": "complete"
   },
   "joshuarli/iac": {
-   "commit": "c99b14759d73b2f2d09801b3431f088491786a9b",
-   "fingerprint": "1b7c5261b07aa666b4eae67d9e37c470c34eefae1dbb0fdc3e2db53d191c6811",
+   "commit": "a26168208a896ffb79379edf920d2680894a98b4",
+   "fingerprint": "1ec13e5112ef4bcae27afa81b8cbef2e846d4f98f3eb1694263124aa16f7a642",
    "state": "complete"
   },
   "joshuarli/img": {
-   "commit": "e5ad56bc9ff086f8f1b54eeade54bdee6286c6ad",
-   "fingerprint": "69e35964794e4e4801a9daf3f8a8fe73494dc88e013e1e7b707099b0c3ebe2b0",
+   "commit": "1965e71038038d4b055f97f1f4d8b00cec3becd0",
+   "fingerprint": "51ba68f980e776af99d4518aa7b6750aa2dbc7930383d9f127b2603fd40c04dd",
    "state": "complete"
   },
   "joshuarli/iphone": {
-   "commit": "ac822eabc310296665b451476f57341f6a24530f",
-   "fingerprint": "280c5346d9f42a5686cbe5f9e090860557cc4b7d64ffa02d4647f28554dd882a",
+   "commit": "789257e576ff72c800f695b5068eb937de418755",
+   "fingerprint": "be0fcbba36597e2f5fdd9d96c03ab4b3847118d2dbaf28a8ea2a66c681c176bb",
    "state": "complete"
   },
   "joshuarli/ish": {
-   "commit": "070de6495ee0efcc7015177f31ec0c55b945bff7",
-   "fingerprint": "e917e3d5cca4cadfe5782d746ca5f6d4cdb7647fb006930cf1dc4aeebcca78d1",
+   "commit": "a78eef52cf76e55bb9d2fa3deab8445e4a35cef7",
+   "fingerprint": "b1411f211e0285ee9b8386c1f78f8f866a2b2f296702aad1fa24085b9a33b2a0",
    "state": "complete"
   },
   "joshuarli/kache": {
-   "commit": "4d4f853d3c7c0276d733f7c21bcebb2dd947c9e3",
-   "fingerprint": "760b0c8b264b6ef61215affaef3f6d154ae0eb96963080c98acaa043bd31660a",
+   "commit": "641def0cbdc5fd89508f5aa842461854d246fcae",
+   "fingerprint": "8a5c0e75cd53973d1e489a34f3c8a83d5db1730ff851d5ef7c65c10531375e39",
    "state": "complete"
   },
   "joshuarli/lab": {
-   "commit": "9f3e9e61504b35de3a91526635a1033b381eed9c",
-   "fingerprint": "a4f4dd251fc1f4084e89a570576d65af8453387bccc910acee44801faac350c6",
+   "commit": "ac78b9b26afcfc5c1f8dd457b8ce0f83de9209e1",
+   "fingerprint": "b4b233b0032392f5246ef72d2f76d93d8272200289cf4fc38b46b2d62fac36ef",
    "state": "complete"
   },
   "joshuarli/loc": {
-   "commit": "050bd67001b50ca36f909726d58af8ee9e951677",
-   "fingerprint": "07c1be4fbb505210ba25291c47737c58a6453476d22db1e79e88aaa3a0cca063",
+   "commit": "3f27e2aeeb55be2435c80a04a08eab4dc25b46f1",
+   "fingerprint": "016ce0781bc7110021ad83924db5e4f17beff597da9027dc95e4ee2769a15ee3",
    "state": "complete"
   },
   "joshuarli/lz": {
-   "commit": "1abd1be5f0adf04daf39a1369086e33b01f393f9",
-   "fingerprint": "ac575499c41f70d724cfb40ab2a02a4867bafdafc0a08e8676f1f773d66a3b49",
+   "commit": "d4cd32e06d4dd6ad2bc30f5d4ee1f6c3c7bfc37f",
+   "fingerprint": "2ade9868e0de67a70b954629201677543189659cde1007de745d1d0aabce67f6",
    "state": "complete"
   },
   "joshuarli/mactop": {
-   "commit": "2ac3e1651bbd10d447cd0574ca060954036e528e",
-   "fingerprint": "26cf62691d8991b901d164b5ac91ad5fdacdec1b4fbda9918f708f7cd238c781",
-   "state": "complete"
+   "commit": null,
+   "fingerprint": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "state": "unavailable"
   },
   "joshuarli/mold": {
-   "commit": "5636b70b817c6f1dbbeaa5bb3d6a84ceffffc56c",
-   "fingerprint": "92ef3d1f12f265c867df3806be179a4cf8d9458f360c3573877048e2b0c052c9",
+   "commit": "b81b56907aea21288bcbd8fdcb05447ed0914eff",
+   "fingerprint": "b1dd7614a7452b9f40228aa778dd6ee8b6658be489c132e52ba0cd2face7d45b",
    "state": "complete"
   },
   "joshuarli/niceforge": {
-   "commit": "86efaf2a06519b5b2e89fc12a131a50c392bf408",
+   "commit": "51857263ee5aad8169271b4ee910bf17a97e018e",
    "fingerprint": "acab1d8b04614be620e9724ae08e30132864caf837a136672aadf987369f41de",
    "state": "complete"
   },
   "joshuarli/obscura": {
-   "commit": "6e2f63dea5144cd3da2bea02ea33f3d2cc6ecb20",
+   "commit": "959a61539fa3e5192b6bd133faa65b4741581882",
    "fingerprint": "a1cb20e0fb598afe28a6b1b24c4943dbf34493629933d9062eafa091b8068a8d",
    "state": "complete"
   },
   "joshuarli/pi-build": {
-   "commit": "abf00e7eb7989ac59cd74fe6821b0a1fa2aeafbc",
-   "fingerprint": "5b96298bf8ae30f39ba6393eb119b7a44ad17c21ba2b3729be8c9c2666d0c08d",
+   "commit": "c99fc672b824082f77b59387bab6c2235b568580",
+   "fingerprint": "20b7b335c22165ecd2cacbf10704dff97947cb0483edde1d63cf4ed100c16d15",
    "state": "complete"
   },
   "joshuarli/play": {
-   "commit": "40e537122fcefe5648ebd7271c45abebff0e1792",
-   "fingerprint": "ddcbef7712cf47071b317dbd321de89219114396453f54389341d99cc0d1a89b",
+   "commit": "19034df059a4eba7a7d59ae419d5dd16de85eb86",
+   "fingerprint": "82411677c9939b9e9fd7f20501ce7415d83c3fc63e1f7b6976313fb84ecadd7b",
    "state": "complete"
   },
   "joshuarli/porygon": {
-   "commit": "d2368963500c0d86aed8437b17b1ea8e1c9aa898",
-   "fingerprint": "565effdfacb3c8b5c7948ec423d9f8e03222a80653b9360f19647285361159d2",
-   "state": "complete"
+   "commit": null,
+   "fingerprint": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "state": "unavailable"
   },
   "joshuarli/pytest-parallel": {
-   "commit": "2831864f9e5d943bed7886fb1c6363dd356b280d",
-   "fingerprint": "0b44a0209eef12b953bf2cdcee36b46a1d0fe2de5e15b09de45641b4659845ad",
+   "commit": "45f8d75c50386a0722a9a75e174f52049090f556",
+   "fingerprint": "60f5b26c3a602933b6691ff847682d33725eab4aaf18778c32c5f9264fed7267",
    "state": "complete"
   },
   "joshuarli/sc4": {
-   "commit": "26d12797863b52916a88d003473c7d3c34a93f7d",
+   "commit": "ce9efc01dca75c6203d8820726396cdc13a5a2f3",
    "fingerprint": "c86853483b6a4cd3da55762e4abc2a91ce1ad93215908654a40b6e208c79346f",
    "state": "complete"
   },
   "joshuarli/shadowdriver": {
-   "commit": "31e59198392509062b42a9a7efaf37a7398b8cd9",
-   "fingerprint": "029ffe52b11b2535300c3d7385dbf7eb0f73638e332a47e858d87bb074d74832",
+   "commit": "5ff073fa129a0fa27729bc8f694cf089ac72459a",
+   "fingerprint": "997ea71adeb5b64fda18b7a453969f3ce8356e8063a5702f88aba612d60fc237",
    "state": "complete"
   },
   "joshuarli/shck": {
-   "commit": "3b56c2ce0716bd6b85cc5c6c628e73090d948bd5",
-   "fingerprint": "d83ee4bd2d3b213ab9a967ded8bd2b109abd455128eb04659c0b1d5b60f2180e",
+   "commit": "55f2387c2d1050adc2ca772bf661c35bc58adec1",
+   "fingerprint": "1ec777e867bca2bb58690f7dfb22ee067715ab157f353b222b8dceaf0b811ef6",
    "state": "complete"
   },
   "joshuarli/slsk": {
-   "commit": "8cfd2bb906543a5fecfcd532fe0b714670acfa07",
-   "fingerprint": "2601cddae633302863259655df02219bc069ce73b9b509aa2c711f78dd104e29",
+   "commit": "4803ba274312aef279ac7b03e43b7a7eaf540884",
+   "fingerprint": "a37e67a4bd7e975b6b93ad3735c333897be208e9776333ae2e9e880cdda49c12",
    "state": "complete"
   },
   "joshuarli/stats": {
-   "commit": "fba1eee8746c82a1c51d4d345bcdcb968053e293",
-   "fingerprint": "498fe79ef09e2ad59131bfd258562099c4d769e0880e1081ef3b68b32cd62f59",
+   "commit": "131fdde53683dd7ef8ec7e52c487959df8d212ed",
+   "fingerprint": "665d4745bb01ed683a993ba76ecdec580117a44301c271c2eb4fc831dcf3ce24",
    "state": "complete"
   },
   "joshuarli/swift-bylaws": {
-   "commit": "9f292f838c1b9080e64b596f9663e8c5573ea91e",
-   "fingerprint": "cd0eee19a79200b9f841f90cdd454aa1689483f6d3fc53fc8363417d63e1d605",
+   "commit": "5fe05d671abc879e92963931cd440345a82d64b5",
+   "fingerprint": "5794e723d1e00e373a212acd2131edff611514097ef52c636f25c4a1356e023b",
    "state": "complete"
   },
   "joshuarli/syncthing": {
-   "commit": "3444dc54a6bcaeb40f158cb0cbf0b91227aee89c",
-   "fingerprint": "1a730050c5c44eaae53dc2013703ee615e45752dd2e8d7298031ce8f8e17cd1d",
+   "commit": "3777ca3e9f0a76ba41b9e29a6d9a6928034e20c4",
+   "fingerprint": "b1101b9d464efbe3ba82ed78656b1bc13c96df2602564e60e4c8c5a83f8586e4",
    "state": "complete"
   },
   "joshuarli/tansu": {
-   "commit": "0a52bf356154895c9726fbf887433441fcf2b796",
-   "fingerprint": "676f20175c23132f2f9acb2bd7135da809ec2f62430980c9b3d30fd2c4eb88dc",
+   "commit": "85bcf8f90844e1b0a83e3893cfa2c2217e906b9b",
+   "fingerprint": "44e0f554bd7e91e1415210b9ad06572e9cce7abff6f43ab75abfa47046160ecf",
    "state": "complete"
   },
   "joshuarli/tf": {
@@ -196,68 +201,68 @@
    "state": "complete"
   },
   "joshuarli/toolbox": {
-   "commit": "801ef4ecdf77794db9b20c5d6bdd476d3b247835",
-   "fingerprint": "cbda550eeb2d71923dede79c21cabdb05883ab8304d2332147cb2c7f1ca02da2",
+   "commit": "3263149b9c1ea347626fa4aea9b3780e8badb33d",
+   "fingerprint": "c092d6a324f3b31e4bc28275d4dd42b509041aebc15b356b4789910a83ff47be",
    "state": "complete"
   },
   "joshuarli/usr": {
-   "commit": "e093efcf48bbea33d802e85631b5c8b591cf3d1b",
-   "fingerprint": "40db81c09a7ea473acb28dba0ec1534fe8358da2a09b119b1704628ef7ad7e9f",
+   "commit": "c424986596f074e14ae2004a88109ce0f7314017",
+   "fingerprint": "2ab21e290409e93855ae7fb9b6869c0a8c64e657f080dd438a6c17c115c3a81c",
    "state": "complete"
   },
   "joshuarli/view": {
-   "commit": "0519da2e8180061834b1d3ec0dbbc90306df9e0d",
-   "fingerprint": "777e7a8f0a0de059e3898c72eb3eb0a34afb0db61fed753f92bec970f2fe9d92",
+   "commit": "add2aef1f1c90dcc192f523f29c1f2144e3ae47f",
+   "fingerprint": "fd55558aae715c43ab2fa668bfc104a59e293f7fd250b39bb589b5893ab5e4e4",
    "state": "complete"
   },
   "joshuarli/vpn": {
-   "commit": "baac28a38cbb59d89f5b6bfeae41159414a9e9ed",
-   "fingerprint": "44e57af78de3fc8a54fd4c4f3ad58d9846ec24ac72fc407a1195e5e7f2363fca",
+   "commit": "cae4b3862b92e518eea6a3e6e6d759780a67ffb6",
+   "fingerprint": "e091050600120928a137ef046ab381bddecb8428d5f6870f5795b11859380be3",
    "state": "complete"
   },
   "joshuarli/yt": {
-   "commit": "27994f540c46949c547cbc37bfb325ddaa283eea",
+   "commit": "b2ff86f4e9bb01fdb64f25eda0df3671568392a3",
    "fingerprint": "5d872822b5ef80a6b35fc8ee0a700ed75c74472c0166a0c2202eb1d57dee815b",
    "state": "complete"
   },
   "laputa-systems/action-macos-27-emulated": {
-   "commit": "62f2643f9221fa03ceb2a89267270ee4f8efd099",
-   "fingerprint": "66eed687f0b99a61000e10376949a1490fd05ec6ff2bf5d695c3fcf8a3f69fb6",
+   "commit": "3e64c7f1bfd98d51a53281b196327a4fd5b20e02",
+   "fingerprint": "3c3f375d1d6c0c8db10c3d3cae0fa93156dae0e161d1436e15b2f6c091e0f435",
    "state": "complete"
   },
   "laputa-systems/aeneas": {
-   "commit": "56fae867b1e00917b230a26d395c65be2e74b2f3",
-   "fingerprint": "1bcc4aa802ff63d7a8c27280d9f45eb5bc8cee1b317dfd4b8299b6164fc85cc9",
+   "commit": "7ca3ad4415cc26f8d5202cd74c5853136780a20b",
+   "fingerprint": "a1979501be8cae519da31abe2dcfe2af37da011b7dec573474df542f108baaa3",
    "state": "complete"
   },
   "laputa-systems/arm64emu-user": {
-   "commit": "024527388b81a0a0541ab56b517c5933e17d30be",
-   "fingerprint": "13050a8958cf0f2140c750b5d15bc73e1ddc984442958a49a15b734c05a1fb6c",
+   "commit": "f943da04e3621f09e98ff63e2789cecdd5afe453",
+   "fingerprint": "e8051a54cedffcd4017f6dcb5d72e772c6b536738430f8ae598f3b66676ed988",
    "state": "complete"
   },
   "laputa-systems/ast-grep": {
-   "commit": "35aa03e3abd2d4cd7c4caa3f9b1c6c30f7785857",
-   "fingerprint": "8d2f14fa322f09e2df6d9b93cec155af553ad9d5d8acb1d51214b8b527a1dacf",
+   "commit": "9ea2ee239bf55644c3ffb6d52e68b78bc5dd44a4",
+   "fingerprint": "330ab756d7bde68c0e25b65ec6b82a74cb2ce3eda7277a2b1d2637c31cc9d16f",
    "state": "complete"
   },
   "laputa-systems/asterinas": {
-   "commit": "9c4f3b373f50a6223c03491a3b8eca7e51e01da5",
-   "fingerprint": "0f8695250721171e642ea21aba0547a5811b14f1df106ac21a6c1d3fe63e7aa4",
+   "commit": "7b7ccff828b65d0bbb72eefe36583845eda82e6f",
+   "fingerprint": "48030519de6d37518fc0e718ab23343f1b57e96575a6d6bd93ff589930026d61",
    "state": "complete"
   },
   "laputa-systems/big-pile-of-xsh": {
-   "commit": "9d69974a68973f92bbd8a744d3b11384a4d37736",
-   "fingerprint": "d8ae77e07d6fa0a921ad9aa7609271430e625e07827788a120de39c51fe48861",
+   "commit": "9cf89095f39ff9cc8a50ce409d2add0c59f64390",
+   "fingerprint": "5e8ba550acfd0080c87fb555c83e7f12488836d92e842974ebf1f36c1f83f7ec",
    "state": "complete"
   },
   "laputa-systems/buildlib": {
-   "commit": "a41c05765a47834de855e276e49059ca170c35c5",
-   "fingerprint": "dcad13900d071598a4f03bbde66d1640ae45513f7345e8c1f25867baf4a7b1f8",
+   "commit": "e0bbbd71e5cd40cd2f9ae8e6d2f4e126bd73233e",
+   "fingerprint": "32cdf5a50959f9ec983db33050fddf51f72e643af8527e7bd42ffd92cfa10e44",
    "state": "complete"
   },
   "laputa-systems/cargo-mutants": {
-   "commit": "f4c5cb4fd1300f3fceed6de2077ebf844f1283ae",
-   "fingerprint": "43d8490e2d1c8874290784729f1ea7cdfc1f06049e1615b8488259b29752803e",
+   "commit": "beafa71f6a4f04bff36505128dfec55fb9fb2d26",
+   "fingerprint": "eaac6de05f9181bc2696130919d1a32c80ea1f50688edfd6de90dc8ec13e13e1",
    "state": "complete"
   },
   "laputa-systems/ccache": {
@@ -266,263 +271,268 @@
    "state": "complete"
   },
   "laputa-systems/chromium-build": {
-   "commit": "5243044836a96a142cd93c25d346737b47343b2c",
-   "fingerprint": "f23244468b29acdb7744cd0a6e9c3fac699bc0e43698852ef18b52df589c3f01",
+   "commit": "e14d48948afd6d7abc45a97e70ea68a0b2746b45",
+   "fingerprint": "21b0998e78d6755a322d60c160f122c53b0de4042bacecf565ae9943ee8f97f1",
    "state": "complete"
   },
   "laputa-systems/cmake-build": {
-   "commit": "e1c32d51aed8941a0606e938b505e6dabdedf5de",
-   "fingerprint": "bbbe73153163baa78f95849e6cb096e2282729cbdc344cc86461140e4cc70930",
+   "commit": "1eee5b0e4b188babeb4ad5f45561508221eaced2",
+   "fingerprint": "3a10292aa1fabc9bce70bc69f87b06b83fb64f60d9d00fec4cbe57c2471aaf32",
    "state": "complete"
   },
   "laputa-systems/crabtables": {
-   "commit": "8ecfbfeccd89b5f4d7de6d6fb19ee94ecf99e937",
-   "fingerprint": "337c690de025f340c5ffe15fbd491c0a74347a1e9ce7e9f179aa9fb3ae05f0ff",
+   "commit": "587d17d0f1dca84fe88726aaad8988e1e3a61d00",
+   "fingerprint": "4a270b5a6ee2e506ad9e11ba9535c5eaca0e7cbc6b10429e9c5d2f1cd6d82097",
    "state": "complete"
   },
   "laputa-systems/darling": {
-   "commit": "1fa97ca3dedac9dbb61be4bc59450fb5fc2f7f2b",
-   "fingerprint": "0bc356037eeef4adec93f1b29f1ef1d1b38f2196f0102eb44cbf03e82d5ac6a0",
+   "commit": "af248d074a2530bc9780edc629a79494b89b616f",
+   "fingerprint": "0a4b6248f6c8b2ceebd1427c44d95aad092c7b3abc03eaf90a0e2b6f5b192c4a",
    "state": "complete"
   },
   "laputa-systems/deser": {
-   "commit": "a5153c52003b76a8af30f169dd19d7f469b53582",
-   "fingerprint": "0656f669f1095c3741aaf9ac0beebba1ac7264dd90dcf34adfe975c2f9fd4a15",
+   "commit": "81f336afd5961cc1aa886078a2c053e37df5c137",
+   "fingerprint": "c16ee2b9fba1f84cd86227a70fcfbd37614fddc1ceb5fc6f6ccc84aae23ee8db",
    "state": "complete"
   },
   "laputa-systems/diff-pretty": {
-   "commit": "eab954f47e540e8e60c0f947240c0ab92879eb4c",
-   "fingerprint": "1d132b71eab8a1d8add6437ac24cd83328223e3a12b2859bdeac9b1f501824ea",
+   "commit": "e31f61fdd250bdf356a2d60acde6d272df6be00c",
+   "fingerprint": "8ce46f391a11ef195ab98117d73320e5b533cd45d02bf525316fc12e8f6cb272",
    "state": "complete"
   },
   "laputa-systems/doas-rs": {
-   "commit": "8237e47270649d0c6067f71405319d358f001d73",
-   "fingerprint": "1630b455106e278048b1e92e014b2ed6c92b0f3adb78f65a1da8704bd4308f48",
+   "commit": "ad2ddd8410da39da0b4b572105c6395ba1047eb8",
+   "fingerprint": "74e204b06b420737dcca9a963142c90908287e88cfc23f5fd23e49584e71868f",
    "state": "complete"
   },
   "laputa-systems/e": {
-   "commit": "fcac9e05bc52bb4e2b134d54d9b9add54888a355",
-   "fingerprint": "f392ac983043f3c4d6196e01234c7c6f921c8efccc01870e137522c13fe7bdea",
+   "commit": "30eda590ec3f6decde7df4e5284eb4fc8a99db03",
+   "fingerprint": "93f5fd2e456a001539236ac6a0e14bb1c059ed96119a6e659587587e5fc9fef1",
    "state": "complete"
   },
   "laputa-systems/expat-parity": {
-   "commit": "3c5a46f4b5e2e421960047349cbf591d24907170",
-   "fingerprint": "86a3b319c80682800837e4cd1ccc88288920ad4fee0a75b48cf4de4af1c5a356",
+   "commit": "8466e9ce2f642c9a7083236b392bc885e5aa47b2",
+   "fingerprint": "f6fdbe75fbe6631e07d8a95078a5a7812fdb9be32039b7980226efe26697a0a7",
    "state": "complete"
   },
   "laputa-systems/fastermod": {
-   "commit": "6c35941e9d606062541dda38a78c5c8df3ccf7af",
-   "fingerprint": "dae0d307b35ccd9af141aa4c54bc3ee65427111aeffca4b3f9b18ae3ae12c323",
+   "commit": "130b77ff6040a43c34193d969019fd07a49ab884",
+   "fingerprint": "a6b4d81e80811cc65ed6fde6949a1b4ca75565b3ae6b71ebe756a4be4ad6d162",
    "state": "complete"
   },
   "laputa-systems/fd": {
-   "commit": "a492431ab06293ab6cac99299c0302259621e449",
-   "fingerprint": "465720302e67119c2de9b97baa61aa28c1128a62f67ae2de533ecb9bea4b1b06",
+   "commit": "1e4e581173a7d58b289a4a4e0b02958323776fd2",
+   "fingerprint": "a6060f2517387b8f06d86aaacc121ee91eced18218f8677377d55b0e6f972a78",
    "state": "complete"
   },
   "laputa-systems/ffmpeg-build": {
-   "commit": "c2f1fb31a104fc6360b66701ba7950cf672f991a",
-   "fingerprint": "ffa16dc9efd73795745d02af737da30548eae55d2d6690b5f9d7ce49145a26f0",
+   "commit": "14ca6e4bfd99f419c19ff82e9b6b465be5ca5c64",
+   "fingerprint": "f1a7174fb7a16cf36a98742e29008cf35cbacc8f0d2a0954958f4879deb12fc2",
    "state": "complete"
   },
   "laputa-systems/forge": {
-   "commit": "2914a14f032a79daf3342f867559837444f4f196",
-   "fingerprint": "0e190d0b3e4842ee51291c2baf8e939aea51064c355ec0dac61c643c31e0cbab",
+   "commit": "33143c7abb18b239c2cbed9314a99c9df21a752a",
+   "fingerprint": "378b4e4442e8ae55f37d239e54eaa7bee4c505209d6ddbdaa28cff11aa78561e",
    "state": "complete"
   },
   "laputa-systems/freight": {
-   "commit": "f49709678cdb436850a64e4ccd73a125b80ed955",
-   "fingerprint": "1ea41b02a59e109bccab3e8c2f059f80ad6ee187076451eabbc46aca79eeafbb",
+   "commit": "47d71d7ee9f18e3703cba4b302e6971b166d558a",
+   "fingerprint": "2cf5d158060c6470c4900b13446403f2a74830c1f4d3ae9344c8072f4f258099",
    "state": "complete"
   },
   "laputa-systems/fx": {
-   "commit": "94a8d083c715110f55f5a78c1f496a1700e38705",
-   "fingerprint": "cfc663bae5b527def5bb78ac586a58d354204b842242b778aa5b092904cb6882",
+   "commit": "aa1d57ed4964b8cfdc58385926292c485e2e7935",
+   "fingerprint": "f07f3078ac511e50f61cf8352f085e52905723a9539922cd471aa0a8ba3f6725",
    "state": "complete"
   },
   "laputa-systems/fz": {
-   "commit": "46d8a50f01140a768848202fb137239d247c1990",
-   "fingerprint": "92c47a7e45eff00c496b1015c8e7c76641055d85992e8dcbabc3687d8901d58d",
+   "commit": "803eaf067d83371170c10b3bef96fe6fb492609b",
+   "fingerprint": "6ba30343a936741f18661a5182c764073a82b01f2e7ff5f0d06251abd06d1e1a",
    "state": "complete"
   },
   "laputa-systems/git-build": {
-   "commit": "51cffce00592c31d0f2391aeaa38334e3e1148a9",
-   "fingerprint": "022cff01f9e0a3a5846a72927fb9d1b0ee056b4f015a5a937334db4e5f7bb395",
+   "commit": "bcd26ef98abf765295ae6745d2f1e09aa6013e0e",
+   "fingerprint": "d100b2f3fa933e5fdecb8a8fe55f9d5c50c80b55d7bdeca7809f421fd9198361",
    "state": "complete"
   },
   "laputa-systems/gluon": {
-   "commit": "f3df70fdca7897004890085a3570eee38a1454fb",
-   "fingerprint": "90e6e7d0fcea0afe4bc1e4c4b5f4d0f47e885abc69a3633f02ea07131505015b",
+   "commit": "03fde89a7494446973e73fb125b78135c07d9e42",
+   "fingerprint": "fc1124ad2e25dfde6aca1383444567ebd738a41ea4916e0c1b2debbcdd7d35e0",
    "state": "complete"
   },
   "laputa-systems/graviola": {
-   "commit": "6f25d0a91d488aa8ec66968ce4fb5b3502b7a8bc",
+   "commit": "f92404484fe6cee6ed5c8a077b557ae87c87bde5",
    "fingerprint": "a98db4b7f37daca0c876b1f6661d8325906c190baa21d9d53b7e9a438084df1a",
    "state": "complete"
   },
   "laputa-systems/harfrust": {
-   "commit": "ff6f7a3a67167e47b09b6cc0e9b360702319c21d",
-   "fingerprint": "55f7084328746fbf8b81bd0693282bf4d084e92289ba6999d4cc68e556ce2cf2",
+   "commit": "808027bb15f78e100360febfffb5a7190f8bfca2",
+   "fingerprint": "79bc639705231e22b3e7d8a518ad53abcd47f2490aff03f92e97f3076d9e8e27",
    "state": "complete"
   },
   "laputa-systems/hi-lite": {
-   "commit": "eaa34dec42ff3ca4004c23d233f971fcc1530b31",
-   "fingerprint": "38d102965854c78e362a28a22dfc2577f1928a39e5eb867872d13641cd5e21a5",
+   "commit": "9352d8a68c587d05e8ce3fef22a7ce95b4f1b1b0",
+   "fingerprint": "43eefb502b0c37a7c37554d1926cda433a6f1a6194bd336f924eb9c4ad2cb469",
    "state": "complete"
   },
   "laputa-systems/hickory-dns": {
-   "commit": "faf916f3d4c584eb67ac93e3bd697514ce8dd398",
-   "fingerprint": "280207fb2fd9423babbcfb31cadbac78687b588f9b9925f5fd680ea1a75343fc",
+   "commit": "7bd06e7500653df3dc5654cccf7fe8e1a23f93f7",
+   "fingerprint": "c6abfa3bf201cf1891be4155d81119591679fea71d75b45c7c475e1b6f0a6ebf",
    "state": "complete"
   },
   "laputa-systems/jaq": {
-   "commit": "344c4f936e43848ac894e54c82c97afdf19939ce",
-   "fingerprint": "ddfcf809f31c5ca00d82ce378176f8daf9760bf305a78454b53775902b2745bf",
+   "commit": "0c5544664382fd6c96504ec7afcf6b505f6a76e6",
+   "fingerprint": "32e1595db6692f7f3871a3787f4f300f46e8cb52cff0a0685d8a35578512e4bd",
    "state": "complete"
   },
   "laputa-systems/kbvm": {
-   "commit": "9d10d8f333b2a20d9a759ce6c848252cee7f0d80",
-   "fingerprint": "406b36c2664506ecc4e135cdace75d617589a4cc23a54fda959e557e44e7ea5c",
+   "commit": "ddd6f3893a5836beb3396bf182c5c5dc7a2447e0",
+   "fingerprint": "2aecb081bc47b217f2bed84b2ba7c5f1ffdc1098f1dfe88f2b913ba843c0ec06",
    "state": "complete"
   },
   "laputa-systems/laputa": {
-   "commit": "64cb803d538db786add962f7f629fa6a1b4f784d",
-   "fingerprint": "565a8ae69ad9c94394db4b2ba3c995ea8fe26cfab4257781f269fefec74d338b",
+   "commit": "d798769582d9a264d2d861e13391d6f36bb9881c",
+   "fingerprint": "19e7bf6b91ea7b0ab9234b2472eaf3c017f12c3599b42ca9555d8339d9cda70f",
    "state": "complete"
   },
   "laputa-systems/laputa-ui-dashboard": {
-   "commit": "2ce48b8f1009e61e00863ce74990f3a3e6be3279",
-   "fingerprint": "f1d3d2ce7308d8d5397beb1a8c2b2381f3406a77cf1a2478f680dba26352fe1b",
+   "commit": "50164a8c49d541bba44cf536f3277a52cfc38d47",
+   "fingerprint": "a7b2d8d23646ff78b7b9c8058a8d150f124e36b5d46667dfed82e9f70714df98",
    "state": "complete"
   },
   "laputa-systems/leveldb-rs": {
-   "commit": "059a733d5206ada8ac1fe865221cd2a0ddcb7c40",
-   "fingerprint": "571c648ebd3b4ddc418bc14702868570d9d606adf6d4bc9a015a9306eb58e7a6",
+   "commit": "7a5f2427220312b7bf5cfd9cfb9151dbaf8182e7",
+   "fingerprint": "c41cca982b068717fdbf29075f47c635b746e62479072fcf6f6811f14bae2431",
    "state": "complete"
   },
   "laputa-systems/lexopt": {
-   "commit": "52acf9f1a6972de9c7b2d2529fe0734a4ad0eddd",
-   "fingerprint": "454e12c5a00ebc9ddc039427a4ae4c51520423183a39fa8af9ede19672e50787",
+   "commit": "edb8f7eae470806cb939d557758262fd6469d4d1",
+   "fingerprint": "4d89f28819dc2d319303cabf9701e5c2b4865fb2eca90aa951f3489b96aa3991",
    "state": "complete"
   },
   "laputa-systems/llvm-prebuilt-musl": {
-   "commit": "b9afcdf1c760be34c6a9172a4a9cf4f5cae28f08",
-   "fingerprint": "699dcabbbcae2bb04caaa58b7d8a83260b2be0a262c75787a9b713715f78d3d6",
+   "commit": "de729852d0be4dc2acedf91155a57ea700bed2e9",
+   "fingerprint": "2f13d81ceb03084349d6fd5c0286ad8ccf2c1a8829f1b7cde3d687f1526f6401",
+   "state": "complete"
+  },
+  "laputa-systems/mac": {
+   "commit": "713bd60ccd09aa2d4253536c3ae4d8677095fe3c",
+   "fingerprint": "1286d0afd102f774dc4e83fc2918d7a61204c530a4820478ffcb399bb23688c9",
    "state": "complete"
   },
   "laputa-systems/manganese": {
-   "commit": "3f992d54ac018455812535fa376b3f689c5d2e4c",
-   "fingerprint": "ea192dfce20e8324c36457b84a5ed84608f4208e6ef68fbe96eb2ce6b137fca8",
+   "commit": "88640b16b49282acd21f29a480da1cffed29a2c8",
+   "fingerprint": "f7647abc096776cb98e5302d5be1e4bbb98df6d534fe9cd3ca728b65ce707b74",
    "state": "complete"
   },
   "laputa-systems/miniserde": {
-   "commit": "b51a1e2128940b41105547d83b010c095d091278",
-   "fingerprint": "47a80927e71c82dfc7a4c6c0304fa3d4e80c20237efac997bc4f38e668f287d8",
+   "commit": "14bf62dbf561235412b4a9e263b5fd7d795db2d5",
+   "fingerprint": "30b3dbe01adc0f12ab7260d3c94853301031d816b17eebc22dd318dc81851d36",
    "state": "complete"
   },
   "laputa-systems/node-build": {
-   "commit": "3dddae28b8cedee801c5671ceb4c58efaf1cedd9",
-   "fingerprint": "40853623f0583cf9ec0398d3f981a3259bdf63ff235c6cda0b26a66d5734b23b",
+   "commit": "e4ffde3047a8540d67a456f207b3c7a9e8c8caf6",
+   "fingerprint": "7143b24c8a30111abaf4e1d5dc13a4bbcf2e673b51e8ba77d6493e7f240036d5",
    "state": "complete"
   },
   "laputa-systems/omlx": {
-   "commit": "5109526732f8d2d3ae0dbb1c61234d8eb063fa29",
-   "fingerprint": "bf699b339cea01c68c737853d34d6a3ebd627bf879d3cdbaf17d4a9b80baa06f",
+   "commit": "e451a4cb9c916735308748e2afe86b1d7fdc9ea0",
+   "fingerprint": "0f985433fb6827d5d634478e39c568dd6411269bf7d091cab051a5350b67658a",
    "state": "complete"
   },
   "laputa-systems/oxish": {
-   "commit": "20a8052b7505ae09dd71a8551b0ff8ec5fc9b9a3",
-   "fingerprint": "cc8da2c7087e08a321edec08d9eb5a1eb761ed069f78f221c34fb852959c7173",
+   "commit": "3e38e80bf3fafe2ec733b79ffe0111daff2fb723",
+   "fingerprint": "921864db3b647d9a088334980c1616b3d126134ccdab237aa1f98ddd585b1773",
    "state": "complete"
   },
   "laputa-systems/oxwifid": {
-   "commit": "16f3c0ee9b386aae1022a8c06cd463ccb5a8bd73",
-   "fingerprint": "e81dfb0dbc910fb36bb54579b950f1d49d1b552272815bd4f1daebdfbc8ad0d7",
+   "commit": "12a1fd24a058536200aee13fdeef5df084b699cf",
+   "fingerprint": "dd82b4773bde34b972750ada4c33d49c8a582d78317c1f7518e50792cfaab542",
    "state": "complete"
   },
   "laputa-systems/ptytest": {
-   "commit": "2e109bde61efbf2cd5e890365670a2997defeba2",
-   "fingerprint": "f8202d90cf461ae41d6d5dbe197adfe5cb88255166d3909b393b4d3b96ea6083",
+   "commit": "8176d979ebd8c4439d8743093b0ea24133ea6432",
+   "fingerprint": "2258a0260c69c5b2ec91e663bf4c5fc2cd63892ec9403f1dedf40046a4162070",
    "state": "complete"
   },
   "laputa-systems/python-build": {
-   "commit": "e4e76161bb225745324ae776dc4f9bf40db903ac",
-   "fingerprint": "4fbfdf9243b3cc1b183dab8d4ae4bee36432124fedf00f4e25c7814984ed2a60",
+   "commit": "eac8c9077783f270865f9acd9ecd6ae88c029c9d",
+   "fingerprint": "e7165b3220d5c94e334538570e6ec5d6484e5aea295a8195c2a4f9b843cb533b",
    "state": "complete"
   },
   "laputa-systems/rage": {
-   "commit": "9f58fca61b4aa5d501295dbeed5eeeecc66d0561",
-   "fingerprint": "f3735defe3cfaa31a0ebdfe14647010cc837be90b4abb1a2a48eb8ee6edaf7c8",
+   "commit": "4cf947560def0f646491cf7459f9e53ab145f664",
+   "fingerprint": "d6a8c187c90c14750fa273f6a7b39fdac1901a72145a5ea2b7082efcaf8d185a",
    "state": "complete"
   },
   "laputa-systems/rattle": {
-   "commit": "d7379ad71d4041c83766b14f958e373d2aeded32",
-   "fingerprint": "e6341cd784ed10a1e8c90c5dab48b17027bc9191a0ef7580b5d08dbb9e8ba668",
+   "commit": "3706fdd174e068546a454760329e5a3748114fde",
+   "fingerprint": "93f500ee3158a92a8a12d3cb8e97ef4a9e0771a3d0ccb742358a29cfc0c0ebe6",
    "state": "complete"
   },
   "laputa-systems/rawzip": {
-   "commit": "ba5cd20b1488e3446a005dcb398fe5502e7f40d3",
-   "fingerprint": "47a80927e71c82dfc7a4c6c0304fa3d4e80c20237efac997bc4f38e668f287d8",
+   "commit": "f28c45ec13dfd05fc4cc7664831cebecd53a8cb9",
+   "fingerprint": "b73224246c8e0281e6d99b22e762a460a3fe83c0295907ffcbd54c79b16883d4",
    "state": "complete"
   },
   "laputa-systems/rg": {
-   "commit": "805277467651523efb19735a1655de0f75a12ef2",
-   "fingerprint": "3445ee18628a5ac3805829cbb9145b74b362e2621b68c8ec1a4b5e730c7ab8d7",
+   "commit": "0ef92a27749f22a94adc31e218f71f5ec60bb279",
+   "fingerprint": "b566f51ed19a5e058d6281fa9e618eb1d4e0ae50499d4e5f9f5605a53b1d7b41",
    "state": "complete"
   },
   "laputa-systems/rust-brotli": {
-   "commit": "f22a7d5d038c3202a48b83886851e12b3cdae09a",
-   "fingerprint": "f751362a7a2f463bb1b281a5ef2e187afa7a847150a15064b07d193499e909b4",
+   "commit": "5a5d746c5956cfc4cf2e9fedd31c4b74c66e8e0a",
+   "fingerprint": "d6df908e0c04977f2b9217e697ef2bbf0a24e40ce494d46c4d4fdf904be66ccc",
    "state": "complete"
   },
   "laputa-systems/rust-fontconfig": {
-   "commit": "0ad58bd245cca694826029be161ff469459560f1",
-   "fingerprint": "f9416165ccba9c4c81f5a2e4fe28a68ab93bfaa485cd3cab2661d50f03afddf0",
+   "commit": "faa134d655b58025e80309f10237722b63a4af94",
+   "fingerprint": "7354ecdc9afa0e46820a2ab68bc3988a10feac7b1d936cde1fec1225238837c1",
    "state": "complete"
   },
   "laputa-systems/rustix": {
-   "commit": "058ce2e129446d738907a5d659f5b1f16760b7ee",
-   "fingerprint": "587fdc1559758b955b272726b120e6f3e6c3c2f70a7c6097e2aa660e046b5773",
+   "commit": "b88b003a91e1eb571628513335799d991ce01334",
+   "fingerprint": "6c22ed038f736e06add3ee1bc019d47c9ddc0331da07a8dad1a10921fd139779",
    "state": "complete"
   },
   "laputa-systems/rustls": {
-   "commit": "2c551ab3af633ff276b7440e16815cd34c9bfa46",
-   "fingerprint": "4074929ec30f05cbaccf18b68617c6600e1d53e76b9da8f23405dc81138070f3",
+   "commit": "024545d61664213539fd5e59b4f3640cdd090384",
+   "fingerprint": "9e3eecd70c5588ff92db49cf2b5e13830a4f355bf551a4250e233454de582580",
    "state": "complete"
   },
   "laputa-systems/rustybench": {
-   "commit": "f45bcdc8efabf40c62843bd431ed5a4293855992",
-   "fingerprint": "47d78c72b7afa88b2ec5f08a93b888f081df3e3eeda4706e680b3eaa48f700bd",
+   "commit": "84abc67f6d1acdf0298b6ab0d0e28c0f8a837613",
+   "fingerprint": "0873ddb810a5b5da24ffc77f5a18be514a952f168d6fbfea8d413d776d9f8ce3",
    "state": "complete"
   },
   "laputa-systems/smolith": {
-   "commit": "b86f6a9da679681bcd51e62e8b0aa7d88b00935b",
-   "fingerprint": "d7c0e51d0b670573dd8e48e69f111135647d10332fc8d0ed023ee5a392ff5ca1",
+   "commit": "f5084aad73227894a715bde982534f1b4a7fa2f5",
+   "fingerprint": "fbf3bd422c66741d014ed892eadc8c805a9d1afb6ed97430875218561aec3f29",
    "state": "complete"
   },
   "laputa-systems/srv": {
-   "commit": "f126111acf5adfabe8ebe763ff2ee76705c0476c",
-   "fingerprint": "f02adb4eda07c54fd25031f4c17c4ee8438d9fe27acad018ab3c68e165133c77",
+   "commit": "4f1cf2c56132c42824775e0fa92a5796975a5a69",
+   "fingerprint": "4098821acfe8d9f1737293804e66b326ea88e38a24be2b97e227a6a35afbe267",
    "state": "complete"
   },
   "laputa-systems/ssh-build": {
-   "commit": "1ebbf31af779db7624c78098af4762898b832ddb",
-   "fingerprint": "a33de5466485dbd951ca51062e30d2ab8bdb586bd8bc4722d10058e0af0913e2",
+   "commit": "b0f4d85ff512ee2403d63e3c7dbfecf6190d3843",
+   "fingerprint": "15d68745f59fd58716b74bef59c2f728688a5e4e0540d17875ac3263b4cadd6f",
    "state": "complete"
   },
   "laputa-systems/stuff": {
-   "commit": "1381fe95b824b2209c8f01868c1e52048cdee31c",
-   "fingerprint": "6c4d1c6da7b7a70d4ff041a3ab241b490dec762f3d97ec39136f2571ef02f2fc",
+   "commit": "e14178554b2389345a5f2065f10a547c3f384761",
+   "fingerprint": "8869a917963a7ff4c5c4016dfab11e3375f690e62a35f8581ec2bfb64a300d5a",
    "state": "complete"
   },
   "laputa-systems/tinyland": {
-   "commit": "a3e57355fd938b20b88659c81be66b5e772ecee4",
-   "fingerprint": "b2c12cc07738696e5d205a945e2a504f8c3e1129bf871c338fb3e6be180581a5",
+   "commit": "590feee57e7c3b0c96aa47f37dfdd2474bda3948",
+   "fingerprint": "1afa795d04c37ebc97b1fb660c01392ed7f97a4563bbb793c09ce25ffd88440a",
    "state": "complete"
   },
   "laputa-systems/tm": {
-   "commit": "526c55a2842069eb81ee14415326065fc1e44286",
-   "fingerprint": "9944406fb3d5bc8fac5d354d0c60bc8a70c150c94ca60f8001142682415cc569",
+   "commit": "b1c74416202b8efbecd57bacbce64fcfe8dc8d44",
+   "fingerprint": "0ca70a3aba8c8f44304c0f6521dee2a78bd4c06bd0ed75178f7760672ceccede",
    "state": "complete"
   },
   "laputa-systems/turso": {
@@ -531,68 +541,68 @@
    "state": "complete"
   },
   "laputa-systems/vault": {
-   "commit": "fbbdbe0a284d2d883ce5ce505efff021f8e662e5",
-   "fingerprint": "cf2a69477ff2de00bf489f839bd415796692c6cb125a18d1be31a83f3343128a",
+   "commit": "a135918becd80c425ffd9c17aad11a9c617e5f1d",
+   "fingerprint": "1dc6c549fb88cb7aa9f69b08153ebe1c7f103e76895b7f099854ef727d886c4b",
    "state": "complete"
   },
   "laputa-systems/voxl": {
-   "commit": "11102c1988737199b3320958dabb30046d66a815",
-   "fingerprint": "c0d7885d16f1d292fe7f3ebf8e4ac901216e644daa1de21a8b8fb76ab8498391",
+   "commit": "0bc92e483bd36d24ff8afbfeaba975ffb7c12bf3",
+   "fingerprint": "aa9626cff4edf46aec77324f54bec6951c9d8ad08530e4bf487b42a82f107999",
    "state": "complete"
   },
   "laputa-systems/webpki": {
-   "commit": "1cd62726926bed40cadbb114eff66931f42583a6",
-   "fingerprint": "9ebea82009dfd2589f814fc2a790bf86baef83f2b5a26b4f22665cf102877d2f",
+   "commit": "c3c2141a0b220ed4fa8723730f4a3752deee9398",
+   "fingerprint": "5875ca27839e06f356ad55ef1133ef1f1a90bda8bebbdb8198822a581f8c6e69",
    "state": "complete"
   },
   "laputa-systems/xd": {
-   "commit": "bc72b4ba6e2b842d1fdd7fd5672104277c23b642",
-   "fingerprint": "acfee63ab5890006b6e2581c791754afef681763b6de003ffceccc4356cebafc",
+   "commit": "42939379088b2042c7744f5030e257fafa1009c0",
+   "fingerprint": "2015fb0fd37472a0c5b607d169a74ab6b15540c2a64901f37dc5c851527410d7",
    "state": "complete"
   },
   "laputa-systems/xgit": {
-   "commit": "f83b137d505fa706218cbfb73ba9892c839ebf4f",
-   "fingerprint": "ec9b9ac6b12d6620d073f79c3f56544c6d6b0d4291f110b08d841f4916e684d8",
+   "commit": "2f317b8ec4031f01ad3efdd4b94f406932445564",
+   "fingerprint": "2d03621235dc36a191e0a6c70127d3e3858207409eb251a04881cf5ce9cb2ded",
    "state": "complete"
   },
   "laputa-systems/xmcp": {
-   "commit": "d8862cefb852658ab2a54bbebf28e23bf3c99ed4",
-   "fingerprint": "9af2307914974a2b82ffb1a7642856a36de786157c602dffd4a403b841f2bed8",
+   "commit": "4d11f69ec8bb03703470f34f99b1ba6f5151fe4d",
+   "fingerprint": "739d1b9ac49c4df5b343041daf32b96323444dace23d3b5558cb86726c25d1ec",
    "state": "complete"
   },
   "laputa-systems/xnet": {
-   "commit": "7169cc9b12266da31936b8034e786813160db1af",
-   "fingerprint": "c433b50a589bbd14ef6b713d7816d5600602a4d268063f11b987d0b5ff4667e1",
+   "commit": "83f862ac38e7d243c5b4dc4b425e55b0004e7027",
+   "fingerprint": "b358bc2cef4c0d21a4b6fc17894156b68c3c06c5e0c7786ccb63d5d5d9d5db93",
    "state": "complete"
   },
   "laputa-systems/xsh": {
-   "commit": "7194e40aa8fe27595cb780f7f4397b7116036cf0",
-   "fingerprint": "4c2f8a3f8d8a6aa88730d8661e2de1300a200f3783d342b42f3bfdea0e5a225e",
+   "commit": "6c835b095b34076405116c1cc232ba288530fe52",
+   "fingerprint": "15633c4f1652190ed20992b7382e9e8305404484aa7e3125913df2b02d73888c",
    "state": "complete"
   },
   "laputa-systems/xts": {
-   "commit": "2ef79b91c454d0956d7510c4cfc78ebe2935b7c7",
-   "fingerprint": "fa4dd00a413ec661eda4a3b55f5f7b9644d22d9482512604ed3430f411a15d85",
+   "commit": "2cccbda98a049ca808a935c513b7214927162507",
+   "fingerprint": "54246bfe30f70cad15c5de98d5512259ca625ebf9f260a4734334eee9070dc7e",
    "state": "complete"
   },
   "laputa-systems/zig-build": {
-   "commit": "c676be06acbd23611c8230343da581ac365130a8",
-   "fingerprint": "911221ff0f8d7f8e5d1262b2b80cfe234a47530b16102bbb80eaf0dc5cfdb7c3",
+   "commit": "25bcead44da4fa6d3931a88eda40bf55375d50fe",
+   "fingerprint": "d3c8d057ffebc639a01ae7cf4c6f7821a7062e5554f4ba515aa77a5b6509127a",
    "state": "complete"
   },
   "laputa-systems/zlib-rs": {
-   "commit": "173b7d0c88693dfa3bfac16bf37c54b8816be8b8",
-   "fingerprint": "8b6b9095e4be837f411881f2526852a424fd45b845c41ee3be532a00f2c850bc",
+   "commit": "ac20290ac71b6df396c49f3b8076bcd4357b86e9",
+   "fingerprint": "1be1eef690c514a6abd272661612744cdbe45efc1f0747e577824036641e9373",
    "state": "complete"
   },
   "laputa-systems/zstd-rs": {
-   "commit": "eef6078613cb7e15539bfb76460536e782786fd2",
-   "fingerprint": "beb991a0c36607acde952f36eacb7cd1f1b77109badde1ff435e16c2b79e8d98",
+   "commit": "e8f871c64e81350d12a9c258ae2f0efde825d062",
+   "fingerprint": "96a143a735834074ff773f32d3dc3f1fba387278f2201726c1a2907ea10e5566",
    "state": "complete"
   },
   "laputa-systems/zzz": {
-   "commit": "54ef5436e28aa217686741d757dc2fedf19baa76",
-   "fingerprint": "99e06510a1bd7f1238ce0c82b7ab7f57239838445c4026f5b21adf2b0e3adc39",
+   "commit": "9d2ea32c6e9e60cd529f4b8367a6356556ec4728",
+   "fingerprint": "363ba32947f0c94014b9779557ca0af33978066aed42d92cf3526751b7c2a8e0",
    "state": "complete"
   }
  },

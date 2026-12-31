@@ -1,0 +1,235 @@
+{
+ "commit": "713bd60ccd09aa2d4253536c3ae4d8677095fe3c",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "python3 qualification/replay/run_tests.py",
+    "kind": "ci-run",
+    "line": 28,
+    "name": "run",
+    "path": ".github/workflows/m0-qualification.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 installer/run_tests.py",
+    "kind": "ci-run",
+    "line": 30,
+    "name": "run",
+    "path": ".github/workflows/m0-qualification.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m py_compile qualification/emulated/tools/*.py qualification/replay/*.py tools/*.py install...",
+    "kind": "ci-run",
+    "line": 32,
+    "name": "run",
+    "path": ".github/workflows/m0-qualification.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh -n qualification/emulated/run-m0.sh && sh -n qualification/emulated/run-m0.1.sh && sh -n qualific...",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/m0-qualification.yml",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "bsp/aura/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 118,
+    "path": "bsp/kernel/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 114,
+    "path": "bsp/u-boot/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 73,
+    "path": "qualification/bsp/run-m2-bsp.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 310,
+    "path": "qualification/emulated/run-m0.1.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 275,
+    "path": "qualification/emulated/run-m0.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 106,
+    "path": "qualification/emulated/run-mesa.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 39,
+    "path": "qualification/emulated/tools/cpio_newc.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 97,
+    "path": "qualification/emulated/tools/extract_flat.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 230,
+    "path": "qualification/emulated/tools/fdt_edit.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 20,
+    "path": "qualification/emulated/tools/image_entry.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 134,
+    "path": "qualification/emulated/tools/m0_config.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 117,
+    "path": "qualification/emulated/tools/make_adt.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 57,
+    "path": "qualification/emulated/tools/make_elf.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 79,
+    "path": "qualification/emulated/tools/make_macho.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 87,
+    "path": "qualification/emulated/tools/make_macho_trampoline.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 81,
+    "path": "qualification/emulated/tools/pack_trampoline.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 89,
+    "path": "qualification/emulated/tools/receipt.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 22,
+    "path": "qualification/emulated/tools/sock_inject.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 51,
+    "path": "qualification/installer/run-m2-installer.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "qualification/replay/run-m0-replay.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 135,
+    "path": "qualification/virtual/run-m1-plan.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 212,
+    "path": "tools/gen_sources_lock.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "python": {
+   "application": 8,
+   "orchestration": 13
+  },
+  "shell": {
+   "orchestration": 10
+  },
+  "xsh": {
+   "application": 54,
+   "orchestration": 4
+  }
+ },
+ "interpreters": [
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/m0-qualification.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/mac",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 3,
+   "script": 1,
+   "tool": 5,
+   "xsh": 12
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "system"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 13,
+   "shell": 10
+  },
+  "ci_runs": 4,
+  "eligible_files": 23,
+  "executables": 10,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

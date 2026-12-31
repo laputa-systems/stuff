@@ -1,12 +1,12 @@
 {
- "commit": "390b8cb01ec41eaa8eb347590e98837917f3cc59",
+ "commit": "b4d6af8dce74228c3f2d36220749d8e811fb43ea",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 36,
+    "line": 37,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -14,7 +14,7 @@
    {
     "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
-    "line": 38,
+    "line": 39,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -22,7 +22,7 @@
    {
     "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
     "kind": "ci-run",
-    "line": 70,
+    "line": 71,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
     "kind": "ci-run",
-    "line": 107,
+    "line": 108,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -38,7 +38,7 @@
    {
     "command": "cargo xtask linux --arch amd64",
     "kind": "ci-run",
-    "line": 126,
+    "line": 127,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -46,7 +46,7 @@
    {
     "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
     "kind": "ci-run",
-    "line": 168,
+    "line": 169,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -54,7 +54,7 @@
    {
     "command": "mkdir -p target",
     "kind": "ci-run",
-    "line": 190,
+    "line": 191,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -62,7 +62,7 @@
    {
     "command": "args=()",
     "kind": "ci-run",
-    "line": 198,
+    "line": 199,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -70,7 +70,7 @@
    {
     "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
     "kind": "ci-run",
-    "line": 225,
+    "line": 226,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -78,7 +78,7 @@
    {
     "command": "bash tests/arm64-build.sh --case \"$CASE\"",
     "kind": "ci-run",
-    "line": 254,
+    "line": 255,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -86,7 +86,7 @@
    {
     "command": "sh scripts/ci/linux-musl.sh",
     "kind": "ci-run",
-    "line": 301,
+    "line": 302,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -240,13 +240,13 @@
    {
     "executable": true,
     "language": "python",
-    "lines": 50,
+    "lines": 53,
     "path": ".github/scripts/path_filter.py"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 63,
+    "lines": 73,
     "path": ".github/scripts/workflow_scripts_test.py"
    },
    {
@@ -1021,7 +1021,7 @@
    "make": 3,
    "script": 16,
    "tool": 10,
-   "xsh": 1
+   "xsh": 2
   },
   "make_recipes": {
    "script": 6,

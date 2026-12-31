@@ -1,0 +1,59 @@
+{
+ "commit": "d47b7d505d7bec4f24180d08676d0ba5d42b0a7c",
+ "compiled": [],
+ "eligible": {
+  "entries": [],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 94,
+    "path": "dev/acquire"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 15,
+    "path": "dev/tree"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 2
+  },
+  "shell": {
+   "orchestration": 2
+  },
+  "xsh": {
+   "application": 30
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "joshuarli/boss",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "xsh": 1
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 2
+  },
+  "ci_runs": 0,
+  "eligible_files": 2,
+  "executables": 2,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 0
+ }
+}

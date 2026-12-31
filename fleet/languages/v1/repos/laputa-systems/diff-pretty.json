@@ -1,5 +1,5 @@
 {
- "commit": "eab954f47e540e8e60c0f947240c0ab92879eb4c",
+ "commit": "e31f61fdd250bdf356a2d60acde6d272df6be00c",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -78,7 +78,7 @@
    {
     "command": "python3 -B benches/test_driver.py",
     "kind": "make-recipe",
-    "line": 21,
+    "line": 25,
     "name": "test",
     "path": "Makefile",
     "shape": "script"
@@ -86,7 +86,7 @@
    {
     "command": "cargo llvm-cov --workspace --branch --html --output-dir .work/coverage",
     "kind": "make-recipe",
-    "line": 31,
+    "line": 35,
     "name": "coverage",
     "path": "Makefile",
     "shape": "script"
@@ -94,7 +94,7 @@
    {
     "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
     "kind": "make-recipe",
-    "line": 35,
+    "line": 39,
     "name": "release",
     "path": "Makefile",
     "shape": "script"
@@ -102,7 +102,7 @@
    {
     "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 42,
+    "line": 46,
     "name": "verify-release",
     "path": "Makefile",
     "shape": "script"
@@ -110,7 +110,7 @@
    {
     "command": "cp target/$MAKEVAR/dist/$MAKEVAR ~/.local/bin/$MAKEVAR",
     "kind": "make-recipe",
-    "line": 54,
+    "line": 58,
     "name": "install",
     "path": "Makefile",
     "shape": "script"
@@ -118,7 +118,7 @@
    {
     "command": "python3 -B benches/driver.py $MAKEVAR",
     "kind": "make-recipe",
-    "line": 63,
+    "line": 67,
     "name": "bench",
     "path": "Makefile",
     "shape": "legacy"
@@ -126,7 +126,7 @@
    {
     "command": "python3 -B benches/driver.py --check $MAKEVAR",
     "kind": "make-recipe",
-    "line": 66,
+    "line": 70,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -134,7 +134,7 @@
    {
     "command": "python3 -B benches/driver.py --list",
     "kind": "make-recipe",
-    "line": 69,
+    "line": 73,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "legacy"
@@ -142,7 +142,7 @@
    {
     "command": "BASELINE=\"$MAKEVAR/benches/baseline.json\";  test -f \"$$BASELINE\" || { echo \"no baseline yet; run 'ma...",
     "kind": "make-recipe",
-    "line": 79,
+    "line": 83,
     "name": "bench-diff",
     "path": "Makefile",
     "shape": "script"
@@ -150,7 +150,7 @@
    {
     "command": "test -n \"$$BASE\" && test -n \"$$SHARD\" || { echo 'BASE and SHARD are required' >&2; exit 2; }",
     "kind": "make-recipe",
-    "line": 87,
+    "line": 91,
     "name": "mutants-diff",
     "path": "Makefile",
     "shape": "script"
@@ -158,7 +158,7 @@
    {
     "command": "python3 -B -m unittest discover -s scripts -p test_mutants_gate.py",
     "kind": "make-recipe",
-    "line": 91,
+    "line": 95,
     "name": "mutants-gate-test",
     "path": "Makefile",
     "shape": "legacy"
@@ -166,7 +166,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 95,
+    "line": 99,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -230,7 +230,8 @@
    "legacy": 1,
    "make": 5,
    "script": 8,
-   "tool": 4
+   "tool": 4,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 4,

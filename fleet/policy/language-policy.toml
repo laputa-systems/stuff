@@ -94,6 +94,12 @@ reason = "Preserved upstream pi TypeScript snapshots that the build packs unchan
 
 [[exception]]
 repository = "joshuarli/usr"
+path = "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/install-files.py"
+role = "vendored"
+reason = "Upstream Instabox sandbox installer preserved by usr tools/python-allowlist/allowlist.txt."
+
+[[exception]]
+repository = "joshuarli/usr"
 path = "dotfiles/base/.config/sh/config.sh"
 role = "config"
 reason = "The login shell's configuration, which a shell must read as shell."
