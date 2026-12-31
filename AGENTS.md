@@ -52,6 +52,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | URL and Cargo shard parsing | `crates/stuff-url/src/lib.rs`, `crates/stuff-cargo-shard/src/lib.rs` |
 | Maintenance helpers and offline fakes | `deploy/`; commands in [development](docs/development.md#command-reference) |
 | Using repomod: catalog, sync, lint, fix, release | [docs/fleet.md](docs/fleet.md) |
+| Read-only merge queue and required check observations | [docs/repoctl.md](docs/repoctl.md#early-merge-queue-qualification) |
 | Shared libraries, subprocess boundaries and foundation scope | [docs/fleet.md#shared-in-process-foundations](docs/fleet.md#shared-in-process-foundations); [foundation campaign](docs/roadmap.md#campaign-shared-in-process-foundations) |
 | repomod architecture, sync, repair, and state ownership | [docs/fleet-design.md](docs/fleet-design.md) |
 | Catalog tags and visibility | [docs/tagging.md](docs/tagging.md) |

@@ -24,7 +24,8 @@ pure unavailable(response: github.Response) -> Bool {
   response.status == 404
 }
 
-pure route(name: Str) -> Result[Str, Error] {
+## GitHub repository resource for a catalog identity.
+export pure route(name: Str) -> Result[Str, Error] {
   let parts = name.split("/")
   fail f"repository {ownedpolicy.repr(name)} is not owner/name" unless parts.len() == 2 and parts[0] != "" and parts[1] != ""
   Ok("repos/" + model.quote(parts[0], false) + "/" + model.quote(parts[1], false))
@@ -40,7 +41,8 @@ proc request(
   github.exchange_bounded(connection, [github.Call(path: item, query: null) for item in routes], jobs)
 }
 
-pure metadata(raw: Any) -> Result[Str, Error] {
+## Validate the repository response and return the current default branch.
+export pure metadata(raw: Any) -> Result[Str, Error] {
   guard let row = raw.require(Object) else { fail "GitHub returned an invalid repository: expected an object" }
   for name in ["id", "name", "full_name", "owner", "private", "default_branch", "archived", "fork", "html_url"] {
     if name == "default_branch" and "visibility" in row {
