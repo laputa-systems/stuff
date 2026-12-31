@@ -36,7 +36,7 @@ test rendered_diffs_and_graphql_failures { |ctx|
   let base = f"http://127.0.0.1:{await_port(port_file)?}"
   let cli = ctx.file.parent() / "cli.xsh"
   let catalog = root / "catalog.toml"
-  let common = "version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\nrepo = [\"tool\"]\nold = [\"IGNORE\", \"tool\"]\nother = [\"IGNORE\"]\n"
+  let common = "version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\nrepo = [\"tool\"]\nold = [\"IGNORE\", \"tool\"]\nother = [\"IGNORE\"]\n"
   catalog.write(common)
   let diff = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_ENTERPRISE_TOKEN=test-token ${ctx.xsh_bin} $cli \
     topics diff \
@@ -58,7 +58,8 @@ test rendered_diffs_and_graphql_failures { |ctx|
   assert global.status.exit_code()? == 1
   assert global.stdout == ""
   assert global.stderr == "acme/global: failed: global failure\nacme/repo: failed: global failure\n"
-  catalog.write(common)
+  let admitted = "\n[policy.\"acme/repo\"]\nstanding = \"campaign-led\"\ntier = 1\n"
+  catalog.write(common + admitted)
   let applied = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_ENTERPRISE_TOKEN=test-token ${ctx.xsh_bin} \
     $cli topics \
     apply --catalog $catalog
@@ -71,7 +72,7 @@ test rendered_diffs_and_graphql_failures { |ctx|
   assert noop.status.exit_code()? == 0
   assert noop.stdout == "acme/repo: already compliant\n"
   assert noop.stderr == ""
-  catalog.write(common + "denied = [\"tool\"]\n")
+  catalog.write(common + "denied = [\"tool\"]\n" + admitted + "[policy.\"acme/denied\"]\nstanding = \"campaign-led\"\ntier = 1\n")
   let refusal = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_ENTERPRISE_TOKEN=test-token ${ctx.xsh_bin} \
     $cli topics \
     apply --catalog $catalog

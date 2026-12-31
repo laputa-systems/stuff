@@ -4,7 +4,7 @@ use fleet_history as history
 use fleet_progress_view as progress
 
 pure measured(name: Str, files: Map[Str, Int], lines: Map[Str, Int], ci: Int, make: Int) -> evidence.Language {
-  evidence.Language(name:, commit: "commit", comparison_commit: null, eligible_entries: [], eligible_files: [], orchestration: {}, roles: {}, runs: {}, recipes: {}, files_left: 0, entries_left: 0, bootstrap: 0, legacy_runtimes: [], native_builds: null, eligible_files_by_language: files, eligible_lines_by_language: lines, eligible_ci_runs: ci, eligible_make_recipes: make)
+  evidence.Language(name:, commit: "commit", comparison_commit: null, default_head: null, eligible_entries: [], eligible_files: [], orchestration: {}, roles: {}, runs: {}, recipes: {}, files_left: 0, entries_left: 0, bootstrap: 0, legacy_runtimes: [], native_builds: null, eligible_files_by_language: files, eligible_lines_by_language: lines, eligible_ci_runs: ci, eligible_make_recipes: make)
 }
 
 test orchestration_pairs_only_shared_repositories_and_keeps_current_totals [error] {

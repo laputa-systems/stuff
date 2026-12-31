@@ -197,7 +197,7 @@ pure pause(value: Any, rule: text.Visibility) -> Pause? {
 ## Classify a readiness code: a real blocker, coordination to do first, or a missing observation.
 export pure hold(code: Str) -> Result[Hold, Error] {
   match code {
-    "management_excluded" | "scope_review_required" | "dependency_blocked" | "environment_required" | "decision_needed" => Ok(
+    "investment_excluded" | "management_excluded" | "scope_review_required" | "dependency_blocked" | "environment_required" | "decision_needed" => Ok(
       .Blocks,
     )
     "coordinate_assignment" | "coordinate_agent" | "coordinate_pull_request" => Ok(.Coordinates)
@@ -406,6 +406,7 @@ export pure prerequisites(data: Portfolio) -> List[Prerequisite] {
   for row in data.campaigns {
     continue unless row.disposition == .Active
     for reason in reasons(row, .Blocks) {
+      continue when reason.code == "investment_excluded"
       let key = reason.code + "\u{1}" + reason.reference
       let current = held.get(key) ?? Prerequisite(kind: reason.code, reference: reason.reference, campaigns: [])
       held = held.set(key, {...current, campaigns: [@current.campaigns, row.id]})

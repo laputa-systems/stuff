@@ -74,7 +74,7 @@ assignments, claims and approval gates still apply. An unassigned, ignored,
 pending or archived project defaults to Tier 4. Promotion requires owner
 direction. Repository tags describe the software and do not grant investment.
 
-| Tier | Purpose | Autonomous work |
+| Tier | Purpose | Dispatch posture |
 | --- | --- | --- |
 | 1 | Strategic products and infrastructure | Proactive development and maintenance |
 | 2 | Supporting components and bounded research | A named consumer or objective with an acceptance test and stop condition |
