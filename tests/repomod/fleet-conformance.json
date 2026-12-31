@@ -2,6 +2,7 @@
   "intent": {
     "version": 4,
     "repos": {"acme": {"tool": ["tool"], "build": ["build"], "spare": [], "excluded": ["IGNORE", "app"]}},
+    "policy": {"acme/tool": {"standing": "unclassified", "tier": 1}, "acme/build": {"standing": "continuous", "tier": 1}},
     "campaigns": {
       "accept": {
         "repositories": ["acme/tool"],
