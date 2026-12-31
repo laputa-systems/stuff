@@ -352,10 +352,12 @@ test reconstruct_open_ticket_and_reject_untrusted_closures [fs, process, env, ne
     "STUF-287.json": json.encode(ticket)?,
   }
   let initial = commit(root, ref.repo, files)?
+  # The accepted push at 63bcda0a used checkout step 2 and replay step 10.
+  let policy = (fs.gitroot()? / "xsh/work-pilot/fixtures/accepted-ci.txt").read_text()?
   for item in scope {
     let file = directory / item
     file.parent().mkdir()
-    file.write(if item == scope[0] { (fs.gitroot()? / item).read_text()? } else { "# fixture\n" })
+    file.write(if item == scope[0] { policy } else { "# fixture\n" })
   }
   run git -C $directory add .
   let source = commit(root, ref.repo, {})?
@@ -399,6 +401,12 @@ test reconstruct_open_ticket_and_reject_untrusted_closures [fs, process, env, ne
   assert work_gate.verified(directory, source.revision, ref.repo, forged.set("STUF-287-receipt.json", receipt)) is Err(_)
   let changed = files.set("typed-local.json", json.encode({...gate, tool: "true"})?)
   assert work_gate.reconstruct(directory, source.revision, ref.id, key, changed) is Err(_)
+  (directory / scope[0]).write(policy.replace("sh fleet/xsh xsh/ci/work_replay.xsh", with: "true"))
+  run git -C $directory add .
+  let tampered = commit(root, ref.repo, {})?
+  assert work_gate.reconstruct(directory, tampered.revision, ref.id, key, files) is Err(_)
+  (directory / scope[0]).write(policy)
+  run git -C $directory add .
   let cancelled = ticket.set("state", "closed").set("resolution", "cancelled")
   let stale = commit(root, ref.repo, {"STUF-287.json": json.encode(cancelled)?})?
   assert work_gate.reconstruct(directory, stale.revision, ref.id, key, files) is Err(_)
