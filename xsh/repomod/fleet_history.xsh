@@ -46,7 +46,7 @@ export type Comparison = {
 export type Gap = {metric: Str, reason: Str}
 
 ## Progress evidence for visible repositories and campaigns.
-export type History = {events: List[Event], comparisons: List[Comparison], gaps: List[Gap], dates: Map[Str, Str]}
+export type History = {events: List[Event], comparisons: List[Comparison], gaps: List[Gap], dates: Map[Str, Str], orchestration: List[OrchestrationProgress], orchestration_from: Str}
 
 ## A committed version of one tracked file.
 export type Version = {commit: Str, date: Str, blob: Str}
@@ -272,6 +272,47 @@ export pure pipelines(
         compared: paid.len(),
         better: .Lower,
       )
+    }
+  }
+}
+
+## Current eligible work and its matched historical cohort.
+export type OrchestrationProgress = {metric: Str, current: Int, before: Int?, after: Int?, compared: Int}
+type LanguageLabel = {key: Str, label: Str}
+
+pure language_total(rows: List[evidence.Language], language: Str, lines: Bool) -> Int {
+  var total = 0
+  for row in rows {
+    let counts = if lines { row.eligible_lines_by_language } else { row.eligible_files_by_language }
+    total += counts.get(language) ?? 0
+  }
+  total
+}
+
+pure entry_total(rows: List[evidence.Language], ci: Bool) -> Int {
+  var total = 0
+  for row in rows { total += if ci { row.eligible_ci_runs } else { row.eligible_make_recipes } }
+  total
+}
+
+## Sum current observations and compare only repositories observed in both snapshots.
+export pure orchestration_progress(old: List[evidence.Language], new: List[evidence.Language], comparable: Bool) -> List[OrchestrationProgress] {
+  return [] when new.is_empty()
+  let names = set.from([row.name for row in old])
+  let paired = if comparable { [row for row in new if row.name in names] } else { [] }
+  let paired_names = set.from([row.name for row in paired])
+  let prior = [row for row in old if row.name in paired_names]
+  let count = paired.len()
+  collect {
+    for language in [LanguageLabel(key: "python", label: "Python"), LanguageLabel(key: "typescript", label: "TypeScript"), LanguageLabel(key: "javascript", label: "JavaScript"), LanguageLabel(key: "shell", label: "Shell")] {
+      let label = language.label
+      for lines in [false, true] {
+        let unit = if lines { "lines" } else { "files" }
+        yield OrchestrationProgress(metric: f"{label} eligible {unit}", current: language_total(new, language.key, lines), before: if count > 0 { language_total(prior, language.key, lines) } else { null }, after: if count > 0 { language_total(paired, language.key, lines) } else { null }, compared: count)
+      }
+    }
+    for ci in [true, false] {
+      yield OrchestrationProgress(metric: if ci { "CI run blocks" } else { "Make recipes" }, current: entry_total(new, ci), before: if count > 0 { entry_total(prior, ci) } else { null }, after: if count > 0 { entry_total(paired, ci) } else { null }, compared: count)
     }
   }
 }
@@ -516,21 +557,32 @@ pure scripting(old: List[evidence.Language], new: List[evidence.Language], from:
   ]
 }
 
-proc languages(root: Path, shown: Set[Str], current: List[evidence.Language]) -> Result[Part, Error] {
+type LanguagePart = {part: Part, progress: List[OrchestrationProgress], from: Str}
+
+proc languages(root: Path, shown: Set[Str], current: List[evidence.Language]) -> Result[LanguagePart, Error] {
   let found = baseline(root, "fleet/languages/v1/index.json", "schema")?
   let date = found.newest
   if let oldest = found.oldest {
     guard oldest.date == date else {
+      let method_paths = ["fleet/policy/language-policy.toml", "fleet/xsh-runtime.toml", "xsh/repomod/language_class.xsh", "xsh/repomod/language_inventory.xsh", "xsh/repomod/language_policy.xsh", "xsh/repomod/command_surface.xsh"]
+      let commit = oldest.commit
+      let same = run.status git -C $root diff --quiet $commit HEAD -- @method_paths
+      let clean = run.status git -C $root diff --quiet HEAD -- @method_paths
+      fail "cannot compare language inventory methods" unless same.exit_code()? in [0, 1] and clean.exit_code()? in [0, 1]
+      let comparable = same.ok and clean.ok
+      if ! comparable {
+        return Ok(LanguagePart(part: Part(comparisons: [], gaps: [Gap(metric: "XSH migration", reason: "The language inventory method changed since the earlier snapshot.")], date:), progress: orchestration_progress([], current, false), from: ""))
+      }
       let scratch = fs.tempdir()?
       defer { scratch.close() }
       materialize(root, oldest.commit, "fleet/languages/v1/", scratch)
       let earlier = evidence.languages(scratch.host_path()?, shown)?
-      return Ok(Part(comparisons: scripting(earlier, current, oldest.date, date), gaps: [], date:))
+      return Ok(LanguagePart(part: Part(comparisons: scripting(earlier, current, oldest.date, date), gaps: [], date:), progress: orchestration_progress(earlier, current, true), from: oldest.date))
     }
   }
 
   let reason = f"The language inventory was first measured on {date}. Run `fleet/repomod languages snapshot` and commit it to add a second point."
-  Ok(Part(comparisons: [], gaps: [Gap(metric: "XSH migration", reason:)], date:))
+  Ok(LanguagePart(part: Part(comparisons: [], gaps: [Gap(metric: "XSH migration", reason:)], date:), progress: orchestration_progress([], current, false), from: ""))
 }
 
 ## Compare code lines at the newest baseline date and now, for repositories counted at both.
@@ -590,15 +642,18 @@ export proc load(
   measured: evidence.Evidence,
   repositories: Map[Str, model.RepositoryData],
 ) [fs, process, env, time, error] -> Result[History, Error] {
+  let language = languages(root, ported, [row for row in measured.languages if row.name in ported])?
   let parts = [
     settled("Dependencies", inventory(root, shown, repositories, measured.links, rule)?),
-    settled("XSH migration", languages(root, ported, [row for row in measured.languages if row.name in ported])?),
+    settled("XSH migration", language.part),
     settled("CI latency and compute", ci(root, shown, measured)?),
     settled("Code size", line_counts(root, owned)?),
   ]
   Ok(
     History(
       events: events(root, shown, rule)?,
+      orchestration: language.progress,
+      orchestration_from: language.from,
       comparisons: [row for part in parts for row in part.comparisons],
       gaps: [@[row for part in parts for row in part.gaps], Gap(
         metric: "Dependency weight",

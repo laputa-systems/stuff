@@ -7,6 +7,7 @@ use fleet.views
 use fleet_data
 use fleet_evidence as evidence
 use fleet_history as history
+use fleet_portfolio as portfolio
 use fleet_text as text
 
 proc past(fixture: Path, recorded: intent.Object, current: intent.Object, shown: Set[Str]) -> Result[history.History, Error] {
@@ -25,6 +26,8 @@ proc past(fixture: Path, recorded: intent.Object, current: intent.Object, shown:
   let counted = "2026-11-15"
   Ok(
     history.History(
+      orchestration: [],
+      orchestration_from: "",
       events: history.transitions(recorded, current, date, shown, rule)?,
       comparisons: [@history.pipelines(
         evidence.pipelines(before, shown)?,
@@ -64,7 +67,7 @@ export proc load(
     request,
     intent.field(frozen, "as_of").require()?,
   )?
-  fleet_data.load(
+  let loaded = fleet_data.load(
     fixture,
     fixture / "inventory",
     response,
@@ -72,5 +75,7 @@ export proc load(
     true,
     repositories,
     past(fixture, intent.object_at(frozen, "past")?, data, shown)?,
-  )
+  )?
+  let languages = [row for row in loaded.evidence.languages if ! portfolio.upstream(loaded.portfolio, row.name)]
+  Ok({...loaded, history: {...loaded.history, orchestration: history.orchestration_progress([], languages, false)}})
 }
