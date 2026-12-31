@@ -6,6 +6,7 @@ use fleet.forge_remotes
 use fleet.github
 use fleet.intent
 use fleet.views
+use selection
 use stdlib.git
 use sync_git
 
@@ -316,11 +317,12 @@ export proc run_sync(
 ) [fs, net, process, env, error, io] -> Result[Int, Error] {
   let {dry, keep_archived: keep, machine, workers} = options
   let inventory = views.inventory(data)?
-  let managed = [
+  let catalogued = [
     repo.key
     for repo in inventory
     if intent.field(repo.value, "management") is "managed"
   ]
+  let managed = selection.tiered(inventory, catalogued, .Synchronization, false)?
   let active = [name for name in managed if ! (intent.field(inventory.get(name)?, "recorded_archived") is true)]
   let retired = [name for name in managed if intent.field(inventory.get(name)?, "recorded_archived") is true]
   let terminal = unix.isatty(fd: 2)

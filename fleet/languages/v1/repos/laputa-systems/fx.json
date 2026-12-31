@@ -1,5 +1,5 @@
 {
- "commit": "94a8d083c715110f55f5a78c1f496a1700e38705",
+ "commit": "aa1d57ed4964b8cfdc58385926292c485e2e7935",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -102,7 +102,7 @@
    {
     "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 46,
+    "line": 47,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -110,7 +110,7 @@
    {
     "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
-    "line": 48,
+    "line": 49,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -118,7 +118,7 @@
    {
     "command": "test \"$(zig version)\" = \"$(cat .zig-version)\"",
     "kind": "ci-run",
-    "line": 66,
+    "line": 67,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -126,7 +126,7 @@
    {
     "command": "./scripts/check-public-surface.sh",
     "kind": "ci-run",
-    "line": 71,
+    "line": 72,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -134,7 +134,7 @@
    {
     "command": "for script in  scripts/check-agents-boundary.sh  scripts/check-architecture-lane.sh  scripts/check-a...",
     "kind": "ci-run",
-    "line": 74,
+    "line": 75,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -142,7 +142,7 @@
    {
     "command": "./scripts/check-unused-imports.sh",
     "kind": "ci-run",
-    "line": 105,
+    "line": 106,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -150,7 +150,7 @@
    {
     "command": "python3 -m scripts.check_test_sleeps",
     "kind": "ci-run",
-    "line": 107,
+    "line": 108,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -158,7 +158,7 @@
    {
     "command": "python3 -m scripts.check_alloc_literals",
     "kind": "ci-run",
-    "line": 109,
+    "line": 110,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -166,7 +166,7 @@
    {
     "command": "python3 -m unittest discover -s .fx/skills/zig/scripts",
     "kind": "ci-run",
-    "line": 111,
+    "line": 112,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -174,7 +174,7 @@
    {
     "command": "python3 -m unittest scripts.tests.test_check_unused_imports",
     "kind": "ci-run",
-    "line": 113,
+    "line": 114,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -182,7 +182,7 @@
    {
     "command": "started_at=$SECONDS",
     "kind": "ci-run",
-    "line": 206,
+    "line": 207,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -190,7 +190,7 @@
    {
     "command": "make build",
     "kind": "ci-run",
-    "line": 259,
+    "line": 260,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -198,7 +198,7 @@
    {
     "command": "bun ci-run-required.ts",
     "kind": "ci-run",
-    "line": 305,
+    "line": 306,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -206,7 +206,7 @@
    {
     "command": "python3 .github/scripts/check_needs.py",
     "kind": "ci-run",
-    "line": 327,
+    "line": 328,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -222,13 +222,13 @@
    {
     "executable": true,
     "language": "python",
-    "lines": 50,
+    "lines": 53,
     "path": ".github/scripts/path_filter.py"
    },
    {
     "executable": true,
     "language": "python",
-    "lines": 91,
+    "lines": 101,
     "path": ".github/scripts/workflow_scripts_test.py"
    }
   ]
@@ -321,7 +321,8 @@
    "legacy": 11,
    "make": 1,
    "script": 15,
-   "tool": 2
+   "tool": 2,
+   "xsh": 1
   },
   "make_recipes": {}
  },

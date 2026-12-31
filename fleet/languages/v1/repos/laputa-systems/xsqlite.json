@@ -1,0 +1,339 @@
+{
+ "commit": "a3bb3ab78bafe2e17103eaa474a76b012df6317c",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh dev/setup.sh",
+    "kind": "make-recipe",
+    "line": 7,
+    "name": "setup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/probes/run.sh",
+    "kind": "make-recipe",
+    "line": 9,
+    "name": "probes",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/oracle/build.sh",
+    "kind": "make-recipe",
+    "line": 11,
+    "name": "oracle",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh tests/controls/run.sh",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "controls",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tests/storage/interop.xsh",
+    "kind": "make-recipe",
+    "line": 15,
+    "name": "interop",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR tests/sql/differential.xsh",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "differential",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh tests/conformance/run.sh",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "conformance",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR check src tests dev/conformance dev/qualify",
+    "kind": "make-recipe",
+    "line": 26,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "command=$$($MAKEVAR -v mode=field -v field=check -v unit=\"$MAKEVAR\" conformance/units.tsv) &&  echo ...",
+    "kind": "make-recipe",
+    "line": 31,
+    "name": "unit",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh dev/conformance/score.sh",
+    "kind": "make-recipe",
+    "line": 34,
+    "name": "score",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/conformance/partitions.sh",
+    "kind": "make-recipe",
+    "line": 38,
+    "name": "partitions",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/qualify/run.sh",
+    "kind": "make-recipe",
+    "line": 40,
+    "name": "qualify",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -v mode=status conformance/units.tsv",
+    "kind": "make-recipe",
+    "line": 48,
+    "name": "status",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "git fetch -q --prune origin && claims=$$(git for-each-ref --format='%(refname:lstrip=4)' refs/remote...",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "next",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh dev/claim.sh \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 56,
+    "name": "claim",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/land.sh \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 58,
+    "name": "land",
+    "path": "Makefile",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 20,
+    "path": "dev/claim.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 32,
+    "path": "dev/conformance/pack.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 81,
+    "path": "dev/conformance/partitions.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 90,
+    "path": "dev/conformance/score.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "dev/inventory/fetch.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 35,
+    "path": "dev/land.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 204,
+    "path": "dev/linux/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 166,
+    "path": "dev/probes/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 25,
+    "path": "dev/qualify/container.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 844,
+    "path": "dev/qualify/corpus.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 162,
+    "path": "dev/qualify/linux.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 108,
+    "path": "dev/qualify/live-status.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 368,
+    "path": "dev/qualify/measure.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 232,
+    "path": "dev/qualify/resume_check.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 186,
+    "path": "dev/qualify/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 50,
+    "path": "dev/qualify/summarize.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 39,
+    "path": "dev/scope.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 80,
+    "path": "dev/setup.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 188,
+    "path": "dev/shm/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 127,
+    "path": "dev/tractability/check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 285,
+    "path": "tests/conformance/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 30,
+    "path": "tests/controls/compare.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 81,
+    "path": "tests/controls/run.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 1
+  },
+  "shell": {
+   "oracle": 1,
+   "orchestration": 23
+  },
+  "xsh": {
+   "application": 228
+  }
+ },
+ "interpreters": [
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "dev/probes/run.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "dev/qualify/live-status.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/xsqlite",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "legacy": 10,
+   "script": 6,
+   "tool": 6
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 23
+  },
+  "ci_runs": 0,
+  "eligible_files": 23,
+  "executables": 6,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
+  "make_recipes": 16
+ }
+}

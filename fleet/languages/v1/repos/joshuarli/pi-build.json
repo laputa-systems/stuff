@@ -1,5 +1,5 @@
 {
- "commit": "abf00e7eb7989ac59cd74fe6821b0a1fa2aeafbc",
+ "commit": "c99fc672b824082f77b59387bab6c2235b568580",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -293,7 +293,8 @@
    "legacy": 1,
    "make": 5,
    "script": 11,
-   "tool": 3
+   "tool": 3,
+   "xsh": 1
   },
   "make_recipes": {
    "script": 11,

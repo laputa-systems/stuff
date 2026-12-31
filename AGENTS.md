@@ -108,6 +108,11 @@ is available. Stage any fleet-wide enforcement behind the remaining inventory an
 
 ## Fleet coordination
 
+Apply [investment tiers](docs/fleet.md#investment-tiers) before scheduling.
+Routine maintenance covers Tier 1. Tier 2 needs a named consumer or bounded
+experiment with a stopping condition. Tier 3 and 4 receive no autonomous
+work. There is no cap on concurrently staffed strategic outcomes.
+
 File new work in `work/tickets/` using [usr intake](docs/work-tracking.md#rollout).
 Resume with `fleet/fleet work`, check the reservation, and verify a fresh packet
 before executing. Never copy a ticket into Markdown or schedule it from prose.
@@ -219,9 +224,9 @@ it, then `--ack <as_of>`.
   proved there. Pin the repo and required usr inputs, preflight the actual toolchain, and try
   narrow checkout-local setup fixes when they can unblock the lane. Use a suitable native
   host for host-only tests and fleet operations. Partial Cloud proof is not native qualification.
-- **Require static musl for owned Linux deliverables.** Check the packaged executable
+- **Converge owned Linux deliverables on Crabc and its native allocator (P0).** Check the packaged executable
   and native helpers for no ELF interpreter or dynamic library dependency, and verify
-  their pinned musl link provenance. Container packaging or a bundled loader does not
+  their pinned runtime and allocator link provenance. Keep existing musl checks on unmigrated paths until Crabc passes equivalent gates. Container packaging or a bundled loader does not
   count. Use the [existing release gate](docs/policy-development.md#static-musl-for-owned-linux-builds);
   record noncompliant existing artifacts as producer migration work.
 - **Defer macOS-only work.** GitHub-hosted macOS runners are slow and hard to schedule;

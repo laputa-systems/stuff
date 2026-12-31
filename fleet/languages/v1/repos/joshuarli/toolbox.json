@@ -1,58 +1,47 @@
 {
- "commit": "801ef4ecdf77794db9b20c5d6bdd476d3b247835",
+ "commit": "3263149b9c1ea347626fa4aea9b3780e8badb33d",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "sudo apt-get update && sudo apt-get install -y ffmpeg",
     "kind": "ci-run",
-    "line": 48,
+    "line": 37,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
-   },
-   {
-    "command": "uv run --locked ruff check src tests",
-    "kind": "make-recipe",
-    "line": 4,
-    "name": "lint",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "# joshuarli-pytest-parallel (dev dependency) auto-shards across cpu_count workers",
-    "kind": "make-recipe",
-    "line": 8,
-    "name": "test",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "mkdir -p .work/coverage",
-    "kind": "make-recipe",
-    "line": 12,
-    "name": "coverage",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "for artifact in ./.pytest_cache ./.ruff_cache; do  if test -L \"$$artifact\" || { test -e \"$$artifact\"...",
-    "kind": "make-recipe",
-    "line": 17,
-    "name": "clean",
-    "path": "Makefile",
-    "shape": "script"
    }
   ],
-  "files": []
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "bootstrap/xsh-products"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 134,
+    "path": "packaging/scripts/tool"
+   }
+  ]
  },
  "error": null,
  "files": {
   "make": {
-   "orchestration": 1
+   "build": 1
   },
   "python": {
-   "application": 46
+   "application": 1
+  },
+  "shell": {
+   "bootstrap": 2,
+   "orchestration": 2
+  },
+  "xsh": {
+   "application": 59,
+   "orchestration": 2
   }
  },
  "interpreters": [],
@@ -61,12 +50,13 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 3,
+   "make": 4,
    "script": 1,
-   "tool": 1
+   "tool": 1,
+   "xsh": 1
   },
   "make_recipes": {
-   "script": 4
+   "xsh": 1
   }
  },
  "state": "complete",
@@ -75,12 +65,14 @@
   "tool"
  ],
  "totals": {
-  "by_language": {},
+  "by_language": {
+   "shell": 2
+  },
   "ci_runs": 1,
-  "eligible_files": 0,
-  "executables": 0,
+  "eligible_files": 2,
+  "executables": 2,
   "interpreters": [],
   "legacy_runtimes": [],
-  "make_recipes": 4
+  "make_recipes": 0
  }
 }

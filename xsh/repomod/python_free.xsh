@@ -94,7 +94,7 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
 
   let catalog = config / "catalog.toml"
   catalog.write(
-    f"version = 4\n[workspace]\nroot = \"{workspace}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n",
+    f"version = 4\n[workspace]\nroot = \"{workspace}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n[policy.'acme/tool']\nstanding = 'continuous'\ntier = 1\n",
   )
   let xdg = scratch / "xdg"
   let origin = f"http://127.0.0.1:{address}"

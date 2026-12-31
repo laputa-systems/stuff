@@ -100,11 +100,12 @@ test unattended_sync_keeps_archived_checkouts_and_local_work { |ctx|
   let catalog = root / "catalog.toml"
   catalog.write(
     f"version = 4\n[workspace]\nroot = \"{root}/workspace\"\npersonal_owner = \"acme\"\n[repos.acme]\n"
-      + "behind = [\"tool\"]\ndirty = [\"tool\"]\nold = [\"tool\"]\nsame = [\"tool\"]\n",
+      + "behind = [\"tool\"]\ndirty = [\"tool\"]\nfrozen = [\"tool\"]\nold = [\"tool\"]\nsame = [\"tool\"]\n"
+      + "[policy.'acme/behind']\nstanding = 'continuous'\ntier = 1\n[policy.'acme/dirty']\nstanding = 'continuous'\ntier = 2\n[policy.'acme/frozen']\nstanding = 'continuous'\ntier = 3\n[policy.'acme/old']\nstanding = 'continuous'\ntier = 1\n[policy.'acme/same']\nstanding = 'continuous'\ntier = 1\n",
   )
   let tracked = catalog.read_text()?
-  let start = {name: seeded(root, name)? for name in ["behind", "dirty", "old", "same"]}
-  let tips = {name: advanced(root, name)? for name in ["behind", "dirty"]}
+  let start = {name: seeded(root, name)? for name in ["behind", "dirty", "frozen", "old", "same"]}
+  let tips = {name: advanced(root, name)? for name in ["behind", "dirty", "frozen"]}
   (root / "workspace/dirty/README").write("local edit\n")
   # Sync asks for repositories in catalog order, so the aliases follow the sorted names.
   let body = root / "github.json"
@@ -141,10 +142,36 @@ test unattended_sync_keeps_archived_checkouts_and_local_work { |ctx|
   assert git(root / "workspace/dirty", ["rev-parse", "HEAD"])? == start.get("dirty")?
   assert (root / "workspace/dirty/README").read_text()? == "local edit\n"
   assert (root / "workspace/old/README").read_text()? == "base\n"
+  assert (root / "workspace/frozen/README").read_text()? == "base\n"
+  assert git(root / "workspace/frozen", ["rev-parse", "HEAD"])? == start.get("frozen")?
+  assert start.get("frozen")? != tips.get("frozen")?
   assert catalog.read_text()? == tracked
+
+  let cli = ctx.file.parent() / "cli.xsh"
+  let default_fix = run.capture --text --timeout=60s ${ctx.xsh_bin} $cli fix --catalog $catalog --dry-run
+  assert default_fix.status.ok, default_fix.stderr
+  assert "selected repositories: acme/behind, acme/old, acme/same" in default_fix.stdout
+  let bounded = run.capture --text --timeout=60s ${ctx.xsh_bin} $cli fix --catalog $catalog --dry-run --repo acme/dirty
+  assert bounded.status.ok and "selected repositories: acme/dirty" in bounded.stdout
+  let frozen = run.capture --text --timeout=60s ${ctx.xsh_bin} $cli fix --catalog $catalog --dry-run --repo acme/frozen
+  assert ! frozen.status.ok and "outside the permitted maintenance scope" in frozen.stderr
+  env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_ENTERPRISE_TOKEN: "test-token"}) {
+    let inspected = run.capture --text --timeout=60s ${ctx.xsh_bin} $cli lint --catalog $catalog --repo acme/frozen --rule make-test-target
+    assert "acme/frozen" in inspected.stdout, inspected.stdout + inspected.stderr
+    let ordinary = run.capture --text --timeout=60s ${ctx.xsh_bin} $cli lint --catalog $catalog --rule make-test-target
+    assert "acme/behind" in ordinary.stdout, ordinary.stdout + ordinary.stderr
+    assert ! ("acme/dirty" in ordinary.stdout) and ! ("acme/frozen" in ordinary.stdout)
+  }
 
   let plain = sync(ctx, catalog, port, ["--json"])?
   assert plain.code == 0, plain.stdout + plain.stderr
   assert ! ((root / "workspace/old").exists() ?? true)
+  assert (root / "workspace/frozen/README").read_text()? == "base\n"
   assert catalog.read_text()? != tracked
+  body.write(codec.encode("json", {data: {r0: described(tips.get("frozen")?, false)}})?)
+  env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_ENTERPRISE_TOKEN: "test-token", GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: f"url.file://{root}/remotes/.insteadOf", GIT_CONFIG_VALUE_0: "https://github.com/acme/"}) {
+    let requested = run.capture --text --timeout=60s ${ctx.xsh_bin} $cli checkouts --catalog $catalog acme/frozen
+    assert requested.status.ok, requested.stderr
+  }
+  assert git(root / "workspace/frozen", ["rev-parse", "HEAD"])? == tips.get("frozen")?
 }

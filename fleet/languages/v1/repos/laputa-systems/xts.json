@@ -1,5 +1,5 @@
 {
- "commit": "2ef79b91c454d0956d7510c4cfc78ebe2935b7c7",
+ "commit": "2cccbda98a049ca808a935c513b7214927162507",
  "compiled": [],
  "eligible": {
   "entries": [],
@@ -38,8 +38,8 @@
    "vendored": 57
   },
   "xsh": {
-   "application": 110,
-   "vendored": 18
+   "application": 115,
+   "vendored": 19
   }
  },
  "interpreters": [
@@ -64,7 +64,7 @@
  "shapes": {
   "ci_runs": {
    "tool": 2,
-   "xsh": 3
+   "xsh": 4
   },
   "make_recipes": {}
  },

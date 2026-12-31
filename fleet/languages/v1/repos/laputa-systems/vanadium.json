@@ -1,0 +1,160 @@
+{
+ "commit": "1a8b35f97989b648b33d6ea396175bfeb1392a4e",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "echo 'Workers:     make brief U=UNIT | run T=SELECTOR | web T=PATH | contracts | show C=CASE | unit ...",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "help",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test -q --workspace --exclude web-page",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "test-nextest",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/sources.sh",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "sources",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/sources.sh --reset",
+    "kind": "make-recipe",
+    "line": 36,
+    "name": "sources-reset",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "CARGO_BUILD_WARNINGS=deny $MAKEVAR check -q --all-targets",
+    "kind": "make-recipe",
+    "line": 39,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu; tree=$$MAKEVAR;  changes=$$MAKEVAR;  test \"$$tree\" = 2b9636edf6e8340ed999fa7eb9c2eaad4ddfd5...",
+    "kind": "make-recipe",
+    "line": 43,
+    "name": "check-heap",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR check",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/hill.sh claim '$MAKEVAR' '$MAKEVAR'",
+    "kind": "make-recipe",
+    "line": 71,
+    "name": "claim",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/hill.sh land '$MAKEVAR'",
+    "kind": "make-recipe",
+    "line": 74,
+    "name": "land",
+    "path": "Makefile",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 106,
+    "path": "scripts/hill.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 45,
+    "path": "scripts/sources.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 67,
+    "path": "tools/climb/tests/engine.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 46,
+    "path": "tools/climb/tests/node-shell.mjs"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 58,
+    "path": "tools/climb/tests/page.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 183,
+    "path": "tools/libweb-probe/build.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "orchestration": 1
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 5
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/vanadium",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "legacy": 4,
+   "make": 1,
+   "script": 5,
+   "tool": 8
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 1,
+   "shell": 5
+  },
+  "ci_runs": 0,
+  "eligible_files": 6,
+  "executables": 2,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 9
+ }
+}

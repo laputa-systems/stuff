@@ -1,5 +1,5 @@
 {
- "commit": "f45bcdc8efabf40c62843bd431ed5a4293855992",
+ "commit": "84abc67f6d1acdf0298b6ab0d0e28c0f8a837613",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -30,7 +30,7 @@
    {
     "command": "./tools/bump_minor_release.sh",
     "kind": "make-recipe",
-    "line": 14,
+    "line": 18,
     "name": "publish",
     "path": "Makefile",
     "shape": "legacy"
@@ -38,7 +38,7 @@
    {
     "command": "python3 tools/bench.py $MAKEVAR",
     "kind": "make-recipe",
-    "line": 35,
+    "line": 39,
     "name": "bench",
     "path": "Makefile",
     "shape": "legacy"
@@ -46,7 +46,7 @@
    {
     "command": "python3 tools/bench.py --check $MAKEVAR",
     "kind": "make-recipe",
-    "line": 38,
+    "line": 42,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -54,7 +54,7 @@
    {
     "command": "python3 tools/bench.py --list $MAKEVAR",
     "kind": "make-recipe",
-    "line": 41,
+    "line": 45,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "legacy"
@@ -62,7 +62,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 45,
+    "line": 49,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -153,7 +153,8 @@
    "legacy": 1,
    "make": 2,
    "script": 1,
-   "tool": 2
+   "tool": 2,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 4,

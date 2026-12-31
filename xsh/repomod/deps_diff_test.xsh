@@ -107,6 +107,19 @@ test consumer_uses_pinned_policy_and_both_event_commits [fs, process, error] { |
   assert ! mismatch.status.ok and "differs from the base" in mismatch.stderr, mismatch.stderr
   let added = run.capture --text env @vars GITHUB_SHA=$head ${ctx.xsh_bin} $cli $base --root $root
   assert ! added.status.ok and "legacy-scripting new.py" in added.stderr, added.stderr
+  (root / "new.py").remove()
+  let ci = root / ".github/workflows/legacy.yml"
+  ci.parent().mkdir()
+  ci.write("jobs:\n  test:\n    steps:\n      - run: python3 old.py\n")
+  let ci_head = commit(root)?
+  let ci_added = run.capture --text env @vars GITHUB_SHA=$ci_head ${ctx.xsh_bin} $cli $base --root $root
+  assert !ci_added.status.ok and "legacy-scripting .github/workflows/legacy.yml" in ci_added.stderr, ci_added.stderr
+  ci.remove()
+  (root / "Makefile").write("test:\n\tpython3 old.py\n")
+  let make_head = commit(root)?
+  let make_added = run.capture --text env @vars GITHUB_SHA=$make_head ${ctx.xsh_bin} $cli $base --root $root
+  assert !make_added.status.ok and "legacy-scripting Makefile" in make_added.stderr, make_added.stderr
+  (root / "Makefile").remove()
   (root / "Cargo.toml").write("[workspace]\n")
   let workflow = root / ".github/workflows/build.yml"
   workflow.parent().mkdir()

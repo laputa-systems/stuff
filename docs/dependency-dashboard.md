@@ -110,7 +110,11 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 
 ### Engineering
 
-- **Migration** lists owned replacements by stage, with approved release, adopters, the repositories still on the
+- **Migration** leads with eligible orchestration by language, CI blocks and Make
+  recipes. Expand a repository to inspect files and commands at their measured
+  revision. The Desktop view uses the recorded profile membership. Missing
+  observations cannot establish that a repository has retired a runtime.
+  The page lists owned replacements by stage, with approved release, adopters, the repositories still on the
   incumbent and accepted exceptions. An incumbent counts as "not seen" only when no
   repository shown still declares it, and as "not detectable" when no rule names a package, manifest entry or action to look for. A Cargo, npm or PyPI incumbent counts only as a direct
   dependency. **Qualified** shows the parity and performance gates recorded in the evidence of campaigns that name the producer.
@@ -119,7 +123,10 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 - **CI** shows the largest shares of daily runner use, then ranks repositories by runner minutes.
   Compare minutes and p90 time to green against the largest values in their respective columns.
   Passing uses a 100% scale. Expand a repository for its slowest job, median, queue, flakes and window.
-- **Progress** compares two snapshots over the same repositories measured the same way, and lists
+- **Progress** separates the latest eligible file, line, CI and Make totals
+  from historical change among repositories measured in both snapshots.
+  Changes to the measurement method can leave a new baseline with no
+  comparable history. The page compares snapshots and lists
   campaign changes by the commit that recorded them. A measure without a comparable earlier
   snapshot is listed with the reason. Code size compares the first day of each repository's line-count history with its
   default branch now.
@@ -441,7 +448,7 @@ declarations count. `repomod deps report` lists the repositories that mix option
 - Long lists show up to 12 matches initially. Search covers collapsed rows. **Show more** expands
   the matches and **Show fewer** restores the compact view. Shaded integer cells compare counts
   against the largest count in their column.
-- The tier buttons filter rows on every page that names repositories. The choice is in the URL
+- The default tier selection shows Tier 1 and 2. Opt into Tier 3 or 4 for inspection. Reset restores the default. The choice is in the URL
   (`?tier=1,2`), carries across links, and says how many rows match and how many name no
   repository. The Lines page recalculates its headline counts. Other pages keep totals across tiers.
 - `/` focuses search. Search matches pages, repositories, campaigns, eras, package names, ecosystems, and PURLs. On Explore, `/` focuses

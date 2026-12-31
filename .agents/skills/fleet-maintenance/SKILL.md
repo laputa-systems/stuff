@@ -11,6 +11,12 @@ A sweep grants no extra merge, release, deployment or campaign authority.
 
 ## Build one queue
 
+Default sweeps cover Tier 1 only. Intersect every candidate list with
+`fleet/fleet show --tier 1 --inventory managed --freshness offline --json`.
+A named Tier 2 consumer request needs its own scope, acceptance and stopping
+condition. Exclude Tier 3 and 4 even when their CI is red. Never open issues
+or perform upkeep for them as part of a sweep.
+
 1. Run `fleet/fleet brief`, `fleet/fleet prs` and `fleet/fleet ready`. Record missing
    sources. Check drafts, claims, assignments and holds before picking work.
    Reuse matching PRs. Separate red default branches from red topic branches.
@@ -37,7 +43,7 @@ A sweep grants no extra merge, release, deployment or campaign authority.
    If a capped feed is incomplete, keep the errors and repeat the read for
    the intended repositories by name. Acknowledge only a complete reviewed
    read with the same selection and `--ack AS_OF`.
-2. Get the managed allowlist from `fleet/repomod sync --keep-archived --dry-run --json`
+2. Check checkout availability within that allowlist using `fleet/repomod sync --keep-archived --dry-run --json`
    (`repositories[].repository`). Restrict it to the requested scope. Check failures.
    For authorized catalog-wide sync run `fleet/repomod sync --keep-archived --json`.
    Compare the resulting names with the preview. A `fetched` checkout can

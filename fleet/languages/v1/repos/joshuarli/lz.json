@@ -1,12 +1,12 @@
 {
- "commit": "1abd1be5f0adf04daf39a1369086e33b01f393f9",
+ "commit": "d4cd32e06d4dd6ad2bc30f5d4ee1f6c3c7bfc37f",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "mkdir -p \"$KACHE_CACHE_DIR\"",
     "kind": "ci-run",
-    "line": 108,
+    "line": 109,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -249,7 +249,8 @@
    "legacy": 1,
    "make": 4,
    "script": 8,
-   "tool": 5
+   "tool": 5,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 4,

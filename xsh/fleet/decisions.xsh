@@ -100,6 +100,11 @@ pure visible(status: DecisionStatus, filter: Filter) -> Bool {
   }
 }
 
+## Keep decisions shared with an active project in the default inbox.
+export pure active_inbox_scope(repository: Str, blocked: List[Str], tiers: Map[Int]) -> Bool {
+  ! [name for name in [repository, @blocked] if (tiers.get(name) ?? 4) <= 2].is_empty()
+}
+
 type Rank = {negative_impact: Int, id: Str}
 type Policy = {version: Int, public: List[Str]}
 
@@ -239,7 +244,11 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
     }
   }
   let filter: Filter = if all or id != "" { All } else if holds { Holds } else if waiting { EvidenceOnly } else { Inbox }
-  let selected = [row for row in rows if (id == "" or id == row.id) and (repo == "" or row.repo == repo) and visible(row.status, filter)] |> sort-by(rank) |> collect()
+  let tiers = {item.key: intent.field(item.value, "tier").require(Int)? for item in inventory}
+  let matching = [row for row in rows if (id == "" or id == row.id) and (repo == "" or row.repo == repo) and visible(row.status, filter)]
+  let default_scope = filter == .Inbox and repo == "" and id == ""
+  let selected = [row for row in matching if !default_scope or active_inbox_scope(row.repo, [item.repo for item in row.blocked], tiers)] |> sort-by(rank) |> collect()
+  let suppressed = matching.len() - selected.len()
   guard id == "" or selected.len() == 1 else { fail "unknown or unavailable decision" }
   if option != "" {
     let row = selected[0]
@@ -258,7 +267,7 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
   let outside = if owner { 0 } else { outside_view(data, [name for name in managed if name not in enrolled]) }
   let coverage = {complete: false, catalog: inventory.len(), managed: managed.len(), missing, enrolled: names.len(), loaded: inputs.len(),
     unreadable, no_records, local_changes, checkout_unknown, divergent,
-    unenrolled: [name for name in managed if name not in enrolled].len(), outside_view: outside, freshness, visibility, observations}
+    unenrolled: [name for name in managed if name not in enrolled].len(), outside_view: outside, suppressed, freshness, visibility, observations}
   if machine {
     print ${json.encode({schema: "stuff.fleet.decisions.v1", coverage, inputs, reader_commit: work_reader.reader_commit, decisions: selected})?}
   } else {
@@ -269,6 +278,7 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
       for item in observations { print f"{item.repo} · {item.disposition}" when item.disposition != .Loaded }
     }
     print f"{selected.len()} shown · {rows.len()} recorded · {unreadable.len()} unreadable · {no_records.len()} without records · use --all for holds and evidence gates"
+    if suppressed > 0 { print f"{suppressed} frozen or excluded project decisions hidden · use --all or --repo to inspect" }
     if outside > 0 { print f"Managed repositories with decision records outside this view: {outside} · use --owner in a private session" }
     if brief {
       for row in selected { print f"{row.id} · {row.status} · {row.question}" }

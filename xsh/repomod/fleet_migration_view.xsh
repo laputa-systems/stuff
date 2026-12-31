@@ -269,6 +269,49 @@ pure remaining(data: fleet_data.Fleet, rows: List[evidence.Language]) -> Result[
   )
 }
 
+pure source(row: evidence.Language, path: Str, line: Int) -> Str {
+  let encoded = path.replace("%", with: "%25").replace("#", with: "%23").replace("?", with: "%3F").replace(" ", with: "%20")
+  f"https://github.com/{ui.escape(row.name)}/blob/{ui.escape(row.commit)}/{ui.escape(encoded)}#L{line}"
+}
+
+pure observation(row: evidence.Language) -> Str {
+  if let head = row.default_head {
+    let status = if head.sha == row.commit { "current" } else { "stale" }
+    let origin = if head.age_seconds > 0 { "cached" } else { "fresh or recently cached" }
+    return f"{status} at default-branch observation {ui.escape(head.observed_at)} ({origin}; age {head.age_seconds}s)"
+  }
+  if let commit = row.comparison_commit {
+    if commit == row.commit { "matches dependency snapshot" } else { "different from dependency snapshot; freshness unobserved" }
+  } else { "unobserved in dependency snapshot" }
+}
+
+## Render each measured eligible source at its pinned revision.
+export pure drill(row: evidence.Language, tier: Int) -> Str {
+  let files = [f"<li><a href=\"{source(row, file.path, 1)}\">{ui.escape(file.path)}</a> · {ui.escape(file.language)} · {file.lines} lines</li>" for file in row.eligible_files]
+  let entries = [f"<li><a href=\"{source(row, entry.path, entry.line)}\">{ui.escape(entry.path)}:{entry.line}</a> · {evidence.entry_kind(entry.kind)} · {ui.escape(entry.name)} <code>{ui.escape(entry.command)}</code></li>" for entry in row.eligible_entries]
+  f"<details data-item{markup.tier_attribute([tier])}><summary>{ui.escape(row.name)} · {observation(row)} · {row.files_left} files · {row.entries_left} entries</summary><ul class=\"plain-list\">{(files + entries).join("")}</ul></details>"
+}
+
+pure displacement(data: fleet_data.Fleet, rows: List[evidence.Language], all_rows: List[evidence.Language]) -> Str {
+  let files = evidence.tally([row.eligible_files_by_language for row in rows])
+  let lines = evidence.tally([row.eligible_lines_by_language for row in rows])
+  let names = set.from(files.keys() + lines.keys()).to_list() |> sort |> collect()
+  let summary = [f"{ui.escape(name)}: {markup.thousands(files.get(name) ?? 0)} files, {markup.thousands(lines.get(name) ?? 0)} lines" for name in names].join(" · ")
+  let ci = [row.eligible_ci_runs for row in rows] |> sum()
+  let make = [row.eligible_make_recipes for row in rows] |> sum()
+  let desktop = if let members = data.evidence.desktop {
+    let selected = [row for row in rows if row.name in members]
+    let desktop_files = evidence.tally([row.eligible_files_by_language for row in selected])
+    let desktop_lines = evidence.tally([row.eligible_lines_by_language for row in selected])
+    let revision = data.evidence.desktop_revision ?? "unknown"
+    let breakdown = [f"{ui.escape(name)}: {markup.thousands(desktop_files.get(name) ?? 0)} files, {markup.thousands(desktop_lines.get(name) ?? 0)} lines" for name in desktop_files.keys() |> sort |> collect()].join(" · ")
+    f"Laputa Desktop profile ({ui.escape(revision)}): {selected.len()} measured repositories · {breakdown} · {[row.eligible_ci_runs for row in selected] |> sum()} CI blocks · {[row.eligible_make_recipes for row in selected] |> sum()} Make recipes · {runtimes(selected)}"
+  } else { "Laputa Desktop profile unobserved." }
+  let current = [row for row in rows if if let head = row.default_head { head.sha == row.commit } else { false }].len()
+  let stale = [row for row in rows if if let head = row.default_head { head.sha != row.commit } else { false }].len()
+  ui.panel("Eligible orchestration left to displace", f"<p>{summary}</p><p>{ci} CI run blocks · {make} Make recipes · {runtimes(rows)}</p><p>{desktop}</p><p>{current} current · {stale} stale · {rows.len() - current - stale} default heads unobserved</p><p class=\"note\">Full fleet totals exclude upstream forks; source details include them. Default-branch comparisons use timestamped GitHub metadata and may be cached; status is current only at that observation. Without it, dependency snapshot comparison does not establish freshness. Unmeasured repositories are listed below.</p>" + [drill(row, fleet_data.tier(data, row.name)) for row in all_rows if row.files_left > 0 or row.entries_left > 0].join(""), meta: markup.plural(rows.len(), "measured repository", "measured repositories"), panel_id: "displacement")
+}
+
 pure build(data: fleet_data.Fleet, name: Str) -> Str {
   for row in data.evidence.builds {
     return if row.python { "Buildlib, Python" } else { "Buildlib, XSH" } when row.consumer == name
@@ -304,6 +347,7 @@ export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
   Ok(
     [
       ui.page_header("Migration", subtitle),
+      displacement(data, owned, rows),
       ui.status_strip([
         ui.Tile(value: markup.share(files.get("xsh") ?? 0, evidence.sum(files)), label: "Files in XSH", note: "of orchestration", href: "#surfaces", tone: null),
         ui.Tile(value: markup.share(xsh_runs, runs), label: "Steps through XSH", note: "of CI and Make", href: "#surfaces", tone: null),

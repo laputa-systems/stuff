@@ -509,8 +509,8 @@ proof = "Replay deterministic application traces with the old implementation abs
 
 [[targets]]
 producer = "joshuarli/crabc"
-consumers = ["laputa-systems/xsh", "laputa-systems/laputa", "laputa-systems/fd", "joshuarli/kache", "laputa-systems/buildlib"]
-proof = "Qualify independently against musl with a verified sysroot, provider trace and output ELF. PID 1 also requires recovery."
+consumers = ["laputa-systems/xsh", "laputa-systems/xtty", "laputa-systems/laputa", "joshuarli/kache", "laputa-systems/buildlib", "laputa-systems/forge"]
+proof = "Verify Crabc libc and native allocation by sysroot, provider trace and final ELF on both architectures. Reject musl libc and mimalloc in the shipped closure. Require boot and recovery for PID 1."
 
 [[targets]]
 producer = "laputa-systems/freight"
@@ -519,7 +519,7 @@ proof = "Execute the ordinary build graph and compare compiled and reused units,
 
 [[targets]]
 producer = "laputa-systems/forge"
-consumers = ["laputa-systems/fd", "joshuarli/kache", "joshuarli/ctrs", "joshuarli/stats", "laputa-systems/xsh", "joshuarli/crabc", "laputa-systems/tinyland", "laputa-systems/asterinas"]
+consumers = ["joshuarli/kache", "joshuarli/ctrs", "joshuarli/stats", "laputa-systems/xsh", "joshuarli/crabc", "laputa-systems/tinyland", "laputa-systems/asterinas"]
 proof = "Verify the executed backend and pinned toolchain with FORGE_NO_LLVM_FALLBACK=1 and run the resulting binaries."
 
 [[targets]]

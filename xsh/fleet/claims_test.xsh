@@ -166,12 +166,75 @@ proc cli_run(entry: Path, port: Str, root: Path, xsh_bin: Path, args: List[Str])
     GH_ENTERPRISE_TOKEN: "test-token",
     XDG_STATE_HOME: f"{root}/state",
     XDG_CACHE_HOME: f"{root}/cache",
+    REPOMOD_CATALOG: f"{root}/catalog.toml",
     CLAUDE_CODE_SESSION_ID: "session-the-subagents-share",
   }
   env (overlay) {
     let ran = run.capture --text --timeout=60s ${xsh_bin} $entry @args
     {code: ran.status.exit_code()?, stdout: ran.stdout, stderr: ran.stderr}
   }?
+}
+
+test claim_admission_uses_catalog_tier_before_network { |ctx|
+  let root = test.temp_dir(ctx, name: "claim-tier")?
+  let port_file = root / "port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let catalog = root / "catalog.toml"
+  catalog.write_atomic(f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\nsupport = [\"tool\"]\nfrozen = [\"tool\"]\nunassigned = [\"tool\"]\n[policy.\"acme/tool\"]\nstanding = \"unclassified\"\ntier = 1\n[policy.\"acme/support\"]\nstanding = \"unclassified\"\ntier = 2\n[policy.\"acme/frozen\"]\nstanding = \"unclassified\"\ntier = 3\n")
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  env ({REPOMOD_CATALOG: catalog.display()}) {
+    for repo in ["frozen", "unassigned", "missing"] {
+      let result = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", f"acme/{repo}#7", "--as", alice, "--summary", "consumer outcome"])?
+      assert result.code == 1, result.stderr
+    }
+    let no_objective = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/support#7", "--as", alice])?
+    assert no_objective.code == 1, no_objective.stderr
+    assert seen(fake)?.log.is_empty()
+    let accepted = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/tool#7", "--as", alice])?
+    assert accepted.code == 0, accepted.stderr
+    catalog.write_atomic(catalog.read_text()?.replace("tier = 1", with: "tier = 2"))
+    let named = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/tool#7", "--as", alice, "--summary", "consumer outcome and stop condition"])?
+    assert named.code == 0, named.stderr
+    catalog.write_atomic(catalog.read_text()?.replace("tier = 2", with: "tier = 3"))
+    let renewed = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "renew", "acme/tool#7", "--as", alice])?
+    assert renewed.code == 0, renewed.stderr
+    let released = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "release", "acme/tool#7", "--as", alice])?
+    assert released.code == 0, released.stderr
+  }?
+}
+
+test todo_sync_admission_requires_tier_and_targeted_summary { |ctx|
+  let root = test.temp_dir(ctx, name: "sync-tier")?
+  let port_file = root / "port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let catalog = root / "catalog.toml"
+  catalog.write_atomic(f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\nfrozen = [\"tool\"]\nunassigned = [\"tool\"]\n[policy.\"acme/tool\"]\nstanding = \"unclassified\"\ntier = 2\n[policy.\"acme/frozen\"]\nstanding = \"unclassified\"\ntier = 3\n")
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let args = ["todo", "sync", "--claim-label-only", "--apply", "--catalog", f"{catalog}"]
+  for repo in ["frozen", "unassigned"] {
+    let denied = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--repo", f"acme/{repo}", "--summary", "consumer outcome"])?
+    assert denied.code == 1, denied.stderr
+  }
+  let unnamed = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--repo", "acme/tool"])?
+  assert unnamed.code == 1 and "--summary" in unnamed.stderr, unnamed.stderr
+  assert seen(fake)?.log.is_empty()
+  let all = cli_run(entry, port, root, ctx.xsh_bin, ["todo", "sync", "--all", "--apply", "--summary", "consumer outcome", "--catalog", f"{catalog}", "--json"])?
+  assert all.code == 0, all.stdout + all.stderr
+  let body = codec.decode("json", all.stdout)?.require(intent.Object)?
+  assert intent.field(body, "repositories").require(List[todo_issues.Report])?.is_empty()
+  assert seen(fake)?.log.is_empty()
+  let inspect = cli_run(entry, port, root, ctx.xsh_bin, ["todo", "sync", "--claim-label-only", "--repo", "acme/frozen", "--catalog", f"{catalog}"])?
+  assert inspect.code == 0, inspect.stderr
+  assert mirror_writes(fake)?.is_empty()
+  let admitted = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--repo", "acme/tool", "--summary", "consumer outcome and stop condition"])?
+  assert admitted.code == 0, admitted.stderr
+  assert ! seen(fake)?.log.is_empty()
 }
 
 test targets_leases_and_claimants_are_checked_at_the_edge [time, error] {
@@ -402,6 +465,7 @@ test an_expired_claim_can_be_taken_over_only_after_the_grace { |ctx|
 
 test two_acquirers_race_and_the_lowest_comment_id_wins { |ctx|
   let root = test.temp_dir(ctx, name: "claims")?
+  fp"{root}/catalog.toml".write_atomic(f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\n[policy.\"acme/tool\"]\nstanding = \"unclassified\"\ntier = 1\n")
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
@@ -1183,7 +1247,7 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   let catalog = todo_checkout(root)?
   let catalog_path = fp"{root}/catalog.toml"
   catalog_path.write_atomic(
-    f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\n",
+    f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\n[policy.\"acme/tool\"]\nstanding = \"unclassified\"\ntier = 1\n",
   )
   let rewind_to = publish_todo(fake, root, empty_todo)?
   let revision = publish_todo(fake, root, todo_text)?
@@ -1550,8 +1614,9 @@ test todo_sync_all_skips_absent_backlogs_repositories_and_checkouts { |ctx|
   )
   let catalog = fp"{root}/catalog.toml"
   let contents = f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\n"
-    + "tool = [\"tool\"]\nold = [\"tool\"]\ngone = [\"tool\"]\n"
-  catalog.write_atomic(contents)
+    + "tool = [\"tool\"]\nold = [\"tool\"]\ngone = [\"tool\"]\nfrozen = [\"tool\"]\nunassigned = [\"tool\"]\n"
+  let policies = "[policy.\"acme/tool\"]\nstanding = \"unclassified\"\ntier = 1\n[policy.\"acme/old\"]\nstanding = \"unclassified\"\ntier = 1\n[policy.\"acme/gone\"]\nstanding = \"unclassified\"\ntier = 1\n[policy.\"acme/frozen\"]\nstanding = \"unclassified\"\ntier = 3\n"
+  catalog.write_atomic(contents + policies)
   let entry = fp"{ctx.file.parent()}/cli.xsh"
   let args = ["todo", "sync", "--all", "--catalog", f"{catalog}", "--json"]
   let skipped = cli_run(entry, port, root, ctx.xsh_bin, args)?
@@ -1564,9 +1629,10 @@ test todo_sync_all_skips_absent_backlogs_repositories_and_checkouts { |ctx|
     "acme/gone": github.inaccessible,
   }
   assert {row.repository: row.skipped for row in rows} == expected
+  assert [line for line in seen(fake)?.log if "/repos/acme/frozen" in line or "/repos/acme/unassigned" in line].is_empty()
   assert [row.repository for row in rows if row.create_labels == ["claimed"]] == ["acme/tool"]
 
-  catalog.write_atomic(contents + "missing = [\"tool\"]\n")
+  catalog.write_atomic(contents + "missing = [\"tool\"]\n" + policies + "[policy.\"acme/missing\"]\nstanding = \"unclassified\"\ntier = 1\n")
   let absent = cli_run(entry, port, root, ctx.xsh_bin, args)?
   assert absent.code == 0, absent.stdout + absent.stderr
   let listed = codec.decode("json", absent.stdout)?.require(intent.Object)?
@@ -1590,7 +1656,8 @@ test todo_sync_claim_label_only_provisions_managed_repositories_without_mirrorin
   let catalog = fp"{root}/catalog.toml"
   catalog.write_atomic(
     f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\n"
-      + "tool = [\"tool\"]\nold = [\"tool\"]\nignored = [\"IGNORE\"]\npending = []\n",
+      + "tool = [\"tool\"]\nold = [\"tool\"]\nignored = [\"IGNORE\"]\npending = []\n"
+      + "[policy.\"acme/tool\"]\nstanding = \"unclassified\"\ntier = 1\n[policy.\"acme/old\"]\nstanding = \"unclassified\"\ntier = 1\n",
   )
   control(fake, {changes: {repos: [
     {full_name: "acme/old", archived: true, has_issues: true},
@@ -1616,7 +1683,8 @@ test todo_sync_claim_label_only_provisions_managed_repositories_without_mirrorin
   assert repeated.code == 0 and ! ("create labels" in repeated.stdout), repeated.stdout + repeated.stderr
   assert mirror_writes(fake)? == ["POST /repos/acme/tool/labels"]
   assert [line for line in seen(fake)?.log if "/issues" in line or "/git/" in line].is_empty()
-  catalog.write_atomic(catalog.read_text()? + "other = [\"tool\"]\n")
+  let expanded = catalog.read_text()?.replace("pending = []\n", with: "pending = []\nother = [\"tool\"]\n")
+  catalog.write_atomic(expanded + "[policy.\"acme/other\"]\nstanding = \"unclassified\"\ntier = 1\n")
   let mixed: intent.Object = {name: "Claimed", color: "ededed"}
   assert github.send(fake, "POST", "repos/acme/other/labels", mixed)?.problem == null
   let before = mirror_writes(fake)?
@@ -1636,7 +1704,7 @@ test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
   let _ = publish_todo(fake, root, todo_text)?
   let catalog = fp"{root}/catalog.toml"
   catalog.write_atomic(
-    f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\n",
+    f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\n[policy.\"acme/tool\"]\nstanding = \"unclassified\"\ntier = 1\n",
   )
   let entry = fp"{ctx.file.parent()}/cli.xsh"
   let args = ["todo", "sync", "--repo", "acme/tool", "--catalog", f"{catalog}"]

@@ -1,5 +1,5 @@
 {
- "commit": "fcac9e05bc52bb4e2b134d54d9b9add54888a355",
+ "commit": "30eda590ec3f6decde7df4e5284eb4fc8a99db03",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -20,17 +20,9 @@
     "shape": "legacy"
    },
    {
-    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -v \"$GITHUB_WORKSPACE:/e\"  -w /e...",
-    "kind": "ci-run",
-    "line": 110,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 143,
+    "line": 114,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -38,7 +30,7 @@
    {
     "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
-    "line": 164,
+    "line": 135,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -46,7 +38,7 @@
    {
     "command": "expected_artifacts=$'e-aarch64-apple-darwin\\ne-aarch64-unknown-linux-musl\\ne-x86_64-unknown-linux-mu...",
     "kind": "ci-run",
-    "line": 468,
+    "line": 439,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -54,7 +46,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 510,
+    "line": 481,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -62,7 +54,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 533,
+    "line": 504,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -70,23 +62,15 @@
    {
     "command": "python3 tests/bench_driver.py",
     "kind": "make-recipe",
-    "line": 22,
+    "line": 20,
     "name": "test",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "test -x \"target/$MAKEVAR/dist/$MAKEVAR\"",
-    "kind": "make-recipe",
-    "line": 30,
-    "name": "test-ci",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "python3 scripts/bench.py run $MAKEVAR",
     "kind": "make-recipe",
-    "line": 41,
+    "line": 34,
     "name": "bench",
     "path": "Makefile",
     "shape": "legacy"
@@ -94,7 +78,7 @@
    {
     "command": "python3 scripts/bench.py check $MAKEVAR",
     "kind": "make-recipe",
-    "line": 44,
+    "line": 37,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -102,31 +86,15 @@
    {
     "command": "python3 scripts/bench.py list",
     "kind": "make-recipe",
-    "line": 47,
+    "line": 40,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "legacy"
    },
    {
-    "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
-    "kind": "make-recipe",
-    "line": 53,
-    "name": "release",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
-    "kind": "make-recipe",
-    "line": 60,
-    "name": "verify-release",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
     "command": "cp target/$MAKEVAR/dist/$MAKEVAR ~/.local/bin/$MAKEVAR",
     "kind": "make-recipe",
-    "line": 72,
+    "line": 50,
     "name": "install",
     "path": "Makefile",
     "shape": "script"
@@ -134,7 +102,7 @@
    {
     "command": "rm -rf tests/e2e/recordings/*.cast tests/e2e/recordings/*.gif",
     "kind": "make-recipe",
-    "line": 79,
+    "line": 57,
     "name": "record",
     "path": "Makefile",
     "shape": "script"
@@ -142,7 +110,7 @@
    {
     "command": "for f in tests/e2e/recordings/*.cast; do  agg \"$$f\" \"$$MAKEVAR.gif\" 2>/dev/null;  done",
     "kind": "make-recipe",
-    "line": 84,
+    "line": 62,
     "name": "gifs",
     "path": "Makefile",
     "shape": "script"
@@ -150,7 +118,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 91,
+    "line": 69,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -187,7 +155,11 @@
    "orchestration": 1
   },
   "shell": {
+   "bootstrap": 1,
    "orchestration": 2
+  },
+  "xsh": {
+   "orchestration": 1
   }
  },
  "interpreters": [
@@ -234,13 +206,15 @@
   "ci_runs": {
    "legacy": 1,
    "make": 4,
-   "script": 7,
-   "tool": 4
+   "script": 6,
+   "tool": 3,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 3,
-   "script": 8,
-   "tool": 4
+   "script": 5,
+   "tool": 4,
+   "xsh": 1
   }
  },
  "state": "complete",
@@ -253,7 +227,7 @@
    "python": 1,
    "shell": 2
   },
-  "ci_runs": 8,
+  "ci_runs": 7,
   "eligible_files": 3,
   "executables": 1,
   "interpreters": [
@@ -264,6 +238,6 @@
    "bash",
    "python"
   ],
-  "make_recipes": 11
+  "make_recipes": 8
  }
 }

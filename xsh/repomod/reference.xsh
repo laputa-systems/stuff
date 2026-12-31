@@ -33,6 +33,8 @@ export const lint_page = r"""
                       [--json] [--strict]
 
   check declarative repository policies
+  By default, inspect unpaused Tier 1 repositories. --repo permits inspection
+  of any managed tier, including repositories on hold.
 
     --rule RULE        policy rule to select (repeatable) (default: [])
     --workers WORKERS  maximum concurrent operations (default: 16)
@@ -51,6 +53,8 @@ export const fix_page = r"""
                      [REPO ...]
 
   sync selected checkouts, repair policy violations, and open pull requests
+  By default, repair unpaused Tier 1 repositories. Name a Tier 2 repository
+  with --repo for bounded work; Tier 3, Tier 4 and holds are excluded.
 
     --dry-run             check native fix selection without modifying checkouts
                           (default: False)
@@ -82,6 +86,8 @@ export const sync_page = r"""
   usage: repomod sync [--dry-run] [--keep-archived] [--json] [--workers WORKERS]
 
   clone or safely fast-forward catalogued checkouts
+  By default, sync unpaused Tier 1 and Tier 2 repositories. Use
+  repomod checkouts OWNER/REPO for an explicit on-demand sync.
 
     --dry-run        report planned changes without applying them (default: False)
     --keep-archived  never remove an archived checkout or edit the catalog
@@ -146,6 +152,7 @@ export const push_page = r"""
   usage: repomod push [--repo REPO] [--tag TAG] [--workers WORKERS]
 
   push checked-out branches that are ahead of their origin upstream
+  Defaults to unpaused Tier 1; --repo may name an unpaused Tier 2 repository.
 
     Shared options: --repo, --tag, --workers
 
@@ -159,6 +166,7 @@ export const merge_page = r"""
                        [--workers WORKERS]
 
   merge open pull requests from repomod fix branches
+  Defaults to unpaused Tier 1; --repo may name an unpaused Tier 2 repository.
 
     Shared options: --repo, --tag, --dry-run, --workers
 
@@ -174,6 +182,8 @@ export const release_page = r"""
                          [REPO ...]
 
   trigger release builds for the current default-branch HEAD and poll until green; without --repo/--tag, target releases at least 10 commits behind
+  Dispatch defaults to unpaused Tier 1; --repo may name an unpaused Tier 2
+  producer. Propagation uses the same rule for consumers and --consumer.
 
     --dry-run             check selected repositories without dispatching
                           releases (default: False)
@@ -220,6 +230,7 @@ export const clean_page = r"""
                        [--workers WORKERS]
 
   remove known generated build directories from clean catalogued checkouts
+  Defaults to unpaused Tier 1; --repo may name an unpaused Tier 2 repository.
 
     Shared options: --repo, --tag, --dry-run, --workers
 
@@ -354,6 +365,7 @@ export const deps_mirror_page = r"""
                              [--dry-run]
 
   relock each selected repository against crates.io, npm, and PyPI in a disposable copy, then publish through stuff every version its current or upgraded lockfiles need that stuff does not serve; skips private repositories, forks, and repositories that ignore audit-upgrades
+  Defaults to unpaused Tier 1; --repo may name an unpaused Tier 2 repository.
 
     --workers WORKERS  maximum concurrent operations (default: 8)
     --dry-run          list what is missing without publishing (default: False)
@@ -736,6 +748,7 @@ export const topics_apply_page = r"""
   usage: repomod topics apply [--repo REPO] [--tag TAG] [--workers WORKERS]
 
   replace repository topics
+  Defaults to unpaused Tier 1; --repo may name an unpaused Tier 2 repository.
 
     Shared options: --repo, --tag, --workers
 

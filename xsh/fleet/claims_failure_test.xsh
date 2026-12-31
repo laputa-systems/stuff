@@ -153,6 +153,9 @@ root = "{ctx.temp_root}"
 personal_owner = "hidden"
 [repos.hidden]
 tool = ["tool"]
+[policy."hidden/tool"]
+tier = 1
+standing = "campaign-led"
 [campaigns.change]
 repositories = ["hidden/tool"]
 scope = "ABC-1"

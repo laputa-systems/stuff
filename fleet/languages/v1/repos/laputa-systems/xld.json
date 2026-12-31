@@ -1,0 +1,596 @@
+{
+ "commit": "09d9a77e7b9e22b10b4e63fe738ae0c3eeece6d2",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh dev/setup.sh",
+    "kind": "make-recipe",
+    "line": 8,
+    "name": "setup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/ledger.sh check",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\" || { echo \"usage: make unit UNIT=name\" >&2; exit 2; }",
+    "kind": "make-recipe",
+    "line": 17,
+    "name": "command",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh dev/cases.sh $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "cases",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/cases.sh recorded",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "regress",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/perf.sh",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "perf",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/perf.sh --record",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "perf-record",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/quality.sh",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "quality",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/quality.sh --record",
+    "kind": "make-recipe",
+    "line": 34,
+    "name": "quality-record",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "awk -v mode=ratchet -f dev/score.awk $MAKEVAR .work/score.tsv",
+    "kind": "make-recipe",
+    "line": 36,
+    "name": "record",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh dev/controls.sh",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "controls",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/ledger.sh status",
+    "kind": "make-recipe",
+    "line": 43,
+    "name": "status",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "git fetch -q --prune origin",
+    "kind": "make-recipe",
+    "line": 46,
+    "name": "next",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh dev/ledger.sh brief \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "brief",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/claim.sh \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "claim",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/land.sh $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 53,
+    "name": "land",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh dev/lab.sh sh dev/lab/vectors.sh x86_64",
+    "kind": "make-recipe",
+    "line": 55,
+    "name": "vectors",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh dev/freeze.sh",
+    "kind": "make-recipe",
+    "line": 58,
+    "name": "freeze",
+    "path": "Makefile",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 56,
+    "path": "dev/bald-repro.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "dev/cases.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "dev/claim.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 92,
+    "path": "dev/controls.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "dev/freeze.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 29,
+    "path": "dev/lab.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "dev/lab/ld.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "dev/lab/tools.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 14,
+    "path": "dev/lab/try.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 113,
+    "path": "dev/lab/vectors.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 57,
+    "path": "dev/lab/verify-controls.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "dev/land.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "dev/ledger.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 59,
+    "path": "dev/native-coverage.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "dev/perf.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "dev/pins.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 111,
+    "path": "dev/quality.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "dev/runtime-fixture/capture_entry_linker.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 63,
+    "path": "dev/runtime-fixture/compile_entry.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 113,
+    "path": "dev/runtime-fixture/extract.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 140,
+    "path": "dev/runtime-fixture/prepare.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "dev/runtime-fixture/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "dev/runtime-fixture/verify.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "dev/scope.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 60,
+    "path": "dev/setup.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 91,
+    "path": "evaluation/native/profile-hybrid.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "evaluation/native/sample-hybrid.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 95,
+    "path": "evaluation/native/wholeprogram.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 12,
+    "path": "tests/ladder/01-exit.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 16,
+    "path": "tests/ladder/02-call.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/ladder/03-data.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "tests/ladder/04-bss.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "tests/ladder/05-weak.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "tests/ladder/06-undefined.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "tests/ladder/07-duplicate.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 24,
+    "path": "tests/ladder/08-overflow.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "tests/ladder/09-malformed.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 13,
+    "path": "tests/ladder/10-entry.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/ladder/11-sections.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 32,
+    "path": "tests/ladder/12-relocations.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 25,
+    "path": "tests/ladder/13-archive.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 23,
+    "path": "tests/ladder/14-library-search.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 30,
+    "path": "tests/ladder/15-groups.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 14,
+    "path": "tests/ladder/16-common.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 25,
+    "path": "tests/ladder/17-comdat.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "tests/ladder/18-symtab.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "tests/ladder/19-linker-symbols.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 25,
+    "path": "tests/ladder/20-init-array.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "tests/ladder/21-start-stop.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "tests/ladder/22-gc-sections.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 24,
+    "path": "tests/ladder/23-merge-strings.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 16,
+    "path": "tests/ladder/24-got.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 22,
+    "path": "tests/ladder/25-debug.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "tests/ladder/26-eh-frame.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/ladder/27-relocatable.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "tests/ladder/28-defsym.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 16,
+    "path": "tests/ladder/29-response-file.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/ladder/30-build-id.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "tests/ladder/40-musl-hello.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 22,
+    "path": "tests/ladder/41-musl-tls.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/ladder/42-musl-static-pie.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/ladder/50-dynamic-pie.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "tests/ladder/51-shared-library.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/ladder/52-dlopen.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 110,
+    "path": "tests/static-pie/freestanding.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 95,
+    "path": "tests/tls/freestanding.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 1
+  },
+  "shell": {
+   "bootstrap": 2,
+   "orchestration": 66
+  },
+  "xsh": {
+   "application": 237,
+   "orchestration": 4
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/xld",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "legacy": 12,
+   "script": 6,
+   "tool": 1,
+   "xsh": 1
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 66
+  },
+  "ci_runs": 0,
+  "eligible_files": 66,
+  "executables": 25,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 18
+ }
+}

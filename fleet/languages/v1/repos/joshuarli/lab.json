@@ -1,5 +1,5 @@
 {
- "commit": "9f3e9e61504b35de3a91526635a1033b381eed9c",
+ "commit": "ac78b9b26afcfc5c1f8dd457b8ce0f83de9209e1",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -532,13 +532,13 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 102,
+    "lines": 103,
     "path": "xinfer/native/build.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 43,
+    "lines": 54,
     "path": "xinfer/native/ceiling_test.sh"
    },
    {
@@ -592,13 +592,13 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 44,
+    "lines": 47,
     "path": "xinfer/native/real_manual.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 36,
+    "lines": 37,
     "path": "xinfer/native/real_short.sh"
    },
    {
@@ -610,13 +610,13 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 52,
+    "lines": 53,
     "path": "xinfer/native/real_speed.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 40,
+    "lines": 41,
     "path": "xinfer/native/rss_guard.sh"
    },
    {
@@ -762,7 +762,7 @@
    "orchestration": 2
   },
   "python": {
-   "application": 381,
+   "application": 403,
    "orchestration": 21
   },
   "shell": {
@@ -774,7 +774,7 @@
    "application": 1
   },
   "xsh": {
-   "application": 842,
+   "application": 876,
    "orchestration": 5
   }
  },
@@ -987,7 +987,9 @@
  "repository": "joshuarli/lab",
  "schema": 1,
  "shapes": {
-  "ci_runs": {},
+  "ci_runs": {
+   "xsh": 1
+  },
   "make_recipes": {
    "legacy": 16,
    "script": 9,

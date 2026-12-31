@@ -5,6 +5,24 @@ use fleet.intent
 ## Selection by explicit name, owner and tag. `rules` is the lint selection carried with it.
 export type Filters = {repos: List[Str], owners: List[Str], tags: List[Str], rules: List[Str], include_private: Bool}
 
+## The automatic work permitted for a repository selection.
+export enum Scope { Synchronization, Maintenance }
+
+## Limit automatic work by tier; explicit maintenance may name Tier 2 repositories.
+export pure tiered(inventory: Map[Str, intent.Object], names: List[Str], scope: Scope, explicit: Bool) -> Result[List[Str], Error] {
+  let limit = if scope == .Synchronization or explicit { 2 } else { 1 }
+  let selected: List[Str] = collect {
+    for name in names {
+      let row = inventory.get(name)?
+      let tier = intent.field(row, "tier").require(Int)?
+      let paused = ! (intent.field(row, "pause") is null)
+      if explicit and (tier > limit or paused) { fail f"{name} is outside the permitted maintenance scope or has a hold" }
+      yield name when tier <= limit and ! paused
+    }
+  }
+  Ok(selected)
+}
+
 type CatalogOrder = {a: Str, b: Str}
 
 pure catalog_order(name: Str) -> CatalogOrder {
