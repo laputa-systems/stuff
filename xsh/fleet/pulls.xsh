@@ -120,7 +120,17 @@ pure ci_state(state: Str?) -> Ci {
   Unknown
 }
 
-type StateCount = {state: Str, count: Int}
+enum CheckState: Str {
+  Passed = "SUCCESS", Neutral = "NEUTRAL", Skipped = "SKIPPED",
+  CheckPending = "PENDING", Expected = "EXPECTED", Running = "IN_PROGRESS", CheckQueued = "QUEUED", Waiting = "WAITING",
+  Action = "ACTION_REQUIRED", Cancelled = "CANCELLED", CheckError = "ERROR", Failure = "FAILURE",
+  CheckStale = "STALE", Startup = "STARTUP_FAILURE", Timeout = "TIMED_OUT", Completed = "COMPLETED",
+}
+enum MergeState: Str {
+  MergeClean = "CLEAN", Behind = "BEHIND", Blocked = "BLOCKED", Dirty = "DIRTY",
+  Draft = "DRAFT", Hooks = "HAS_HOOKS", Unstable = "UNSTABLE", MergeUnknown = "UNKNOWN",
+}
+type StateCount = {state: CheckState, count: Int}
 type Counts = {totalCount: Int, checkRunCountsByState: List[StateCount], statusContextCountsByState: List[StateCount]}
 
 ## GitHub can report SUCCESS for the summary while a rerun is still executing.
@@ -140,11 +150,11 @@ export pure observed_ci(summary: Any, partial: Bool) -> Ci {
     continue when item.count == 0
     total += item.count
     match item.state {
-      "SUCCESS" => { passed = true }
-      "NEUTRAL" | "SKIPPED" => {}
-      "PENDING" | "EXPECTED" | "IN_PROGRESS" | "QUEUED" | "WAITING" => { pending = true }
-      "ACTION_REQUIRED" | "CANCELLED" | "ERROR" | "FAILURE" | "STALE" | "STARTUP_FAILURE" | "TIMED_OUT" => { return Red }
-      else => { return Unknown }
+      Passed => { passed = true }
+      Neutral | Skipped => {}
+      CheckPending | Expected | Running | CheckQueued | Waiting => { pending = true }
+      Action | Cancelled | CheckError | Failure | CheckStale | Startup | Timeout => { return Red }
+      Completed => { return Unknown }
     }
   }
   return Unknown when total != counts.totalCount
@@ -498,10 +508,11 @@ pure unread(seen: Seen) -> List[Str] {
 
 pure holds(need: Need, pull: Pull, expired: Bool, idle: Int?, stale_after: Int) -> Bool {
   let open = ! pull.draft and pull.mergeable == Clean
+  let merge = pull.merge_state.require(MergeState) ?? .MergeUnknown
   match need {
     Queued => pull.queued == true
     QueueUnknown => pull.queued == null
-    Ready => pull.queued == false and open and pull.merge_state == "CLEAN" and pull.ci == Green
+    Ready => pull.queued == false and open and merge == .MergeClean and pull.ci == Green
     BaseMerge => pull.queued == false and pull.mergeable == Conflicting
     Fix => pull.queued == false and pull.ci == Red
     ClaimExpired => expired
