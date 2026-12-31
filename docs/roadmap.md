@@ -1543,6 +1543,15 @@ These are the targets, not claims about the current state.
 
 ## Campaign: XSH-native fleet (approved 2026-12-17)
 
+Owner priority, 2026-12-31. P0 covers Python, TypeScript/JavaScript, Bash/sh
+and Make orchestration alongside daily `fd`, `rg` and `gh` retirement.
+Start with shell and Make where most eligible work remains. Move workflow
+ownership to the XSH graph and keep only verified acquisition and immediate
+handoff in bootstrap. Verify supported callers and failure paths before
+deleting old implementations and interpreter dependencies. Keep application,
+SDK, upstream and independent oracle exceptions visible in the inventory.
+Use Migration and Progress for fleet and Desktop evidence under STUF-322.
+
 ### Goal and state
 
 **XSH is the fleet's default and sole first-party systems scripting, automation
@@ -1559,7 +1568,7 @@ standard-library deficiencies to XSH so all consumers get the fix.
 | --- | --- | --- | --- |
 | Python | Advanced; the Stuff cutover is in qualification | Finish decisively and delete the old implementations | Collections, structured data, filesystem, algorithmic performance |
 | TypeScript and JavaScript | Active; usr, agentctl and finances shipped | Accelerate: port eligible first-party scripting, keep application and SDK code ([track](#campaign-typescript-scripting-to-xsh-approved-2026-12-15)) | Type inference, records, JSON, async, SQLite |
-| Shell | New | Reduce shell to runtime bootstrap and unavoidable invocation boundaries | Processes, pipelines, signals, capabilities, descriptors, environment |
+| Shell | Active | Reduce shell to runtime bootstrap and unavoidable invocation boundaries | Processes, pipelines, signals, capabilities, descriptors, environment |
 | Makefile | Pilot did not qualify | Revive with narrower requirements; Buildlib's XSH task graph becomes authoritative ([track](#campaign-buildlib-tasks-and-thin-make-shims)) | DAG execution, concurrency, resource exclusion, cancellation |
 
 Laputa exercises privileged system operations, lifecycle management and
@@ -1863,6 +1872,12 @@ Execution state and prerequisite edges: [fleet catalog](../fleet/catalog.toml) (
 [Original scope, design and evidence at migration](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-xsh-native-compilation).
 
 ## Campaign: Rust displacement and XSH standard-library consolidation
+
+Within displacement work, catalog priorities 1, 2 and 3 represent P0, P1
+and P2. Daily search and GitHub parity and performance stay at P0 with the
+consumer inventory. P1 covers `jaq`, `loc`, `rawzip` and `fz`. Take general
+Rust ports at P2 only for a demonstrated usr or Laputa benefit, dependency
+removal or a specific XSH deficiency. Preserve native substrate and holds.
 
 **Owner direction, 2026-12-29.** Core server, desktop and fleet tooling:
 XSH implements applications and algorithms, not just orchestration. Absorb
