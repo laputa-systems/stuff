@@ -168,9 +168,9 @@ test follow_entry_and_check_the_combined_sha [error] {
   assert outcomes.classify("head", .Seen, {...base, entry: entry})? == .Queued
   let building: outcomes.Entry = {...entry, state: .Building, combined: "group-1"}
   assert outcomes.classify("head", .Seen, {...base, entry: building})? == .Rebuilding
-  let success = outcomes.Group(sha: "group-1", checks: .Passed)
+  let success = outcomes.Group("group-1", .Passed)
   assert outcomes.classify("head", .Seen, {...base, entry: building, group: success})? == .Queued
-  let failure = outcomes.Group(sha: "group-1", checks: .ChecksFailed)
+  let failure = outcomes.Group("group-1", .ChecksFailed)
   assert outcomes.classify("head", .Seen, {...base, entry: building, group: failure})? == .Failed
   let pending: outcomes.Checks = .Pending
   assert outcomes.classify("head", .Seen, {...base, entry: building, group: {...success, checks: pending}})? == .Rebuilding

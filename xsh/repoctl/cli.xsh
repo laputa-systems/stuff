@@ -5,7 +5,7 @@ use fleet.views
 use queue
 use settings
 
-proc managed_observation(repository: Str) [fs, env, net, process, time, error] -> Result[queue.Observation, Error] {
+proc managed_observation(repository: Str) -> Result[queue.Observation, Error] {
   let data = api.load_catalog(fp"{env.get_or("REPOMOD_CATALOG", "fleet/catalog.toml")?}")?
   let repos = views.inventory(data)?
   guard let entry = repos.get(repository) else { fail "repository is outside the fleet catalog" }

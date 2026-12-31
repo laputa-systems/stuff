@@ -10,18 +10,19 @@ export type Report = {schema: Schema, observation: queue.Observation, gaps: List
 
 ## Preserve rule provenance and identify unavailable evidence.
 export pure resolve(observation: queue.Observation) -> Report {
-  var gaps: List[Gap] = []
-  if observation.effective == null {
-    gaps += [Gap(.EffectiveRules, null)]
-  } else {
-    for rule in observation.effective {
-      gaps += [Gap(.QueueParameters, rule.source.ruleset_id)] when rule.queue and rule.settings == null
+  let gaps: List[Gap] = collect {
+    if observation.effective == null {
+      yield Gap(.EffectiveRules, null)
+    } else {
+      for rule in observation.effective {
+        yield Gap(.QueueParameters, rule.source.ruleset_id) when rule.queue and rule.settings == null
+      }
     }
-  }
-  if observation.protection_status != 200 {
-    gaps += [Gap(.ClassicProtection, null)]
-  } else if observation.classic == null {
-    gaps += [Gap(.ClassicChecks, null)]
+    if observation.protection_status != 200 {
+      yield Gap(.ClassicProtection, null)
+    } else if observation.classic == null {
+      yield Gap(.ClassicChecks, null)
+    }
   }
   Report(schema: .SettingsV1, observation:, gaps:)
 }

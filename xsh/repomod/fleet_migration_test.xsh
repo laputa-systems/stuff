@@ -78,7 +78,7 @@ test stale_and_unobserved_zero_inventory_remains_visible_on_page [fs, process, e
     {...base, name: "acme/unobserved-zero"},
     {...base, name: "acme/current-zero", default_head: {...head, sha: base.commit}},
   ]
-  let html = migration.page({...data, evidence: {...data.evidence, languages: rows}})?
+  let html = migration.page({...data, evidence.languages: rows})?
   assert "acme/stale-zero · stale at default-branch observation" in html
   assert "acme/unobserved-zero · unobserved in dependency snapshot" in html
   assert "acme/current-zero · current at default-branch observation" not in html
