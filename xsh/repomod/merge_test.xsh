@@ -99,7 +99,7 @@ test dry_run_and_listing_failure_do_not_write { |ctx|
   assert merge.run_merge([], false, 0) is Err(_)
   let file = root / "catalog.toml"
   file.write_atomic(
-    "version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ndemo = [\"tool\"]\nbroken = [\"app\"]\nreject = [\"app\"]\n",
+    "version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ndemo = [\"tool\"]\nbroken = [\"app\"]\nreject = [\"app\"]\n[policy.'acme/demo']\nstanding = 'continuous'\ntier = 1\n[policy.'acme/reject']\nstanding = 'continuous'\ntier = 1\n",
   )
   let base = f"http://127.0.0.1:{address}"
   let cli = ctx.file.parent() / "cli.xsh"

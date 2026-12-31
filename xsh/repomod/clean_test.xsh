@@ -157,7 +157,7 @@ test failed_removal_reports_the_entry_that_failed [fs, process, env, error] { |c
   let f = fixture(ctx)?
   let catalog = ctx.temp_root / "catalog.toml"
   catalog.write(
-    "version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n",
+    "version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n[policy.'acme/tool']\nstanding = 'continuous'\ntier = 1\n",
   )
   let locked = f.directory / "target" / "locked"
   locked.mkdir()
@@ -175,7 +175,7 @@ test clean_cli_honors_repo_and_tag_filters [fs, process, env, error] { |ctx|
   let f = fixture(ctx)?
   let catalog = ctx.temp_root / "catalog.toml"
   catalog.write(
-    "version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\nother = [\"tool\", \"zig\"]\n",
+    "version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\nother = [\"tool\", \"zig\"]\n[policy.'acme/tool']\nstanding = 'continuous'\ntier = 1\n[policy.'acme/other']\nstanding = 'continuous'\ntier = 1\n",
   )
   let cli = ctx.file.parent() / "cli.xsh"
   let target = f.directory / "target"

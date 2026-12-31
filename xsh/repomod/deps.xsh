@@ -1015,7 +1015,7 @@ export proc run_mirror(
 ) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
   fail "workers must be positive" when workers < 1
   let metadata = views.inventory(data)?
-  let selected = selection.repositories(metadata, filters)?
+  let selected = selection.tiered(metadata, selection.repositories(metadata, filters)?, .Maintenance, ! filters.repos.is_empty())?
   let remotes = github.metadata(selected, github.client())?
   mirror_selected(data, metadata, selected, remotes, dry_run, workers, "")
 }
