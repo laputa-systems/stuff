@@ -474,6 +474,16 @@ test test_a_pull_request_is_diffed_against_the_base_it_merges_into { |ctx|
   let _ = expect_ci(ctx, "an edit of a document that checks read", spec, false, "pull_request", fleet: true)?
 }
 
+test test_merge_groups_run_every_gate_even_on_a_light_diff { |ctx|
+  let root = base_repository(ctx)?
+  let docs = merge(root, "docs", {"docs/roadmap.md": "more\n"})?
+  let _ = expect_ci(ctx, "a light group", docs, true, "merge_group")?
+  let code = merge(root, "source", {"src/lib.rs": "fn main() { 1; }\n"})?
+  let _ = expect_ci(ctx, "a code group", code, true, "merge_group")?
+  let both = merge(root, "both", {"docs/roadmap.md": "more\n", "src/other.rs": "x\n"})?
+  let _ = expect_ci(ctx, "a mixed group", both, true, "merge_group")?
+}
+
 test test_a_move_out_of_a_covered_path_counts { |ctx|
   let root = base_repository(ctx)?
   let _ = git(root, "switch", "-q", "-c", "move")?

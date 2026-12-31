@@ -97,6 +97,12 @@ test path_filtered_jobs_need_a_nonempty_gate [fs, process, env, error] {
   let nonempty = gate.replace("steps: []", with: "steps:\n      - run: sh scripts/ci/aggregate.sh changes=success rust=success")
   write(root, ".github/workflows/ci.yml", head + filter + steps + nonempty.replace("always()", with: narrowed))
   assert ci.check(root, "acme/demo", [])?.is_empty()
+  let grouped = narrowed.replace("'push')", with: "'push' || github.event_name == 'merge_group')")
+  write(root, ".github/workflows/ci.yml", head + filter + steps + nonempty.replace("always()", with: grouped))
+  assert ci.check(root, "acme/demo", [])?.is_empty()
+  let queue_only = "always() && github.event_name == 'merge_group'"
+  write(root, ".github/workflows/ci.yml", head + filter + steps + nonempty.replace("always()", with: queue_only))
+  assert ! ci.check(root, "acme/demo", [])?.is_empty()
   let reusable = gate.replace("steps: []", with: "uses: acme/test/.github/workflows/gate.yml@main")
   write(root, ".github/workflows/ci.yml", head + filter + steps + reusable)
   assert ci.check(root, "acme/demo", [])?.is_empty()
