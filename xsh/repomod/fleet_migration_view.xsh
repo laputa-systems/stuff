@@ -287,7 +287,7 @@ export pure drill(row: evidence.Language) -> Str {
   f"<details><summary>{ui.escape(row.name)} · {observation(row)} · {row.files_left} files · {row.entries_left} entries</summary><ul class=\"plain-list\">{(files + entries).join("")}</ul></details>"
 }
 
-pure displacement(data: fleet_data.Fleet, rows: List[evidence.Language]) -> Str {
+pure displacement(data: fleet_data.Fleet, rows: List[evidence.Language], all_rows: List[evidence.Language]) -> Str {
   let files = evidence.tally([row.eligible_files_by_language for row in rows])
   let lines = evidence.tally([row.eligible_lines_by_language for row in rows])
   let names = set.from(files.keys() + lines.keys()).to_list() |> sort |> collect()
@@ -302,7 +302,7 @@ pure displacement(data: fleet_data.Fleet, rows: List[evidence.Language]) -> Str 
     let breakdown = [f"{ui.escape(name)}: {markup.thousands(desktop_files.get(name) ?? 0)} files, {markup.thousands(desktop_lines.get(name) ?? 0)} lines" for name in desktop_files.keys() |> sort |> collect()].join(" · ")
     f"Laputa Desktop profile ({ui.escape(revision)}): {selected.len()} measured repositories · {breakdown} · {[row.eligible_ci_runs for row in selected] |> sum()} CI blocks · {[row.eligible_make_recipes for row in selected] |> sum()} Make recipes · {runtimes(selected)}"
   } else { "Laputa Desktop profile unobserved." }
-  ui.panel("Eligible orchestration left to displace", f"<p>{summary}</p><p>{ci} CI run blocks · {make} Make recipes · {runtimes(rows)}</p><p>{desktop}</p><p class=\"note\">Full fleet totals exclude upstream forks. Status compares the language commit with the dependency inventory commit; neither equality nor difference establishes the current default-branch head. Unmeasured repositories are listed below.</p>" + [drill(row) for row in rows if row.files_left > 0 or row.entries_left > 0].join(""), meta: markup.plural(rows.len(), "measured repository", "measured repositories"), panel_id: "displacement")
+  ui.panel("Eligible orchestration left to displace", f"<p>{summary}</p><p>{ci} CI run blocks · {make} Make recipes · {runtimes(rows)}</p><p>{desktop}</p><p class=\"note\">Full fleet totals exclude upstream forks; source details include them. Status compares the language commit with the dependency inventory commit; neither equality nor difference establishes the current default-branch head. Unmeasured repositories are listed below.</p>" + [drill(row) for row in all_rows if row.files_left > 0 or row.entries_left > 0].join(""), meta: markup.plural(rows.len(), "measured repository", "measured repositories"), panel_id: "displacement")
 }
 
 pure build(data: fleet_data.Fleet, name: Str) -> Str {
@@ -340,7 +340,7 @@ export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
   Ok(
     [
       ui.page_header("Migration", subtitle),
-      displacement(data, owned),
+      displacement(data, owned, rows),
       ui.status_strip([
         ui.Tile(value: markup.share(files.get("xsh") ?? 0, evidence.sum(files)), label: "Files in XSH", note: "of orchestration", href: "#surfaces", tone: null),
         ui.Tile(value: markup.share(xsh_runs, runs), label: "Steps through XSH", note: "of CI and Make", href: "#surfaces", tone: null),
