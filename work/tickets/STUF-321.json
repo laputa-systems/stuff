@@ -1,0 +1,23 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/stuff",
+    "id": "STUF-321"
+  },
+  "title": "Serve XSH's build inputs from our own mirror",
+  "priority": "P2",
+  "state": "open",
+  "problem": "With every outside site blocked, a prepared machine builds, tests and stages an XSH release, but a new machine cannot start. The seed XSH and Crabc come only from GitHub releases, the pinned Rust nightly only from static.rust-lang.org. XSH's test image also needs the musl-toolchain image from ghcr.io, LLVM 23.1.5 from a GitHub release, and util-linux, kmod and tcpdump sources from their own sites. None is in the mirror's catalogue. The evidence is docs/evidence/upstream-outage-drill-20261231.md.",
+  "recommendation": "Publish the exact pinned files, checked against the digests XSH already records, starting with the seed XSH, Crabc and the Rust toolchain. Let XSH's lock files name our copy first and the outside one second, with the same digest for both. Then copy the image and the four source archives. Keep only the versions a consumer pins.",
+  "done_when": [
+    "A machine with empty caches fetches the seed XSH, Crabc and the Rust toolchain while only our registries resolve, and a file with a wrong digest is refused.",
+    "The drill's build, smoke, package, archive and receipt steps pass on that machine.",
+    "XSH's test image builds under the same block."
+  ],
+  "scope": [
+    "crates/stuff/src/publish/",
+    "docs/PUBLISHING.md",
+    "docs/evidence/upstream-outage-drill-20261231.md"
+  ]
+}
