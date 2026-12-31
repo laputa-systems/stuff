@@ -1,0 +1,49 @@
+{
+ "commit": "db63c749890767e44108a7feb0984299bd01a3d9",
+ "compiled": [],
+ "eligible": {
+  "entries": [],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 24,
+    "path": "conformance/bare.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "shell": {
+   "bootstrap": 2,
+   "orchestration": 1
+  },
+  "xsh": {
+   "application": 134
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/xvmm",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 0,
+  "eligible_files": 1,
+  "executables": 0,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 0
+ }
+}

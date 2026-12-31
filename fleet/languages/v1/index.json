@@ -391,7 +391,7 @@
    "state": "complete"
   },
   "laputa-systems/laputa": {
-   "commit": "d798769582d9a264d2d861e13391d6f36bb9881c",
+   "commit": "fc53169b614f395b65962d0e0e3879fdc7777b9d",
    "fingerprint": "19e7bf6b91ea7b0ab9234b2472eaf3c017f12c3599b42ca9555d8339d9cda70f",
    "state": "complete"
   },
@@ -521,7 +521,7 @@
    "state": "complete"
   },
   "laputa-systems/stuff": {
-   "commit": "e14178554b2389345a5f2065f10a547c3f384761",
+   "commit": "f955e7331f6dc3988a225105d2f6c389823b0109",
    "fingerprint": "8869a917963a7ff4c5c4016dfab11e3375f690e62a35f8581ec2bfb64a300d5a",
    "state": "complete"
   },
@@ -538,6 +538,11 @@
   "laputa-systems/turso": {
    "commit": "d324e41052600b460da9df792c91a430c21944ca",
    "fingerprint": "639feb70117b954e9dd9c5f6307af89c8118ee68073f85a41439c780a1d03204",
+   "state": "complete"
+  },
+  "laputa-systems/vanadium": {
+   "commit": "1a8b35f97989b648b33d6ea396175bfeb1392a4e",
+   "fingerprint": "534d5b5b2371ea6838cdb097ac3b9c04062dc1c9bd4b4ec992d1edb796960c8d",
    "state": "complete"
   },
   "laputa-systems/vault": {
@@ -560,9 +565,19 @@
    "fingerprint": "2015fb0fd37472a0c5b607d169a74ab6b15540c2a64901f37dc5c851527410d7",
    "state": "complete"
   },
+  "laputa-systems/xfx": {
+   "commit": "8caa338e0233d5155e505be8d5801a63338b50fa",
+   "fingerprint": "3827e27ad44320cc1f3fde78aafa7ee2fcad441c85436db6d90597bfbaffbdb5",
+   "state": "complete"
+  },
   "laputa-systems/xgit": {
    "commit": "2f317b8ec4031f01ad3efdd4b94f406932445564",
    "fingerprint": "2d03621235dc36a191e0a6c70127d3e3858207409eb251a04881cf5ce9cb2ded",
+   "state": "complete"
+  },
+  "laputa-systems/xld": {
+   "commit": "09d9a77e7b9e22b10b4e63fe738ae0c3eeece6d2",
+   "fingerprint": "86b84687bdaf5edc87c87bd8a95ba5a4890e30679f8ed2f3f587e87bb03dc613",
    "state": "complete"
   },
   "laputa-systems/xmcp": {
@@ -580,9 +595,29 @@
    "fingerprint": "15633c4f1652190ed20992b7382e9e8305404484aa7e3125913df2b02d73888c",
    "state": "complete"
   },
+  "laputa-systems/xsqlite": {
+   "commit": "a3bb3ab78bafe2e17103eaa474a76b012df6317c",
+   "fingerprint": "737657d13fe55ad4f0accc404d6d9af824e82180b8b5e565103acce9d4b20f6a",
+   "state": "complete"
+  },
   "laputa-systems/xts": {
    "commit": "2cccbda98a049ca808a935c513b7214927162507",
    "fingerprint": "54246bfe30f70cad15c5de98d5512259ca625ebf9f260a4734334eee9070dc7e",
+   "state": "complete"
+  },
+  "laputa-systems/xtty": {
+   "commit": "c7b867503eb15b059e7c5dd12ffbd7b83fb741ee",
+   "fingerprint": "d2a6157fdb73c601c34dd41e06b2525e23d5ac6a53f796e97fb056114bad50ae",
+   "state": "complete"
+  },
+  "laputa-systems/xvmm": {
+   "commit": "db63c749890767e44108a7feb0984299bd01a3d9",
+   "fingerprint": "11cac73808e3a6b6b7daaf51e32425d6192b488177a3f39b2ac638eb2db44806",
+   "state": "complete"
+  },
+  "laputa-systems/xweb": {
+   "commit": "4c2417ef4bd8c9903806d4d27b9173a16fe192e1",
+   "fingerprint": "d39ef0b9c200a91f1ff08980890be9584da9153b9130adbb1c42583ea3d4cb71",
    "state": "complete"
   },
   "laputa-systems/zig-build": {

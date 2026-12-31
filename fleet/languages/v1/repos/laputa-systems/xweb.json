@@ -1,0 +1,41 @@
+{
+ "commit": "4c2417ef4bd8c9903806d4d27b9173a16fe192e1",
+ "compiled": [],
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 2
+  },
+  "xsh": {
+   "application": 4
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/xweb",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "xsh": 1
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 0
+ }
+}
