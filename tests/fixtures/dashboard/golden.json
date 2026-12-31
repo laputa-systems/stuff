@@ -658,6 +658,7 @@
  "migration.html": {
   "headings": [
    "h1: Migration",
+   "h2: Eligible orchestration left to displace",
    "h2: Incumbents awaiting retirement",
    "h2: What runs the fleet",
    "h2: Left to port, by repository"
@@ -34855,6 +34856,7 @@
  "progress.html": {
   "headings": [
    "h1: Progress",
+   "h2: Eligible orchestration remaining",
    "h2: Then and now",
    "h2: Not comparable yet",
    "h2: Campaign transitions"

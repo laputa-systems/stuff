@@ -1,12 +1,12 @@
 {
- "commit": "c2f1fb31a104fc6360b66701ba7950cf672f991a",
+ "commit": "14ca6e4bfd99f419c19ff82e9b6b465be5ca5c64",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "sudo apt-get update -qq",
     "kind": "ci-run",
-    "line": 31,
+    "line": 32,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "script"
@@ -443,7 +443,8 @@
    "legacy": 3,
    "make": 7,
    "script": 16,
-   "tool": 5
+   "tool": 5,
+   "xsh": 1
   },
   "make_recipes": {
    "script": 9,

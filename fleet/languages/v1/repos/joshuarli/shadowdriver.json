@@ -1,12 +1,12 @@
 {
- "commit": "31e59198392509062b42a9a7efaf37a7398b8cd9",
+ "commit": "5ff073fa129a0fa27729bc8f694cf089ac72459a",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "channel=\"$(sed -n 's/^channel = \"\\([^\"]*\\)\"/\\1/p' rust-toolchain.toml)\"",
     "kind": "ci-run",
-    "line": 52,
+    "line": 53,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -14,7 +14,7 @@
    {
     "command": "sh tools/enable_chromium_sandbox.sh",
     "kind": "ci-run",
-    "line": 69,
+    "line": 70,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -166,7 +166,8 @@
    "legacy": 1,
    "make": 4,
    "script": 1,
-   "tool": 1
+   "tool": 1,
+   "xsh": 1
   },
   "make_recipes": {
    "script": 10,

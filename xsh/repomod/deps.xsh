@@ -876,7 +876,9 @@ proc audience(
   return Ok(Audience(set.from(selected), {})) unless filters.repos.is_empty()
   return Ok(Audience(set.from(metadata.keys()), {})) when filters.include_private
   let asked = [name for {key: name, value: row} in metadata if name in selected or "management_exclusion" not in row]
-  let remotes = github.metadata(asked, github.client())?
+  let fetched = github.metadata(asked, github.client())?
+  let at = facts.timestamp(time.now() * 1000000)?
+  let remotes: intent.Object = {entry.key: entry.value.require(intent.Object)?.set("observed_at", at).set("age_seconds", 0) for entry in fetched}
   var shown: Set[Str] = set.empty()
   for name in asked {
     let private = intent.field(intent.object_at(remotes, name)?, "private")
@@ -888,12 +890,14 @@ proc audience(
 }
 
 # Without live observations the snapshot carries intent alone, and nothing is reported as ready.
+type PortfolioSnapshot = {response: intent.Object, metadata: intent.Object}
+
 proc portfolio_snapshot(
   root: Path,
   data: intent.Object,
   remotes: intent.Object,
   observe: Bool,
-) -> Result[intent.Object, Error] {
+) -> Result[PortfolioSnapshot, Error] {
   let request: intent.Object = {views: ["repositories", "campaigns"], freshness: "cached"}
   let accepted = views.normalize_snapshot(request, views.inventory(data)?)?
   let now = time.now() * 1000000
@@ -902,7 +906,10 @@ proc portfolio_snapshot(
   } else {
     {metadata: remotes}
   }
-  views.project(data, intent.intent_revision(data)?, known, accepted, facts.timestamp(now)?)
+  Ok(PortfolioSnapshot(
+    response: views.project(data, intent.intent_revision(data)?, known, accepted, facts.timestamp(now)?)?,
+    metadata: intent.object_at(known, "metadata")?,
+  ))
 }
 
 ## Dashboard output and monotonic phase boundaries in nanoseconds.
@@ -937,7 +944,8 @@ export proc render_dashboard(
   let fleet = fleet_data.load(
     authority,
     root / inventory,
-    intended,
+    intended.response,
+    intended.metadata,
     shown,
     with_status,
     graph.repositories,

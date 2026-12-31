@@ -1,28 +1,20 @@
 {
- "commit": "a492431ab06293ab6cac99299c0302259621e449",
+ "commit": "1e4e581173a7d58b289a4a4e0b02958323776fd2",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "sh .github/workflows/scripts/require-green-ci.sh",
     "kind": "ci-run",
-    "line": 38,
+    "line": 37,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "legacy"
    },
    {
-    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  --env MUSL_TARGET=${{ matrix.tar...",
-    "kind": "ci-run",
-    "line": 80,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
     "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
-    "line": 121,
+    "line": 112,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -30,7 +22,7 @@
    {
     "command": "for f in dist/*; do",
     "kind": "ci-run",
-    "line": 425,
+    "line": 416,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -38,7 +30,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 437,
+    "line": 428,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -61,6 +53,9 @@
   "shell": {
    "orchestration": 1,
    "vendored": 5
+  },
+  "xsh": {
+   "vendored": 1
   }
  },
  "interpreters": [
@@ -78,9 +73,10 @@
  "shapes": {
   "ci_runs": {
    "legacy": 1,
-   "make": 2,
-   "script": 4,
-   "tool": 4
+   "make": 4,
+   "script": 3,
+   "tool": 4,
+   "xsh": 1
   },
   "make_recipes": {}
  },
@@ -95,7 +91,7 @@
   "by_language": {
    "shell": 1
   },
-  "ci_runs": 5,
+  "ci_runs": 4,
   "eligible_files": 1,
   "executables": 0,
   "interpreters": [

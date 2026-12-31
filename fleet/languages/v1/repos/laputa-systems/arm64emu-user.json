@@ -1,12 +1,12 @@
 {
- "commit": "024527388b81a0a0541ab56b517c5933e17d30be",
+ "commit": "f943da04e3621f09e98ff63e2789cecdd5afe453",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 40,
+    "line": 41,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -14,7 +14,7 @@
    {
     "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
-    "line": 42,
+    "line": 43,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -22,7 +22,7 @@
    {
     "command": "python3 .github/scripts/check_needs.py",
     "kind": "ci-run",
-    "line": 188,
+    "line": 204,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -30,7 +30,7 @@
    {
     "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 49,
+    "line": 50,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -38,7 +38,7 @@
    {
     "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
-    "line": 51,
+    "line": 52,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -46,7 +46,7 @@
    {
     "command": "sh bench/corpus/fetch.sh \"$CORPUS\"",
     "kind": "ci-run",
-    "line": 64,
+    "line": 65,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -54,7 +54,7 @@
    {
     "command": "sh bench/corpus/crabc-docker.sh \"$CORPUS\"",
     "kind": "ci-run",
-    "line": 66,
+    "line": 67,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -62,7 +62,7 @@
    {
     "command": "sh bench/corpus/rootfs.sh build \"$CORPUS\" \"$INPUTS\"",
     "kind": "ci-run",
-    "line": 68,
+    "line": 69,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -70,7 +70,7 @@
    {
     "command": "sh bench/corpus/rootfs.sh unpack \"$INPUTS\" \"$CORPUS\" \"$ROOTFS\"",
     "kind": "ci-run",
-    "line": 74,
+    "line": 75,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -78,7 +78,7 @@
    {
     "command": "sh bench/corpus/fetch.sh \"$CORPUS\"",
     "kind": "ci-run",
-    "line": 109,
+    "line": 112,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -86,7 +86,7 @@
    {
     "command": "sh tests/run_corpus_compare.sh",
     "kind": "ci-run",
-    "line": 111,
+    "line": 114,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -94,7 +94,7 @@
    {
     "command": "sh bench/corpus/rootfs.sh unpack \"$INPUTS\" \"$CORPUS\" \"$ROOTFS\"",
     "kind": "ci-run",
-    "line": 121,
+    "line": 124,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -102,7 +102,7 @@
    {
     "command": "sh bench/corpus/fetch.sh \"$CORPUS\"",
     "kind": "ci-run",
-    "line": 158,
+    "line": 161,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -110,15 +110,15 @@
    {
     "command": "sh bench/corpus/rootfs.sh unpack \"$INPUTS\" \"$CORPUS\" \"$ROOTFS\"",
     "kind": "ci-run",
-    "line": 164,
+    "line": 167,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
    },
    {
-    "command": "sh bench/corpus/fetch.sh \"$CORPUS\"",
+    "command": "sh bench/corpus/fetch.sh \"$CORPUS\" compare",
     "kind": "ci-run",
-    "line": 194,
+    "line": 197,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -126,7 +126,7 @@
    {
     "command": "sh bench/corpus/compare.sh out/native out/chroot >> \"$GITHUB_STEP_SUMMARY\"",
     "kind": "ci-run",
-    "line": 215,
+    "line": 218,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -134,7 +134,7 @@
    {
     "command": "python3 .github/scripts/check_needs.py",
     "kind": "ci-run",
-    "line": 242,
+    "line": 245,
     "name": "run",
     "path": ".github/workflows/corpus.yml",
     "shape": "legacy"
@@ -150,13 +150,13 @@
    {
     "executable": true,
     "language": "python",
-    "lines": 50,
+    "lines": 53,
     "path": ".github/scripts/path_filter.py"
    },
    {
     "executable": true,
     "language": "python",
-    "lines": 91,
+    "lines": 101,
     "path": ".github/scripts/workflow_scripts_test.py"
    }
   ]
@@ -220,8 +220,8 @@
   "ci_runs": {
    "legacy": 17,
    "make": 8,
-   "tool": 17,
-   "xsh": 2
+   "tool": 20,
+   "xsh": 3
   },
   "make_recipes": {}
  },

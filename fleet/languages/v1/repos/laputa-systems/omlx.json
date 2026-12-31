@@ -1,5 +1,5 @@
 {
- "commit": "5109526732f8d2d3ae0dbb1c61234d8eb063fa29",
+ "commit": "e451a4cb9c916735308748e2afe86b1d7fdc9ea0",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -22,7 +22,7 @@
    {
     "command": "python -m pip install --upgrade pip",
     "kind": "ci-run",
-    "line": 46,
+    "line": 47,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "python -c \"from openai_harmony import load_harmony_encoding; load_harmony_encoding('HarmonyGptOss')\"",
     "kind": "ci-run",
-    "line": 53,
+    "line": 54,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -38,7 +38,7 @@
    {
     "command": "python -m pytest -m \"not slow and not integration\" -n 3 --dist loadgroup --no-loadscope-reorder --du...",
     "kind": "ci-run",
-    "line": 57,
+    "line": 58,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -46,7 +46,7 @@
    {
     "command": "node --test",
     "kind": "ci-run",
-    "line": 64,
+    "line": 65,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -54,7 +54,7 @@
    {
     "command": "rm -rf apps",
     "kind": "ci-run",
-    "line": 69,
+    "line": 70,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -139,7 +139,8 @@
   "ci_runs": {
    "legacy": 3,
    "script": 7,
-   "tool": 3
+   "tool": 3,
+   "xsh": 1
   },
   "make_recipes": {}
  },

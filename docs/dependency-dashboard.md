@@ -110,7 +110,11 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 
 ### Engineering
 
-- **Migration** lists owned replacements by stage, with approved release, adopters, the repositories still on the
+- **Migration** leads with eligible orchestration by language, CI blocks and Make
+  recipes. Expand a repository to inspect files and commands at their measured
+  revision. The Desktop view uses the recorded profile membership. Missing
+  observations cannot establish that a repository has retired a runtime.
+  The page lists owned replacements by stage, with approved release, adopters, the repositories still on the
   incumbent and accepted exceptions. An incumbent counts as "not seen" only when no
   repository shown still declares it, and as "not detectable" when no rule names a package, manifest entry or action to look for. A Cargo, npm or PyPI incumbent counts only as a direct
   dependency. **Qualified** shows the parity and performance gates recorded in the evidence of campaigns that name the producer.
@@ -119,7 +123,10 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 - **CI** shows the largest shares of daily runner use, then ranks repositories by runner minutes.
   Compare minutes and p90 time to green against the largest values in their respective columns.
   Passing uses a 100% scale. Expand a repository for its slowest job, median, queue, flakes and window.
-- **Progress** compares two snapshots over the same repositories measured the same way, and lists
+- **Progress** separates the latest eligible file, line, CI and Make totals
+  from historical change among repositories measured in both snapshots.
+  Changes to the measurement method can leave a new baseline with no
+  comparable history. The page compares snapshots and lists
   campaign changes by the commit that recorded them. A measure without a comparable earlier
   snapshot is listed with the reason. Code size compares the first day of each repository's line-count history with its
   default branch now.

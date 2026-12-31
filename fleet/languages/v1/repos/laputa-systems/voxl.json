@@ -1,5 +1,5 @@
 {
- "commit": "11102c1988737199b3320958dabb30046d66a815",
+ "commit": "0bc92e483bd36d24ff8afbfeaba975ffb7c12bf3",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -48,7 +48,8 @@
   "ci_runs": {
    "make": 3,
    "script": 2,
-   "tool": 2
+   "tool": 2,
+   "xsh": 1
   },
   "make_recipes": {}
  },

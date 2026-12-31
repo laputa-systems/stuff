@@ -22,6 +22,7 @@ export proc load(
   root: Path,
   index: Path,
   response: intent.Object,
+  metadata: intent.Object,
   shown: Set[Str],
   observed: Bool,
   repositories: Map[Str, model.RepositoryData],
@@ -33,7 +34,12 @@ export proc load(
     for row in intent.field(rows, "items").require(List[intent.Object])?
   ]
   let rule = text.visibility(shown.to_list(), catalogued)
-  let measured = evidence.load(root, index, shown, rule)?
+  let raw_evidence = evidence.load(root, index, shown, rule)?
+  let languages = [
+    {...row, default_head: evidence.default_head(intent.object_at(metadata, row.name)?)}
+    for row in raw_evidence.languages
+  ]
+  let measured = {...raw_evidence, languages: languages}
   let authority = portfolio.build(response, shown, observed)?
   let listed = set.from([row.id for row in authority.campaigns])
   let ported = set.from([row.name for row in measured.languages if ! portfolio.upstream(authority, row.name)])

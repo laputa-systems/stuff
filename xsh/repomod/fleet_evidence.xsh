@@ -13,6 +13,45 @@ export enum Tie { Toolchain, Foundation, Action, Image, Bootstrap, Testing, Qual
 ## A provider-to-consumer relationship and the products and files that establish it.
 export type Link = {provider: Str, consumer: Str, tie: Tie, products: List[Str], paths: List[Str]}
 
+## A remaining eligible file and its measured lines.
+export type EligibleFile = {path: Str, language: Str, lines: Int}
+
+## The source of an eligible embedded command.
+export enum EntryKind { CiRun, MakeRecipe }
+
+## A remaining CI run block or Make recipe at its source line.
+export type EligibleEntry = {path: Str, line: Int, kind: EntryKind, name: Str, command: Str}
+type RawEntry = {path: Str, line: Int, kind: Str, name: Str, command: Str}
+
+## A default-branch head observed by the GitHub metadata source.
+export type DefaultHead = {sha: Str, observed_at: Str, age_seconds: Int}
+
+## Accept only timestamped, successful remote metadata, never checkout fallback data.
+export pure default_head(row: intent.Object) -> DefaultHead? {
+  guard let sha = intent.field(row, "sha").require(Str) else { return null }
+  guard let at = intent.field(row, "observed_at").require(Str) else { return null }
+  guard let age = intent.field(row, "age_seconds").require(Int) else { return null }
+  return null unless rx"^[0-9a-f]{40}$".matches(sha) and at != "" and age >= 0 and intent.field(row, "error") is null
+  DefaultHead(sha:, observed_at: at, age_seconds: age)
+}
+
+pure entry(row: RawEntry) -> Result[EligibleEntry, Error] {
+  let kind: EntryKind = match row.kind {
+    "ci-run" => .CiRun
+    "make-recipe" => .MakeRecipe
+    else => { fail f"unknown eligible entry kind: {row.kind}" }
+  }
+  Ok(EligibleEntry(path: row.path, line: row.line, kind:, name: row.name, command: row.command))
+}
+
+## Render the source of an eligible embedded command.
+export pure entry_kind(kind: EntryKind) -> Str {
+  match kind {
+    CiRun => "CI run"
+    MakeRecipe => "Make recipe"
+  }
+}
+
 ## Orchestration measured in one repository at a commit.
 export type Language = {
   name: Str,
@@ -21,6 +60,14 @@ export type Language = {
   roles: Map[Str, Int],
   runs: Map[Str, Int],
   recipes: Map[Str, Int],
+  eligible_files: List[EligibleFile],
+  eligible_entries: List[EligibleEntry],
+  eligible_files_by_language: Map[Str, Int],
+  eligible_lines_by_language: Map[Str, Int],
+  eligible_ci_runs: Int,
+  eligible_make_recipes: Int,
+  comparison_commit: Str?,
+  default_head: DefaultHead?,
   files_left: Int,
   entries_left: Int,
   bootstrap: Int,
@@ -71,6 +118,8 @@ export type Build = {consumer: Str, entrypoints: List[Str], tasks: Bool, python:
 export type Evidence = {
   links: List[Link],
   languages: List[Language],
+  desktop: Set[Str]?,
+  desktop_revision: Str?,
   unmeasured: List[Str],
   surfaces: List[Str],
   pipelines: List[Pipeline],
@@ -194,7 +243,8 @@ pure counts(row: intent.Object, key: Str) -> Result[Map[Str, Int], Error] {
   Ok({entry.key: entry.value.require(Int)? for entry in intent.object_at(row, key)?})
 }
 
-pure language(name: Str, row: intent.Object) -> Result[Language, Error] {
+## Parse one complete inventory observation.
+export pure language(name: Str, row: intent.Object) -> Result[Language, Error] {
   var orchestration: Map[Str, Int] = {}
   var roles: Map[Str, Int] = {}
   for entry in intent.object_at(row, "files")? {
@@ -209,6 +259,15 @@ pure language(name: Str, row: intent.Object) -> Result[Language, Error] {
 
   let shapes = intent.object_at(row, "shapes")?
   let totals = intent.object_at(row, "totals")?
+  let eligible = intent.object_at(row, "eligible")?
+  let files = intent.field(eligible, "files").require(List[EligibleFile])?
+  let entries = [entry(item)? for item in intent.field(eligible, "entries").require(List[RawEntry])?]
+  var file_counts: Map[Str, Int] = {}
+  var line_counts: Map[Str, Int] = {}
+  for file in files {
+    file_counts = file_counts.set(file.language, (file_counts.get(file.language) ?? 0) + 1)
+    line_counts = line_counts.set(file.language, (line_counts.get(file.language) ?? 0) + file.lines)
+  }
   Ok(
     Language(
       name:,
@@ -217,6 +276,14 @@ pure language(name: Str, row: intent.Object) -> Result[Language, Error] {
       roles:,
       runs: counts(shapes, "ci_runs")?,
       recipes: counts(shapes, "make_recipes")?,
+      eligible_files: files,
+      eligible_entries: entries,
+      eligible_files_by_language: file_counts,
+      eligible_lines_by_language: line_counts,
+      eligible_ci_runs: intent.field(totals, "ci_runs").require()?,
+      eligible_make_recipes: intent.field(totals, "make_recipes").require()?,
+      comparison_commit: null,
+      default_head: null,
       files_left: intent.field(totals, "eligible_files").require()?,
       entries_left: intent.field(totals, "ci_runs").require(Int)? + intent.field(totals, "make_recipes").require()?,
       bootstrap: roles.get("bootstrap") ?? 0,
@@ -405,10 +472,22 @@ export proc load(
   let window = intent.object_at(ci, "window")?
   let buildlib = document(root, "fleet/policy/buildlib.toml")?
   let surfaces = language_policy.load(root / "fleet/policy/language-policy.toml")?.migrated
+  let comparison = intent.object_at(codec.read("json", index / "index.json")?.require(intent.Object)?, "repositories")?
+  let raw_languages = languages(root, shown)?
+  let measured = [
+    {...row, comparison_commit: if let Ok(commit) = intent.field(intent.object_at(comparison, row.name)?, "commit").require(Str) { commit } else { null }}
+    for row in raw_languages
+  ]
+  let closure_file = root / "fleet/laputa-closures.json"
+  let closure = if closure_file.exists()? { codec.read("json", closure_file)?.require(intent.Object)? } else { {} }
+  let desktop = if closure.is_empty() { null } else { set.from(intent.object_at(closure, "desktop")?.keys()) }
+  let desktop_revision = if let Ok(revision) = intent.field(closure, "revision").require(Str) { revision } else { null }
   Ok(
     Evidence(
       links: related,
-      languages: languages(root, shown)?,
+      languages: measured,
+      desktop:,
+      desktop_revision:,
       unmeasured: unmeasured(root, shown)?,
       surfaces: distinct([row.repository for row in surfaces if row.repository in shown]),
       pipelines: pipelines(ci, shown)?,

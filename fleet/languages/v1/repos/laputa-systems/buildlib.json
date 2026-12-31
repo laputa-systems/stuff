@@ -1,12 +1,12 @@
 {
- "commit": "a41c05765a47834de855e276e49059ca170c35c5",
+ "commit": "e0bbbd71e5cd40cd2f9ae8e6d2f4e126bd73233e",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "echo '::error::the changes mode reported no groups' && exit 1",
     "kind": "ci-run",
-    "line": 81,
+    "line": 66,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -14,15 +14,15 @@
    {
     "command": "echo '::error::release-since reported no decision' && exit 1",
     "kind": "ci-run",
-    "line": 91,
+    "line": 77,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
    },
    {
-    "command": "mkdir \"$RUNNER_TEMP/xsht\"",
+    "command": "echo '::error::the aggregate mode passed a failed job' && exit 1",
     "kind": "ci-run",
-    "line": 110,
+    "line": 94,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -78,7 +78,7 @@
    {
     "command": "include=$(jq -c --argjson macos \"$MACOS\" 'map(select($macos or .os != \"xcode-27\"))' .github/setup-ho...",
     "kind": "ci-run",
-    "line": 45,
+    "line": 82,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "script"
@@ -86,7 +86,7 @@
    {
     "command": "output=$(\"$GITHUB_WORKSPACE/setup/run\" tools cache-key --lock .github/setup-smoke.lock.json rg 2>&1)",
     "kind": "ci-run",
-    "line": 139,
+    "line": 88,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "script"
@@ -94,7 +94,7 @@
    {
     "command": "sh tests/fixtures/setup-static-smoke.sh guard",
     "kind": "ci-run",
-    "line": 164,
+    "line": 189,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "legacy"
@@ -102,7 +102,7 @@
    {
     "command": "sh tests/fixtures/setup-static-smoke.sh check",
     "kind": "ci-run",
-    "line": 172,
+    "line": 197,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "legacy"
@@ -110,7 +110,7 @@
    {
     "command": "sh tests/fixtures/setup-static-smoke.sh guard",
     "kind": "ci-run",
-    "line": 190,
+    "line": 215,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "legacy"
@@ -118,7 +118,7 @@
    {
     "command": "sh tests/fixtures/setup-static-smoke.sh check",
     "kind": "ci-run",
-    "line": 201,
+    "line": 226,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "legacy"
@@ -126,7 +126,7 @@
    {
     "command": "payload=\"$RUNNER_TEMP/forge-payload\"",
     "kind": "ci-run",
-    "line": 261,
+    "line": 286,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "script"
@@ -134,7 +134,7 @@
    {
     "command": "test \"$FORGE_OPT_LEVEL\" = 3",
     "kind": "ci-run",
-    "line": 274,
+    "line": 299,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "script"
@@ -142,7 +142,7 @@
    {
     "command": "test \"$CACHE_HIT\" = true",
     "kind": "ci-run",
-    "line": 306,
+    "line": 331,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "script"
@@ -276,7 +276,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 68,
+    "lines": 84,
     "path": "bootstrap/zxsh-products"
    },
    {
@@ -310,8 +310,8 @@
    "orchestration": 10
   },
   "xsh": {
-   "application": 85,
-   "orchestration": 5
+   "application": 98,
+   "orchestration": 6
   }
  },
  "interpreters": [
@@ -338,7 +338,7 @@
    "legacy": 4,
    "make": 4,
    "script": 15,
-   "tool": 16
+   "tool": 15
   },
   "make_recipes": {
    "script": 10

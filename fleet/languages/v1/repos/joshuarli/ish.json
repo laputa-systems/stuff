@@ -1,5 +1,5 @@
 {
- "commit": "070de6495ee0efcc7015177f31ec0c55b945bff7",
+ "commit": "a78eef52cf76e55bb9d2fa3deab8445e4a35cef7",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -38,7 +38,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 186,
+    "line": 196,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -46,7 +46,7 @@
    {
     "command": "shopt -s globstar nullglob",
     "kind": "ci-run",
-    "line": 207,
+    "line": 217,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -54,7 +54,7 @@
    {
     "command": "expected_artifacts=$'ish-aarch64-apple-darwin\\nish-aarch64-unknown-linux-musl\\nish-x86_64-unknown-li...",
     "kind": "ci-run",
-    "line": 241,
+    "line": 251,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -62,7 +62,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 288,
+    "line": 299,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -70,7 +70,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 311,
+    "line": 322,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -148,9 +148,33 @@
     "shape": "script"
    },
    {
-    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "command": "test \"$MAKEVAR\" = \"x86_64-unknown-linux-musl\" || { echo 'release-portable: TARGET must be x86_64-unk...",
     "kind": "make-recipe",
     "line": 76,
+    "name": "release-portable",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$MAKEVAR\" = \"x86_64-unknown-linux-musl\" || { echo 'verify-release-portable: TARGET must be x86...",
+    "kind": "make-recipe",
+    "line": 86,
+    "name": "verify-release-portable",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$MAKEVAR\" = \"x86_64-unknown-linux-musl\" || { echo 'test-release-portable: TARGET must be x86_6...",
+    "kind": "make-recipe",
+    "line": 97,
+    "name": "test-release-portable",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 103,
     "name": "verify-release",
     "path": "Makefile",
     "shape": "script"
@@ -158,7 +182,7 @@
    {
     "command": "CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets",
     "kind": "make-recipe",
-    "line": 88,
+    "line": 115,
     "name": "lint",
     "path": "Makefile",
     "shape": "script"
@@ -166,7 +190,7 @@
    {
     "command": "mkdir -p \"$MAKEVAR/.work/tmp\" \"$MAKEVAR/.work/tools\"",
     "kind": "make-recipe",
-    "line": 96,
+    "line": 123,
     "name": "rustybench",
     "path": "Makefile",
     "shape": "script"
@@ -174,7 +198,7 @@
    {
     "command": "set -eu;  install_dir=\"$MAKEVAR/.local/bin\";  mkdir -p \"$$install_dir\";  install -m 755 \"target/$MAK...",
     "kind": "make-recipe",
-    "line": 106,
+    "line": 133,
     "name": "install",
     "path": "Makefile",
     "shape": "script"
@@ -182,7 +206,7 @@
    {
     "command": "set -eu;  install_dir=\"$MAKEVAR/.local/bin\";  shell_path=\"$$MAKEVAR/$MAKEVAR\";  login_user=\"$$MAKEVA...",
     "kind": "make-recipe",
-    "line": 115,
+    "line": 142,
     "name": "install-login-shell",
     "path": "Makefile",
     "shape": "script"
@@ -190,7 +214,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 148,
+    "line": 175,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -409,11 +433,12 @@
   "ci_runs": {
    "make": 6,
    "script": 9,
-   "tool": 7
+   "tool": 7,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 1,
-   "script": 14,
+   "script": 17,
    "tool": 6
   }
  },
@@ -438,6 +463,6 @@
    "bash",
    "python"
   ],
-  "make_recipes": 15
+  "make_recipes": 18
  }
 }

@@ -1,12 +1,12 @@
 {
- "commit": "e4e76161bb225745324ae776dc4f9bf40db903ac",
+ "commit": "eac8c9077783f270865f9acd9ecd6ae88c029c9d",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "node --test '.github/workflows/scripts/*.test.ts'",
     "kind": "ci-run",
-    "line": 42,
+    "line": 43,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -14,7 +14,7 @@
    {
     "command": "uv run --no-project --python 3.15 python -m unittest discover -s tests -p test_inputs.py",
     "kind": "ci-run",
-    "line": 36,
+    "line": 37,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "script"
@@ -2430,7 +2430,8 @@
    "legacy": 7,
    "make": 2,
    "script": 21,
-   "tool": 4
+   "tool": 4,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 7,

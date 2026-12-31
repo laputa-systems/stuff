@@ -743,13 +743,14 @@ pause = { scope = "Live production changes", reason = "Post-cutover procedures r
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-native-host", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
 
 [campaigns.stuff-xsh-port]
+priority = 1
 repositories = ["laputa-systems/stuff", "laputa-systems/xsh"]
 scope = "Incremental repomod migration to native XSH"
 objective = "Qualify and cut over fleet and repomod slices against the shared contract"
 disposition = "active"
 eras = [3]
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility"
-next = "Qualify read-only brief, show and ready from an exact XSH artifact on clean Linux without Python"
+next = "Retire remaining Python orchestration from measured callers after parity, preserving archive and independent oracle roles"
 assignment = "Stuff fleet coordinator (owner handoff 2026-12-14)"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md#xsh-compatibility", revision = "49b572518d732212d8b3c3e74d606ed135ca74f0" }] }
 
@@ -1552,6 +1553,16 @@ plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22a
 assignment = "Existing Asterinas/Laputa kernel coordinator"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#fleet-restart-2026-12-27", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
+[campaigns.laputa-golden-install]
+repositories = ["laputa-systems/laputa"]
+priority = 1
+scope = "LAP-264 offline Server and Desktop setup on one ISO per architecture"
+objective = "Qualify both production generations headlessly before the final XPS 13 9343 trial"
+next = "Prove UEFI USB discovery, SATA installation and disk-only reboot with the existing installer"
+disposition = "active"
+plan = "https://github.com/laputa-systems/laputa/blob/708dda897e1e61615093ac213e6adaefd243f6c5/docs/roadmap.md#golden-path--laputa-installation--bring-up"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/laputa/blob/708dda897e1e61615093ac213e6adaefd243f6c5/docs/roadmap.md#golden-path--laputa-installation--bring-up", revision = "708dda897e1e61615093ac213e6adaefd243f6c5" }] }
+
 [campaigns.laputa-workstation-userspace]
 repositories = ["laputa-systems/laputa","laputa-systems/tinyland","laputa-systems/xsh"]
 scope = "Existing U1-U7 and installed Workstation; no duplicate campaign"
@@ -1632,16 +1643,18 @@ plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22a
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#p5-developer-guest-checkpoint-experiment", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.fleet-xsh-shell-track]
+priority = 1
 repositories = ["laputa-systems/stuff","joshuarli/usr","laputa-systems/buildlib","laputa-systems/xsh","laputa-systems/laputa"]
-scope = "XSH-native shell track; POSIX bootstrap and existing app/oracle exceptions"
+scope = "Shell, CI blocks and Make orchestration with verified runtime bootstrap and explicit exceptions"
 objective = "Normal eligible callers migrate with parity, redundant scripts/CI removed, migrated paths enforced"
-next = "Inventory current enrolled paths and existing TODOs; port bounded remaining scripts"
+next = "Move measured callers to the XSH task graph and delete qualified scripts, recipes and interpreter requirements"
 disposition = "active"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#shell-track"
 assignment = "Existing XSH fleet migration coordinator"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#shell-track", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.fleet-xsh-typescript-track]
+priority = 1
 repositories = ["laputa-systems/stuff","joshuarli/usr","laputa-systems/xsh","laputa-systems/buildlib"]
 scope = "Eligible TS/JS scripting; pi SDK, app/browser and required npm library exclusions; XWeb separate"
 objective = "Typed XSH caller parity, retired redundant scripting/deps and executable ratchet"
@@ -2149,7 +2162,7 @@ repositories = ["laputa-systems/stuff","laputa-systems/laputa","laputa-systems/x
 scope = "Rust census and Native Utility Displacement across languages in usr and Laputa Developer and Workstation, excluding games and simulations"
 objective = "Machine-check component destination, role, lifecycle, native justification and consumer closure; fail on stale exemptions and retired-path regression"
 disposition = "active"
-priority = 100
+priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Join USR-319 and LAP-179 with make deps-rust and existing profile receipts. Verify negative controls independently of known ports"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2159,7 +2172,7 @@ repositories = ["joshuarli/usr","laputa-systems/xsh"]
 scope = "Existing usr-hook migration, disk/mail/standards/guard and real-volume replay"
 objective = "Qualify incumbent parity and matched performance, switch installed callers, retire redundant Rust build/install roots and preserve isolated oracle"
 disposition = "active"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Finish existing replay pilot; pin Rust/XSH inputs and prove actual candidate execution without fallback"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2169,7 +2182,7 @@ repositories = ["joshuarli/stats","laputa-systems/xsh"]
 scope = "Existing Stats agent migration only; do not reopen paused P6-P9 speculative research"
 objective = "Qualify all admitted STA2/STB2 groups, exact stored metrics, bounded retries/restart and resource budgets; switch agent and retire incumbent; preserve Rust SDK until separately qualified"
 disposition = "active"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Extend CPU pilot to remaining metric families and live receiver shadow comparison with 16 MiB budget"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2179,7 +2192,7 @@ repositories = ["laputa-systems/stuff","laputa-systems/xsh"]
 scope = "Compiled/hybrid offline dependency inventory command; distinct from repomod language port"
 objective = "Exact output/errors/interruption, relocation and reproducibility, ordinary make deps caller cutover and redundant native path removal where present"
 disposition = "active"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Resolve missing-field diagnostics against actual loader and qualify exact installed candidate"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2189,7 +2202,7 @@ repositories = ["laputa-systems/xsh","joshuarli/usr","laputa-systems/stuff","lap
 scope = "XSH-763: one fs.discover walker and ignore engine, typed streaming search and thin fd and rg commands"
 objective = "Human, agent and application command parity in usr, Stuff and applicable Laputa profiles; raw paths, ignore/pruning, binary/encoding, errors, cancellation; no full CLI flag clone"
 disposition = "active"
-priority = 100
+priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin actual callers and optimized fd/rg oracles; extend existing filesystem engine and return typed spans"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2199,7 +2212,7 @@ repositories = ["laputa-systems/xsh","joshuarli/usr","laputa-systems/stuff","lap
 scope = "XSH-763: one fs.discover walker and ignore engine, typed streaming search and thin fd and rg commands; after accepted parity only"
 objective = "Match or beat pinned optimized Rust on admitted workloads, qualify real typed callers, retire redundant ordinary Rust closures or record explicit owner-held exceptions; isolated oracle retained"
 disposition = "active"
-priority = 100
+priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Compare exact scopes and match outputs on APFS/ext4/XFS, warm/cold and sparse/dense patterns; retire managed binaries only after caller, platform and negative closure checks"
 requires = { start = ["rust-displacement-fs-search-parity"] }
@@ -2210,7 +2223,7 @@ repositories = ["laputa-systems/xsh","joshuarli/usr","laputa-systems/stuff","lap
 scope = "XSH-764: typed GitHub REST and GraphQL over direct HTTP, first-party imports and a thin gh command"
 objective = "Preserve consumed CLI semantics, auth isolation, pagination, rate limits, errors and machine output against independent oracles"
 disposition = "active"
-priority = 100
+priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#native-utility-displacement"
 next = "Pin clients, gh calls and optimized references. Start with usr ci-campaign and typed Git, independently of search"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#native-utility-displacement", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2220,7 +2233,7 @@ repositories = ["laputa-systems/xsh","joshuarli/usr","laputa-systems/stuff","lap
 scope = "Qualified GitHub API and CLI workloads in usr, first-party applications and applicable Laputa profiles"
 objective = "Match or beat optimized gh on equivalent workloads and prove removal of production gh and curl transport dependencies"
 disposition = "active"
-priority = 100
+priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#native-utility-displacement"
 next = "Measure cold and warm calls with controlled responses and real consumers, then verify installations without the original"
 requires = { start = ["rust-displacement-gh-parity"] }
@@ -2231,7 +2244,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/jaq","laputa-systems/stuff"
 scope = "Typed JSON/collection operations replacing actual jq/jaq pipelines; jq DSL only for demonstrated interoperability"
 objective = "Exact values, precision/null/missing, ordering, errors and streaming bounds on admitted Stuff/usr pipelines; independent jaq/jq outputs"
 disposition = "active"
-priority = 100
+priority = 2
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Inventory callers, qualify a bounded typed query slice; fix benchmark output oracle"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2241,7 +2254,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/jaq","laputa-systems/stuff"
 scope = "Typed JSON/collection operations replacing actual jq/jaq pipelines; jq DSL only for demonstrated interoperability; after accepted parity only"
 objective = "Match or beat pinned optimized Rust on admitted workloads, qualify real typed callers, retire redundant ordinary Rust closures or record explicit owner-held exceptions; isolated oracle retained"
 disposition = "active"
-priority = 100
+priority = 2
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Run matched jaq/jq output-verified arrays/NDJSON and allocation profiles, not upstream allocator claims"
 requires = { start = ["rust-displacement-query-parity"] }
@@ -2252,7 +2265,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/buildlib","laputa-systems/l
 scope = "Archive/bytes ZIP and ZIP64 routines; separate compression provider"
 objective = "Independent central directory, extraction and writer parity with malformed/limit/CRC/path controls"
 disposition = "active"
-priority = 100
+priority = 2
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin rawzip; central-directory read then bounded entry extraction, then writer"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2262,7 +2275,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/buildlib","laputa-systems/l
 scope = "Archive/bytes ZIP and ZIP64 routines; separate compression provider; after accepted parity only"
 objective = "Match or beat pinned optimized Rust on admitted workloads, qualify real typed callers, retire redundant ordinary Rust closures or record explicit owner-held exceptions; isolated oracle retained"
 disposition = "active"
-priority = 100
+priority = 2
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Compare 100k+ entries, zero-copy/streamed reads and writer throughput, format vs decompression cost"
 requires = { start = ["rust-displacement-zip-parity"] }
@@ -2273,7 +2286,7 @@ repositories = ["laputa-systems/xsh","joshuarli/usr","laputa-systems/laputa"]
 scope = "Shared scoring/ranking and optional interactive selection over existing TUI"
 objective = "Exact score/order/ties, Unicode, obsolete-work cancellation and real xshi/launcher/picker output"
 disposition = "active"
-priority = 100
+priority = 2
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin fz/fzy; qualify pure ranking before interactive integration"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2283,7 +2296,7 @@ repositories = ["laputa-systems/xsh","joshuarli/usr","laputa-systems/laputa"]
 scope = "Shared scoring/ranking and optional interactive selection over existing TUI; after accepted parity only"
 objective = "Match or beat pinned optimized Rust on admitted workloads, qualify real typed callers, retire redundant ordinary Rust closures or record explicit owner-held exceptions; isolated oracle retained"
 disposition = "active"
-priority = 100
+priority = 2
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Measure 1k/100k/1M candidates, exact ranking and p50/p95 key-to-render latency"
 requires = { start = ["rust-displacement-fuzzy-parity"] }
@@ -2294,7 +2307,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/stuff"]
 scope = "Typed source counts above shared filesystem discovery; not a new permanent CLI"
 objective = "Exact line/file/language/embedded-section results on matched linebench and held-out corpora; actual dashboard input"
 disposition = "active"
-priority = 100
+priority = 2
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin loc and linebench; verify current dashboard caller, reuse FS engine"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2304,7 +2317,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/stuff"]
 scope = "Typed source counts above shared filesystem discovery; not a new permanent CLI; after accepted parity only"
 objective = "Match or beat pinned optimized Rust on admitted workloads, qualify real typed callers, retire redundant ordinary Rust closures or record explicit owner-held exceptions; isolated oracle retained"
 disposition = "active"
-priority = 100
+priority = 2
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Remeasure static musl Rust on exact CPython/JDK/Linux inputs, cold/warm and parallel scaling; adopt Stuff typed results"
 requires = { start = ["rust-displacement-loc-parity"] }
@@ -2315,7 +2328,7 @@ repositories = ["laputa-systems/xsh","joshuarli/defuddle-rs"]
 scope = "Generic stdlib HTML tree/edit/selector/Markdown plus Defuddle domain library in its existing repo; static inputs only"
 objective = "Independent Rust fixture parity for HTML/Markdown/metadata, adapters, archives, sidecars and errors; explicit admitted upstream resync and separate WASM gate"
 disposition = "active"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Pin optimized Rust and upstream corpus; reuse stdlib.html and URL, extend missing typed tree/selector operations"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2325,7 +2338,7 @@ repositories = ["laputa-systems/xsh","joshuarli/defuddle-rs"]
 scope = "Generic stdlib HTML tree/edit/selector/Markdown plus Defuddle domain library in its existing repo; static inputs only; after accepted parity only"
 objective = "Match or beat pinned optimized Rust on admitted workloads, qualify real typed callers, retire redundant ordinary Rust closures or record explicit owner-held exceptions; isolated oracle retained"
 disposition = "active"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Remeasure frozen Rust 168-fixture HTML and HTML+Markdown corpus, CLI and held-out inputs; profile selectors, tree mutation, scoring and allocations"
 requires = { start = ["rust-displacement-document-parity"] }
@@ -2336,7 +2349,7 @@ repositories = ["laputa-systems/xsh","joshuarli/usr","laputa-systems/buildlib"]
 scope = "XSH embedded stdlib, xsht/xshi and deterministic Rust generators; no competing compiler campaign"
 objective = "Replace eligible native application algorithms/build orchestration with checked XSH; preserve evaluator, verifier, resource and bootstrap mechanisms; delete old build roots"
 disposition = "proposed"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Inspect existing agent-first XSHT work and generator build graph; select reachable non-bootstrap slice, byte-identical outputs"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2346,7 +2359,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/diff-pretty","laputa-system
 scope = "Shared text/diff/edit/pager/PTY primitives and actual multiplexer application; preserve independent ptytest"
 objective = "Qualify real usr/xshi terminal journeys and remove duplicate algorithms; tm lifecycle qualified independently"
 disposition = "proposed"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Inspect existing less/epsh and TUI; admit first typed edit/render slice"
 requires = { start = ["rust-displacement-fuzzy-parity"] }
@@ -2357,7 +2370,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/stuff","laputa-systems/buil
 scope = "Shared typed HTTP/ranges, URL, DNS, text/data formats, archive, ELF; existing BPOX and XGit/XLD/XSQLite contracts, no duplicate engines"
 objective = "Qualify one reused API with named core callers and independent format/protocol oracles, remove duplicate code"
 disposition = "proposed"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Inventory actual cross-product parser/framing duplication; choose narrow consumer-backed slice"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2367,7 +2380,7 @@ repositories = ["joshuarli/usr","laputa-systems/xsh","laputa-systems/laputa","la
 scope = "Core srv and debloat-mac; gdrive only with named core consumer, no personal/live Drive or host mutation authority; zzz Zig not Rust"
 objective = "Qualify actual core journeys and retire Rust application closures; preserve macOS host-change and deployment gates"
 disposition = "proposed"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Select srv or read-only debloat-mac slice, prove actual consumers; no unrelated gdrive work"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2377,7 +2390,7 @@ repositories = ["laputa-systems/stuff","laputa-systems/xsh","laputa-systems/lapu
 scope = "Stuff and Laputa mirror policy above qualified native transport/atomic/credential mechanisms"
 objective = "Shadow registry publication/recovery parity with matched performance; remove redundant Rust application code and preserve independent recovery"
 disposition = "proposed"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Qualify inventory cutover and review HTTP/store/OCI component splits; no live repair authority"
 requires = { start = ["rust-displacement-stuff-inventory"] }
@@ -2388,7 +2401,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/buildlib","laputa-systems/g
 scope = "Gluon graph and parser semantics and Kache admin/index/publication policy; no competing Buildlib DAG or interrupted mandatory construction campaign"
 objective = "Real clean/no-op/incremental graph and cache workloads, preserve Forge/Kache/Freight gates, retire measured redundant Rust paths"
 disposition = "proposed"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Coordinate with existing Gluon/Muon and Forge/Kache owners; identify first disjoint policy slice"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2398,7 +2411,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/laputa","laputa-systems/tin
 scope = "Existing Laputa desktop U1-U7, typed file/launcher/keyboard/font policy; native device and shaping mechanisms"
 objective = "Installed Workstation journeys and 155 MiB idle PSS, loaded audio, security, revocation and rollback; negative package/execution closure proof"
 disposition = "proposed"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Use existing Laputa userspace and desktop campaigns; admit only gaps not already owned"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }
@@ -2408,7 +2421,7 @@ repositories = ["laputa-systems/xsh","laputa-systems/laputa","joshuarli/ctrs","j
 scope = "Container/browser control, netlink, SSH/DNS and lease policy; keep native isolation/crypto/timing and all current holds"
 objective = "Independent qualified core service slices, real callers, security/recovery and performance; retire redundant application closures"
 disposition = "proposed"
-priority = 100
+priority = 3
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation"
 next = "Select one unheld core consumer after reviewing current CTRS/bctl/XNET/XVMM and Laputa service campaigns"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-rust-displacement-and-xsh-standard-library-consolidation", revision = "87c38a059c57b0634751f07c610be1c605b3326d" }] }

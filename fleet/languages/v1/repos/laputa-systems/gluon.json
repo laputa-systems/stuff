@@ -1,12 +1,12 @@
 {
- "commit": "f3df70fdca7897004890085a3570eee38a1454fb",
+ "commit": "03fde89a7494446973e73fb125b78135c07d9e42",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "bash tests/differential/run-macos.sh",
     "kind": "ci-run",
-    "line": 50,
+    "line": 51,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -110,7 +110,7 @@
    {
     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/benchmarks -p 'test_*.py'",
     "kind": "make-recipe",
-    "line": 9,
+    "line": 13,
     "name": "test-ci",
     "path": "Makefile",
     "shape": "script"
@@ -118,7 +118,7 @@
    {
     "command": "for artifact in ./target; do  if test -L \"$$artifact\" || { test -e \"$$artifact\" && ! test -d \"$$arti...",
     "kind": "make-recipe",
-    "line": 19,
+    "line": 23,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -126,7 +126,7 @@
    {
     "command": "python3 tests/benchmarks/driver.py run $MAKEVAR",
     "kind": "make-recipe",
-    "line": 27,
+    "line": 31,
     "name": "bench",
     "path": "Makefile",
     "shape": "legacy"
@@ -134,7 +134,7 @@
    {
     "command": "python3 tests/benchmarks/driver.py check $MAKEVAR",
     "kind": "make-recipe",
-    "line": 30,
+    "line": 34,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -142,7 +142,7 @@
    {
     "command": "python3 tests/benchmarks/driver.py list",
     "kind": "make-recipe",
-    "line": 33,
+    "line": 37,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "legacy"
@@ -344,7 +344,8 @@
    "legacy": 1,
    "make": 2,
    "script": 12,
-   "tool": 7
+   "tool": 7,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 3,

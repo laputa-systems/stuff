@@ -1,5 +1,5 @@
 {
- "commit": "c99b14759d73b2f2d09801b3431f088491786a9b",
+ "commit": "a26168208a896ffb79379edf920d2680894a98b4",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -190,7 +190,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 14,
+    "lines": 20,
     "path": "boxes/image/finish/google-network.sh"
    },
    {
@@ -202,13 +202,13 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 45,
+    "lines": 57,
     "path": "boxes/image/finish/worker-host.sh"
    },
    {
     "executable": false,
     "language": "shell",
-    "lines": 25,
+    "lines": 34,
     "path": "boxes/image/finish/worker-machine.sh"
    },
    {
@@ -220,7 +220,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 12,
+    "lines": 16,
     "path": "boxes/image/pretend/install.sh"
    },
    {
@@ -273,8 +273,8 @@
    "orchestration": 17
   },
   "xsh": {
-   "application": 208,
-   "orchestration": 23
+   "application": 211,
+   "orchestration": 24
   }
  },
  "interpreters": [],
@@ -284,7 +284,7 @@
  "shapes": {
   "ci_runs": {
    "make": 9,
-   "xsh": 4
+   "xsh": 5
   },
   "make_recipes": {
    "graph": 1,
