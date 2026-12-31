@@ -12,6 +12,15 @@ Before designing, inventory actual implementations and callers across Stuff, usr
 
 ## Early merge queue qualification
 
+Run `fleet/repoctl settings OWNER/REPO` to see gaps in the evidence for
+merge queues and required checks. The `stuff.repoctl.settings-evidence.v1`
+report includes the same read-only observation as `observe`. It identifies
+missing effective rules, queue parameters by ruleset ID, and gaps in classic
+protection or check data. A successful classic protection response with
+absent or null checks leaves a gap because the observer cannot distinguish
+those cases. An empty list says nothing about other settings, plan
+entitlements, compliance with desired policy or authority to make changes.
+
 The typed outcome classifier in `xsh/repoctl/outcomes.xsh` is a standalone
 building block, not a live queue observer or integration client. Its caller
 must supply a complete observation tied to the pull request head, retain
