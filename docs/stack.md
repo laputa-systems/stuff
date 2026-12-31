@@ -227,10 +227,10 @@ artifacts; older bootstrap paths are migration debt, not the architecture.
 [Forge](https://github.com/laputa-systems/forge) is the owned Rust code-generation backend being
 qualified against real native builds. LLVM remains the reference and fallback where required;
 promotion depends on consumer evidence. [Freight](https://github.com/laputa-systems/freight)
-experiments with planning Rust builds in XSH while keeping Cargo manifests and locks, using
-Buildlib for execution. Cargo remains authoritative; the phase-zero Cargo-derived plan has met
-its measured gates according to the [fleet roadmap](roadmap.md#status), while native planning is
-a separate decision.
+builds Rust projects in XSH while keeping Cargo manifests and locks, using
+Buildlib for execution. It plans builds without Cargo and runs their tests in place of
+`cargo test` and nextest; Stuff's Linux CI runs its Rust tests with it. Cargo remains authoritative
+for builds that ship.
 
 `zig-build` builds a custom Zig 0.17.1 toolchain against the owned LLVM/Clang/LLD implementation. It
 has locked sources, a qualification lock, bootstrap and provenance docs, native matrix checks, and a
