@@ -4,9 +4,42 @@ This document records strategic direction, design and acceptance contracts. Exec
 
 ## Status
 
+### Strategic programs
+
+Owner direction, 2026-12-31. Use [investment tiers](fleet.md#investment-tiers)
+for all scheduling, including work described in older handoffs. Staff as many
+independent outcomes as hosts, agents and review capacity permit. No ceiling
+applies. Campaign records describe parts of these programs. A record alone
+does not earn staffing. New campaigns must name the program, measurable
+outcome, work displaced and stop condition.
+
+| Program | Outcome and exit test |
+| --- | --- |
+| Language | XSH executes real workloads natively and retires legacy orchestration and the daily fd, rg and gh binaries after parity. Crabc supplies the [native runtime](#consumer-owned-crabc-runtime-p0). |
+| Laputa | Server and Desktop install offline from one ISO per architecture, update and recover. Prove XTTY, networking, Img, View, Play and FFmpeg in a usable desktop before XPS 13 9343 acceptance. |
+| Construction | Buildlib, Freight, Forge and Kache replace duplicate ordinary build paths. Adopt XLD at verified consumers. |
+| Agent infrastructure and operations | usr, XD and XFX deliver recoverable work and retire qualified FX and Pi paths. Stuff, IaC and Stats prove distribution, host recovery and resource attribution. |
+| Compute | CTRS replaces Docker on ordinary developer workloads. Qualify XVMM isolation and XNet connectivity before incumbent removal. |
+| Darwin CI | Move eligible jobs to hosted Linux ARM64 through action-macos-27-emulated and Darling. Require paired qualification and approval before replacing required jobs. Preserve native hardware and API checks. |
+| Browser | Manganese and bctl pass everyday browsing and automation acceptance before retiring incumbent routes. |
+| Cryptography | Use Graviola where supported and prove functional interoperability at each consumer. |
+
+**Supporting work ends at the named result.** Finish the admitted ZXSH
+comparison, then reassess. Use big-pile-of-xsh for specific language failures.
+Lab must demonstrate a change in accepted work per hour that informs a real
+decision. Boss must prove a coordination workflow needed by XD or XFX.
+Keep Mac to existing ARM64 consumers and Niceforge to operational continuity.
+Stop an experiment if it cannot establish its benefit. Do not renew it by
+default. Keep Transfusion paused.
+
+Ghostty is frozen for comparison and recovery during the XTTY transition.
+Keep pinned utilities available as independent controls while XSH replaces
+callers. Frozen forks have no independent feature or maintenance allocation.
+Keep a working recovery revision when retiring an incumbent.
+
 ### P0 mandatory fleet adoption
 
-Owner direction 2026-12-28: highest-priority mandatory construction and policy work across all tiers. Preserve [construction requirements](fleet.md#mandatory-construction-stack), independent Lab work, scoped holds and actual consumer acceptance. [Fleet catalog](../fleet/catalog.toml) owns the P0 records: `freight-kache-adoption`, `freight-foundation-adoption`, `forge-kache-consolidation`, `forge-consumer-adoption`, `crabc-sdk-delivery`, `fleet-executable-policy`, `sequence-ci4` and `typed-work-tracking` with its prerequisite-gated rollout. The prior [owner direction and exact gates](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#p0-mandatory-fleet-adoption) remain reference evidence.
+Apply mandatory construction and policy work to maintained Tier 1 and admitted Tier 2 workloads. Preserve [construction requirements](fleet.md#mandatory-construction-stack), independent Lab work, scoped holds and actual consumer acceptance. [Fleet catalog](../fleet/catalog.toml) owns the P0 records: `freight-kache-adoption`, `freight-foundation-adoption`, `forge-kache-consolidation`, `forge-consumer-adoption`, `crabc-sdk-delivery`, `fleet-executable-policy`, `sequence-ci4` and `typed-work-tracking` with its prerequisite-gated rollout. The prior [owner direction and exact gates](https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#p0-mandatory-fleet-adoption) remain reference evidence.
 
 ### Fleet restart, 2026-12-27
 
@@ -402,7 +435,7 @@ Paused, and only the owner restarts them: bctl, Manganese, Chromium 159 until ju
 
 **[North star](north-star.md) (owner, 2026-12-22): Laputa becomes a kernel, a few native programs and one typed XSH source tree that can build and safely switch to its own successor.** Approved now: self-hosting (SH1–SH3), then one C build engine in Buildlib.
 
-**resumed 2026-12-19, tier 1 only (owner).** This coordinator runs the [tier 1](fleet.md#investment-tiers) repositories, plus three owner-named additions: [MetaISA](#campaign-metaisa-research), [fleet virtualization](#campaign-fleet-virtualization-foundation) and [Stats Signal](https://github.com/joshuarli/stats/blob/master/docs/roadmap.md#campaign-stats-signal) (Threadripper is the production Stats host). Tiers 2 and below belong to other coordinators, except Niceforge and the ZXSH campaign in big-pile-of-zig, which the owner handed to this coordinator on 2026-12-22. Owner holds in [Standing directions](#standing-directions) stay in force; The `xshi` pause ended when [ish #99](https://github.com/joshuarli/ish/pull/99) merged on 2026-12-19; the owner put XSHI's journaled file transfer and interruption recovery ahead of new interactive features (2026-12-20). The owner asked on 2026-12-19 to run every lane through `subagent-bridge`, because Claude usage is low. The OpenCode Go quota is exhausted until 2026-12-30, so bridge lanes run on the paid Vercel gateway route (DeepSeek V4.1 Flash). On 2026-12-22 the owner opened two Macs, `m1-max` and `sentry`, to fleet work, which lifts the macOS deferral for gates those hosts can run.
+Use the [strategic programs](#strategic-programs) and current catalog instead of the December 19 coordinator assignments. Preserve project holds in [Standing directions](#standing-directions) and use current usr delegation policy.
 
 Order: green default branches, then the Buildlib XSH rollout, then the rest of the migration.
 
@@ -693,6 +726,23 @@ Buildlib bootstrap and workflow enforcement slices.
 
 ### Consumer-owned Crabc runtime (P0)
 
+Owner direction, 2026-12-31. Remove mimalloc and musl libc from owned
+Linux and Asterinas workloads across the maintained fleet. Converge on the
+native Crabc allocator shared with XSH. Retire both C and Rust mimalloc
+paths, duplicate allocators, bundled objects, build flags, fallbacks and
+obsolete inputs. An SDK pin or a static ELF alone cannot prove closure.
+
+Start with XSH and XTTY on x86-64 and ARM64. Verify startup, TLS, loader
+ownership, C and Rust allocation, threaded fork, pressure, reclamation and
+OOM recovery on the target. Compare peak memory and CPU on real workloads.
+Require Forge and Buildlib to identify libc and allocator inputs, invalidate
+cache entries on either change and fail on a missing provider. Verify final
+link inputs and executable behavior, including installed boot, update,
+rollback and rescue. Keep existing checks until each replacement passes.
+Use independent controls during qualification and remove obsolete providers
+afterward. Existing Alpine provisioning remains supported. Keep Apple ABI
+requirements separate from the Linux runtime migration.
+
 Start the [Crabc-owned static runtime slice](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0) now for XSH and selected Laputa userspace on Linux and Asterinas. First pin the retained symbol and provider closure and add clock/descriptor assumption tests; harden only the boundaries exercised by those consumers. Compare named hot paths against a same-codegen musl control on a fixed kernel, then replay exact candidate bytes on the existing guests. Crabc owns libc; XSH supplies the real workload; Asterinas owns kernel ABI behavior. Laputa may preview a qualifying guest, not switch the base image. The existing no-glibc/static-musl fleet floor and release defaults stay unchanged. Use this same proof for the fleet rollout below.
 
 **Promotion and adoption (owner steering, 2026-12-18).** Close XSH's remaining acceptance gaps rather than add qualification machinery. The 2026-12-16 matched run ([evidence](https://github.com/joshuarli/crabc/blob/main/docs/evidence/xsh-promotion-b19c6521.md)) had no Crabc-only failure: 17,579 identical native outcomes per architecture. It was NO-GO because the comparison requires a complete inventory, and the same environment-skipped cases (namespaces, fixtures) skipped on both providers. The ARM reflink, lint budget (XSH-509) and XSH-512 gaps have since closed. CRAB-42, the 1 GiB startup arena against `RLIMIT_DATA`, is the open runtime defect to fix before XSH ships on Crabc. For current XSH release evidence see [the restart queue](#fleet-restart-2026-12-27). As of December 28 qualify these consumers in parallel once their shared ABI and tooling inputs are ready. Each ships on its own evidence:
@@ -701,7 +751,7 @@ Start the [Crabc-owned static runtime slice](https://github.com/joshuarli/crabc/
 3. Small owned Rust utilities.
 4. kache and buildlib tooling.
 5. FX and the Codex fork.
-6. Remaining eligible consumers, with named musl exceptions.
+6. Remaining maintained consumers through deletion of musl inputs.
 
 **Scope (owner, 2026-12-19).** Crabc is the target userspace runtime for eligible Linux and Asterinas consumers, co-developed with Forge and Rustix. It is not a general-purpose musl or glibc competitor, and this supersedes every older general-purpose libc compatibility expansion proposal. Measure success by real workloads running routinely on a smaller, coherent runtime, not by libc features implemented. Ship adoption before breadth: finish the native and joint guest promotion gates and make Crabc XSH's normal runtime once qualified. Complete the shared Rustix, Rust std and C runtime boundary, with direct-syscall exceptions recorded. Extend to selected Laputa userspace, deriving compatibility only from the linked consumer closure. Keep removing unused APIs, ambient state, redundant implementations, dependencies and historical qualification machinery, and preserve exact semantics, hardening and independent correctness evidence for everything retained. Use strict Forge wherever qualified. Allocator adaptation, dynamic linking and broad performance work keep their existing authorization and prerequisites. No NSS, PAM, general localization, broad DNS frameworks, arbitrary package compatibility or legacy libc facilities without a named fleet consumer.
 
@@ -712,7 +762,7 @@ keep Rustix's typed API but route it through Crabc where practical. Qualify
 the existing libc backend in the [XSH gate](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) before touching shipping
 defaults. Raw Rustix + musl is the baseline, libc Rustix + musl isolates the
 routing change, and libc Rustix + Crabc isolates the runtime change; retain
-named exceptions where an actual workload needs them.
+temporary comparisons only until the corresponding workload passes.
 
 ### Node runtime consolidation pass (2026-12-11)
 
@@ -2734,7 +2784,7 @@ Historical design/evidence: [source at migration](https://github.com/laputa-syst
 
 ## Campaign: Forge sovereignty and GitHub portability
 
-Owner-approved 2026-12-19 Pacific. Niceforge is **Tier 2, campaign-led**; it is not part of the Tier 1 coordinator's active universe by default. The Tier 2 coordinator owns implementation in [Niceforge's canonical campaign](https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md#campaign-forge-sovereignty-and-github-contract-parity); Stuff owns fleet-side dependency discovery, common portability rules and qualification. Do not divert Tier 1 campaigns or alter production routing. Read-only census may proceed across tiers within existing authority, not a general authorization to implement changes in held/excluded repositories. Preserve the existing scope of each tier coordinator; Stuff's shared contracts and bounded consumer changes require their normal owner/CI gates. Existing CI independence and smolrunners qualification continue independently. The bounded first handoff has landed: 111 eligible repos scanned, 123 fleet operation groups, Niceforge G0-source demonstrated, and one real hosted commit-list endpoint. [Stuff #484](https://github.com/laputa-systems/stuff/pull/484), [usr #251](https://github.com/joshuarli/usr/pull/251) and [Stuff #485](https://github.com/laputa-systems/stuff/pull/485) are merged. Execute the [parallel implementation push](https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md#sovereignty-execution-push-2026-12-20-pacific) in Tier 2: preservation, read API, domain foundations and consumer integration. Existing authority for deployment, persistent acquisition and cross-tier changes remains in force. Full G0/G1–G4 are open.
+Owner-approved 2026-12-19 Pacific. Niceforge is **Tier 2, demand-driven**; it is not part of the Tier 1 coordinator's active universe by default. The Tier 2 coordinator owns implementation in [Niceforge's canonical campaign](https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md#campaign-forge-sovereignty-and-github-contract-parity); Stuff owns fleet-side dependency discovery, common portability rules and qualification. Do not divert Tier 1 campaigns or alter production routing. Read-only census may proceed across tiers within existing authority, not a general authorization to implement changes in held/excluded repositories. Preserve the existing scope of each tier coordinator; Stuff's shared contracts and bounded consumer changes require their normal owner/CI gates. Existing CI independence and smolrunners qualification continue independently. The bounded first handoff has landed: 111 eligible repos scanned, 123 fleet operation groups, Niceforge G0-source demonstrated, and one real hosted commit-list endpoint. [Stuff #484](https://github.com/laputa-systems/stuff/pull/484), [usr #251](https://github.com/joshuarli/usr/pull/251) and [Stuff #485](https://github.com/laputa-systems/stuff/pull/485) are merged. Execute the [parallel implementation push](https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md#sovereignty-execution-push-2026-12-20-pacific) in Tier 2: preservation, read API, domain foundations and consumer integration. Existing authority for deployment, persistent acquisition and cross-tier changes remains in force. Full G0/G1–G4 are open.
 
 - FS0: enumerate the effective catalog (including explicit holds, exclusions, archived state and inaccessible checkouts); scan every eligible repository at a pinned commit for gh subcommands/flags, REST methods/routes/fields, GraphQL documents, SDKs, generated workflows, action locks, credentials/host assumptions, raw/archive/release and git URLs. Classify executable vs documentation/test/vendor, owned vs upstream, dynamic/unknown vs confirmed. Record per-repo scan coverage and failures. Produce a deduplicated machine-readable ledger with source/path/line/revision, semantics, priority, disposition and conformance status; augment using sanitized authorized test observations. Feed Niceforge backlog; no empty search result proves absence. For every consumer record actual pinned revision, installed gh version, source location, required fields/semantics and whether the disposition is native API parity, portable replacement, mirror-only, outage-degraded or unresolved. Include generated/dynamic calls, transitive actions, environment/command files, Git/submodule/LFS and OCI/GHCR dependencies and integration/agent credentials by reference only. Record denominator, scan exclusions, unreadable repos and unresolved queue; do not count sampled reconnaissance as a complete census. Explicitly inventory the [claim protocol](fleet.md#claim-protocol), [TODO mirrors](fleet.md#mirroring-todomd-tickets), xsh/fleet/claims.xsh and todo_issues.xsh: comments, labels, owner search, monotonic comment IDs, author association, timestamp/expiry and conditional legacy ref updates are P0 coordination contracts. Also inventory CLI git subprocesses/remote selection, GitHub-specific agent/MCP integrations, OIDC, deployment/status integrations and external services; mark unavailable dependencies with explicit substitutes or degraded modes rather than assume host substitution works.
 - FS1: start read-only incremental GitHub export and replication immediately alongside FS0; preserve Git, metadata, release assets, rules and available CI evidence, with provenance, independent encrypted backups and restore drills. Own upstream source and action bytes via existing mirror and registry infrastructure; don't duplicate registry products. Separate capture/preservation from import and qualification; prioritize Niceforge/Stuff/usr/XSH bootstrap closure and open work before bulk history. Existing mirror manifest only covers installer assets, not GitHub metadata; extend existing storage where appropriate without treating it as a forge backup. Record export gaps, per-resource observation windows, verified generations and independently recoverable off-host backups. Verify critical cross-resource references and separately capture Core/CI/registry/config generations; last poll, observed change and recoverable generation are distinct. Preserve open work and claim/TODO metadata, but historical claims/actors cannot confer live authority. No automatic credential transfer, upstream impersonation or dual-writer mode.

@@ -150,7 +150,12 @@ are verified. Leave production switches to the separate rollout process.
 
 ### Static musl for owned Linux builds
 
-Every Linux-native executable we build and ship must link musl statically by default. The owner decision of 2026-12-16 permits a narrowly scoped product-contract exception for Node and CPython where their existing in-process native module/embedding ABI requires dynamic musl; do not commission alternative loaders or drop supported functionality to satisfy static linkage. Keep exact musl dependency closure, ABI and consumer smoke requirements. These products remain explicit dynamic exceptions, not static passes. The exception is executable: `release-policy.toml` `[[binary.dynamic_musl]]` names each approved product, its executables and its necessary modules, and `scripts/dynamic_musl_cli.xsh` qualifies the exact locked archive (see [Dynamic-musl exceptions](#dynamic-musl-exceptions)). It is not a static pass and grants no other product a bypass. This
+The [P0 native runtime migration](roadmap.md#consumer-owned-crabc-runtime-p0)
+requires Crabc libc and its native allocator through the final link. Verify
+the new provider path before removing the old gate. While a Linux executable
+still uses musl, its release must meet the following transitional contract.
+
+Every unmigrated Linux-native executable we build and ship must link musl statically by default. The owner decision of 2026-12-16 permits a narrowly scoped product-contract exception for Node and CPython where their existing in-process native module/embedding ABI requires dynamic musl; do not commission alternative loaders or drop supported functionality to satisfy static linkage. Keep exact musl dependency closure, ABI and consumer smoke requirements. These products remain explicit dynamic exceptions, not static passes. The exception is executable: `release-policy.toml` `[[binary.dynamic_musl]]` names each approved product, its executables and its necessary modules, and `scripts/dynamic_musl_cli.xsh` qualifies the exact locked archive (see [Dynamic-musl exceptions](#dynamic-musl-exceptions)). It is not a static pass and grants no other product a bypass. This
 includes main programs, interpreters, toolchain binaries, helpers and subprocesses,
 regardless of whether the product ships as an archive, package, container image,
 or private artifact. A dynamically linked musl executable is migration debt, not
