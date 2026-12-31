@@ -12,7 +12,7 @@ type Object = Map[Str, Any]
 
 const id = "gha-test-workflow"
 const filter_condition = rx"^(?:\$\{\{\s*)?needs\.([A-Za-z0-9_-]+)\.outputs\.[A-Za-z0-9_-]+\s*==\s*'true'(?:\s*\}\})?$"
-const always_run = rx"^\$\{\{\s*always\(\)(?:\s*&&\s*!inputs\.[A-Za-z0-9_-]+)*(?:\s*&&\s*\(github\.event_name == 'pull_request' \|\| github\.event_name == 'push'\))?\s*\}\}$|^always\(\)$"
+const always_run = rx"^\$\{\{\s*always\(\)(?:\s*&&\s*!inputs\.[A-Za-z0-9_-]+)*(?:\s*&&\s*\(github\.event_name == 'pull_request' \|\| github\.event_name == 'push'(?: \|\| github\.event_name == 'merge_group')?\))?\s*\}\}$|^always\(\)$"
 
 ## Trigger selection and any unsupported configuration.
 export type Trigger = {pull_request: Bool, problem: Str?}
