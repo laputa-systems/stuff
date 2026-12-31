@@ -4,6 +4,33 @@ use queue
 
 type Object = Map[Str, Any]
 const name = "example/project"
+
+const server_source = r"""
+  use test_support.fake_http as fake
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let reads = context.require(Int)?
+    fail "unexpected write" unless request.method == "GET"
+    if request.path.ends_with("/protection") {
+      return Ok(fake.Reply(context: reads + 1, response: fake.json_response(200, {})?))
+    }
+    if "/rules/branches/" in request.path {
+      return Ok(fake.Reply(context: reads, response: fake.json_response(200, [])?))
+    }
+    let branch = if reads < 2 { "main" } else { "other" }
+    let repo = {
+      id: 7, name: "project", full_name: "example/project", owner: {login: "example", type: "Organization"},
+      private: false, visibility: "public", default_branch: branch, archived: false, fork: false,
+      html_url: "https://github.com/example/project",
+    }
+    Ok(fake.Reply(context: reads, response: fake.json_response(200, repo)?))
+  }
+  cli main(file: Path, ready: Int) {
+    let listener = fake.listen(file)?
+    net.connect("127.0.0.1", ready, timeout: 5s)?.close()
+    fake.serve(listener, 0, route)?
+  }
+  """
+
 pure repository() -> Object { {
   id: 7, name: "project", full_name: name, owner: {login: "example", type: "Organization"},
   private: false, visibility: "public", default_branch: "main", archived: false, fork: false,
@@ -11,6 +38,50 @@ pure repository() -> Object { {
 } }
 
 pure ok(value: Any) -> github.Reply { github.Reply(status: 200, value:, problem: null) }
+
+test recheck_the_target_after_protection [fs, net, process, env, time, error] { |ctx|
+  let script = ctx.temp_root / "server.xsh"
+  script.write(server_source)
+  let port = ctx.temp_root / "port"
+  let ready = net.listen("127.0.0.1", 0)?
+  defer { ready.close() }
+  let server = spawn run XSH_MODULE_PATH=${ctx.core_dir} ${ctx.xsh_bin} $script $port ${ready.port} ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  ready.accept(timeout: 10s)?.close()
+  let client = github.Client(base: f"http://127.0.0.1:{port.read_text()?.trim()}", token: "test-token")
+  let stable = queue.observe(client, name)?
+  assert stable.branch == "main" and stable.protection_status == 200 and stable.rules_status == 200
+  assert queue.observe(client, name) is Err(_)
+  assert queue.observe(client, name)?.branch == "other"
+}
+
+test reject_a_changed_target_but_allow_unrelated_activity [error] {
+  let repo = repository()
+  queue.verify_target(repo, repo.set("open_issues_count", 10))
+  for changed in [
+    repo.set("default_branch", "stable"), repo.set("id", 8), repo.set("full_name", "other/project"),
+    repo.set("archived", true), repo.set("fork", true), repo.set("visibility", "private"),
+    repo.set("private", true), repo.set("owner", {login: "example", type: "User"}),
+    repo.set("owner", {login: "other", type: "Organization"}),
+  ] {
+    assert queue.verify_target(repo, changed) is Err(_)
+  }
+}
+
+test normalize_check_order_without_losing_app_identity [error] {
+  let repo = repository()
+  let a: Object = {context: "ci", integration_id: 8, app_id: 5}
+  let b: Object = {context: "ci", integration_id: 4, app_id: 6}
+  let c: Object = {context: "ci", integration_id: null, app_id: null}
+  let base = {type: "required_status_checks", ruleset_id: 2, ruleset_source: name, ruleset_source_type: "Repository"}
+  let first = {...base, parameters: {strict_required_status_checks_policy: true, required_status_checks: [a, b, c]}}
+  let second = {...base, parameters: {strict_required_status_checks_policy: true, required_status_checks: [c, b, a]}}
+  let protection = ok({required_status_checks: {strict: true, checks: [a, b, c]}})
+  let reordered = ok({required_status_checks: {strict: true, checks: [c, b, a]}})
+  let observed = queue.resolve(name, repo, ok([first]), protection)?
+  assert json.encode(observed)? == json.encode(queue.resolve(name, repo, ok([second]), reordered)?)?
+  assert queue.resolve(name, repo, ok([first, second]), protection) is Err(_)
+}
 
 test effective_and_classic_checks_retain_separate_app_identities [error] {
   let repo = repository()
