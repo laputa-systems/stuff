@@ -2426,3 +2426,13 @@ disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims"
 next = "Review Buildlib #109 and current task runner; record actual historical evidence before admitting TASK-F1"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
+
+[campaigns.repoctl]
+repositories = ["laputa-systems/stuff", "joshuarli/usr", "joshuarli/iac", "joshuarli/gh", "laputa-systems/xsh", "laputa-systems/buildlib", "laputa-systems/forge", "laputa-systems/laputa"]
+scope = "Centralize GitHub control-plane policy, inventory projections and API tooling; preserve existing holds and owner-only administrative authority"
+objective = "One typed desired-state resolver and administrative writer, real drift and canary evidence, modern GitHub settings qualified across all eligible tiers, redundant implementations retired"
+next = "Qualify the Stuff merge queue canary (STUF-318) and integration clients (STUF-320) alongside read-only inventory and planning (STUF-319)"
+disposition = "active"
+priority = 1
+plan = "https://github.com/laputa-systems/stuff/blob/21ad7aa72eca58d99b0501972d30dbca401eb54e/docs/repoctl.md"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/21ad7aa72eca58d99b0501972d30dbca401eb54e/docs/repoctl.md", revision = "21ad7aa72eca58d99b0501972d30dbca401eb54e" }] }
