@@ -277,7 +277,7 @@ jobs:
         if: runner.os == 'Linux'
         run: echo "FREIGHT=$PWD/.work/freight/freight" >> "$GITHUB_ENV"
       - name: build the tests
-        run: make test-build
+        run: make build-tests
       - name: fetch the XSH test runner
         run: sh fleet/xsht --help > /dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

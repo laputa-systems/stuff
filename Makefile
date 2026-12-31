@@ -27,11 +27,11 @@ endif
 test: test-mycrates test-helpers test-native-deploy repomod-test ## Run the full workspace test suite ([FREIGHT=DIR/freight])
 	$(RUST_TEST)
 
-.PHONY: test-build
-test-build: ## Build the Rust tests, so that make test needs no network for them ([FREIGHT=DIR/freight])
+.PHONY: build-tests
+build-tests: ## Build the Rust tests, so that make test needs no network for them ([FREIGHT=DIR/freight])
 	$(RUST_TEST_BUILD)
 
-test-ci: ## Run make test without a network, as CI does (run make test-build first)
+test-ci: ## Run make test without a network, as CI does (run make build-tests first)
 	sh deploy/offline.sh $(MAKE) test
 
 # The lint closure is the task graph in fleet/tasks.xsh, run by the pinned Buildlib task entry. These
