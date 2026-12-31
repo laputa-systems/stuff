@@ -12,6 +12,18 @@ Before designing, inventory actual implementations and callers across Stuff, usr
 
 ## Early merge queue qualification
 
+The typed outcome classifier in `xsh/repoctl/outcomes.xsh` is a standalone
+building block, not a live queue observer or integration client. Its caller
+must supply a complete observation tied to the pull request head, retain
+request history, and independently qualify the head and authority before
+submitting. An ambiguous request remains under observation when no entry is
+visible; an entry seen earlier and then absent is reported removed. Checks
+are interpreted only for the current combined SHA. A passing group is not a
+merged pull request. Incomplete observations are unavailable, and a changed
+head is stale even when the pull request is reported merged. The classifier
+does not fetch observations, persist request history, or perform queue writes.
+Client integration and live queue qualification remain open under STUF-320.
+
 Run `fleet/repoctl observe laputa-systems/stuff` from the checkout root.
 This read-only command resolves a managed catalog name to the current GitHub
 repository ID and default branch. Its JSON separates effective merge queue
