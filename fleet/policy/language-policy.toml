@@ -141,6 +141,12 @@ role = "bootstrap"
 reason = "Acquires and verifies the pinned XSH release against its committed digests and installs it; the Makefile and CI hand off to it."
 
 [[exception]]
+repository = "laputa-systems/freight"
+path = "freight"
+role = "bootstrap"
+reason = "Chooses the subcommand's task and hands off to bootstrap/buildlib-tasks, which verifies the pinned XSH runtime and execs it."
+
+[[exception]]
 repository = "laputa-systems/python-build"
 path = "rust-cpython/overlay/*"
 role = "application"
