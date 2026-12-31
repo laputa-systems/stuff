@@ -71,6 +71,7 @@ export proc load(
     fixture,
     fixture / "inventory",
     response,
+    intent.object_at(facts, "metadata")?,
     shown,
     true,
     repositories,

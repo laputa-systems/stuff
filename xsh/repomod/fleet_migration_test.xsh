@@ -1,7 +1,9 @@
 ##! Migration uses the measured eligible sources and pins every link to its observation.
 use fleet.intent
+use dependency_preview as preview
 use fleet_evidence as evidence
 use fleet_migration_view as migration
+use fleet_preview
 
 test eligible_sources_include_lines_and_escape_commands [error] {
   let raw = codec.decode("json", """
@@ -21,4 +23,40 @@ test eligible_sources_include_lines_and_escape_commands [error] {
   assert "unobserved in dependency snapshot" in html
   assert "matches dependency snapshot" in migration.drill({...row, comparison_commit: "abc123"})
   assert "different from dependency snapshot; freshness unobserved" in migration.drill({...row, comparison_commit: "def456"})
+}
+
+test default_head_never_uses_missing_or_failed_metadata [error] {
+  let sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let remote: intent.Object = {sha: sha, observed_at: "2026-12-31T12:00:00Z", age_seconds: 120, error: null}
+  let head = evidence.default_head(remote)
+  assert head != null and head.sha == sha and head.age_seconds == 120
+  assert evidence.default_head(remote.set("sha", null)) == null
+  assert evidence.default_head(remote.set("sha", "abc")) == null
+  assert evidence.default_head(remote.set("error", "unavailable")) == null
+  assert evidence.default_head(remote.set("observed_at", null)) == null
+  assert evidence.default_head(remote.set("age_seconds", -1)) == null
+  let raw = codec.decode("json", """
+  {"commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","files":{},"shapes":{"ci_runs":{},"make_recipes":{}},
+   "totals":{"eligible_files":0,"ci_runs":0,"make_recipes":0,"legacy_runtimes":[]},
+   "eligible":{"files":[],"entries":[]}}
+  """)?.require(intent.Object)?
+  let row = evidence.language("acme/demo", raw)?
+  let current = migration.drill({...row, default_head: head})
+  assert "current at default-branch observation 2026-12-31T12:00:00Z" in current
+  assert "cached; age 120s" in current
+  let recent = evidence.default_head(remote.set("age_seconds", 0))
+  assert "fresh or recently cached; age 0s" in migration.drill({...row, default_head: recent})
+  let changed = evidence.default_head(remote.set("sha", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"))
+  assert "stale at default-branch observation" in migration.drill({...row, default_head: changed})
+}
+
+test dashboard_uses_the_remote_observation [fs, process, env, time, error] { |ctx|
+  let fixture = ctx.file.parent().parent().parent() / "tests/fixtures/dashboard"
+  let dependencies = preview.load(fixture, set.empty())?
+  let data = fleet_preview.load(fixture, dependencies.graph.repositories)?
+  let row = [item for item in data.evidence.languages if item.name == "laputa-systems/xsh"][0]
+  assert row.default_head != null
+  assert row.default_head.sha == "cccccccccccccccccccccccccccccccccccccccc"
+  assert "stale at default-branch observation 2026-11-12T08:55:00.000Z" in migration.drill(row)
+  assert "cached; age 300s" in migration.drill(row)
 }

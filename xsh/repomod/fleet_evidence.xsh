@@ -23,6 +23,18 @@ export enum EntryKind { CiRun, MakeRecipe }
 export type EligibleEntry = {path: Str, line: Int, kind: EntryKind, name: Str, command: Str}
 type RawEntry = {path: Str, line: Int, kind: Str, name: Str, command: Str}
 
+## A default-branch head observed by the GitHub metadata source.
+export type DefaultHead = {sha: Str, observed_at: Str, age_seconds: Int}
+
+## Accept only timestamped, successful remote metadata, never checkout fallback data.
+export pure default_head(row: intent.Object) -> DefaultHead? {
+  guard let sha = intent.field(row, "sha").require(Str) else { return null }
+  guard let at = intent.field(row, "observed_at").require(Str) else { return null }
+  guard let age = intent.field(row, "age_seconds").require(Int) else { return null }
+  return null unless rx"^[0-9a-f]{40}$".matches(sha) and at != "" and age >= 0 and intent.field(row, "error") is null
+  DefaultHead(sha:, observed_at: at, age_seconds: age)
+}
+
 pure entry(row: RawEntry) -> Result[EligibleEntry, Error] {
   let kind: EntryKind = match row.kind {
     "ci-run" => .CiRun
@@ -55,6 +67,7 @@ export type Language = {
   eligible_ci_runs: Int,
   eligible_make_recipes: Int,
   comparison_commit: Str?,
+  default_head: DefaultHead?,
   files_left: Int,
   entries_left: Int,
   bootstrap: Int,
@@ -270,6 +283,7 @@ export pure language(name: Str, row: intent.Object) -> Result[Language, Error] {
       eligible_ci_runs: intent.field(totals, "ci_runs").require()?,
       eligible_make_recipes: intent.field(totals, "make_recipes").require()?,
       comparison_commit: null,
+      default_head: null,
       files_left: intent.field(totals, "eligible_files").require()?,
       entries_left: intent.field(totals, "ci_runs").require(Int)? + intent.field(totals, "make_recipes").require()?,
       bootstrap: roles.get("bootstrap") ?? 0,
