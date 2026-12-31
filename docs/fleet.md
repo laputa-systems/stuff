@@ -916,12 +916,22 @@ and these reasons. Rows are listed by their first reason, in this order:
 
 | Reason | When | What to do |
 | --- | --- | --- |
-| `ready_to_merge` | CI green, mergeable, not a draft | Review and merge it. |
-| `needs_base_merge` | Conflicting with its base | Merge the base into the branch. |
-| `needs_fix` | CI red | Fix the branch. |
+| `ready_to_merge` | Outside the queue, CI green, mergeable with a CLEAN state, not a draft | Review current gates and enqueue where required. |
+| `needs_base_merge` | Outside the queue and conflicting with its base | Resolve the conflict after checking fresh queue membership. |
+| `needs_fix` | Outside the queue with CI red | Fix the branch. |
 | `claim_expired` | Its claim is held but past expiry and grace | Take it over or ask the holder. |
 | `unchecked` | No checks ran, mergeable, not a draft | Verify it locally; [private repositories](#private-repositories-merge-without-hosted-ci) merge this way. |
 | `stale` | No push for 24 hours, or `--stale-hours` | Find out whether anyone is still on it. |
+| `queued` | GitHub reports an active merge queue entry | Observe the entry. Leave the branch unchanged and confirm the terminal PR state. |
+| `queue_unknown` | Queue membership unread, including REST fallback | Refresh through GraphQL before suggesting a merge or a base update. |
+
+The reader checks a successful GitHub rollup against its counts of check
+runs and commit statuses. A rerun in progress keeps the row pending.
+Incomplete counts and skipped-only results cannot establish success.
+
+The nullable `queued` field reports membership at observation time. A false
+value says nothing about whether the base requires a queue. A cached row
+never authorizes a write. Verify the current head, rules and entry before acting.
 
 The claim is the one on the pull request. Without one, it is a claim on an issue whose
 `--branch` is the pull request's head branch in the same repository. GitHub no longer reports
