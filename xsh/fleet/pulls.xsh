@@ -18,8 +18,9 @@ const pull_limit = 50
 const batch_size = 10
 const mergeability_pause = 2000
 const node_fields = "number url title isDraft mergeable mergeStateStatus createdAt baseRefName headRefName "
-  + "headRepository { nameWithOwner } author { login } "
-  + "commits(last: 1) { nodes { commit { oid committedDate statusCheckRollup { state } } } }"
+  + "isInMergeQueue headRepository { nameWithOwner } author { login } "
+  + "commits(last: 1) { nodes { commit { oid committedDate statusCheckRollup { state "
+  + "contexts(first: 1) { totalCount checkRunCountsByState { state count } statusContextCountsByState { state count } } } } } }"
 
 ## The combined result of a head commit's checks; `Unknown` means they could not be read.
 export enum Ci: Str {
@@ -46,6 +47,8 @@ export enum PushSource: Str {
 
 ## Why a pull request wants attention, in the order rows are listed.
 export enum Need: Str {
+    Queued = "queued",
+    QueueUnknown = "queue_unknown",
     Ready = "ready_to_merge",
     BaseMerge = "needs_base_merge",
     Fix = "needs_fix",
@@ -54,7 +57,7 @@ export enum Need: Str {
     Stale = "stale",
 }
 
-const order: List[Need] = [.Ready, .BaseMerge, .Fix, .ClaimExpired, .Unchecked, .Stale]
+const order: List[Need] = [.Ready, .BaseMerge, .Fix, .ClaimExpired, .Unchecked, .Stale, .Queued, .QueueUnknown]
 
 ## A held claim on a pull request, or on the lane whose branch is its head.
 export type Holder = {claimant: Str, expires_at: Str, branch: Str?, number: Int, kind: claims.Kind}
@@ -74,6 +77,7 @@ export type Pull = {
   ci: Ci,
   mergeable: Mergeable,
   merge_state: Str,
+  queued: Bool?,
   created_at: Str,
   committed_at: Str?,
   pushed_at: Str?,
@@ -116,6 +120,38 @@ pure ci_state(state: Str?) -> Ci {
   Unknown
 }
 
+type StateCount = {state: Str, count: Int}
+type Counts = {totalCount: Int, checkRunCountsByState: List[StateCount], statusContextCountsByState: List[StateCount]}
+
+## GitHub can report SUCCESS for the summary while a rerun is still executing.
+export pure observed_ci(summary: Any, partial: Bool) -> Ci {
+  return Unknown when partial
+  return Absent when summary == null
+  guard let rollup = summary.require(intent.Object) else { return Unknown }
+  guard let reported = text(rollup, "state") else { return Unknown }
+  let state = ci_state(reported)
+  return state unless state == Green
+  guard let counts = intent.field(rollup, "contexts").require(Counts) else { return Unknown }
+  var total = 0
+  var pending = false
+  var passed = false
+  for item in counts.checkRunCountsByState + counts.statusContextCountsByState {
+    return Unknown when item.count < 0 or item.count > counts.totalCount - total
+    continue when item.count == 0
+    total += item.count
+    match item.state {
+      "SUCCESS" => { passed = true }
+      "NEUTRAL" | "SKIPPED" => {}
+      "PENDING" | "EXPECTED" | "IN_PROGRESS" | "QUEUED" | "WAITING" => { pending = true }
+      "ACTION_REQUIRED" | "CANCELLED" | "ERROR" | "FAILURE" | "STALE" | "STARTUP_FAILURE" | "TIMED_OUT" => { return Red }
+      else => { return Unknown }
+    }
+  }
+  return Unknown when total != counts.totalCount
+  return Pending when pending
+  if passed { Green } else { Unknown }
+}
+
 pure mergeability(state: Str?) -> Mergeable {
   return Clean when state == "MERGEABLE"
   return Conflicting when state == "CONFLICTING"
@@ -129,9 +165,7 @@ pure bounded_note(more: Bool) -> Str? {
 pure graphql_pull(node: intent.Object, partial: Bool) -> Result[Pull] {
   let commits = child(node, "commits").get("nodes")?.require(List[intent.Object])?
   let commit = child(first(commits), "commit")
-  let rollup = text(child(commit, "statusCheckRollup"), "state")
-  # A refused field arrives as null beside an error, which must not read as "no checks".
-  let ci: Ci = if rollup == null and partial { .Unknown } else { ci_state(rollup) }
+  let ci = observed_ci(intent.field(commit, "statusCheckRollup"), partial)
   Ok(
     Pull(
       number: intent.field(node, "number").require()?,
@@ -146,6 +180,7 @@ pure graphql_pull(node: intent.Object, partial: Bool) -> Result[Pull] {
       ci:,
       mergeable: mergeability(text(node, "mergeable")),
       merge_state: text(node, "mergeStateStatus") ?? "UNKNOWN",
+      queued: intent.field(node, "isInMergeQueue").require(Bool) ?? null,
       created_at: intent.field(node, "createdAt").require()?,
       committed_at: text(commit, "committedDate"),
       pushed_at: null,
@@ -249,6 +284,7 @@ proc rest_pull(connection: github.Client, name: Str, item: intent.Object, detail
       ci:,
       mergeable:,
       merge_state:,
+      queued: null,
       created_at: intent.field(item, "created_at").require()?,
       committed_at: null,
       pushed_at: null,
@@ -463,11 +499,13 @@ pure unread(seen: Seen) -> List[Str] {
 pure holds(need: Need, pull: Pull, expired: Bool, idle: Int?, stale_after: Int) -> Bool {
   let open = ! pull.draft and pull.mergeable == Clean
   match need {
-    Ready => open and pull.ci == Green
-    BaseMerge => pull.mergeable == Conflicting
-    Fix => pull.ci == Red
+    Queued => pull.queued == true
+    QueueUnknown => pull.queued == null
+    Ready => pull.queued == false and open and pull.merge_state == "CLEAN" and pull.ci == Green
+    BaseMerge => pull.queued == false and pull.mergeable == Conflicting
+    Fix => pull.queued == false and pull.ci == Red
     ClaimExpired => expired
-    Unchecked => open and pull.ci == Absent
+    Unchecked => pull.queued == false and open and pull.ci == Absent
     Stale => (idle ?? 0) >= stale_after
   }
 }
@@ -515,6 +553,7 @@ proc row(
     ci: f"{pull.ci}",
     mergeable: f"{pull.mergeable}",
     merge_state: pull.merge_state,
+    queued: pull.queued,
     created_at: pull.created_at,
     age_seconds: since(pull.created_at, now)?,
     pushed_at: pull.pushed_at,
