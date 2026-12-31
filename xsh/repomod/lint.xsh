@@ -177,7 +177,8 @@ export proc run_lint(
   validate_rules(filters.rules)
   let rules = if filters.rules.is_empty() { rule.ids() } else { filters.rules }
   let inventory = views.inventory(data)?
-  let selected = selection.repositories(inventory, filters)?
+  let matched = selection.repositories(inventory, filters)?
+  let selected = if filters.repos.is_empty() { selection.tiered(inventory, matched, .Maintenance, false)? } else { matched }
   if override != null and (filters.repos.len() != 1 or selected.len() != 1) {
     fail "--checkout requires exactly one --repo that selects one repository"
   }

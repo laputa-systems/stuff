@@ -46,7 +46,7 @@ pure catalog(root: Path) -> intent.Object {
       },
     },
     archived: {},
-    policy: {},
+    policy: {"acme/producer": {tier: 1}, "acme/consumer": {tier: 1}, "acme/empty": {tier: 1}, "acme/archived": {tier: 1}, "acme/remoteerror": {tier: 1}, "acme/missing": {tier: 1}, "acme/syncfail": {tier: 1}},
   }
 }
 
@@ -74,6 +74,18 @@ proc setup(root: Path) [fs, error] {
     "[dependencies]\nproducer={git='https://github.com/acme/producer',rev='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}\n",
   )
   Ok()
+}
+
+test handoff_rejects_frozen_consumers_before_sync [fs, net, process, env, time, error, io] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
+  setup(root)
+  let data = catalog(root).set("policy", {"acme/producer": {tier: 1}, "acme/consumer": {tier: 3}})
+  env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}", REPOMOD_ROOT: f"{root}"}) {
+    let result = handoff.prepare(data, "acme/producer", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ["acme/consumer"], 1, client(), fixtures())
+    assert result is Err(_)
+  }
 }
 
 test prepares_selected_git_consumers [fs, net, process, env, time, error, io] {

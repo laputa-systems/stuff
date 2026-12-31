@@ -22,6 +22,24 @@ pure filters(repos: List[Str] = [], tags: List[Str] = [], owners: List[Str] = []
   {repos, owners, tags, rules: [], include_private: true}
 }
 
+test tiered_selection_keeps_frozen_work_out_of_automatic_actions [error] {
+  let rows: Inventory = {
+    "acme/one": {management: "managed", recorded_archived: false, tags: ["tool"], tier: 1, pause: null},
+    "acme/two": {management: "managed", recorded_archived: false, tags: ["tool"], tier: 2, pause: null},
+    "acme/three": {management: "managed", recorded_archived: false, tags: ["tool"], tier: 3, pause: null},
+    "acme/four": {management: "managed", recorded_archived: false, tags: ["tool"], tier: 4, pause: null},
+    "acme/held": {management: "managed", recorded_archived: false, tags: ["tool"], tier: 1, pause: {reason: "hold"}},
+  }
+  let all = selection.repositories(rows, filters())?
+  assert selection.tiered(rows, all, .Synchronization, false)? == ["acme/one", "acme/two"]
+  assert selection.tiered(rows, all, .Maintenance, false)? == ["acme/one"]
+  assert selection.tiered(rows, ["acme/two"], .Maintenance, true)? == ["acme/two"]
+  assert selection.tiered(rows, ["acme/three"], .Maintenance, true) is Err(_)
+  assert selection.tiered(rows, ["acme/four"], .Maintenance, true) is Err(_)
+  assert selection.tiered(rows, ["acme/held"], .Maintenance, true) is Err(_)
+  assert selection.repositories(rows, filters(repos: ["acme/four", "acme/held"]))? == ["acme/four", "acme/held"]
+}
+
 test registry_validation_and_rule_annotations {
   let remote = ["topics", "github-protection", "audit-upgrades", "audit-vuln", "conventional-commits"]
   assert lint.validate_rules([]) is Ok(_)

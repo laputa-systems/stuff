@@ -95,10 +95,12 @@ export proc run_fix(
 ) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
   fail "the pull request cap must be between 1 and 8" unless cap >= 1 and cap <= 8
   let inventory = views.inventory(data)?
-  let names = selection.repositories(inventory, filters)?
+  let matches = selection.repositories(inventory, filters)?
+  let names = selection.tiered(inventory, matches, .Maintenance, ! filters.repos.is_empty())?
   let selected = select_fixers(filters.rules)?
   if dry_run {
     print f"selected fixers: {selected.join(", ")}"
+    print f"selected repositories: {names.join(", ")}"
     return Ok(0)
   }
 

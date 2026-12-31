@@ -365,7 +365,7 @@ export proc run_dispatch(
   propagation: Propagation?,
 ) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
   let inventory = views.inventory(data)?
-  var names = selection.repositories(inventory, filters)?
+  var names = selection.tiered(inventory, selection.repositories(inventory, filters)?, .Maintenance, ! filters.repos.is_empty())?
   if let options = propagation {
     let _ = selection.repositories(
       inventory,
