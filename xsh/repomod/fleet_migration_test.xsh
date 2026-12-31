@@ -1,6 +1,6 @@
 ##! Migration uses the measured eligible sources and pins every link to its observation.
-use fleet.intent
 use dependency_preview as preview
+use fleet.intent
 use fleet_evidence as evidence
 use fleet_migration_view as migration
 use fleet_preview

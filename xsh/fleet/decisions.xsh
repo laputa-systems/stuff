@@ -102,7 +102,7 @@ pure visible(status: DecisionStatus, filter: Filter) -> Bool {
 
 ## Keep decisions shared with an active project in the default inbox.
 export pure active_inbox_scope(repository: Str, blocked: List[Str], tiers: Map[Int]) -> Bool {
-  [name for name in [repository, @blocked] if (tiers.get(name) ?? 4) <= 2].len() > 0
+  ! [name for name in [repository, @blocked] if (tiers.get(name) ?? 4) <= 2].is_empty()
 }
 
 type Rank = {negative_impact: Int, id: Str}

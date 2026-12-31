@@ -78,5 +78,5 @@ export proc load(
     past(fixture, intent.object_at(frozen, "past")?, data, shown)?,
   )?
   let languages = [row for row in loaded.evidence.languages if ! portfolio.upstream(loaded.portfolio, row.name)]
-  Ok({...loaded, history: {...loaded.history, orchestration: history.orchestration_progress([], languages, false)}})
+  Ok({...loaded, history.orchestration: history.orchestration_progress([], languages, false)})
 }

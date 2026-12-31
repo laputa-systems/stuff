@@ -320,7 +320,7 @@ export pure orchestration_progress(old: List[evidence.Language], new: List[evide
 ## One area's comparisons, gaps and newest snapshot date.
 export type Part = {comparisons: List[Comparison], gaps: List[Gap], date: Str}
 
-proc ci(root: Path, shown: Set[Str], current: evidence.Evidence) -> Result[Part, Error] {
+proc ci_history(root: Path, shown: Set[Str], current: evidence.Evidence) -> Result[Part, Error] {
   let rows = tracked(root, "fleet/ci/v1/index.json")?
   let contents = blobs(root, set.from([row.blob for row in rows]).to_list())?
   let date = if rows.is_empty() { "" } else { rows[0].date }
@@ -598,12 +598,12 @@ proc languages(root: Path, shown: Set[Str], current: List[evidence.Language]) ->
       defer { scratch.close() }
       materialize(root, oldest.commit, "fleet/languages/v1/", scratch)
       let earlier = evidence.languages(scratch.host_path()?, shown)?
-      return Ok(LanguagePart(part: Part(comparisons: scripting(earlier, current, oldest.date, date), gaps: [], date:), progress: orchestration_progress(earlier, current, true), from: oldest.date))
+      return Ok(LanguagePart(Part(comparisons: scripting(earlier, current, oldest.date, date), gaps: [], date:), orchestration_progress(earlier, current, true), oldest.date))
     }
   }
 
   let reason = "No earlier language inventory was measured with the current schema and method. Commit another snapshot to enable comparison."
-  Ok(LanguagePart(part: Part(comparisons: [], gaps: [Gap(metric: "XSH migration", reason:)], date:), progress: orchestration_progress([], current, false), from: ""))
+  Ok(LanguagePart(Part(comparisons: [], gaps: [Gap(metric: "XSH migration", reason:)], date:), orchestration_progress([], current, false), ""))
 }
 
 ## Compare code lines at the newest baseline date and now, for repositories counted at both.
@@ -667,7 +667,7 @@ export proc load(
   let parts = [
     settled("Dependencies", inventory(root, shown, repositories, measured.links, rule)?),
     settled("XSH migration", language.part),
-    settled("CI latency and compute", ci(root, shown, measured)?),
+    settled("CI latency and compute", ci_history(root, shown, measured)?),
     settled("Code size", line_counts(root, owned)?),
   ]
   Ok(

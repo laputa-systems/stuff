@@ -35,7 +35,7 @@ export pure default_head(row: intent.Object) -> DefaultHead? {
   DefaultHead(sha:, observed_at: at, age_seconds: age)
 }
 
-pure entry(row: RawEntry) -> Result[EligibleEntry, Error] {
+pure eligible_entry(row: RawEntry) -> Result[EligibleEntry, Error] {
   let kind: EntryKind = match row.kind {
     "ci-run" => .CiRun
     "make-recipe" => .MakeRecipe
@@ -261,7 +261,7 @@ export pure language(name: Str, row: intent.Object) -> Result[Language, Error] {
   let totals = intent.object_at(row, "totals")?
   let eligible = intent.object_at(row, "eligible")?
   let files = intent.field(eligible, "files").require(List[EligibleFile])?
-  let entries = [entry(item)? for item in intent.field(eligible, "entries").require(List[RawEntry])?]
+  let entries = [eligible_entry(item)? for item in intent.field(eligible, "entries").require(List[RawEntry])?]
   var file_counts: Map[Str, Int] = {}
   var line_counts: Map[Str, Int] = {}
   for file in files {
@@ -472,14 +472,14 @@ export proc load(
   let window = intent.object_at(ci, "window")?
   let buildlib = document(root, "fleet/policy/buildlib.toml")?
   let surfaces = language_policy.load(root / "fleet/policy/language-policy.toml")?.migrated
-  let comparison = intent.object_at(codec.read("json", index / "index.json")?.require(intent.Object)?, "repositories")?
+  let comparison = intent.object_at(codec.read("json", index / "index.json")?.require()?, "repositories")?
   let raw_languages = languages(root, shown)?
   let measured = [
     {...row, comparison_commit: if let Ok(commit) = intent.field(intent.object_at(comparison, row.name)?, "commit").require(Str) { commit } else { null }}
     for row in raw_languages
   ]
   let closure_file = root / "fleet/laputa-closures.json"
-  let closure = if closure_file.exists()? { codec.read("json", closure_file)?.require(intent.Object)? } else { {} }
+  let closure = if closure_file.exists() { codec.read("json", closure_file)?.require(intent.Object)? } else { {} }
   let desktop = if closure.is_empty() { null } else { set.from(intent.object_at(closure, "desktop")?.keys()) }
   let desktop_revision = if let Ok(revision) = intent.field(closure, "revision").require(Str) { revision } else { null }
   Ok(
