@@ -47,6 +47,26 @@ approval floors. Capture the original rules and prove rollback before asking
 for authority to enable the canary. Keep administrative writes separate from
 workflow readiness.
 
+### Stuff PR timing baseline
+
+On 2026-12-31 at 03:50 UTC the first two pages of
+`repos/laputa-systems/stuff/actions/workflows/ci.yml/runs?event=pull_request&per_page=100`
+contained 200 distinct runs, from 51997345550 through 52895737948.
+For each successful first attempt take `updated_at - created_at` in
+seconds, sort ascending and use rank `ceil(n × p)` starting at one.
+The 136 qualifying attempts had a median of 966 seconds, a
+[p99 of 7,283 seconds](https://github.com/laputa-systems/stuff/actions/runs/52589984832)
+and a maximum of 7,579 seconds. Exclusions were 54 cancellations, seven
+failures, two unfinished runs and one successful retry. Later reruns and
+completions can change the sample.
+
+This measures elapsed workflow time including admission delays. In the
+p99 run the required fleet-policy job waited 27m 5s then ran for 32s.
+The aggregate gate finished one second before the final workflow update.
+Measure actual combined revisions and each required context separately
+before setting a timeout. These PR figures cannot establish queue latency
+or runner consumption.
+
 Share the queue state with green, pr-watch, the XSH gh client and CI cost
 reporting. Bind enqueue to a qualified head. Observe entry identity, group
 SHA, removals, rebuilds, cancellation and terminal PR state. Reconcile an
