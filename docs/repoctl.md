@@ -17,6 +17,12 @@ This read-only command resolves a managed catalog name to the current GitHub
 repository ID and default branch. Its JSON separates effective merge queue
 and status check rules by ruleset source, including inherited rules, from
 classic protection. Match check names and source App IDs together.
+For each queue rule, compare `settings` with the trial proposal. The
+[GitHub rules API](https://docs.github.com/en/rest/repos/rules) calls the
+per-entry passing requirement `ALLGREEN`. A queue with null settings
+establishes membership of the rule in the effective set only. Missing
+parameters supply no defaults. Incomplete or inconsistent parameters
+fail the observation.
 
 `rules_status` and `protection_status` are independent. A null effective
 list means the rules could not be read. An empty list means the endpoint
