@@ -17,7 +17,7 @@ build: ## Build the full workspace
 # `FREIGHT=DIR/freight` runs the Rust tests with a checkout of Freight, as CI does on Linux. Cargo
 # stays for macOS, where Freight cannot run tests yet.
 ifdef FREIGHT
-RUST_TEST = $(FREIGHT) test --workspace --no-fail-fast $(if $(RUSTC_WRAPPER),--wrapper $(RUSTC_WRAPPER))
+RUST_TEST = CARGO_INCREMENTAL=0 $(FREIGHT) test --workspace --no-fail-fast $(if $(RUSTC_WRAPPER),--wrapper $(RUSTC_WRAPPER))
 RUST_TEST_BUILD = $(RUST_TEST) --no-run
 else
 RUST_TEST = cargo test --locked --workspace
