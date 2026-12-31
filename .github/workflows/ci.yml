@@ -44,13 +44,12 @@ jobs:
         name: Verify merge group revisions
         if: github.event_name == 'merge_group'
         env:
-          GROUP_HEAD: ${{ github.event.merge_group.head_sha }}
-          GROUP_BASE: ${{ github.event.merge_group.base_sha }}
-        run: |
-          test "$GITHUB_SHA" = "$GROUP_HEAD"
-          test "$GROUP_HEAD" != "$GROUP_BASE"
-          test "${#GROUP_BASE}" = 40
-          case "$GROUP_BASE" in *[!0-9a-f]*|0000000000000000000000000000000000000000) exit 1 ;; esac
+          GROUP_BASE: >-
+            ${{ github.event.merge_group.head_sha == github.sha &&
+                github.event.merge_group.base_sha != github.sha &&
+                github.event.merge_group.base_sha != '0000000000000000000000000000000000000000' &&
+                github.event.merge_group.base_sha }}
+        run: expr "$GROUP_BASE" ':' '[0-9a-f]\{40\}$'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
