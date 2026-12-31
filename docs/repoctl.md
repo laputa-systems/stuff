@@ -12,6 +12,20 @@ Before designing, inventory actual implementations and callers across Stuff, usr
 
 ## Early merge queue qualification
 
+Run `fleet/repoctl observe laputa-systems/stuff` from the checkout root.
+This read-only command resolves a managed catalog name to the current GitHub
+repository ID and default branch. Its JSON separates effective merge queue
+and status check rules by ruleset source, including inherited rules, from
+classic protection. Match check names and source App IDs together.
+
+`rules_status` and `protection_status` are independent. A null effective
+list means the rules could not be read. An empty list means the endpoint
+returned no relevant rules. A null classic result with status 404 leaves
+classic protection unverified. Neither implies permission to enqueue or
+change settings. Public organization ownership is only an eligibility
+signal. Private entitlement, administrative permissions, workflow coverage
+and check timing require separate verification.
+
 Qualify GitHub merge queues alongside the read-only inventory. Stuff is the
 first canary. XSH, Buildlib, Forge and Laputa each need their own evidence.
 Keep personal repositories such as joshuarli/usr on their existing qualified

@@ -1,0 +1,105 @@
+##! Read-only evidence for qualifying merge groups on a catalog repository.
+use fleet.github
+use fleet.intent
+use repomod.dependency_model as model
+use repomod.remote_policy as policy
+
+type Object = Map[Str, Any]
+type Source = {ruleset_id: Int, ruleset_source: Str, ruleset_source_type: Str}
+type Check = {context: Str, integration_id: Int?}
+type Checks = {strict_required_status_checks_policy: Bool, required_status_checks: List[Check]}
+type Rule = {source: Source, checks: Checks?, queue: Bool}
+type ClassicCheck = {context: Str, app_id: Int?}
+type Classic = {strict: Bool, checks: List[ClassicCheck]}
+
+## Repository ownership can rule a queue out but cannot establish private entitlement.
+export enum Eligibility: Str {
+  Personal = "personal", PublicOrganization = "public_organization", Unverified = "entitlement_unverified",
+}
+
+## Rule sources stay separate so a repository override cannot hide inherited checks.
+export type Observation = {
+  repository: Str,
+  id: Int,
+  branch: Str,
+  eligibility: Eligibility,
+  effective: List[Rule]?,
+  rules_status: Int,
+  classic: Classic?,
+  protection_status: Int,
+}
+
+type Key = {id: Int, queue: Bool}
+pure rule_key(rule: Rule) -> Key { Key(rule.source.ruleset_id, rule.queue) }
+
+pure rules(reply: github.Reply) -> Result[List[Rule]?, Error] {
+  return Ok(null) when reply.status != 200
+  fail "incomplete rules response" when reply.problem != null
+  let relevant: List[Rule] = collect {
+    for item in reply.value.require(List[Object])? {
+      let kind = item.get("type")?.require(Str)?
+      continue unless kind in ["merge_queue", "required_status_checks"]
+      let raw = item.require(Source)?
+      let source = Source(...raw)
+      let queue = kind == "merge_queue"
+      var checks: Checks? = null
+      if !queue {
+        let selected = item.get("parameters")?.require(Checks)?
+        for check in selected.required_status_checks {
+          fail "empty required check context" when check.context.trim() == ""
+        }
+        checks = Checks(selected.strict_required_status_checks_policy,
+          [Check(c.context, c.integration_id) for c in selected.required_status_checks])
+      }
+      yield Rule(source:, checks:, queue:)
+    }
+  }
+  Ok(relevant |> sort-by(rule_key) |> collect())
+}
+
+## A forbidden or missing protection response cannot certify absence of checks.
+export pure resolve(name: Str, repo: Object, effective: github.Reply, protection: github.Reply) -> Result[Observation, Error] {
+  let branch = policy.metadata(repo)?
+  fail "repository identity changed" unless repo.get("full_name")? == name
+  let owner = repo.get("owner")?.require(Object)?
+  let kind = owner.get("type")?.require(Str)?
+  let visibility = repo.get("visibility")?.require(Str)?
+  let eligibility: Eligibility = if kind == "User" {
+    .Personal
+  } else if kind == "Organization" and visibility == "public" and repo.get("private")? is false {
+    .PublicOrganization
+  } else {
+    .Unverified
+  }
+  var classic: Classic? = null
+  if protection.status == 200 {
+    fail "incomplete branch protection response" when protection.problem != null
+    let data = protection.value.require(Object)?
+    let required = intent.field(data, "required_status_checks")
+    if required != null {
+      let raw = required.require(Classic)?
+      for check in raw.checks {
+        fail "empty classic check context" when check.context.trim() == ""
+      }
+      classic = Classic(raw.strict, [ClassicCheck(c.context, c.app_id) for c in raw.checks])
+    }
+  }
+  Ok(Observation(
+    repository: name, id: repo.get("id")?.require()?, branch:, eligibility:,
+    effective: rules(effective)?, rules_status: effective.status,
+    classic:, protection_status: protection.status,
+  ))
+}
+
+## Read only the actual default branch. Avoid following a transfer to another identity.
+export proc observe(client: github.Client, name: Str) [net, time, error] -> Result[Observation, Error] {
+  let route = policy.route(name)?
+  let metadata = github.fetch(client, [route])?[0]
+  fail f"repository metadata unavailable (HTTP {metadata.status})" when metadata.problem != null
+  let repo = metadata.value.require(Object)?
+  fail "repository identity changed" unless repo.get("full_name")? == name
+  let branch = model.quote(policy.metadata(repo)?, false)
+  let effective = github.fetch_pages(client, [f"{route}/rules/branches/{branch}?per_page=100"])?[0]
+  let protection = github.fetch(client, [f"{route}/branches/{branch}/protection"])?[0]
+  resolve(name, repo, effective, protection)
+}
