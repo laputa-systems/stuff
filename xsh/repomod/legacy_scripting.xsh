@@ -1,4 +1,4 @@
-##! Reject new Python, TypeScript, JavaScript or shell orchestration on a migrated surface.
+##! Report new Python, TypeScript, JavaScript or shell orchestration on a migrated surface.
 ##!
 ##! A migrated surface (fleet/policy/language-policy.toml) names a repository, or paths of one,
 ##! whose orchestration is XSH. The scripting present at the surface's baseline commit may stay
@@ -187,7 +187,10 @@ export proc check(
   let surfaces = if previous != null {
     [language_policy.Surface(repository:, paths: ["*"], baseline: "", reason: "Compare enrolled source against the event base")]
   } else {
-    [item for item in policy.migrated if item.repository == repository]
+    [
+      @[item for item in policy.migrated if item.repository == repository and item.baseline == ""],
+      @[item for item in policy.migrated if item.repository == repository and item.baseline != ""],
+    ]
   }
   return Ok([]) when surfaces.is_empty()
   let ctx = language_policy.context(policy, repository, tags)
@@ -221,7 +224,7 @@ export proc check(
       let key = f"{row.file ?? ""}\0{row.line ?? 0}"
       continue when key in claimed
       claimed = claimed.add(key)
-      findings += [row]
+      findings += [if previous == null and surface.baseline != "" { {...row, severity: "warning"} } else { row }]
     }
   }
 
