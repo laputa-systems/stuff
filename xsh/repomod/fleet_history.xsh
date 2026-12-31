@@ -454,7 +454,37 @@ proc materialize(root: Path, commit: Str, prefix: Str, destination: FsRoot) {
   copy(root, batch, base, destination)
 }
 
-type Baseline = {oldest: Version?, newest: Str}
+## The earliest comparable snapshot and the newest snapshot's date.
+export type Baseline = {oldest: Version?, newest: Str, newest_commit: Str}
+
+## Find the oldest language snapshot with the current schema and measurement method.
+export proc language_baseline(root: Path) -> Result[Baseline, Error] {
+  let file = "fleet/languages/v1/index.json"
+  let rows = tracked(root, file)?
+  return Ok(Baseline(oldest: null, newest: "", newest_commit: "")) when rows.is_empty()
+  let date = rows[0].date
+  let newest_commit = rows[0].commit
+  let method_paths = ["fleet/policy/language-policy.toml", "fleet/xsh-runtime.toml", "xsh/repomod/language_class.xsh", "xsh/repomod/language_inventory.xsh", "xsh/repomod/language_policy.xsh", "xsh/repomod/command_surface.xsh"]
+  let clean = run.status git -C $root diff --quiet HEAD -- @method_paths
+  fail "cannot compare language inventory methods" unless clean.exit_code()? in [0, 1]
+  return Ok(Baseline(oldest: null, newest: date, newest_commit:)) unless clean.ok
+  let contents = blobs(root, set.from([row.blob for row in rows]).to_list())?
+  let current = codec.read("json", root / file)?.require(intent.Object)?
+  let schema = intent.field(current, "schema").require(Int)?
+  var oldest: Version? = null
+  for row in rows {
+    let document = codec.decode("json", contents.get(row.blob)?)?.require(intent.Object)?
+    let matches_schema = intent.field(document, "schema").require(Int)? == schema
+    if row.commit == newest_commit and ! matches_schema { return Ok(Baseline(oldest: null, newest: date, newest_commit:)) }
+    continue unless matches_schema
+    let commit = row.commit
+    let same = run.status git -C $root diff --quiet $commit HEAD -- @method_paths
+    fail "cannot compare language inventory methods" unless same.exit_code()? in [0, 1]
+    if row.commit == newest_commit and ! same.ok { return Ok(Baseline(oldest: null, newest: date, newest_commit:)) }
+    oldest = row when same.ok
+  }
+  Ok(Baseline(oldest:, newest: date, newest_commit:))
+}
 
 proc baseline(root: Path, file: Str, same: Str) -> Result[Baseline, Error] {
   let rows = tracked(root, file)?
@@ -470,7 +500,7 @@ proc baseline(root: Path, file: Str, same: Str) -> Result[Baseline, Error] {
     oldest = row
   }
 
-  Ok(Baseline(oldest:, newest: if rows.is_empty() { "" } else { rows[0].date }))
+  Ok(Baseline(oldest:, newest: if rows.is_empty() { "" } else { rows[0].date }, newest_commit: if rows.is_empty() { "" } else { rows[0].commit }))
 }
 
 proc inventory(
@@ -560,19 +590,10 @@ pure scripting(old: List[evidence.Language], new: List[evidence.Language], from:
 type LanguagePart = {part: Part, progress: List[OrchestrationProgress], from: Str}
 
 proc languages(root: Path, shown: Set[Str], current: List[evidence.Language]) -> Result[LanguagePart, Error] {
-  let found = baseline(root, "fleet/languages/v1/index.json", "schema")?
+  let found = language_baseline(root)?
   let date = found.newest
   if let oldest = found.oldest {
-    guard oldest.date == date else {
-      let method_paths = ["fleet/policy/language-policy.toml", "fleet/xsh-runtime.toml", "xsh/repomod/language_class.xsh", "xsh/repomod/language_inventory.xsh", "xsh/repomod/language_policy.xsh", "xsh/repomod/command_surface.xsh"]
-      let commit = oldest.commit
-      let same = run.status git -C $root diff --quiet $commit HEAD -- @method_paths
-      let clean = run.status git -C $root diff --quiet HEAD -- @method_paths
-      fail "cannot compare language inventory methods" unless same.exit_code()? in [0, 1] and clean.exit_code()? in [0, 1]
-      let comparable = same.ok and clean.ok
-      if ! comparable {
-        return Ok(LanguagePart(part: Part(comparisons: [], gaps: [Gap(metric: "XSH migration", reason: "The language inventory method changed since the earlier snapshot.")], date:), progress: orchestration_progress([], current, false), from: ""))
-      }
+    guard oldest.commit == found.newest_commit else {
       let scratch = fs.tempdir()?
       defer { scratch.close() }
       materialize(root, oldest.commit, "fleet/languages/v1/", scratch)
@@ -581,7 +602,7 @@ proc languages(root: Path, shown: Set[Str], current: List[evidence.Language]) ->
     }
   }
 
-  let reason = f"The language inventory was first measured on {date}. Run `fleet/repomod languages snapshot` and commit it to add a second point."
+  let reason = "No earlier language inventory was measured with the current schema and method. Commit another snapshot to enable comparison."
   Ok(LanguagePart(part: Part(comparisons: [], gaps: [Gap(metric: "XSH migration", reason:)], date:), progress: orchestration_progress([], current, false), from: ""))
 }
 
