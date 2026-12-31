@@ -1,4 +1,4 @@
-##! Warn when a migrated surface gains Python, TypeScript, JavaScript or shell orchestration.
+##! Report new Python, TypeScript, JavaScript or shell orchestration on a migrated surface.
 ##!
 ##! A migrated surface (fleet/policy/language-policy.toml) names a repository, or paths of one,
 ##! whose orchestration is XSH. The scripting present at the surface's baseline commit may stay
@@ -14,19 +14,23 @@ use language_policy
 
 const rule_id = "legacy-scripting"
 
-pure warning(repository: Str, file: Str?, line: Int?, message: Str, kind = "violation") -> finding.Finding {
+pure violation(repository: Str, file: Str?, line: Int?, message: Str) -> finding.Finding {
   finding.Finding(
     repository:,
     rule: rule_id,
     file:,
     message:,
-    severity: "warning",
+    severity: "error",
     fixable: false,
-    kind:,
+    kind: "violation",
     line:,
     column: null,
     code: null,
   )
+}
+
+pure operational(repository: Str, file: Str?, message: Str) -> finding.Finding {
+  {...violation(repository, file, null, message), severity: "warning", kind: "operational"}
 }
 
 pure shape_advice(shape: class.Shape) -> Str {
@@ -70,7 +74,7 @@ export pure additions(
     continue unless class.any_match(paths, row.path)
     continue when row.path in known
     findings += [
-      warning(
+      violation(
         repository,
         row.path,
         null,
@@ -94,7 +98,7 @@ export pure additions(
       continue
     }
 
-    findings += [warning(repository, row.path, row.line, advice(row))]
+    findings += [violation(repository, row.path, row.line, advice(row))]
   }
 
   findings
@@ -102,12 +106,10 @@ export pure additions(
 
 # Operational findings for the files an inspection could not judge.
 pure unjudged(repository: Str, found: class.Inspection, paths: List[Str], side: Str) -> List[finding.Finding] {
-  [warning(
+  [operational(
     repository,
     item.path,
-    null,
     f"{side} {class.fault_name(item.fault)}: its run blocks or recipes are not checked",
-    "operational",
   ) for item in found.problems if class.any_match(paths, item.path)]
 }
 
@@ -185,12 +187,15 @@ export proc check(
   let surfaces = if previous != null {
     [language_policy.Surface(repository:, paths: ["*"], baseline: "", reason: "Compare enrolled source against the event base")]
   } else {
-    [item for item in policy.migrated if item.repository == repository]
+    [
+      @[item for item in policy.migrated if item.repository == repository and item.baseline == ""],
+      @[item for item in policy.migrated if item.repository == repository and item.baseline != ""],
+    ]
   }
   return Ok([]) when surfaces.is_empty()
   let ctx = language_policy.context(policy, repository, tags)
   guard let current = working_tree(root, ctx) else { |problem|
-    return Ok([warning(repository, null, null, f"cannot inspect the checkout: {problem.message}", "operational")])
+    return Ok([operational(repository, null, f"cannot inspect the checkout: {problem.message}")])
   }
 
   var findings: List[finding.Finding] = []
@@ -202,12 +207,10 @@ export proc check(
     } else if surface.baseline != "" {
       guard let found = language_inventory.committed(root, ctx, surface.baseline) else { |problem|
         findings += [
-          warning(
+          operational(
             repository,
             null,
-            null,
             f"cannot read the legacy baseline {surface.baseline} of {surface.paths.join(", ")}: {problem.message}",
-            "operational",
           ),
         ]
         continue
@@ -221,7 +224,7 @@ export proc check(
       let key = f"{row.file ?? ""}\0{row.line ?? 0}"
       continue when key in claimed
       claimed = claimed.add(key)
-      findings += [row]
+      findings += [if previous == null and surface.baseline != "" { {...row, severity: "warning"} } else { row }]
     }
   }
 
