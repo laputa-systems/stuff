@@ -32,3 +32,39 @@ test missing_or_incompatible_history_is_not_zero [error] {
   }
   assert history.orchestration_progress([], [], true).is_empty()
 }
+
+test baseline_uses_oldest_compatible_snapshot [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "history"
+  let index = root / "fleet/languages/v1/index.json"
+  let policy = root / "fleet/policy/language-policy.toml"
+  index.parent().mkdir()
+  policy.parent().mkdir()
+  run git -C $root init -q
+  policy.write("method = 1\n")
+  index.write("{\"schema\":1,\"version\":1}\n")
+  run git -C $root add .
+  env ({GIT_AUTHOR_DATE: "2026-12-01T00:00:00Z", GIT_COMMITTER_DATE: "2026-12-01T00:00:00Z"}) {
+    run git -C $root -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm old
+  }
+  policy.write("method = 2\n")
+  index.write("{\"schema\":1,\"version\":2}\n")
+  run git -C $root add .
+  env ({GIT_AUTHOR_DATE: "2026-12-02T00:00:00Z", GIT_COMMITTER_DATE: "2026-12-02T00:00:00Z"}) {
+    run git -C $root -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm compatible
+  }
+  let expected = (run.text git -C $root rev-parse HEAD).trim()
+  index.write("{\"schema\":1,\"version\":3}\n")
+  run git -C $root add .
+  env ({GIT_AUTHOR_DATE: "2026-12-03T00:00:00Z", GIT_COMMITTER_DATE: "2026-12-03T00:00:00Z"}) {
+    run git -C $root -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm latest
+  }
+  let result = history.language_baseline(root)?
+  assert result.newest == "2026-12-03"
+  assert result.oldest?.commit == expected
+  assert result.newest_commit != expected
+  policy.write("method = 3\n")
+  assert history.language_baseline(root)?.oldest == null
+  run git -C $root add .
+  run git -C $root -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm method_changed
+  assert history.language_baseline(root)?.oldest == null
+}
