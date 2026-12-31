@@ -61,3 +61,25 @@ test dashboard_uses_the_remote_observation [fs, process, env, time, error] { |ct
   assert "stale at default-branch observation 2026-11-12T08:55:00.000Z" in migration.drill(row, 3)
   assert "cached; age 300s" in migration.drill(row, 3)
 }
+
+test stale_and_unobserved_zero_inventory_remains_visible_on_page [fs, process, env, time, error] { |ctx|
+  let fixture = ctx.file.parent().parent().parent() / "tests/fixtures/dashboard"
+  let dependencies = preview.load(fixture, set.empty())?
+  let data = fleet_preview.load(fixture, dependencies.graph.repositories)?
+  let raw = codec.decode("json", """
+  {"commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","files":{},"shapes":{"ci_runs":{},"make_recipes":{}},
+   "totals":{"eligible_files":0,"ci_runs":0,"make_recipes":0,"legacy_runtimes":[]},
+   "eligible":{"files":[],"entries":[]}}
+  """)?.require(intent.Object)?
+  let base = evidence.language("acme/zero", raw)?
+  let head = evidence.DefaultHead(sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", observed_at: "2026-12-31T12:00:00Z", age_seconds: 0)
+  let rows = [
+    {...base, name: "acme/stale-zero", default_head: head},
+    {...base, name: "acme/unobserved-zero"},
+    {...base, name: "acme/current-zero", default_head: {...head, sha: base.commit}},
+  ]
+  let html = migration.page({...data, evidence: {...data.evidence, languages: rows}})?
+  assert "acme/stale-zero · stale at default-branch observation" in html
+  assert "acme/unobserved-zero · unobserved in dependency snapshot" in html
+  assert "acme/current-zero · current at default-branch observation" not in html
+}
