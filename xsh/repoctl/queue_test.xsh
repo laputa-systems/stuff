@@ -34,6 +34,27 @@ test effective_and_classic_checks_retain_separate_app_identities [error] {
   assert "\"queue\":true" in encoded
 }
 
+test queue_parameters_are_evidence_not_defaults [error] {
+  let base = {type: "merge_queue", ruleset_id: 4, ruleset_source: "example", ruleset_source_type: "Organization"}
+  let settings = {
+    merge_method: "SQUASH", grouping_strategy: "ALLGREEN", max_entries_to_build: 3,
+    min_entries_to_merge: 1, max_entries_to_merge: 5, min_entries_to_merge_wait_minutes: 0,
+    check_response_timeout_minutes: 42,
+  }
+  let repo = repository()
+  let classic = ok({})
+  let result = queue.resolve(name, repo, ok([{...base, parameters: {...settings, extra: "omit"}}]), classic)?
+  let encoded = json.encode(result)?
+  assert "\"settings\":" + json.encode(settings)? in encoded
+  assert "omit" not in encoded
+  assert "\"settings\":null" in json.encode(queue.resolve(name, repo, ok([base]), classic)?)?
+  for invalid in [{...settings, min_entries_to_merge: 6}, {...settings, grouping_strategy: "UNKNOWN"},
+                  {...settings, check_response_timeout_minutes: 0}, {...settings, min_entries_to_merge_wait_minutes: -1}] {
+    assert queue.resolve(name, repo, ok([{...base, parameters: invalid}]), classic) is Err(_)
+  }
+  assert queue.resolve(name, repo, ok([{...base, parameters: {merge_method: "MERGE"}}]), classic) is Err(_)
+}
+
 test missing_evidence_is_distinct_from_an_empty_rule_set [error] {
   let repo = repository()
   let denied = github.Reply(status: 403, value: null, problem: "forbidden")

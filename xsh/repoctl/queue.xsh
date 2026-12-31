@@ -12,7 +12,14 @@ enum Relevant: Str { Queue = "merge_queue", RequiredChecks = "required_status_ch
 type Source = {ruleset_id: Int, ruleset_source: Str, ruleset_source_type: Origin}
 type Check = {context: Str, integration_id: Int?}
 type Checks = {strict_required_status_checks_policy: Bool, required_status_checks: List[Check]}
-type Rule = {source: Source, checks: Checks?, queue: Bool}
+enum Method: Str { Merge = "MERGE", Squash = "SQUASH", Rebase = "REBASE" }
+enum Strategy: Str { AllGreen = "ALLGREEN", HeadGreen = "HEADGREEN" }
+type Settings = {
+  merge_method: Method, grouping_strategy: Strategy, max_entries_to_build: Int,
+  min_entries_to_merge: Int, max_entries_to_merge: Int,
+  min_entries_to_merge_wait_minutes: Int, check_response_timeout_minutes: Int,
+}
+type Rule = {source: Source, checks: Checks?, queue: Bool, settings: Settings?}
 type ClassicCheck = {context: Str, app_id: Int?}
 type Classic = {strict: Bool, checks: List[ClassicCheck]}
 
@@ -48,7 +55,16 @@ pure rules(reply: github.Reply) -> Result[List[Rule]?, Error] {
       let source = Source(...raw)
       let queue = kind == .Queue
       var checks: Checks? = null
-      if !queue {
+      var settings: Settings? = null
+      if queue {
+        if "parameters" in item {
+          let value = item.get("parameters")?.require(Settings)?
+          fail "invalid queue limits" when value.max_entries_to_build < 1 or value.min_entries_to_merge < 1 or
+            value.max_entries_to_merge < value.min_entries_to_merge or value.min_entries_to_merge_wait_minutes < 0 or
+            value.check_response_timeout_minutes < 1
+          settings = Settings(...value)
+        }
+      } else {
         let selected = item.get("parameters")?.require(Checks)?
         for check in selected.required_status_checks {
           fail "empty required check context" when check.context.trim() == ""
@@ -56,7 +72,7 @@ pure rules(reply: github.Reply) -> Result[List[Rule]?, Error] {
         checks = Checks(selected.strict_required_status_checks_policy,
           [Check(c.context, c.integration_id) for c in selected.required_status_checks])
       }
-      yield Rule(source:, checks:, queue:)
+      yield Rule(source:, checks:, queue:, settings:)
     }
   }
   Ok(relevant |> sort-by(rule_key) |> collect())
