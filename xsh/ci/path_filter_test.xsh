@@ -474,6 +474,18 @@ test test_a_pull_request_is_diffed_against_the_base_it_merges_into { |ctx|
   let _ = expect_ci(ctx, "an edit of a document that checks read", spec, false, "pull_request", fleet: true)?
 }
 
+test repoctl_keeps_the_fleet_suite_and_mixed_changes_keep_registry_checks { |ctx|
+  let root = base_repository(ctx)?
+  let tool = merge(root, "tool", {"xsh/repoctl/queue.xsh": "policy", "xsh/repoctl/queue_test.xsh": "cases"})?
+  let _ = expect_ci(ctx, "repoctl PR", tool, false, "pull_request", fleet: true)?
+  let _ = expect_ci(ctx, "repoctl push", tool, false, "push",
+                    before: tool.base, rows: [run_row(number: 4)], tip: tool.base, fleet: true)?
+  let _ = expect_ci(ctx, "repoctl group", tool, true, "merge_group")?
+  let mixed = merge(root, "mixed", {"xsh/repoctl/cli.xsh": "entry", "crates/stuff/src/cli.rs": "registry"})?
+  let _ = expect_ci(ctx, "repoctl with registry", mixed, true, "push",
+                    before: mixed.base, rows: [run_row(number: 5)], tip: mixed.base)?
+}
+
 test test_merge_groups_run_every_gate_even_on_a_light_diff { |ctx|
   let root = base_repository(ctx)?
   let docs = merge(root, "docs", {"docs/roadmap.md": "more\n"})?
