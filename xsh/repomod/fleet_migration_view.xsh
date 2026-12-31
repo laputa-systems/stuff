@@ -275,6 +275,11 @@ pure source(row: evidence.Language, path: Str, line: Int) -> Str {
 }
 
 pure observation(row: evidence.Language) -> Str {
+  if let head = row.default_head {
+    let status = if head.sha == row.commit { "current" } else { "stale" }
+    let origin = if head.age_seconds > 0 { "cached" } else { "fresh or recently cached" }
+    return f"{status} at default-branch observation {ui.escape(head.observed_at)} ({origin}; age {head.age_seconds}s)"
+  }
   if let commit = row.comparison_commit {
     if commit == row.commit { "matches dependency snapshot" } else { "different from dependency snapshot; freshness unobserved" }
   } else { "unobserved in dependency snapshot" }
@@ -302,7 +307,9 @@ pure displacement(data: fleet_data.Fleet, rows: List[evidence.Language], all_row
     let breakdown = [f"{ui.escape(name)}: {markup.thousands(desktop_files.get(name) ?? 0)} files, {markup.thousands(desktop_lines.get(name) ?? 0)} lines" for name in desktop_files.keys() |> sort |> collect()].join(" · ")
     f"Laputa Desktop profile ({ui.escape(revision)}): {selected.len()} measured repositories · {breakdown} · {[row.eligible_ci_runs for row in selected] |> sum()} CI blocks · {[row.eligible_make_recipes for row in selected] |> sum()} Make recipes · {runtimes(selected)}"
   } else { "Laputa Desktop profile unobserved." }
-  ui.panel("Eligible orchestration left to displace", f"<p>{summary}</p><p>{ci} CI run blocks · {make} Make recipes · {runtimes(rows)}</p><p>{desktop}</p><p class=\"note\">Full fleet totals exclude upstream forks; source details include them. Status compares the language commit with the dependency inventory commit; neither equality nor difference establishes the current default-branch head. Unmeasured repositories are listed below.</p>" + [drill(row) for row in all_rows if row.files_left > 0 or row.entries_left > 0].join(""), meta: markup.plural(rows.len(), "measured repository", "measured repositories"), panel_id: "displacement")
+  let current = [row for row in rows if if let head = row.default_head { head.sha == row.commit } else { false }].len()
+  let stale = [row for row in rows if if let head = row.default_head { head.sha != row.commit } else { false }].len()
+  ui.panel("Eligible orchestration left to displace", f"<p>{summary}</p><p>{ci} CI run blocks · {make} Make recipes · {runtimes(rows)}</p><p>{desktop}</p><p>{current} current · {stale} stale · {rows.len() - current - stale} default heads unobserved</p><p class=\"note\">Full fleet totals exclude upstream forks; source details include them. Default-branch comparisons use timestamped GitHub metadata and may be cached; status is current only at that observation. Without it, dependency snapshot comparison does not establish freshness. Unmeasured repositories are listed below.</p>" + [drill(row) for row in all_rows if row.files_left > 0 or row.entries_left > 0].join(""), meta: markup.plural(rows.len(), "measured repository", "measured repositories"), panel_id: "displacement")
 }
 
 pure build(data: fleet_data.Fleet, name: Str) -> Str {
