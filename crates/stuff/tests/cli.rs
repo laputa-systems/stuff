@@ -172,6 +172,7 @@ fn a_filtered_registry_without_a_source_is_refused_instead_of_fetching_productio
 fn primary_help_names_the_maintained_repository_and_other_output_does_not() {
     let help = ok(&["--help"]);
     assert!(help.starts_with("stuff\n"));
+    assert!(help.contains("Bugs and features: follow that repository's AGENTS.md or use its issue tracker.\n"));
     assert!(help.contains("\nMaintained by Joshua Li: https://github.com/laputa-systems/stuff\n"));
     assert!(help.ends_with("owned-tools.md\n"));
     let work = tempfile::tempdir().unwrap();

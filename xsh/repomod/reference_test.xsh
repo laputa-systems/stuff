@@ -26,6 +26,7 @@ test native_help_before_required_arguments { |ctx|
     for program in [cli, fleet] {
       let result = run.capture --text --timeout=60s $runtime $program --help
       assert result.status.ok and result.stderr == "", result.stderr
+      assert "Bugs and features: follow that repository's AGENTS.md or use its issue tracker." in result.stdout
       assert result.stdout.split(producer).len() == 2
       if program == cli { assert result.stdout == reference.full + "\n" }
     }

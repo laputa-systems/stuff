@@ -46,6 +46,21 @@ test help_identity [fs, process, env, error] {
   assert owned_support.check(root, "acme/tool", ["tool"], policy)?.len() == 1
 }
 
+test help_tracker_destination [fs, process, env, error] {
+  let root = fs.tempdir()?.host_path()?
+  let policy = ownedpolicy.check(header + policy_text)?
+  let identity = "Maintained by Joshua Li: https://github.com/acme/tool\n"
+  write(root, "tests/help.rs", "https://github.com/acme/tool\n")
+  write(root, "src/help.rs", identity + "Bugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.\n")
+  let missing = owned_support.check(root, "acme/tool", ["tool"], policy)?
+  assert missing.len() == 1 and missing[0].message == "tool: help names TODO.md but the repository has no TODO.md"
+  write(root, "TODO.md", "backlog\n")
+  assert owned_support.check(root, "acme/tool", ["tool"], policy)?.is_empty()
+  (root / "TODO.md").remove()
+  write(root, "src/help.rs", identity + "Bugs and features: follow that repository's AGENTS.md or use its issue tracker.\nconst LEGACY_TRACKER = \"TODO.md\";\n")
+  assert owned_support.check(root, "acme/tool", ["tool"], policy)?.is_empty()
+}
+
 test warnings_and_manifest_links [fs, process, env, error] {
   let root = fs.tempdir()?.host_path()?
   let policy = ownedpolicy.check(

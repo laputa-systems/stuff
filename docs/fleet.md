@@ -1524,6 +1524,10 @@ follow the XSH scan. The original scenario definitions are available at
 
 The [owned-tool CLI standard](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/standards/design-cli.md#owned-tools)
 requires the maintainer footer in primary help and terminal version output.
+For bugs and features, the footer says: "follow that repository's AGENTS.md or use its issue
+tracker." This works for repositories with typed tickets as well as those with `TODO.md`.
+The `owned-tool-support` rule reports the obsolete `Bugs and features: TODO.md in that repository` footer when the
+repository has no such file.
 Version output sent to scripts or structured consumers keeps its machine
 format. The fleet policy records the source and tests for the footer.
 

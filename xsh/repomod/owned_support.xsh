@@ -160,6 +160,9 @@ export proc check(
           finding.finding(repository, rule, help.source, f"{command.name}: declared help source does not exist"),
         ]
       } else {
+        if "Bugs and features: TODO.md in that repository" in source and (root / "TODO.md").kind()? != "file" {
+          found += [finding.finding(repository, rule, help.source, f"{command.name}: help names TODO.md but the repository has no TODO.md")]
+        }
         let names = maintained(source, policy.maintainer)
         if repo not in names {
           let footer = f"Maintained by {policy.maintainer}: https://github.com/{repository}"
