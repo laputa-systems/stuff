@@ -54,7 +54,7 @@ test additions_report_only_scripting_beyond_the_baseline [error] {
     "Makefile",
   ]
   assert [row.line ?? 0 for row in rows] == [0, 0, 0, 7, 8]
-  assert [row.severity for row in rows] == ["warning", "warning", "warning", "warning", "warning"]
+  assert [row.severity for row in rows] == ["error", "error", "error", "error", "error"]
   assert "new python script" in rows[0].message
   assert "CI run block inlines shell logic" in rows[3].message
   assert "Make recipe extra" in rows[4].message
@@ -179,7 +179,7 @@ test check_reads_the_working_tree_against_the_baseline_commit [fs, process, env,
   (prior / "scripts/new.py").write("print(2)\n")
   assert legacy_scripting.check(root, "acme/demo", ["tool"], policy, previous: prior)?.is_empty()
   assert [row.file ?? "" for row in rows] == ["scripts/new.py"]
-  assert rows[0].rule == "legacy-scripting" and rows[0].severity == "warning" and rows[0].kind == "violation"
+  assert rows[0].rule == "legacy-scripting" and rows[0].severity == "error" and rows[0].kind == "violation"
   assert legacy_scripting.check(root, "acme/other", ["tool"], policy)?.is_empty()
   let none = policy_with(root, "", "acme/demo")?
   assert [row.file ?? "" for row in legacy_scripting.check(root, "acme/demo", ["tool"], none)?] == [

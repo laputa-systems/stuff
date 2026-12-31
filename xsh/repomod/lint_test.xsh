@@ -125,6 +125,31 @@ test the_policy_beside_the_selected_catalog_decides_the_findings [fs, net, proce
   assert "upstream tree" in covered.rows[0].message
 }
 
+test migrated_scripting_is_an_error_in_ordinary_lint [fs, net, process, env, time, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "lint-migrated-scripting")?
+  let port_file = root / "port"
+  let server = spawn run ${ctx.xsh_bin} ${ctx.file.parent() / "lint_fake.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let base = f"http://127.0.0.1:{await_port(port_file)?}"
+  let demo = checkout(root / "demo", {"old.py": "print(1)\n", Makefile: "test:\n\tpython3 old.py\n"})?
+  run git -C $demo -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm baseline
+  let baseline = (run.text git -C $demo rev-parse HEAD).trim()
+  let policy = migrated.replace("baseline = \"\"", with: f"baseline = \"{baseline}\"")
+  let catalog = fleet(root / "fleet", {"language-policy.toml": policy})?
+  let clean = lint(ctx, base, catalog, catalog, demo, ["legacy-scripting"])?
+  assert clean.code == 0 and clean.rows.is_empty(), clean.stderr
+  (demo / "new.py").write("print(2)\n")
+  (demo / "launch.sh").write("#!/bin/sh\nexec xsh \"$0.xsh\"\n")
+  (demo / "Makefile").write("test:\n\tpython3 old.py\nextra:\n\tpython3 new.py\n")
+  let workflow = demo / ".github/workflows/ci.yml"
+  workflow.parent().mkdir()
+  workflow.write("jobs:\n  test:\n    steps:\n      - run: python3 new.py\n")
+  let rejected = lint(ctx, base, catalog, catalog, demo, ["legacy-scripting"])?
+  assert rejected.code == 1, rejected.stderr
+  assert [row.file ?? "" for row in rejected.rows] == [".github/workflows/ci.yml", "Makefile", "new.py"]
+  assert [row.severity for row in rejected.rows] == ["error", "error", "error"]
+}
+
 test lint_skips_the_rules_a_repository_ignores [fs, net, process, env, time, error] { |ctx|
   let root = test.temp_dir(ctx, name: "lint-ignored")?
   let port_file = root / "port"
