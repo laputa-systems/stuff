@@ -12,6 +12,34 @@ pure repository() -> Object { {
 
 pure ok(value: Any) -> github.Reply { github.Reply(status: 200, value:, problem: null) }
 
+test reject_a_changed_target_but_allow_unrelated_activity [error] {
+  let repo = repository()
+  queue.verify_target(repo, repo.set("open_issues_count", 10))
+  for changed in [
+    repo.set("default_branch", "stable"), repo.set("id", 8), repo.set("full_name", "other/project"),
+    repo.set("archived", true), repo.set("fork", true), repo.set("visibility", "private"),
+    repo.set("private", true), repo.set("owner", {login: "example", type: "User"}),
+    repo.set("owner", {login: "other", type: "Organization"}),
+  ] {
+    assert queue.verify_target(repo, changed) is Err(_)
+  }
+}
+
+test normalize_check_order_without_losing_app_identity [error] {
+  let repo = repository()
+  let a: Object = {context: "ci", integration_id: 8, app_id: 5}
+  let b: Object = {context: "ci", integration_id: 4, app_id: 6}
+  let c: Object = {context: "ci", integration_id: null, app_id: null}
+  let base = {type: "required_status_checks", ruleset_id: 2, ruleset_source: name, ruleset_source_type: "Repository"}
+  let first = {...base, parameters: {strict_required_status_checks_policy: true, required_status_checks: [a, b, c]}}
+  let second = {...base, parameters: {strict_required_status_checks_policy: true, required_status_checks: [c, b, a]}}
+  let protection = ok({required_status_checks: {strict: true, checks: [a, b, c]}})
+  let reordered = ok({required_status_checks: {strict: true, checks: [c, b, a]}})
+  let observed = queue.resolve(name, repo, ok([first]), protection)?
+  assert json.encode(observed)? == json.encode(queue.resolve(name, repo, ok([second]), reordered)?)?
+  assert queue.resolve(name, repo, ok([first, second]), protection) is Err(_)
+}
+
 test effective_and_classic_checks_retain_separate_app_identities [error] {
   let repo = repository()
   let inherited = {

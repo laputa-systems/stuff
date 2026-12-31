@@ -42,6 +42,10 @@ export type Observation = {
 
 type Key = {id: Int, queue: Bool}
 pure rule_key(rule: Rule) -> Key { Key(rule.source.ruleset_id, rule.queue) }
+type CheckKey = {context: Str, specified: Bool, app: Int}
+pure check_key(context: Str, app: Int?) -> CheckKey { CheckKey(context, app != null, app ?? 0) }
+pure effective_key(check: Check) -> CheckKey { check_key(check.context, check.integration_id) }
+pure classic_key(check: ClassicCheck) -> CheckKey { check_key(check.context, check.app_id) }
 
 pure rules(reply: github.Reply) -> Result[List[Rule]?, Error] {
   return Ok(null) when reply.status != 200
@@ -70,12 +74,19 @@ pure rules(reply: github.Reply) -> Result[List[Rule]?, Error] {
           fail "empty required check context" when check.context.trim() == ""
         }
         checks = Checks(selected.strict_required_status_checks_policy,
-          [Check(c.context, c.integration_id) for c in selected.required_status_checks])
+          [Check(c.context, c.integration_id) for c in selected.required_status_checks] |> sort-by(effective_key) |> collect())
       }
       yield Rule(source:, checks:, queue:, settings:)
     }
   }
-  Ok(relevant |> sort-by(rule_key) |> collect())
+  let ordered = relevant |> sort-by(rule_key) |> collect()
+  var previous: Key? = null
+  for rule in ordered {
+    let key = rule_key(rule)
+    fail "duplicate ruleset evidence" when key == previous
+    previous = key
+  }
+  Ok(ordered)
 }
 
 ## A forbidden or missing protection response cannot certify absence of checks.
@@ -102,7 +113,7 @@ export pure resolve(name: Str, repo: Object, effective: github.Reply, protection
       for check in raw.checks {
         fail "empty classic check context" when check.context.trim() == ""
       }
-      classic = Classic(raw.strict, [ClassicCheck(c.context, c.app_id) for c in raw.checks])
+      classic = Classic(raw.strict, [ClassicCheck(c.context, c.app_id) for c in raw.checks] |> sort-by(classic_key) |> collect())
     }
   }
   Ok(Observation(
@@ -112,15 +123,34 @@ export pure resolve(name: Str, repo: Object, effective: github.Reply, protection
   ))
 }
 
+proc repository(client: github.Client, route: Str) [net, time, error] -> Result[Object, Error] {
+  let metadata = github.fetch(client, [route])?[0]
+  fail f"repository metadata unavailable (HTTP {metadata.status})" when metadata.status != 200 or metadata.problem != null
+  metadata.value.require()
+}
+
+## Reject evidence collected across a change of repository, target or eligibility.
+export pure verify_target(before: Object, after: Object) -> Result[Unit, Error] {
+  fail "default branch changed" unless policy.metadata(before)? == policy.metadata(after)?
+  for key in ["id", "full_name", "private", "visibility", "archived", "fork"] {
+    fail f"repository {key} changed" unless before.get(key)? == after.get(key)?
+  }
+  let old = before.get("owner")?.require(Object)?
+  let current = after.get("owner")?.require(Object)?
+  for key in ["login", "type"] {
+    fail f"owner {key} changed" unless old.get(key)? == current.get(key)?
+  }
+  Ok(())
+}
+
 ## Read only the actual default branch. Avoid following a transfer to another identity.
 export proc observe(client: github.Client, name: Str) [net, time, error] -> Result[Observation, Error] {
   let route = policy.route(name)?
-  let metadata = github.fetch(client, [route])?[0]
-  fail f"repository metadata unavailable (HTTP {metadata.status})" when metadata.problem != null
-  let repo = metadata.value.require(Object)?
+  let repo = repository(client, route)?
   fail "repository identity changed" unless repo.get("full_name")? == name
   let branch = model.quote(policy.metadata(repo)?, false)
   let effective = github.fetch_pages(client, [f"{route}/rules/branches/{branch}?per_page=100"])?[0]
   let protection = github.fetch(client, [f"{route}/branches/{branch}/protection"])?[0]
+  verify_target(repo, repository(client, route)?)
   resolve(name, repo, effective, protection)
 }

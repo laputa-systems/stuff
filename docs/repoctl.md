@@ -22,7 +22,12 @@ For each queue rule, compare `settings` with the trial proposal. The
 per-entry passing requirement `ALLGREEN`. A queue with null settings
 establishes membership of the rule in the effective set only. Missing
 parameters supply no defaults. Incomplete or inconsistent parameters
-fail the observation.
+fail the observation. The observer sorts checks by context and App identity
+and rejects repeated evidence for the same rule type in a ruleset.
+It reads repository metadata again after collecting rules and protection.
+A changed repository ID, name, owner, default branch, visibility, fork or
+archive status invalidates the observation. These reads cannot detect a
+change followed by a reversal or guarantee an atomic policy snapshot.
 
 `rules_status` and `protection_status` are independent. A null effective
 list means the rules could not be read. An empty list means the endpoint
