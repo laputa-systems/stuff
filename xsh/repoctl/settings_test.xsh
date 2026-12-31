@@ -22,6 +22,7 @@ test preserve_sources_and_report_missing_queue_parameters [error] {
   let report = settings.resolve(observed)
   assert json.encode(report.gaps)? == """[{"kind":"queue_parameters","ruleset_id":2},{"kind":"classic_checks","ruleset_id":null}]"""
   let encoded = json.encode(report)?
+  assert "\"schema\":\"stuff.repoctl.settings-evidence.v1\"" in encoded
   assert "\"ruleset_source_type\":\"Organization\"" in encoded
   assert "\"integration_id\":42" in encoded
   let reordered = queue.resolve(name, repo, ok([local, inherited]), ok({}))?

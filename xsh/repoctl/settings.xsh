@@ -3,9 +3,10 @@ use queue
 
 enum GapKind: Str { EffectiveRules = "effective_rules", QueueParameters = "queue_parameters", ClassicProtection = "classic_protection", ClassicChecks = "classic_checks" }
 type Gap = {kind: GapKind, ruleset_id: Int?}
+enum Schema: Str { SettingsV1 = "stuff.repoctl.settings-evidence.v1" }
 
 ## Evidence and its known gaps, limited to the observed rule types.
-export type Report = {schema: Str, observation: queue.Observation, gaps: List[Gap]}
+export type Report = {schema: Schema, observation: queue.Observation, gaps: List[Gap]}
 
 ## Preserve rule provenance and identify unavailable evidence.
 export pure resolve(observation: queue.Observation) -> Report {
@@ -22,5 +23,5 @@ export pure resolve(observation: queue.Observation) -> Report {
   } else if observation.classic == null {
     gaps += [Gap(.ClassicChecks, null)]
   }
-  Report(schema: "stuff.repoctl.settings-evidence.v1", observation:, gaps:)
+  Report(schema: .SettingsV1, observation:, gaps:)
 }
