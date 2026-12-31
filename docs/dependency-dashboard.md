@@ -448,7 +448,7 @@ declarations count. `repomod deps report` lists the repositories that mix option
 - Long lists show up to 12 matches initially. Search covers collapsed rows. **Show more** expands
   the matches and **Show fewer** restores the compact view. Shaded integer cells compare counts
   against the largest count in their column.
-- The tier buttons filter rows on every page that names repositories. The choice is in the URL
+- The default tier selection shows Tier 1 and 2. Opt into Tier 3 or 4 for inspection. Reset restores the default. The choice is in the URL
   (`?tier=1,2`), carries across links, and says how many rows match and how many name no
   repository. The Lines page recalculates its headline counts. Other pages keep totals across tiers.
 - `/` focuses search. Search matches pages, repositories, campaigns, eras, package names, ecosystems, and PURLs. On Explore, `/` focuses

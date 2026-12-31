@@ -16,13 +16,14 @@ test eligible_sources_include_lines_and_escape_commands [error] {
   assert row.eligible_files_by_language.get("shell")? == 1
   assert row.eligible_lines_by_language.get("shell")? == 12
   assert row.eligible_ci_runs == 1 and row.eligible_make_recipes == 0
-  let html = migration.drill(row)
+  let html = migration.drill(row, 3)
+  assert "data-item data-tiers=\"3\"" in html
   assert "github.com/acme/demo/blob/abc123/a%20%23.sh#L1" in html
   assert "github.com/acme/demo/blob/abc123/Makefile#L9" in html
   assert "echo &lt;value&gt;" in html
   assert "unobserved in dependency snapshot" in html
-  assert "matches dependency snapshot" in migration.drill({...row, comparison_commit: "abc123"})
-  assert "different from dependency snapshot; freshness unobserved" in migration.drill({...row, comparison_commit: "def456"})
+  assert "matches dependency snapshot" in migration.drill({...row, comparison_commit: "abc123"}, 3)
+  assert "different from dependency snapshot; freshness unobserved" in migration.drill({...row, comparison_commit: "def456"}, 3)
 }
 
 test default_head_never_uses_missing_or_failed_metadata [error] {
@@ -41,13 +42,13 @@ test default_head_never_uses_missing_or_failed_metadata [error] {
    "eligible":{"files":[],"entries":[]}}
   """)?.require(intent.Object)?
   let row = evidence.language("acme/demo", raw)?
-  let current = migration.drill({...row, default_head: head})
+  let current = migration.drill({...row, default_head: head}, 3)
   assert "current at default-branch observation 2026-12-31T12:00:00Z" in current
   assert "cached; age 120s" in current
   let recent = evidence.default_head(remote.set("age_seconds", 0))
-  assert "fresh or recently cached; age 0s" in migration.drill({...row, default_head: recent})
+  assert "fresh or recently cached; age 0s" in migration.drill({...row, default_head: recent}, 3)
   let changed = evidence.default_head(remote.set("sha", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"))
-  assert "stale at default-branch observation" in migration.drill({...row, default_head: changed})
+  assert "stale at default-branch observation" in migration.drill({...row, default_head: changed}, 3)
 }
 
 test dashboard_uses_the_remote_observation [fs, process, env, time, error] { |ctx|
@@ -57,6 +58,6 @@ test dashboard_uses_the_remote_observation [fs, process, env, time, error] { |ct
   let row = [item for item in data.evidence.languages if item.name == "laputa-systems/xsh"][0]
   assert row.default_head != null
   assert row.default_head.sha == "cccccccccccccccccccccccccccccccccccccccc"
-  assert "stale at default-branch observation 2026-11-12T08:55:00.000Z" in migration.drill(row)
-  assert "cached; age 300s" in migration.drill(row)
+  assert "stale at default-branch observation 2026-11-12T08:55:00.000Z" in migration.drill(row, 3)
+  assert "cached; age 300s" in migration.drill(row, 3)
 }

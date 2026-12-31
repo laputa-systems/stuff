@@ -286,10 +286,10 @@ pure observation(row: evidence.Language) -> Str {
 }
 
 ## Render each measured eligible source at its pinned revision.
-export pure drill(row: evidence.Language) -> Str {
+export pure drill(row: evidence.Language, tier: Int) -> Str {
   let files = [f"<li><a href=\"{source(row, file.path, 1)}\">{ui.escape(file.path)}</a> · {ui.escape(file.language)} · {file.lines} lines</li>" for file in row.eligible_files]
   let entries = [f"<li><a href=\"{source(row, entry.path, entry.line)}\">{ui.escape(entry.path)}:{entry.line}</a> · {evidence.entry_kind(entry.kind)} · {ui.escape(entry.name)} <code>{ui.escape(entry.command)}</code></li>" for entry in row.eligible_entries]
-  f"<details><summary>{ui.escape(row.name)} · {observation(row)} · {row.files_left} files · {row.entries_left} entries</summary><ul class=\"plain-list\">{(files + entries).join("")}</ul></details>"
+  f"<details data-item{markup.tier_attribute([tier])}><summary>{ui.escape(row.name)} · {observation(row)} · {row.files_left} files · {row.entries_left} entries</summary><ul class=\"plain-list\">{(files + entries).join("")}</ul></details>"
 }
 
 pure displacement(data: fleet_data.Fleet, rows: List[evidence.Language], all_rows: List[evidence.Language]) -> Str {
@@ -309,7 +309,7 @@ pure displacement(data: fleet_data.Fleet, rows: List[evidence.Language], all_row
   } else { "Laputa Desktop profile unobserved." }
   let current = [row for row in rows if if let head = row.default_head { head.sha == row.commit } else { false }].len()
   let stale = [row for row in rows if if let head = row.default_head { head.sha != row.commit } else { false }].len()
-  ui.panel("Eligible orchestration left to displace", f"<p>{summary}</p><p>{ci} CI run blocks · {make} Make recipes · {runtimes(rows)}</p><p>{desktop}</p><p>{current} current · {stale} stale · {rows.len() - current - stale} default heads unobserved</p><p class=\"note\">Full fleet totals exclude upstream forks; source details include them. Default-branch comparisons use timestamped GitHub metadata and may be cached; status is current only at that observation. Without it, dependency snapshot comparison does not establish freshness. Unmeasured repositories are listed below.</p>" + [drill(row) for row in all_rows if row.files_left > 0 or row.entries_left > 0].join(""), meta: markup.plural(rows.len(), "measured repository", "measured repositories"), panel_id: "displacement")
+  ui.panel("Eligible orchestration left to displace", f"<p>{summary}</p><p>{ci} CI run blocks · {make} Make recipes · {runtimes(rows)}</p><p>{desktop}</p><p>{current} current · {stale} stale · {rows.len() - current - stale} default heads unobserved</p><p class=\"note\">Full fleet totals exclude upstream forks; source details include them. Default-branch comparisons use timestamped GitHub metadata and may be cached; status is current only at that observation. Without it, dependency snapshot comparison does not establish freshness. Unmeasured repositories are listed below.</p>" + [drill(row, fleet_data.tier(data, row.name)) for row in all_rows if row.files_left > 0 or row.entries_left > 0].join(""), meta: markup.plural(rows.len(), "measured repository", "measured repositories"), panel_id: "displacement")
 }
 
 pure build(data: fleet_data.Fleet, name: Str) -> Str {
