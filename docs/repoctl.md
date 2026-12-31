@@ -10,6 +10,36 @@ Implement XSH under xsh/repoctl/ with a pinned fleet launcher. repomod remains t
 
 Before designing, inventory actual implementations and callers across Stuff, usr, gh, iac, Buildlib, github-actions-report and all enrolled repositories: GitHub REST/GraphQL clients, github-protection, repomod, CI campaign, pr-watch, green, optimize-ci, action locks, repository bootstrap, manual scripts and org-level policy. Inspect source at pinned revisions, not search hits alone. Reuse the best existing implementations; extract one shared XSH GitHub foundation from the current code after comparison (transport, typed responses, paging, rate limits, errors, read/write classification). Pick one versioned location and publish/pin through existing fleet mechanisms; no parallel client or circular bootstrap. gh remains a general CLI, not a second policy writer. Move consumers in bounded PRs and delete superseded policy code and duplicate settings declarations after parity; demonstrate actual old paths are gone, not merely unused in a demo. Reuse existing github-protection effective-rule reporting and fleet-policy required gate.
 
+## Early merge queue qualification
+
+Qualify GitHub merge queues alongside the read-only inventory. Stuff is the
+first canary. XSH, Buildlib, Forge and Laputa each need their own evidence.
+Keep personal repositories such as joshuarli/usr on their existing qualified
+integration path. Recheck eligibility, effective rules, inherited workflows,
+required contexts and their source Apps on the actual default branch.
+An empty ruleset response alone proves none of these.
+
+Run CI and lint on `merge_group.checks_requested`. Check out the combined
+head and use the group's base SHA for the trusted policy and gate. Run the
+full suite until change filtering has independent combined-diff evidence.
+Exercise stacked, light, mixed and failing changes. Reject a missing or
+mismatched base or head. A group run must never count as release evidence.
+
+The first disposable trial proposes squash, three concurrent builds, groups
+of one to five, no batching delay and only passing entries. Size the timeout
+from measured p99 check completion including runner wait. Verify support for
+each setting and preserve required checks, history constraints and existing
+approval floors. Capture the original rules and prove rollback before asking
+for authority to enable the canary. Keep administrative writes separate from
+workflow readiness.
+
+Share the queue state with green, pr-watch, the XSH gh client and CI cost
+reporting. Bind enqueue to a qualified head. Observe entry identity, group
+SHA, removals, rebuilds, cancellation and terminal PR state. Reconcile an
+ambiguous response before retrying. Never update a queued branch or bypass
+the queue. Only a confirmed merge of the admitted PR counts as integration.
+Compare latency, rework and runner-seconds with the current baseline.
+
 ## Desired state
 
 A deterministic typed policy resolver combines the global baseline, explicitly selected capability/profile, inherited organization policy, existing catalog classification, and narrow per-repository overrides. Disallow ambiguous precedence, unknown keys, unmanaged-to-managed transitions by accident, or unspecified fields being treated as false. Separate desired values from effective observation; distinguish managed, inherited, unsupported, inaccessible, held, unmanaged, drifted and unknown. Exceptions have scope, reason, evidence, owner decision when needed, review date and removal condition. Stable repository IDs detect rename/transfer/recreation. Never equate absent, redacted or 403/404 with disabled.
