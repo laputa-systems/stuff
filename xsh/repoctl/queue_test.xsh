@@ -24,6 +24,9 @@ test effective_and_classic_checks_retain_separate_app_identities [error] {
   let classic = ok({required_status_checks: {strict: false, checks: [{context: "ci", app_id: 43, extra: "omit"}], extra: "omit"}})
   let result = queue.resolve(name, repo, ok([inherited, local]), classic)?
   assert result == queue.resolve(name, repo, ok([local, inherited]), classic)?
+  assert result == queue.resolve(name, repo, ok([local, {type: "deletion"}, inherited]), classic)?
+  assert queue.resolve(name, repo, ok([{...local, ruleset_source_type: "unknown"}]), classic) is Err(_)
+  assert queue.resolve(name, repo.set("visibility", "unknown"), ok([]), classic) is Err(_)
   assert result.eligibility == .PublicOrganization
   let encoded = json.encode(result)?
   assert "omit" not in encoded

@@ -5,7 +5,11 @@ use repomod.dependency_model as model
 use repomod.remote_policy as policy
 
 type Object = Map[Str, Any]
-type Source = {ruleset_id: Int, ruleset_source: Str, ruleset_source_type: Str}
+enum Owner: Str { UserAccount = "User", OrganizationAccount = "Organization" }
+enum Visibility: Str { Public = "public", Private = "private", Internal = "internal" }
+enum Origin: Str { Repository = "Repository", Organization = "Organization", Enterprise = "Enterprise" }
+enum Relevant: Str { Queue = "merge_queue", RequiredChecks = "required_status_checks" }
+type Source = {ruleset_id: Int, ruleset_source: Str, ruleset_source_type: Origin}
 type Check = {context: Str, integration_id: Int?}
 type Checks = {strict_required_status_checks_policy: Bool, required_status_checks: List[Check]}
 type Rule = {source: Source, checks: Checks?, queue: Bool}
@@ -37,11 +41,12 @@ pure rules(reply: github.Reply) -> Result[List[Rule]?, Error] {
   fail "incomplete rules response" when reply.problem != null
   let relevant: List[Rule] = collect {
     for item in reply.value.require(List[Object])? {
-      let kind = item.get("type")?.require(Str)?
-      continue unless kind in ["merge_queue", "required_status_checks"]
+      let tag = item.get("type")?
+      fail "missing rule type" unless tag is Str
+      guard let kind = tag.require(Relevant) else { continue }
       let raw = item.require(Source)?
       let source = Source(...raw)
-      let queue = kind == "merge_queue"
+      let queue = kind == .Queue
       var checks: Checks? = null
       if !queue {
         let selected = item.get("parameters")?.require(Checks)?
@@ -62,11 +67,11 @@ export pure resolve(name: Str, repo: Object, effective: github.Reply, protection
   let branch = policy.metadata(repo)?
   fail "repository identity changed" unless repo.get("full_name")? == name
   let owner = repo.get("owner")?.require(Object)?
-  let kind = owner.get("type")?.require(Str)?
-  let visibility = repo.get("visibility")?.require(Str)?
-  let eligibility: Eligibility = if kind == "User" {
+  let kind = owner.get("type")?.require(Owner)?
+  let visibility = repo.get("visibility")?.require(Visibility)?
+  let eligibility: Eligibility = if kind == .UserAccount {
     .Personal
-  } else if kind == "Organization" and visibility == "public" and repo.get("private")? is false {
+  } else if kind == .OrganizationAccount and visibility == .Public and repo.get("private")? is false {
     .PublicOrganization
   } else {
     .Unverified
