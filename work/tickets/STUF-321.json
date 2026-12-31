@@ -16,7 +16,7 @@
     "XSH's test image builds under the same block."
   ],
   "scope": [
-    "crates/stuff/src/publish/",
+    "crates/stuff/src/publish",
     "docs/PUBLISHING.md",
     "docs/evidence/upstream-outage-drill-20261231.md"
   ]
