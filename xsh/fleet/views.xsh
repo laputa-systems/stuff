@@ -155,6 +155,7 @@ pure campaign(
   row: intent.Object,
   all_campaigns: intent.Object,
   repos: Map[Str, intent.Object],
+  selected: List[Str],
   facts: intent.Object,
   conflicted: Bool,
 ) -> Result[intent.Object] {
@@ -165,6 +166,14 @@ pure campaign(
   let drift = (intent.object_at(facts, "source_drift")?.get(name) ?? empty_drift).require(List[intent.Object])?
   let prs = (intent.object_at(facts, "campaign_prs")?.get(name) ?? empty).require(List[Str])?
   let state = intent.field(row, "disposition").require(Str)?
+  let objective = intent.field(row, "objective").require(Str) ?? ""
+  let eligible = [
+    repo for repo in intent.field(row, "repositories").require(List[Str])?
+    if intent.field(repos.get(repo)?, "tier") is 1
+      or (intent.field(repos.get(repo)?, "tier") is 2 and objective.trim() != "")
+  ]
+  let selected_eligible = [repo for repo in eligible if repo in selected]
+  let pending = [repo for repo in intent.field(row, "repositories").require(List[Str])? if intent.field(repos.get(repo)?, "management") is "pending"]
   let environment = intent.field(row, "environment").require(Str?)?
   let environment_blocked = environment != null and ! (intent.field(environments, environment) is true)
   let waits: List[intent.Prerequisite] = [
@@ -174,7 +183,9 @@ pure campaign(
   ]
   var reasons: List[Reason] = []
   if state == "active" {
-    for repo in intent.field(row, "repositories").require(List[Str])? {
+    if selected_eligible.is_empty() { reasons = reasons + [reason("investment_excluded", name)] }
+    reasons = reasons + [reason("management_excluded", repo) for repo in pending]
+    for repo in eligible {
       let info = repos.get(repo)?
       let archived = intent.field(info, "archived")
       let code = if ! (intent.field(info, "management") is "managed") or archived is true {
@@ -226,6 +237,7 @@ pure campaign(
   let readiness = if reasons.is_empty() { "ready" } else { reasons[0].code }
   Ok(
     row.set("id", name)
+      .set("eligible_repositories", selected_eligible)
       .set("readiness", readiness)
       .set("reasons", reasons)
       .set("waits", [{campaign: item.campaign, before: intent.point_name(item.before)} for item in waits])
@@ -340,12 +352,7 @@ export pure project(
   let selected = request.repositories
   let campaigns = intent.object_at(data, "campaigns")?
   let touching = relevant_campaigns(data, selected)?
-  # A tier-scoped view must not dispatch a campaign that reaches outside its selection.
-  let relevant = if request.tiers.is_empty() {
-    touching
-  } else {
-    {item.key: item.value for item in touching if [repo for repo in intent.field(item.value, "repositories").require(List[Str])? if ! (repo in selected)].is_empty()}
-  }
+  let relevant = touching
   let conflicts = facts_rows(facts, "conflicts")?
   let reported = [
     row
@@ -373,17 +380,13 @@ export pure project(
     {a_priority: intent.field(.value, "priority").require(Int) ?? 100, b_name: .key}
   } |> collect()
   let campaign_rows = [
-    campaign(item.key, item.value, campaigns, repos, facts, item.key in conflicted)?
+    campaign(item.key, item.value, campaigns, repos, selected, facts, item.key in conflicted)?
     for item in order
   ]
   let ready = [
-    row
+    row.set("repositories", intent.field(row, "eligible_repositories"))
     for row in campaign_rows
     if intent.field(row, "readiness") is "ready"
-    if request.tiers.is_empty() or [repo for repo in intent.field(row, "repositories").require(List[Str])? if intent.field(
-      repos.get(repo)?,
-      "tier",
-    ) is 4 or intent.field(repos.get(repo)?, "archived") is true].is_empty()
   ]
   let blockers = [
     row
