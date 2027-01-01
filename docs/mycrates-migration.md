@@ -1,8 +1,8 @@
 # Migrating mycrates state to `stuff`
 
 `stuff publish cargo` keeps its durable state in `$STUFF_STATE_HOME/cargo`
-(default `${XDG_STATE_HOME:-$HOME/.local/state}/stuff/cargo`). The Python
-`mycrates` CLI keeps its state in a `state/` directory that defaults to
+(default `${XDG_STATE_HOME:-$HOME/.local/state}/stuff/cargo`). The retired Python
+`mycrates` CLI kept its state in a `state/` directory that defaults to
 `$PWD/.work/state`. The first cargo publish with `stuff` copies an existing
 mycrates state into the stuff state before the transaction starts.
 
@@ -13,7 +13,7 @@ mycrates state into the stuff state before the transaction starts.
 2. Otherwise the canonical wrapper location is used when it exists:
    `$STUFF_STATE_HOME/mycrates/state` (default
    `${XDG_STATE_HOME:-$HOME/.local/state}/stuff/mycrates/state`).
-3. Otherwise `$PWD/.work/state`, the Python CLI's default.
+3. Otherwise `$PWD/.work/state`, the Python CLI's old default.
 
 Set `STUFF_MYCRATES_STATE` when the state lives elsewhere, including when a
 checkout was published from a different working directory.
@@ -29,7 +29,7 @@ checkout was published from a different working directory.
 | `native/**/*.toml`, `pins/*.toml` | the same files converted to `.json` |
 
 Legacy TOML records from the old Rust `mycrates` are converted the same way
-`mycrates migrate-state` converts them. `config.json`, `lock`, and `uploads/`
+`stuff archive cargo migrate-state` converts them. `config.json`, `lock`, and `uploads/`
 are not copied: `stuff` reads its configuration from
 `$STUFF_CONFIG_HOME/config.json` and keeps its own lock files.
 
@@ -42,10 +42,9 @@ $STUFF_STATE_HOME/cargo/mycrates-backup/
 ```
 
 The backup is created once. The original mycrates directory is only read; it
-is never modified, moved, or deleted. To roll back, stop using `stuff publish
-cargo` and keep using the Python CLI against the original state (or point
-`STUFF_MYCRATES_STATE` at it). To abandon the migration, delete the stuff
-cargo state directory, or restore the files from `mycrates-backup/`.
+is never modified, moved, or deleted. To abandon the migration, delete the
+stuff cargo state directory, or restore the files from `mycrates-backup/`;
+`stuff archive cargo` reads the original state with `--state-dir`.
 
 ## Idempotency and conflicts
 

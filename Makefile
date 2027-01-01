@@ -1,4 +1,4 @@
-.PHONY: sync help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-ci test-mycrates test-helpers test-native-deploy test-darwin-cargo test-cargo-trust test-stuff test-stuff-parity test-stuff-e2e rust-check smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish build-oci-publish-linux test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native build-mypypi-linux-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
+.PHONY: sync help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-ci test-helpers test-native-deploy test-darwin-cargo test-cargo-trust test-stuff test-stuff-parity test-stuff-e2e rust-check smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish build-oci-publish-linux test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native build-mypypi-linux-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
 
 help: ## Show this help
 	@awk -F':.* ## ' '/^[a-z0-9-]+:.* ## / {printf "  make %-28s %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
@@ -14,7 +14,7 @@ worker-dev-test: ## Prove Rust rebuilds, last-good serving and dev shutdown
 build: ## Build the full workspace
 	cargo build --workspace
 
-test: test-mycrates test-helpers test-native-deploy repomod-test ## Run the full workspace test suite ([FREIGHT=DIR/freight])
+test: test-helpers test-native-deploy repomod-test ## Run the full workspace test suite ([FREIGHT=DIR/freight])
 	sh fleet/xsh xsh/ci/rust_tests.xsh
 
 .PHONY: build-tests
@@ -104,9 +104,6 @@ bench-check: ## Select and preflight isolated benchmarks without running them
 
 bench-cli: ## Measure the real deps render command, cold and warm ([RUNS=3])
 	@sh fleet/xsh xsh/ci/deps_perf_cli.xsh workflow --mode both --runs $(RUNS)
-
-test-mycrates: ## Run the mycrates Python tests (needs cargo for the publish proof)
-	cd crates/mycrates && uv run --group dev --project ../.. pytest tests
 
 test-helpers: ## Run the edge identity, Cargo packaging (needs clang on Linux) and workflow script tests
 	uv run --group dev pytest deploy/native/edge/identity docker
