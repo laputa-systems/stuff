@@ -71,13 +71,27 @@ full suite until change filtering has independent combined-diff evidence.
 Exercise stacked, light, mixed and failing changes. Reject a missing or
 mismatched base or head. A group run must never count as release evidence.
 
-The first disposable trial proposes squash, three concurrent builds, groups
-of one to five, no batching delay and only passing entries. Size the timeout
-from measured p99 check completion including runner wait. Verify support for
-each setting and preserve required checks, history constraints and existing
-approval floors. Capture the original rules and prove rollback before asking
-for authority to enable the canary. Keep administrative writes separate from
-workflow readiness.
+### Disposable trial
+
+On 2027-01-01 the [isolated queue](https://github.com/laputa-systems/repoctl-canary/blob/98596b202a99552a76d1c0b550dc27907fdebd62/README.md)
+required `queue-contract` from GitHub Actions (App 15368). It used merge commits,
+three concurrent builds, groups of one to five, zero batching delay and
+`ALLGREEN`. The check ran policy from the event base against the combined SHA.
+
+All three PR checks passed. The [first member](https://github.com/laputa-systems/repoctl-canary/actions/runs/53062243956)
+then failed deliberately in the queue. GitHub evicted it for `failed_checks`
+and rebuilt both successors. The [ordinary change](https://github.com/laputa-systems/repoctl-canary/actions/runs/53062393325)
+and [documentation change](https://github.com/laputa-systems/repoctl-canary/actions/runs/53062394797)
+merged at their tested SHAs. No release was produced. After rollback, repository
+settings, Actions permissions, rulesets and effective rules matched the initial
+observations. The temporary branches and workflow were removed.
+
+The five group runs took 10, 11, 44, 45 and 49 seconds including runner wait.
+The three failed runs each included a 35-second delay. The nearest-rank p99
+was 49 seconds. Neither this sample nor the five-minute trial timeout sizes
+a production queue. Measure each target's required checks on combined heads,
+preserve its history and approval rules, and obtain separate authority before
+changing its settings.
 
 ### Stuff PR timing baseline
 
