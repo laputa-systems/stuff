@@ -10,6 +10,8 @@ The first statement is where the fleet is heading now (owner, 2026-12-22; expand
 
 Most distributions are held together by shell, Make, configuration formats and helper programs that nobody designed to fit together. We own the language, the build tools, the package manager and the init system, so one typed language can do that job. A person or an agent can then read the exact code that configures a network interface, change it, test it, and activate or undo the change on the same machine.
 
+Build a broad set of standard XSH packages around a small runtime. A person or agent who knows how to read JSON should recognize the same conventions for opening files, reporting errors and releasing resources in the TOML and YAML packages. Maintaining the packages together lets us test them all with each new compiler. Programs should import them separately so a JSON reader carries no YAML parser.
+
 Progress is the machinery we delete, not the lines we rewrite in XSH.
 
 ## Six eras of the fleet
