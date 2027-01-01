@@ -112,8 +112,11 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 
 - **Migration** leads with eligible orchestration by language, CI blocks and Make
   recipes. Expand a repository to inspect files and commands at their measured
-  revision. The Desktop view uses the recorded profile membership. Missing
-  observations cannot establish that a repository has retired a runtime.
+  revision. Stale or unobserved default heads remain visible even when the
+  inventory recorded no eligible sources; a zero at an older revision does not
+  establish that the current branch has none. The Desktop view uses the recorded
+  profile membership. Missing observations cannot establish that a repository
+  has retired a runtime.
   The page lists owned replacements by stage, with approved release, adopters, the repositories still on the
   incumbent and accepted exceptions. An incumbent counts as "not seen" only when no
   repository shown still declares it, and as "not detectable" when no rule names a package, manifest entry or action to look for. A Cargo, npm or PyPI incumbent counts only as a direct
