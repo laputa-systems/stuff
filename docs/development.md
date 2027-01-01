@@ -175,6 +175,7 @@ Ruff caches. It preserves installed dependencies and refuses symlinked outputs o
 
 | Area | Commands |
 | --- | --- |
+| Rust tests | `make test` runs them with Cargo. `make test FREIGHT=DIR/freight` runs them with a checkout of [Freight](https://github.com/laputa-systems/freight#run-the-tests), as CI does on Linux at the commit that `ci.yml` pins. Freight cannot run tests on macOS yet. To run without a network, build first with `make build-tests`, then use `make test-ci`, each with the same `FREIGHT`. |
 | Python oracle | `make test-mycrates` (needs Cargo for the native publication proof) |
 | repomod | `fleet/repomod --help`; `make repomod-test`, `make repomod-lint`. Set `TMPDIR` to `.work/tmp` for scratch data. |
 | Buildlib lint tasks | `fleet/buildlib-tasks fleet/tasks.xsh tasks --json`, `plan lint --json`, `run repomod-lint`, `run lint` run `fleet/tasks.xsh` through the Buildlib consumer entry vendored verbatim from `a32b3f13`. The first run downloads and verifies the pinned XSH runtime and the immutable `release-a32b3f13` Buildlib module archive from `fleet/buildlib-tasks.lock` into `${XDG_CACHE_HOME:-$HOME/.cache}/buildlib-xsh` (or `$RUNNER_TEMP/buildlib-xsh`) without Python; warm runs verify the cache and need no network. `fleet/tasks.xsh` is the authority for `make lint`, `make rust-check`, `make repomod-lint` and `make ts-lint`; their Makefile rules only delegate to `run TASK`, forward a numeric `-jN` as `--jobs N`, and take no prerequisites. `make -n` therefore prints the one delegating command (use `plan lint --json` for the commands), a failing step exits 2 through Make, and the runner starts no further step after a failure. `sh tests/tasks/parity` reruns the parity table against the pre-shim recipes in `tests/tasks/legacy.mk` and the three-sample warm wall-time comparison; restoring those recipes to the Makefile is the rollback. |
@@ -199,6 +200,14 @@ to test installation and refusal cases offline.
 
 `make test`'s macOS
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.
+
+On Linux, CI sets `FREIGHT` to the pinned checkout for both `make build-tests` and
+`make test-ci`. Both invoke `xsh/ci/rust_tests.xsh`. Compilers and tests share
+8,192 MiB of reservations at 2,048 MiB per
+job, up to four jobs within the CPU limit. The runner's memory limit still applies.
+The workspace run includes the mirror fixtures. A separate `--doc` pass covers library
+examples. Leave `FREIGHT` unset to compare with Cargo or roll back both steps.
+
 PR CI builds the tests with the network, then runs `make test-ci` (the `rust` job in
 `.github/workflows/ci.yml`), which is `make test` under `deploy/offline.sh`. That script runs any
 command with loopback as its only network: `bwrap --unshare-net` on Linux, a `sandbox-exec` profile
