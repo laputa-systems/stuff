@@ -26,8 +26,6 @@
 ##! output). Failure, cancellation, a skip the filter did not ask for, an empty result
 ##! and a list with no jobs all fail the check.
 
-const build_job = "rust (ubuntu-26.04)"
-
 ## A workflow run as GitHub lists it.
 export type RunRow = {path: Str, status: Str, conclusion: Str?, run_number: Int, run_attempt: Int}
 
@@ -396,6 +394,17 @@ type PushPage = {total_count: Int, workflow_runs: List[PushRun]}
 type ProofJob = {name: Str, run_id: Int, run_attempt: Int, head_sha: Str, status: Str, conclusion: Str?}
 type JobPage = {total_count: Int, jobs: List[ProofJob]}
 
+enum ReleaseCheck: Str {
+  Gate = "gate", ChangeSet = "changes", FleetPolicy = "fleet-policy", FleetTests = "fleet-tests",
+  PythonFree = "python-free (ubuntu-26.04)", PythonFreeArm = "python-free (ubuntu-26.04-arm)",
+  RustBuild = "rust (ubuntu-26.04)",
+  EcosystemSmoke = "ecosystem-smoke (ubuntu-26.04)", EcosystemSmokeArm = "ecosystem-smoke (ubuntu-26.04-arm)",
+  NativeWheels = "mypypi-linux-native (ubuntu-26.04)", NativeWheelsArm = "mypypi-linux-native (ubuntu-26.04-arm)",
+  DynamicMusl = "dynamic-musl (ubuntu-26.04)", DynamicMuslArm = "dynamic-musl (ubuntu-26.04-arm)",
+  PipelineIndependence = "pipeline-independence", WorkerRuntime = "worker-runtime",
+}
+type NamedCheck = {name: ReleaseCheck, job: ProofJob}
+
 proc prove_product(repository: Str, workflow: Str, branch: Str, commit: Str, build: Bool) {
   let route = f"repos/{repository}/actions/runs"
   let page = json.decode(api(f"{route}?head_sha={commit}&event=push&per_page=100")?)?.require(PushPage)?
@@ -415,15 +424,20 @@ proc prove_product(repository: Str, workflow: Str, branch: Str, commit: Str, bui
   fail f"product push did not pass at {commit}" unless outcome(proof.status, proof.conclusion) == .Passed
   let jobs = json.decode(api(f"{route}/{proof.id}/attempts/{proof.run_attempt}/jobs?per_page=100")?)?.require(JobPage)?
   fail "incomplete job history" unless jobs.total_count == jobs.jobs.len()
-  let full = [job for job in jobs.jobs if job.name == build_job and outcome(job.status, job.conclusion) == .Passed]
-  let required = ["gate", "changes", "fleet-policy", "python-free (ubuntu-26.04)", "python-free (ubuntu-26.04-arm)"]
-  let product = if build or ! full.is_empty() {
-    [build_job, "ecosystem-smoke (ubuntu-26.04)", "ecosystem-smoke (ubuntu-26.04-arm)",
-      "mypypi-linux-native (ubuntu-26.04)", "mypypi-linux-native (ubuntu-26.04-arm)",
-      "dynamic-musl (ubuntu-26.04)", "dynamic-musl (ubuntu-26.04-arm)", "pipeline-independence", "worker-runtime"]
-  } else { ["fleet-tests"] }
+  let checks: List[NamedCheck] = collect {
+    for job in jobs.jobs {
+      guard let name = job.name.require(ReleaseCheck) else { continue }
+      yield {name, job}
+    }
+  }
+  let full = [item for item in checks if item.name == .RustBuild and outcome(item.job.status, item.job.conclusion) == .Passed]
+  let required: List[ReleaseCheck] = [.Gate, .ChangeSet, .FleetPolicy, .PythonFree, .PythonFreeArm]
+  let product: List[ReleaseCheck] = if build or ! full.is_empty() {
+    [.RustBuild, .EcosystemSmoke, .EcosystemSmokeArm, .NativeWheels, .NativeWheelsArm,
+      .DynamicMusl, .DynamicMuslArm, .PipelineIndependence, .WorkerRuntime]
+  } else { [.FleetTests] }
   for name in [@required, @product] {
-    let matches = [job for job in jobs.jobs if job.name == name]
+    let matches = [item.job for item in checks if item.name == name]
     fail f"missing or ambiguous {name} at {commit}" unless matches.len() == 1
     let job = matches[0]
     fail f"unqualified {name} at {commit}" unless job.head_sha == commit and job.run_id == proof.id
