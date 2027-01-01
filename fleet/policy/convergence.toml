@@ -5,6 +5,10 @@ repository = "laputa-systems/stuff"
 rules = ["compile-cache", "legacy-scripting"]
 
 [[ratchets]]
+repository = "laputa-systems/chromium-build"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
 repository = "laputa-systems/bun-build"
 rules = ["compile-cache", "legacy-scripting"]
 
