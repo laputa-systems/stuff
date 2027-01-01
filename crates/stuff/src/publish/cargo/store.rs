@@ -16,6 +16,7 @@ use super::{Rejection, RejectionKind, input, integrity, names};
 
 pub mod migrate;
 pub mod pins;
+pub mod validate;
 
 const STALE_UPLOAD_AGE: u64 = 3600;
 const TEMP_PREFIX: &str = ".tmp";
