@@ -270,11 +270,23 @@ checkout, evaluating each diff separately with the CI path table. Only a
 change that selects no product group can inherit evidence. A mixed commit,
 a move out of a covered directory or an unrecognized path ends the walk.
 The nearest product change must have a successful default-branch push of
-`.github/workflows/ci.yml`. Its newest attempt must show successful `gate`,
-`fleet-policy` and `rust (ubuntu-26.04)` jobs, with `fleet-tests` also sufficient in place
-of `rust` for a fleet-only change. Missing history, truncated pages and
-skipped product jobs fail preflight. Lint or policy alone cannot qualify a
-release. The preflight reads evidence and never starts a release itself.
+`.github/workflows/ci.yml`. On its latest attempt, the release preflight checks
+each required job against the run, attempt and commit. Both paths require
+`gate`, `changes`, `fleet-policy` and both Linux `python-free` jobs.
+
+- A fleet-only run also requires `fleet-tests`.
+- A full run requires `rust (ubuntu-26.04)`, `pipeline-independence`,
+  `worker-runtime` and both Linux architectures for each of `ecosystem-smoke`,
+  `mypypi-linux-native` and `dynamic-musl`. This also applies when a full build
+  ran for a fleet change.
+
+Missing history, truncated pages, duplicate required jobs or a skipped
+required job fail preflight. The preflight only reads evidence. It never
+starts a release.
+
+The default-branch push exception currently covers only the `native.yml`
+workflow in `laputa-systems/xts`. Apply it with the next eligible change.
+Other repositories keep their existing push triggers until reviewed.
 
 `gha-macos` requires GitHub Actions macOS runners to use the `xcode-27` image
 (`xcode-27` or `xcode-27-xlarge`); it flags `macos-latest`, version-pinned macOS labels, and
