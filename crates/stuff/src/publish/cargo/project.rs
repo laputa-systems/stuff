@@ -94,6 +94,10 @@ fn verify_using(store: &Store, lock_content: &str, mirror_url: &str, project_sou
             for name in ["PATH", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN", "SYSTEMROOT"] {
                 if let Some(value) = std::env::var_os(name) { command.env(name, value); }
             }
+            // rustup's proxies find their toolchains through HOME, which is replaced below.
+            if std::env::var_os("RUSTUP_HOME").is_none() && let Some(home) = std::env::home_dir() {
+                command.env("RUSTUP_HOME", home.join(".rustup"));
+            }
             command.env("HOME", &home).env("CARGO_HOME", &cargo_home)
                 .env("TMPDIR", &scratch.0).env("CARGO_TARGET_DIR", scratch.0.join("target"))
                 .env("CARGO_TERM_COLOR", "never").env("CARGO_HTTP_PROXY", DENIED_PROXY)

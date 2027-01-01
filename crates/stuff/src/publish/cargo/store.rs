@@ -192,7 +192,7 @@ impl Store {
         }
         if legacy > 0 {
             return Err(input(format!(
-                "{} holds {legacy} TOML records from the Rust mycrates; run `mycrates migrate-state` once to convert them to JSON",
+                "{} holds {legacy} TOML records from an older release; run `stuff archive cargo migrate-state` once to convert them to JSON",
                 self.state_dir.display()
             )));
         }

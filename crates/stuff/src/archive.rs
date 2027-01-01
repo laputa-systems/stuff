@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 
 use crate::error::{Error, Result};
 use crate::publish::cargo::{self, archive_config::Config, mirror::acquire, store::{migrate, pins, validate}};
-use cargo::{Rejection, RejectionKind, Store};
+use cargo::{CargoUrls, Publisher, Rejection, RejectionKind, Store};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
     Init, SetPublicBaseUrl(String), Plan, ImportLock(String), Add(String), Adopt,
-    Fetch, Verify, Doctor, Validate, MigrateState,
+    Fetch, BuildSite, Verify, Doctor, Validate, MigrateState,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,7 +27,7 @@ pub struct Request {
     pub mirror_url: Option<String>,
 }
 
-pub const HELP: &str = "Cargo archive maintenance (never publishes)\n\nUsage: stuff archive cargo <COMMAND> [OPTIONS]\n\n  init [--state-dir DIR] [--site-dir DIR]\n  config set-public-base-url URL [--state-dir DIR]\n  plan [--state-dir DIR]\n  import-lock LOCKFILE [--project NAME] [--state-dir DIR]\n  add NAME@VERSION [--state-dir DIR] [--config PATH]\n  adopt --from-site DIR [--state-dir DIR]\n  fetch [--state-dir DIR] [--config PATH]\n  verify [--state-dir DIR]\n  doctor [--state-dir DIR]\n  validate [--project NAME] [--project-dir DIR | --manifest-path PATH]\n           [--mirror-url URL] [--state-dir DIR] [--config PATH]\n  migrate-state [--state-dir DIR]\n\nDefaults: state DIR is .work/state, site DIR is .work/site, config PATH is\nSTATE/config.json; validate defaults to the configured public crates-io mirror.\nExit codes: 0 success, 1 operation, 2 input, 3 integrity, 4 conflict,\n5 limit, 6 network.\n";
+pub const HELP: &str = "Cargo archive maintenance (never publishes)\n\nUsage: stuff archive cargo <COMMAND> [OPTIONS]\n\n  init [--state-dir DIR] [--site-dir DIR]\n  config set-public-base-url URL [--state-dir DIR]\n  plan [--state-dir DIR]\n  import-lock LOCKFILE [--project NAME] [--state-dir DIR]\n  add NAME@VERSION [--state-dir DIR] [--config PATH]\n  adopt --from-site DIR [--state-dir DIR]\n  fetch [--state-dir DIR] [--config PATH]\n  build-site [--state-dir DIR] [--site-dir DIR] [--config PATH]\n  verify [--state-dir DIR]\n  doctor [--state-dir DIR]\n  validate [--project NAME] [--project-dir DIR | --manifest-path PATH]\n           [--mirror-url URL] [--state-dir DIR] [--config PATH]\n  migrate-state [--state-dir DIR]\n\nDefaults: state DIR is .work/state, site DIR is .work/site, config PATH is\nSTATE/config.json; validate defaults to the configured public crates-io mirror.\nExit codes: 0 success, 1 operation, 2 input, 3 integrity, 4 conflict,\n5 limit, 6 network.\n";
 
 pub fn parse(args: &[String]) -> Result<Request> {
     if args.first().map(String::as_str) != Some("cargo") {
@@ -40,7 +40,7 @@ pub fn parse(args: &[String]) -> Result<Request> {
         }
         ("set-public-base-url", 3)
     } else { (name, 2) };
-    if !matches!(name, "init" | "set-public-base-url" | "plan" | "import-lock" | "add" | "adopt" | "fetch" | "verify" | "doctor" | "validate" | "migrate-state") {
+    if !matches!(name, "init" | "set-public-base-url" | "plan" | "import-lock" | "add" | "adopt" | "fetch" | "build-site" | "verify" | "doctor" | "validate" | "migrate-state") {
         return Err(Error::usage(format!("unknown cargo archive command '{name}'")));
     }
     let mut request = Request {
@@ -57,8 +57,8 @@ pub fn parse(args: &[String]) -> Result<Request> {
             let (flag, inline) = arg.split_once('=').map_or((arg.as_str(), None), |(f, v)| (f, Some(v)));
             let allowed = match flag {
                 "--state-dir" => true,
-                "--site-dir" => name == "init",
-                "--config" => matches!(name, "add" | "fetch" | "validate"),
+                "--site-dir" => matches!(name, "init" | "build-site"),
+                "--config" => matches!(name, "add" | "fetch" | "build-site" | "validate"),
                 "--project" => matches!(name, "import-lock" | "validate"),
                 "--from-site" => name == "adopt",
                 "--project-dir" | "--manifest-path" | "--mirror-url" => name == "validate",
@@ -104,7 +104,7 @@ pub fn parse(args: &[String]) -> Result<Request> {
             if positional.is_some() { return Err(Error::usage(format!("{name} does not take positional arguments"))); }
             match name {
                 "init" => Action::Init, "plan" => Action::Plan, "adopt" => Action::Adopt,
-                "fetch" => Action::Fetch, "verify" => Action::Verify, "doctor" => Action::Doctor,
+                "fetch" => Action::Fetch, "build-site" => Action::BuildSite, "verify" => Action::Verify, "doctor" => Action::Doctor,
                 "validate" => Action::Validate, "migrate-state" => Action::MigrateState,
                 _ => unreachable!(),
             }
@@ -128,12 +128,12 @@ pub fn run(request: &Request) -> std::result::Result<String, Rejection> {
     let default_dir = || std::env::current_dir().map(|dir| dir.join(".work"))
         .map_err(|e| operation(format!("could not resolve working directory: {e}")));
     let state = match &request.state_dir { Some(path) => path.clone(), None => default_dir()?.join("state") };
+    let site = || match &request.site_dir { Some(path) => Ok(path.clone()), None => default_dir().map(|dir| dir.join("site")) };
     let store = Store::new(&state);
     let config_path = request.config.clone().unwrap_or_else(|| state.join("config.json"));
     match &request.action {
         Action::Init => {
-            let site = match &request.site_dir { Some(path) => path.clone(), None => default_dir()?.join("site") };
-            cargo::archive_config::init(&store, &site)?;
+            cargo::archive_config::init(&store, &site()?)?;
             Ok(format!("initialized state at {}\n", state.display()))
         }
         Action::SetPublicBaseUrl(url) => {
@@ -154,6 +154,12 @@ pub fn run(request: &Request) -> std::result::Result<String, Rejection> {
             Ok(format!("adopted {} native and {} upstream index entries ({} new blobs)\n", summary.native, summary.upstream, summary.blobs))
         }
         Action::Fetch => acquire::fetch(&store, &Config::load(&config_path)?),
+        Action::BuildSite => {
+            let config = Config::load(&config_path)?;
+            let publisher = Publisher::new(&store, site()?, CargoUrls::on_one_host(config.public_base_url.as_str()), config.auth_required);
+            let built = store.with_lock(|| publisher.publish())?;
+            Ok(format!("built generation {} (noop: {})\n", built.generation_id, built.is_noop))
+        }
         Action::Verify => { store.assert_current_format()?; store.verify()?; Ok("verification passed: all blobs and records intact\n".into()) }
         Action::Doctor => pins::doctor(&store),
         Action::MigrateState => {
@@ -203,7 +209,7 @@ mod tests {
         for words in [vec!["cargo", "init"], vec!["cargo", "config", "set-public-base-url", "http://localhost:8080"],
             vec!["cargo", "plan"], vec!["cargo", "import-lock", "Cargo.lock", "--project", "demo"],
             vec!["cargo", "add", "foo@1.0.0"], vec!["cargo", "adopt", "--from-site", "site"],
-            vec!["cargo", "fetch"], vec!["cargo", "verify"], vec!["cargo", "doctor"],
+            vec!["cargo", "fetch"], vec!["cargo", "build-site", "--site-dir", "site"], vec!["cargo", "verify"], vec!["cargo", "doctor"],
             vec!["cargo", "validate", "--manifest-path=proj/Cargo.toml"], vec!["cargo", "migrate-state"]] {
             assert!(parse_words(&words).is_ok(), "{words:?}");
         }
@@ -223,7 +229,7 @@ mod tests {
         assert_eq!(parsed.command, crate::cli::Command::Archive);
         assert_eq!(parse(&parsed.positionals).unwrap().state_dir, Some(PathBuf::from("local")));
         assert!(crate::cli::help_text().contains("stuff archive cargo"));
-        for name in ["init", "config", "plan", "import-lock", "add", "adopt", "fetch", "verify", "doctor", "validate", "migrate-state"] {
+        for name in ["init", "config", "plan", "import-lock", "add", "adopt", "fetch", "build-site", "verify", "doctor", "validate", "migrate-state"] {
             assert!(HELP.contains(name));
         }
         assert!(!HELP.contains("serve-publish"));
@@ -264,6 +270,11 @@ mod tests {
         assert_eq!(run(&request).unwrap(), "plan: no packages to fetch\n");
         request.action = Action::Fetch;
         assert_eq!(run(&request).unwrap(), "fetched 0 packages (0 bytes)\n");
+        request.action = Action::BuildSite;
+        let built = run(&request).unwrap();
+        let generation = built.strip_prefix("built generation ").and_then(|rest| rest.strip_suffix(" (noop: false)\n")).unwrap();
+        assert_eq!(std::fs::read_link(site.join("current")).unwrap(), Path::new("generations").join(generation));
+        assert_eq!(run(&request).unwrap(), format!("built generation {generation} (noop: true)\n"));
         request.action = Action::Verify;
         assert!(run(&request).unwrap().starts_with("verification passed"));
         request.action = Action::SetPublicBaseUrl("ftp://example.invalid".into());

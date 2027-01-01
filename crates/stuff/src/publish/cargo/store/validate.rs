@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use super::{Store, fs, input, integrity, message_of, operation, read_dir};
+use super::{Store, input, integrity, message_of, operation, read_dir};
 use super::pins::{self, Pin, Pins};
 use super::super::{Rejection, mirror, model::IndexEntry, names, project, semver::Version};
 use crate::publish::PublishError;
@@ -113,6 +113,7 @@ fn validate_archive(store: &Store, pins: &Pins) -> Result<(), Rejection> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
     use super::super::super::RejectionKind;
     use std::path::PathBuf;
 

@@ -2,8 +2,7 @@
 
 //! `stuff publish cargo --lockfile`: extend the crates.io mirror view from Cargo.lock files.
 //!
-//! This ports the Python oracle's `import-lock` and `fetch` (crates/mycrates/mycrates/lockfile.py,
-//! acquire.py, upstream.py): every crates.io package a lock pins is taken from the upstream sparse
+//! Every crates.io package a lock pins is taken from the upstream sparse
 //! index with its exact index line, its archive is verified against both the lock and the index
 //! checksum, and the result is published like any other cargo generation.
 

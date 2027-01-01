@@ -1,9 +1,13 @@
 //! Local archive maintenance. This module is not used by production publication.
 
 use std::collections::VecDeque;
+use std::io::Read;
+use std::net::ToSocketAddrs;
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use h12tiny_client_sync::{Client, http};
+use mynpm::acquire::resolve_public_host;
 use sha2::{Digest, Sha256};
 
 use super::{LockedCrate, download_url, parse_dl_template, parse_index_record};
@@ -33,23 +37,80 @@ fn scan_limits(config: &Config) -> Result<crate_file::Limits, Rejection> {
     Ok(limits)
 }
 
-/// A single bounded HTTP exchange supplied by the integration owner.
+/// A single HTTP GET that never follows redirects.
 ///
-/// Implementations MUST enforce `max_bytes` while reading, bound DNS, connect,
-/// TLS, headers and body by both absolute deadlines, authenticate HTTPS, and
-/// connect only to the validated public IPs. HTTP is permitted solely to the
-/// explicitly trusted loopback fixture origin; it must connect to loopback, not
-/// merely resolve a hostname before a second lookup. Never follow redirects.
-/// The caller must not provide a transport that cannot satisfy these guarantees.
-pub trait Transport: Sync {
+/// Implementations enforce `max_bytes` while reading, give each network wait no
+/// more than the time left before the earlier deadline, authenticate HTTPS, and
+/// refuse non-public HTTPS hosts and non-loopback HTTP hosts.
+trait Transport: Sync {
     fn get(&self, url: &str, max_bytes: u64, request_deadline: Instant,
         fetch_deadline: Option<Instant>) -> Result<Response, Rejection>;
 }
 
-pub struct Response {
-    pub status: u16,
-    pub location: Option<String>,
-    pub body: Vec<u8>,
+struct Response {
+    status: u16,
+    location: Option<String>,
+    body: Vec<u8>,
+}
+
+struct HttpTransport;
+
+impl Transport for HttpTransport {
+    fn get(&self, raw: &str, max_bytes: u64, request_deadline: Instant,
+        fetch_deadline: Option<Instant>) -> Result<Response, Rejection> {
+        let url = stuff_url::Url::parse(raw).map_err(|_| input("invalid upstream URL"))?;
+        let host = url.host_str().unwrap_or("").trim_start_matches('[').trim_end_matches(']');
+        // A later lookup can still answer differently. TLS authenticates an HTTPS host
+        // either way, and plain HTTP is limited to names of this machine.
+        match url.scheme() {
+            "https" => {
+                resolve_public_host(host).map_err(|e| match e {
+                    mynpm::error::Error::Network(detail) => network(detail),
+                    other => input(other.to_string()),
+                })?;
+            }
+            "http" => require_loopback(host)?,
+            _ => return Err(input(format!("unsupported upstream URL scheme: {raw}"))),
+        }
+        let remaining = || {
+            let now = Instant::now();
+            if fetch_deadline.is_some_and(|d| now >= d) { return Err(limit("fetch_timeout_secs exceeded")); }
+            if now >= request_deadline { return Err(limit("request_timeout_secs exceeded")); }
+            Ok(fetch_deadline.map_or(request_deadline, |d| d.min(request_deadline)) - now)
+        };
+        // Report an expired deadline as such, whatever the socket called it.
+        let failed = |error: &dyn std::fmt::Display| match remaining() {
+            Err(expired) => expired,
+            Ok(_) => network(format!("failed to fetch {url}: {error}")),
+        };
+        let client = Client::builder().connect_timeout(remaining()?).map_err(|e| failed(&e))?.build();
+        let request = http::Request::get(url.as_str())
+            .header("user-agent", concat!("stuff/", env!("CARGO_PKG_VERSION")))
+            .body(Vec::new()).map_err(|e| input(format!("invalid upstream request for {url}: {e}")))?;
+        let mut response = client.request_with_timeout(request, Some(remaining()?)).map_err(|e| failed(&e))?;
+        let status = response.status().as_u16();
+        let location = response.headers().get(http::header::LOCATION).and_then(|v| v.to_str().ok()).map(str::to_string);
+        let mut body = Vec::new();
+        if !(200..300).contains(&status) { return Ok(Response { status, location, body }); }
+        let reader = response.body_mut();
+        let mut chunk = [0u8; 65536];
+        loop {
+            reader.set_read_timeout(Some(remaining()?)).map_err(|e| failed(&e))?;
+            let count = reader.read(&mut chunk).map_err(|e| failed(&e))?;
+            if count == 0 { return Ok(Response { status, location, body }); }
+            if (body.len() + count) as u64 > max_bytes { return Err(limit("response exceeds size limit")); }
+            body.extend_from_slice(&chunk[..count]);
+        }
+    }
+}
+
+fn require_loopback(host: &str) -> Result<(), Rejection> {
+    let mut addresses = (host, 80).to_socket_addrs()
+        .map_err(|e| network(format!("could not resolve upstream host {host}: {e}")))?.peekable();
+    if addresses.peek().is_none() || addresses.any(|a| !a.ip().is_loopback()) {
+        return Err(input(format!("plain HTTP upstream {host} is not loopback")));
+    }
+    Ok(())
 }
 
 struct ClientConfig<'a> {
@@ -116,21 +177,12 @@ impl<'a> ClientConfig<'a> {
     }
 }
 
-fn unavailable() -> Rejection {
-    Rejection::new(RejectionKind::Operation, "bounded maintenance transport is not integrated")
-}
-
 /// Add a crate to default pins; network I/O happens without the store lock.
 pub fn add(store: &Store, config: &Config, target: &str) -> Result<String, Rejection> {
-    add_impl(store, config, target, None)
+    add_with_transport(store, config, target, &HttpTransport)
 }
 
-/// Like `add`, with an explicitly supplied transport meeting the `Transport` contract.
-pub fn add_with_transport(store: &Store, config: &Config, target: &str, transport: &dyn Transport) -> Result<String, Rejection> {
-    add_impl(store, config, target, Some(transport))
-}
-
-fn add_impl(store: &Store, config: &Config, target: &str, transport: Option<&dyn Transport>) -> Result<String, Rejection> {
+fn add_with_transport(store: &Store, config: &Config, target: &str, transport: &dyn Transport) -> Result<String, Rejection> {
     let (name, version) = target.split_once('@').ok_or_else(|| input("expected <name>@<version> format"))?;
     names::validate_crate_name(name)?;
     let version = Version::parse(version)?.to_string();
@@ -139,7 +191,7 @@ fn add_impl(store: &Store, config: &Config, target: &str, transport: Option<&dyn
     let contains = |pins: &Pins| pins.registry.iter().any(|p| p.name == name && p.version == version);
     let already = || format!("already pinned {name}@{version}\n");
     if store.with_lock(|| { store.assert_current_format()?; Ok(contains(&read()?)) })? { return Ok(already()); }
-    let client = ClientConfig::new(config, transport.ok_or_else(unavailable)?)?;
+    let client = ClientConfig::new(config, transport)?;
     let item = LockedCrate { name: name.to_string(), version: version.clone(), checksum: String::new() };
     let record = client.index_record(&config.upstream.index_url, &item, None)?;
     store.with_lock(|| {
@@ -161,18 +213,13 @@ struct State {
 
 /// Fetch missing pinned artifacts, verifying index, bytes and archive before storing them.
 pub fn fetch(store: &Store, config: &Config) -> Result<String, Rejection> {
-    fetch_impl(store, config, None)
+    fetch_with_transport(store, config, &HttpTransport)
 }
 
-/// Like `fetch`, with an explicitly supplied transport meeting the `Transport` contract.
-pub fn fetch_with_transport(store: &Store, config: &Config, transport: &dyn Transport) -> Result<String, Rejection> {
-    fetch_impl(store, config, Some(transport))
-}
-
-fn fetch_impl(store: &Store, config: &Config, transport: Option<&dyn Transport>) -> Result<String, Rejection> {
+fn fetch_with_transport(store: &Store, config: &Config, transport: &dyn Transport) -> Result<String, Rejection> {
     let items = store.with_lock(|| pins::plan(store))?;
     if items.is_empty() { return Ok("fetched 0 packages (0 bytes)\n".into()); }
-    let client = ClientConfig::new(config, transport.ok_or_else(unavailable)?)?;
+    let client = ClientConfig::new(config, transport)?;
     let limits = scan_limits(config)?;
     let budget = u64::try_from(config.limits.fetch_bytes).map_err(|_| input("invalid fetch_bytes"))?;
     let seconds = u64::try_from(config.limits.fetch_timeout_secs).map_err(|_| input("invalid fetch_timeout_secs"))?;
@@ -302,11 +349,9 @@ mod tests {
     fn add_fetch_and_duplicate_are_compatible() {
         let fixture = Fixture::new(); let bytes = archive("alpha"); let checksum = fixture.add("alpha", bytes.clone());
         let dir = tempfile::tempdir().unwrap(); let store = Store::new(dir.path()); let config = fixture.config();
-        assert_eq!(add(&store, &config, "alpha@1.0.0").unwrap_err().kind, RejectionKind::Operation);
         assert_eq!(add_with_transport(&store, &config, "alpha@1.0.0", &fixture).unwrap(), "added alpha@1.0.0\n");
         assert_eq!(add(&store, &config, "alpha@1.0.0").unwrap(), "already pinned alpha@1.0.0\n");
         assert_eq!(pins::plan(&store).unwrap()[0].checksum, checksum);
-        assert_eq!(fetch(&store, &config).unwrap_err().kind, RejectionKind::Operation);
         assert_eq!(fetch_with_transport(&store, &config, &fixture).unwrap(), format!("fetched 1 packages ({} bytes)\n", bytes.len()));
         assert_eq!(fetch(&store, &config).unwrap(), "fetched 0 packages (0 bytes)\n");
         store.verify().unwrap();
@@ -351,6 +396,61 @@ mod tests {
             assert!(handle.join().unwrap().unwrap().starts_with("fetched 6 packages"));
         });
         assert_eq!(fixture.peak.load(Ordering::SeqCst), 3); store.verify().unwrap();
+    }
+    /// Serve one connection with `respond` and return the URL to request.
+    fn serve(respond: impl FnOnce(&mut std::net::TcpStream) + Send + 'static) -> String {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/crate", listener.local_addr().unwrap());
+        thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = Vec::new(); let mut byte = [0];
+            while !request.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap() == 1 { request.push(byte[0]); }
+            respond(&mut stream);
+        });
+        url
+    }
+    fn send(text: &'static str) -> impl FnOnce(&mut std::net::TcpStream) + Send + 'static {
+        move |stream| stream.write_all(text.as_bytes()).unwrap()
+    }
+    #[test]
+    fn http_transport_bounds_size_and_leaves_redirects_to_the_caller() {
+        let end = Instant::now() + Duration::from_secs(20);
+        let get = |url: &str, max| HttpTransport.get(url, max, end, None);
+        let five = "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello";
+        assert_eq!(get(&serve(send(five)), 5).unwrap().body, b"hello");
+        assert_eq!(get(&serve(send(five)), 4).err().unwrap().kind, RejectionKind::Limit);
+        let unframed = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\nhello";
+        assert_eq!(get(&serve(send(unframed)), 4).err().unwrap().kind, RejectionKind::Limit);
+        let moved = get(&serve(send("HTTP/1.1 302 Found\r\nLocation: /next\r\nContent-Length: 0\r\n\r\n")), 5).unwrap();
+        assert_eq!((moved.status, moved.location.as_deref()), (302, Some("/next")));
+        let cut = "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\nhello";
+        assert_eq!(get(&serve(send(cut)), 9).err().unwrap().kind, RejectionKind::Network);
+    }
+    #[test]
+    fn http_transport_stops_a_trickling_body_and_silent_headers_at_the_deadline() {
+        let trickle = || serve(|stream| {
+            stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n").unwrap();
+            while stream.write_all(b"x").is_ok() { thread::sleep(Duration::from_millis(20)); }
+        });
+        let silent = || serve(|stream| { let _ = stream.read(&mut [0]); });
+        let started = Instant::now(); let late = started + Duration::from_secs(60);
+        for url in [trickle(), silent()] {
+            let soon = Instant::now() + Duration::from_millis(300);
+            assert!(HttpTransport.get(&url, 200_000, soon, Some(late)).err().unwrap().detail.contains("request_timeout_secs"));
+        }
+        for url in [trickle(), silent()] {
+            let soon = Instant::now() + Duration::from_millis(300);
+            assert!(HttpTransport.get(&url, 200_000, late, Some(soon)).err().unwrap().detail.contains("fetch_timeout_secs"));
+        }
+        assert!(started.elapsed() < Duration::from_secs(30));
+    }
+    #[test]
+    fn http_transport_refuses_private_https_and_remote_http_hosts() {
+        let end = Instant::now() + Duration::from_secs(20);
+        for url in ["https://127.0.0.1/x", "https://[::1]/x", "https://10.0.0.1/x", "http://192.0.2.1/x", "file:///etc/passwd"] {
+            let error = HttpTransport.get(url, 10, end, None).err().unwrap();
+            assert_eq!(error.kind, RejectionKind::Input, "{url}: {}", error.detail);
+        }
     }
     #[test]
     fn untrusted_redirects_and_urls_are_rejected() {

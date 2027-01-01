@@ -100,7 +100,7 @@ impl Config {
     pub fn load(path: &Path) -> Result<Self, Rejection> {
         let text = fs::read_to_string(path).map_err(|error| {
             if error.kind() == std::io::ErrorKind::NotFound {
-                input(format!("{} does not exist; run `mycrates init` for this state directory first", path.display()))
+                input(format!("{} does not exist; run `stuff archive cargo init` for this state directory first", path.display()))
             } else {
                 input(format!("{}: {error}", path.display()))
             }
@@ -322,7 +322,7 @@ mod tests {
         let path = tmp.path().join("config.json");
         let missing = Config::load(&path).unwrap_err();
         assert_eq!(missing.kind, RejectionKind::Input);
-        assert!(missing.detail.contains("mycrates init"));
+        assert!(missing.detail.contains("archive cargo init"));
         for text in [
             "[]", "null", "not json", r#"{"version":2}"#, r#"{"version":true}"#,
             r#"{"version":1.0}"#, r#"{"public_base_url":4}"#, r#"{"auth_required":1}"#,
