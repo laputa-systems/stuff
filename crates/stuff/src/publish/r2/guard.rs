@@ -219,7 +219,7 @@ mod tests {
     fn the_mycrates_golden_catalog_yields_every_served_version() {
         let text = std::fs::read_to_string(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../mycrates/tests/golden/adopt-publish/expected-generation/catalog.json"
+            "/tests/fixtures/cargo-golden/adopt-publish/expected-generation/catalog.json"
         ))
         .unwrap();
         let found = versions(&text, "golden").unwrap();

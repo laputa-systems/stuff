@@ -16,6 +16,8 @@ use super::{Rejection, RejectionKind, input, integrity, names};
 
 pub mod migrate;
 pub mod pins;
+#[cfg(test)]
+mod tests;
 pub mod validate;
 
 const STALE_UPLOAD_AGE: u64 = 3600;

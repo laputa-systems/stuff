@@ -276,7 +276,7 @@ mod tests {
         let path = store.state_dir().join("config.json");
         assert_eq!(Config::load(&path).unwrap(), Config::default());
         set_public_base_url(&store, "https://crates.example.test").unwrap();
-        assert_eq!(fs::read(&path).unwrap(), include_bytes!("../../../../mycrates/tests/golden/adopt-publish/config.json"));
+        assert_eq!(fs::read(&path).unwrap(), include_bytes!("../../../tests/fixtures/cargo-golden/adopt-publish/config.json"));
         let original = fs::read(&path).unwrap();
         init(&store, &site).unwrap();
         assert_eq!(fs::read(&path).unwrap(), original);

@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-GOLDEN = Path(__file__).resolve().parent / "golden"
+GOLDEN = PACKAGE_ROOT.parent / "stuff" / "tests" / "fixtures" / "cargo-golden"
 GOLDEN_INPUT_GENERATION = "golden1"
 
 

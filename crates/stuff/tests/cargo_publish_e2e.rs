@@ -124,7 +124,7 @@ impl PythonServer {
         let config = state.join("config.json");
         fs::create_dir_all(&state).expect("create python state");
         fs::copy(
-            repo_root().join("crates/mycrates/tests/golden/adopt-publish/config.json"),
+            repo_root().join("crates/stuff/tests/fixtures/cargo-golden/adopt-publish/config.json"),
             &config,
         )
         .expect("copy the python config");

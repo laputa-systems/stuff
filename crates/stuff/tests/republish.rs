@@ -469,7 +469,7 @@ fn republish_cargo_rerenders_the_live_publication_and_promotes_conditionally() {
     let source = work.path().join("golden-input");
     copy_tree(
         &Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../crates/mycrates/tests/golden/adopt-publish/input-site"),
+            .join("tests/fixtures/cargo-golden/adopt-publish/input-site"),
         &source,
     );
     std::os::unix::fs::symlink("generations/golden1", source.join("current")).unwrap();
