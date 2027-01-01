@@ -113,13 +113,13 @@ pure catalog() -> Map[intent.Object] { {
 } }
 
 pure policy(profile: Str) -> Result[plan.Policy, Error] {
-  let raw: Object = {schema: "stuff.repoctl.policy.v1", repositories: {
-    "laputa-systems/stuff": {id: 7, profile, merge_queue: "required",
-      required_checks: [{context: "ci", app_id: 42}], exceptions: []},
-    "joshuarli/usr": {id: 8, profile, merge_queue: "required",
-      required_checks: [{context: "ci", app_id: 42}], exceptions: []},
-  }}
-  json.decode(json.encode(raw)?)?.require_exact(plan.Policy)
+  let text = """{"schema": "stuff.repoctl.policy.v1", "repositories": {
+    "laputa-systems/stuff": {"id": 7, "profile": "PROFILE", "merge_queue": "required",
+      "required_checks": [{"context": "ci", "app_id": 42}], "exceptions": []},
+    "joshuarli/usr": {"id": 8, "profile": "PROFILE", "merge_queue": "required",
+      "required_checks": [{"context": "ci", "app_id": 42}], "exceptions": []}
+  }}"""
+  json.decode(text.replace("PROFILE", with: profile))?.require_exact()
 }
 
 pure snap(observation: queue.Observation) -> plan.Snapshot {
