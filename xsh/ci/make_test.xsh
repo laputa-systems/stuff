@@ -54,6 +54,7 @@ test rust_workspace_keeps_the_runner_and_admission_between_build_and_test { |ctx
   let script = checkout(ctx) / "xsh/ci/rust_tests.xsh"
   let fake = r"""
     #!/bin/sh
+    set -eu
     printf '%s|%s|%s\n' "${0##*/}" "$CARGO_INCREMENTAL" "$*"
     """
   (dir / "cargo").write(fake, mode: 0o755)
@@ -81,8 +82,8 @@ test rust_workspace_keeps_the_runner_and_admission_between_build_and_test { |ctx
 test rust_workspace_does_not_fall_back_after_a_runner_failure { |ctx|
   let dir = test.temp_dir(ctx, name: "rust-failure")?
   let script = checkout(ctx) / "xsh/ci/rust_tests.xsh"
-  (dir / "fail").write("#!/bin/sh\necho failed\nexit 1\n", mode: 0o755)
-  (dir / "cargo").write("#!/bin/sh\necho fallback\n", mode: 0o755)
+  (dir / "fail").write("#!/bin/sh\nset -eu\necho failed\nexit 1\n", mode: 0o755)
+  (dir / "cargo").write("#!/bin/sh\nset -eu\necho fallback\n", mode: 0o755)
   let ran = env ({FREIGHT: f"{dir}/fail", PATH: f"{dir}:{e"PATH"?}"}) {
     run.capture --text $ctx.xsh_bin $script
   }?
