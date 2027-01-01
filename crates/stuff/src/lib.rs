@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+pub mod archive;
 pub mod cli;
 pub mod doctor;
 pub mod error;
