@@ -14,10 +14,14 @@ worker-dev-test: ## Prove Rust rebuilds, last-good serving and dev shutdown
 build: ## Build the full workspace
 	cargo build --workspace
 
-test: test-mycrates test-helpers test-native-deploy repomod-test ## Run the full workspace test suite
-	cargo test --locked --workspace
+test: test-mycrates test-helpers test-native-deploy repomod-test ## Run the full workspace test suite ([FREIGHT=DIR/freight])
+	sh fleet/xsh xsh/ci/rust_tests.xsh
 
-test-ci: ## Run make test without a network, as CI does (build first: cargo build --locked --workspace --tests)
+.PHONY: build-tests
+build-tests: ## Build the Rust tests for offline execution ([FREIGHT=DIR/freight])
+	sh fleet/xsh xsh/ci/rust_tests.xsh -- --build
+
+test-ci: ## Run make test without a network, as CI does (run make build-tests first)
 	sh deploy/offline.sh $(MAKE) test
 
 # The lint closure is the task graph in fleet/tasks.xsh, run by the pinned Buildlib task entry. These

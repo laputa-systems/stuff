@@ -266,10 +266,20 @@ jobs:
         run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: give the Python rules the locked Ruff
         run: echo "REPOMOD_RUFF=$PWD/.venv/bin/ruff" >> "$GITHUB_ENV"
-      - name: build the tests and fetch the XSH test runner
-        run: |
-          cargo build --locked --workspace --tests
-          sh fleet/xsht --help > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: runner.os == 'Linux'
+        with:
+          repository: laputa-systems/freight
+          ref: 980eb742ca1a0d0cc1fe648fee99a00f8994a84f
+          path: .work/freight
+          persist-credentials: false
+      - name: select Freight for the Rust workspace
+        if: runner.os == 'Linux'
+        run: echo "FREIGHT=$PWD/.work/freight/freight" >> "$GITHUB_ENV"
+      - name: build the tests
+        run: make build-tests
+      - name: fetch the XSH test runner
+        run: sh fleet/xsht --help > /dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: joshuarli/usr
@@ -282,8 +292,6 @@ jobs:
         env:
           FLEET_WORK_READER_PATH: ${{ github.workspace }}/.work/decision-reader/tools/work/work.xsh
         run: make test-ci
-      - name: mirror seed and fixture contracts (offline)
-        run: sh deploy/offline.sh cargo test --locked -p myoci --test mirror
       - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
