@@ -14,6 +14,8 @@ use super::semver::Version;
 use super::wirejson::{compact, json_string};
 use super::{Rejection, RejectionKind, input, integrity, names};
 
+pub mod pins;
+
 const STALE_UPLOAD_AGE: u64 = 3600;
 const TEMP_PREFIX: &str = ".tmp";
 const READ_CHUNK: usize = 65536;

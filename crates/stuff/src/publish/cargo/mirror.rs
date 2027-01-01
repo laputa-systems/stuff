@@ -48,6 +48,18 @@ fn is_crates_io_source(source: &str) -> bool {
 }
 
 pub fn parse_lockfile(text: &str) -> Result<ParsedLock, PublishError> {
+    let (registry, skipped) = parse_lockfile_pins(text)?;
+    Ok(ParsedLock {
+        registry: registry.into_iter().map(|pin| LockedCrate {
+            name: pin.name, version: pin.version, checksum: pin.checksum,
+        }).collect(),
+        skipped,
+    })
+}
+
+pub(in crate::publish::cargo) fn parse_lockfile_pins(
+    text: &str,
+) -> Result<(Vec<super::store::pins::Pin>, Vec<String>), PublishError> {
     let value: Value =
         deser_toml::from_str(text).map_err(|error| PublishError::Usage(format!("Cargo.lock is not valid TOML: {error}")))?;
     let document = value
@@ -61,12 +73,13 @@ pub fn parse_lockfile(text: &str) -> Result<ParsedLock, PublishError> {
             return Err(PublishError::Usage(format!("unknown lock version {version}")));
         }
     }
-    let mut parsed = ParsedLock::default();
+    let mut registry = Vec::new();
+    let mut skipped = Vec::new();
     let packages = match document.get("package") {
         Some(packages) => packages
             .as_seq()
             .ok_or_else(|| PublishError::Usage("lock package must be an array of tables".to_string()))?,
-        None => return Ok(parsed),
+        None => return Ok((registry, skipped)),
     };
     for package in packages {
         let package = package
@@ -77,29 +90,35 @@ pub fn parse_lockfile(text: &str) -> Result<ParsedLock, PublishError> {
             return Err(PublishError::Usage("lock package needs a string name and version".to_string()));
         };
         let label = format!("{name} {version}");
+        for key in ["source", "checksum"] {
+            if package.get(key).is_some_and(|value| value.as_str().is_none()) {
+                return Err(PublishError::Usage(format!("lock package {name} has a non-string source or checksum")));
+            }
+        }
         match text("source") {
             None => {}
             Some(source) if is_crates_io_source(source) => {
                 let checksum = text("checksum").ok_or_else(|| {
                     PublishError::Integrity(format!("package {label} missing checksum in Cargo.lock"))
                 })?;
-                parsed.registry.push(LockedCrate {
+                registry.push(super::store::pins::Pin {
                     name: name.to_string(),
                     version: version.to_string(),
                     checksum: checksum.to_string(),
+                    source: source.to_string(),
                 });
             }
-            Some(source) if source.starts_with("git+") => parsed.skipped.push(format!("git: {label}")),
+            Some(source) if source.starts_with("git+") => skipped.push(format!("git: {label}")),
             Some(source) if source.starts_with("registry+") => {
-                parsed.skipped.push(format!("alternate-registry ({source}): {label}"));
+                skipped.push(format!("alternate-registry ({source}): {label}"));
             }
             Some(source) if source.starts_with("path+") || source.contains("(path+") => {
-                parsed.skipped.push(format!("path: {label}"));
+                skipped.push(format!("path: {label}"));
             }
-            Some(_) => parsed.skipped.push(format!("unsupported: {label}")),
+            Some(_) => skipped.push(format!("unsupported: {label}")),
         }
     }
-    Ok(parsed)
+    Ok((registry, skipped))
 }
 
 fn fetch(exchange: &dyn Exchange, raw: &str, max_bytes: u64) -> Result<Vec<u8>, PublishError> {
