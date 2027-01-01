@@ -2,6 +2,7 @@
 pub mod adopt;
 #[cfg(test)]
 mod cli;
+pub mod archive_config;
 pub mod crate_file;
 pub mod index;
 pub mod mirror;
