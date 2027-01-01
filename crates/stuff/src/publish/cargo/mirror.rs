@@ -25,6 +25,8 @@ use super::store::Store;
 use crate::publish::inventory::library_error;
 use crate::publish::{Environment, Options, Outcome, PublishError};
 
+pub mod acquire;
+
 pub const UPSTREAM_INDEX: &str = "https://index.crates.io/";
 const SUPPORTED_LOCK_VERSIONS: [u64; 2] = [3, 4];
 const REDIRECTS: usize = 5;
@@ -145,6 +147,10 @@ fn fetch(exchange: &dyn Exchange, raw: &str, max_bytes: u64) -> Result<Vec<u8>, 
 
 fn dl_template(exchange: &dyn Exchange, index: &str) -> Result<String, PublishError> {
     let body = fetch(exchange, &format!("{}/config.json", index.trim_end_matches('/')), limits::METADATA_BYTES)?;
+    parse_dl_template(body)
+}
+
+fn parse_dl_template(body: Vec<u8>) -> Result<String, PublishError> {
     let text = String::from_utf8(body)
         .map_err(|_| PublishError::Integrity("upstream config.json is not UTF-8".to_string()))?;
     let value: Value = deser_json::from_str(&text)
@@ -182,10 +188,14 @@ fn index_record(exchange: &dyn Exchange, index: &str, locked: &LockedCrate) -> R
     let shard = names::shard_for_name(&names::lower_name(&locked.name))
         .ok_or_else(|| PublishError::Usage(format!("crate name is not ASCII: {}", locked.name)))?;
     let body = fetch(exchange, &format!("{}/{shard}", index.trim_end_matches('/')), limits::METADATA_BYTES)?;
+    parse_index_record(body, &shard, locked)
+}
+
+fn parse_index_record(body: Vec<u8>, shard: &str, locked: &LockedCrate) -> Result<UpstreamRecord, PublishError> {
     let text = String::from_utf8(body)
         .map_err(|_| PublishError::Transport(format!("upstream index for {} is not UTF-8", locked.name)))?;
     for line in text.split('\n').map(str::trim).filter(|line| !line.is_empty()) {
-        let Ok(adopted) = reconstruct_line(View::Upstream, &shard, line) else {
+        let Ok(adopted) = reconstruct_line(View::Upstream, shard, line) else {
             continue;
         };
         let Record::Upstream(record) = adopted.record else {
