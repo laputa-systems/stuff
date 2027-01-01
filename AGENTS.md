@@ -12,8 +12,7 @@ authorization still govern changes.
 stuff holds the infrastructure for every repository its owner maintains:
 
 - **Registries** (`crates/`, `deploy/`): four static registries share one Rust serving platform
-  and the `stuff` publisher. The Python 3.11 standard-library `mycrates` package remains an
-  archive/maintenance tool and publication parity oracle.
+  and the `stuff` publisher. `stuff archive cargo` maintains local Cargo archives and never publishes.
 - **Fleet** (`xsh/repomod/`, `xsh/fleet/`, `fleet/`, `docker/musl/`): repomod manages the repositories in
   `fleet/catalog.toml` through the pinned XSH launchers. It syncs checkouts, checks policy and opens pull requests
   for fixes, releases binaries, and keeps the dependency inventory in `fleet/dependencies/` with its
@@ -34,7 +33,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | The stack map, its layers, and how they dogfood | [docs/stack.md](docs/stack.md) |
 | Registry maintenance skill | [.agents/skills/stuff-registries/SKILL.md](.agents/skills/stuff-registries/SKILL.md) |
 | Publishing, credentials, state, deployment, recovery | [docs/PUBLISHING.md](docs/PUBLISHING.md); native implementation in `crates/stuff/src/publish/` |
-| Cargo archive and Python oracle | [crates/mycrates/AGENTS.md](crates/mycrates/AGENTS.md) |
+| Cargo archive maintenance | [docs/PUBLISHING.md](docs/PUBLISHING.md#maintain-a-cargo-archive); `crates/stuff/src/archive.rs` |
 | Cargo formats and shared catalog schema | [docs/mycrates-contracts.md](docs/mycrates-contracts.md) |
 | Legacy Cargo state migration | [docs/mycrates-migration.md](docs/mycrates-migration.md) |
 | npm inventory and publication | [crates/mynpm/README.md](crates/mynpm/README.md) |
@@ -80,9 +79,9 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 
 ## Invariants
 
-- `stuff publish cargo|npm|pypi|oci|mirror` is the only publication entry point; the Python Cargo writer is a parity oracle. One registry's publication never rebuilds another.
+- `stuff publish cargo|npm|pypi|oci|mirror` is the only publication entry point. One registry's publication never rebuilds another.
 - Keep package semantics per ecosystem; share serving/storage/generation code without a universal `Package` abstraction. Preserve published generation readability.
-- First-party Rust forbids unsafe code; Python mycrates uses only the standard library. Keep npm lifecycle scripts disabled during acquisition and retain native-target execution checks for wheels.
+- First-party Rust forbids unsafe code. Keep npm lifecycle scripts disabled during acquisition and retain native-target execution checks for wheels.
 - The registries must build when their own package registries are unavailable: Cargo, npm and PyPI deps of registry crates resolve upstream, except `@laputa-systems/ui-dashboard`, which is installed from stuff at a pinned version with its stylesheets committed.
 - repomod reads the catalogs the registries publish (`<origin>/current/catalog.json`); change the catalog schema and its reader together. Run fleet commands from the canonical checkout's main worktree and keep it clean; `fix` publishes only from an unchanged checkout.
 - Stuff files use Apache-2.0; imported crates retain their license fields.

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Prove per-registry publication pipelines never touch each other's output.
-# Publishes mycrates (offline), mypypi (one tiny wheel), and mynpm (empty
-# inventory, offline) through the Rust binaries and asserts mutual
-# non-interference plus publish determinism.
+# Builds a Cargo archive site (offline), publishes mypypi (one tiny wheel) and
+# mynpm (empty inventory, offline) through the Rust binaries, and asserts
+# mutual non-interference plus determinism.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=${1:-"$ROOT/.work/pipecheck"}
@@ -40,8 +40,8 @@ snapshot() {
   done
 }
 
-"$ROOT/crates/mycrates/bin/mycrates" init --state-dir "$CRATES_STATE" --site-dir "$CRATES_SITE" >/dev/null
-"$ROOT/crates/mycrates/bin/mycrates" publish --state-dir "$CRATES_STATE" --site-dir "$CRATES_SITE" >/dev/null
+(cd "$ROOT" && cargo run -q -p stuff -- archive cargo init --state-dir "$CRATES_STATE" --site-dir "$CRATES_SITE" >/dev/null)
+(cd "$ROOT" && cargo run -q -p stuff -- archive cargo build-site --state-dir "$CRATES_STATE" --site-dir "$CRATES_SITE" >/dev/null)
 snapshot "$WORK/after-crates.txt" "crates-site"
 CRATES_GEN_1=$(readlink "$CRATES_SITE/current")
 
@@ -81,14 +81,14 @@ else
   echo "FAIL: pypi publish changed crates-site"; exit 1
 fi
 
-"$ROOT/crates/mycrates/bin/mycrates" publish --state-dir "$CRATES_STATE" --site-dir "$CRATES_SITE" >/dev/null
+(cd "$ROOT" && cargo run -q -p stuff -- archive cargo build-site --state-dir "$CRATES_STATE" --site-dir "$CRATES_SITE" >/dev/null)
 snapshot "$WORK/after-crates-again.txt" "crates-site"
 CRATES_GEN_2=$(readlink "$CRATES_SITE/current")
-[ "$CRATES_GEN_1" = "$CRATES_GEN_2" ] || { echo "FAIL: crates republish changed generation"; exit 1; }
+[ "$CRATES_GEN_1" = "$CRATES_GEN_2" ] || { echo "FAIL: rebuilding the crates site changed its generation"; exit 1; }
 if cmp -s "$WORK/after-crates.txt" "$WORK/after-crates-again.txt"; then
-  echo "determinism: crates republish is a noop"
+  echo "determinism: rebuilding the crates site is a noop"
 else
-  echo "FAIL: crates republish changed output"; exit 1
+  echo "FAIL: rebuilding the crates site changed output"; exit 1
 fi
 PYPI_GEN_1=$(readlink "$PYPI_OUT/current")
 (cd "$ROOT" && cargo run -q -p mypypi -- --catalog "$WORK/packages.toml" --config "$WORK/pyproject.toml" --state-dir "$PYPI_STATE" --output "$PYPI_OUT" --platform "$HOST_PLATFORM" publish >/dev/null)

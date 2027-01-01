@@ -2,8 +2,7 @@
 
 //! `stuff publish cargo --lockfile`: extend the crates.io mirror view from Cargo.lock files.
 //!
-//! This ports the Python oracle's `import-lock` and `fetch` (crates/mycrates/mycrates/lockfile.py,
-//! acquire.py, upstream.py): every crates.io package a lock pins is taken from the upstream sparse
+//! Every crates.io package a lock pins is taken from the upstream sparse
 //! index with its exact index line, its archive is verified against both the lock and the index
 //! checksum, and the result is published like any other cargo generation.
 
@@ -25,6 +24,8 @@ use super::store::Store;
 use crate::publish::inventory::library_error;
 use crate::publish::{Environment, Options, Outcome, PublishError};
 
+pub mod acquire;
+
 pub const UPSTREAM_INDEX: &str = "https://index.crates.io/";
 const SUPPORTED_LOCK_VERSIONS: [u64; 2] = [3, 4];
 const REDIRECTS: usize = 5;
@@ -43,11 +44,67 @@ pub struct ParsedLock {
     pub skipped: Vec<String>,
 }
 
-fn is_crates_io_source(source: &str) -> bool {
+pub(in crate::publish::cargo) fn is_crates_io_source(source: &str) -> bool {
     source.starts_with("registry+") && (source.contains("index.crates.io") || source == CRATES_IO_SOURCE)
 }
 
 pub fn parse_lockfile(text: &str) -> Result<ParsedLock, PublishError> {
+    let (registry, skipped) = parse_lockfile_pins(text)?;
+    Ok(ParsedLock {
+        registry: registry.into_iter().map(|pin| LockedCrate {
+            name: pin.name, version: pin.version, checksum: pin.checksum,
+        }).collect(),
+        skipped,
+    })
+}
+
+pub(in crate::publish::cargo) fn parse_lockfile_pins(
+    text: &str,
+) -> Result<(Vec<super::store::pins::Pin>, Vec<String>), PublishError> {
+    let mut registry = Vec::new();
+    let mut skipped = Vec::new();
+    walk_lockfile_packages(text, |package| {
+        let label = format!("{} {}", package.name, package.version);
+        match package.source.as_deref() {
+            None => {}
+            Some(source) if is_crates_io_source(source) => {
+                let checksum = package.checksum.ok_or_else(|| {
+                    PublishError::Integrity(format!("package {label} missing checksum in Cargo.lock"))
+                })?;
+                registry.push(super::store::pins::Pin {
+                    name: package.name, version: package.version, checksum, source: source.to_string(),
+                });
+            }
+            Some(source) if source.starts_with("git+") => skipped.push(format!("git: {label}")),
+            Some(source) if source.starts_with("registry+") => {
+                skipped.push(format!("alternate-registry ({source}): {label}"));
+            }
+            Some(source) if source.starts_with("path+") || source.contains("(path+") => {
+                skipped.push(format!("path: {label}"));
+            }
+            Some(_) => skipped.push(format!("unsupported: {label}")),
+        }
+        Ok(())
+    })?;
+    Ok((registry, skipped))
+}
+
+/// All lockfile packages, including checksummed records that cannot be imported.
+#[derive(Debug)]
+pub(in crate::publish::cargo) struct LockPackage {
+    pub name: String,
+    pub version: String,
+    pub source: Option<String>,
+    pub checksum: Option<String>,
+}
+
+pub(in crate::publish::cargo) fn parse_lockfile_packages(text: &str) -> Result<Vec<LockPackage>, PublishError> {
+    let mut packages = Vec::new();
+    walk_lockfile_packages(text, |package| { packages.push(package); Ok(()) })?;
+    Ok(packages)
+}
+
+fn walk_lockfile_packages(text: &str, mut visit: impl FnMut(LockPackage) -> Result<(), PublishError>) -> Result<(), PublishError> {
     let value: Value =
         deser_toml::from_str(text).map_err(|error| PublishError::Usage(format!("Cargo.lock is not valid TOML: {error}")))?;
     let document = value
@@ -61,12 +118,11 @@ pub fn parse_lockfile(text: &str) -> Result<ParsedLock, PublishError> {
             return Err(PublishError::Usage(format!("unknown lock version {version}")));
         }
     }
-    let mut parsed = ParsedLock::default();
     let packages = match document.get("package") {
         Some(packages) => packages
             .as_seq()
             .ok_or_else(|| PublishError::Usage("lock package must be an array of tables".to_string()))?,
-        None => return Ok(parsed),
+        None => return Ok(()),
     };
     for package in packages {
         let package = package
@@ -76,30 +132,17 @@ pub fn parse_lockfile(text: &str) -> Result<ParsedLock, PublishError> {
         let (Some(name), Some(version)) = (text("name"), text("version")) else {
             return Err(PublishError::Usage("lock package needs a string name and version".to_string()));
         };
-        let label = format!("{name} {version}");
-        match text("source") {
-            None => {}
-            Some(source) if is_crates_io_source(source) => {
-                let checksum = text("checksum").ok_or_else(|| {
-                    PublishError::Integrity(format!("package {label} missing checksum in Cargo.lock"))
-                })?;
-                parsed.registry.push(LockedCrate {
-                    name: name.to_string(),
-                    version: version.to_string(),
-                    checksum: checksum.to_string(),
-                });
+        for key in ["source", "checksum"] {
+            if package.get(key).is_some_and(|value| value.as_str().is_none()) {
+                return Err(PublishError::Usage(format!("lock package {name} has a non-string source or checksum")));
             }
-            Some(source) if source.starts_with("git+") => parsed.skipped.push(format!("git: {label}")),
-            Some(source) if source.starts_with("registry+") => {
-                parsed.skipped.push(format!("alternate-registry ({source}): {label}"));
-            }
-            Some(source) if source.starts_with("path+") || source.contains("(path+") => {
-                parsed.skipped.push(format!("path: {label}"));
-            }
-            Some(_) => parsed.skipped.push(format!("unsupported: {label}")),
         }
+        visit(LockPackage {
+            name: name.to_string(), version: version.to_string(),
+            source: text("source").map(str::to_string), checksum: text("checksum").map(str::to_string),
+        })?;
     }
-    Ok(parsed)
+    Ok(())
 }
 
 fn fetch(exchange: &dyn Exchange, raw: &str, max_bytes: u64) -> Result<Vec<u8>, PublishError> {
@@ -126,6 +169,10 @@ fn fetch(exchange: &dyn Exchange, raw: &str, max_bytes: u64) -> Result<Vec<u8>, 
 
 fn dl_template(exchange: &dyn Exchange, index: &str) -> Result<String, PublishError> {
     let body = fetch(exchange, &format!("{}/config.json", index.trim_end_matches('/')), limits::METADATA_BYTES)?;
+    parse_dl_template(body)
+}
+
+fn parse_dl_template(body: Vec<u8>) -> Result<String, PublishError> {
     let text = String::from_utf8(body)
         .map_err(|_| PublishError::Integrity("upstream config.json is not UTF-8".to_string()))?;
     let value: Value = deser_json::from_str(&text)
@@ -163,10 +210,14 @@ fn index_record(exchange: &dyn Exchange, index: &str, locked: &LockedCrate) -> R
     let shard = names::shard_for_name(&names::lower_name(&locked.name))
         .ok_or_else(|| PublishError::Usage(format!("crate name is not ASCII: {}", locked.name)))?;
     let body = fetch(exchange, &format!("{}/{shard}", index.trim_end_matches('/')), limits::METADATA_BYTES)?;
+    parse_index_record(body, &shard, locked)
+}
+
+fn parse_index_record(body: Vec<u8>, shard: &str, locked: &LockedCrate) -> Result<UpstreamRecord, PublishError> {
     let text = String::from_utf8(body)
         .map_err(|_| PublishError::Transport(format!("upstream index for {} is not UTF-8", locked.name)))?;
     for line in text.split('\n').map(str::trim).filter(|line| !line.is_empty()) {
-        let Ok(adopted) = reconstruct_line(View::Upstream, &shard, line) else {
+        let Ok(adopted) = reconstruct_line(View::Upstream, shard, line) else {
             continue;
         };
         let Record::Upstream(record) = adopted.record else {

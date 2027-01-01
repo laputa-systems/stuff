@@ -405,6 +405,27 @@ mod tests {
     }
 
     #[test]
+    fn spellings_compare_by_the_versions_they_accept() {
+        let canonical = |text: &str| canonical_requirement(text).unwrap_or_else(|e| panic!("{text}: {}", e.detail));
+        for (left, right) in [
+            ("1", "^1"), ("^1.2", ">=1.2.0, <2.0.0"), ("1.2.*", "~1.2"), ("*", " * "), ("^0.0", ">=0.0.0, <0.1.0"),
+            ("^0.2.3", ">=0.2.3, <0.3.0"), (">=1,<2", "^1"), ("~1", "^1"), ("1.*", "^1"), (">1.2", ">=1.3.0"),
+            ("<=1", "<2.0.0"), (">2, <1", ">5, <3"),
+        ] {
+            assert_eq!(canonical(left), canonical(right), "{left} and {right}");
+        }
+        for (left, right) in [
+            ("^1", "^2"), ("^0.1", "^0.2"), ("^0.0.1", "^0.0.2"), ("1.2.3", "=1.2.3"), ("~1.2.3", "^1.2.3"),
+            (">=1.0.0", ">1.0.0"), ("^1.2.3-alpha", "^1.2.3"), (">2, <1", "^1"),
+        ] {
+            assert_ne!(canonical(left), canonical(right), "{left} and {right}");
+        }
+        for text in ["", "  ", ",", "^", "1.x.2", "1.2.3.4", "^1,", "~", "=a", "01.2", "1.2.3-"] {
+            assert!(canonical_requirement(text).is_err(), "{text:?}");
+        }
+    }
+
+    #[test]
     fn wildcards_match_every_version() {
         assert_eq!(
             canonical_requirement("*").expect("wildcard"),

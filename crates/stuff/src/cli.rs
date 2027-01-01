@@ -94,6 +94,7 @@ pub enum Command {
     Repair,
     Credentials,
     LockPath,
+    Archive,
 }
 
 impl Command {
@@ -111,12 +112,13 @@ impl Command {
             Command::Repair => "repair",
             Command::Credentials => "credentials",
             Command::LockPath => "lock-path",
+            Command::Archive => "archive",
         }
     }
 
     fn parse(name: &str) -> Option<Self> {
         [Self::Ls, Self::Search, Self::Diff, Self::Doctor, Self::Preflight, Self::Render, Self::Publish,
-         Self::Republish, Self::Rollback, Self::Repair, Self::Credentials, Self::LockPath]
+         Self::Republish, Self::Rollback, Self::Repair, Self::Credentials, Self::LockPath, Self::Archive]
             .into_iter().find(|command| command.name() == name)
     }
 
@@ -158,7 +160,8 @@ impl Command {
             | Command::Rollback
             | Command::Repair
             | Command::Credentials
-            | Command::LockPath => {
+            | Command::LockPath
+            | Command::Archive => {
                 AllowedFlags::default()
             }
         }
@@ -227,6 +230,10 @@ pub fn parse_args(argv: &[String]) -> Result<Parsed> {
         Some(Command::Repair) => parse_repair(&argv[1..]),
         Some(Command::Credentials) => parse_bucket(Command::Credentials, &argv[1..]),
         Some(Command::LockPath) => parse_lock_path(&argv[1..]),
+        Some(Command::Archive) => {
+            crate::archive::parse(&argv[1..])?;
+            Ok(Parsed { positionals: argv[1..].to_vec(), ..request_parsed(Command::Archive, None) })
+        }
         _ => parse_read_only(argv),
     }
 }
@@ -356,7 +363,8 @@ fn parse_read_only(argv: &[String]) -> Result<Parsed> {
             | Command::Rollback
             | Command::Repair
             | Command::Credentials
-            | Command::LockPath => {}
+            | Command::LockPath
+            | Command::Archive => {}
     }
     Ok(parsed)
 }
@@ -949,6 +957,7 @@ const HELP_COMMANDS: &[HelpCommand] = &[
     HelpCommand { command: Command::Repair, registry: None, arguments: "npm OBJECT --original PATH [OPTIONS]", description: "Replace a damaged shared npm tarball, named tarballs/<sha512>.tgz, with its original. A whole one is left alone.", example: "stuff repair npm tarballs/<sha512>.tgz --original example-1.0.0.tgz --dry-run" },
     HelpCommand { command: Command::Credentials, registry: None, arguments: "BUCKET", description: "Print shell exports for a bucket's S3 gateway.", example: "stuff credentials stuff-cargo" },
     HelpCommand { command: Command::LockPath, registry: None, arguments: "BUCKET | [OPTIONS]", description: "Print the lock path for a configured bucket or registry.", example: "stuff lock-path --registry cargo" },
+    HelpCommand { command: Command::Archive, registry: None, arguments: "cargo COMMAND [OPTIONS]", description: "Maintain a Cargo archive without publishing; see stuff archive cargo --help.", example: "stuff archive cargo plan" },
 ];
 
 fn option_help(flag: &str) -> &'static str {
@@ -1018,7 +1027,7 @@ fn reference_text() -> String {
     }
     out.push_str("REGISTRY is cargo, npm, pypi, oci, or mirror. Read sources accept STUFF_CARGO_BASE, STUFF_NPM_BASE, STUFF_PYPI_BASE, STUFF_OCI_BASE, and STUFF_MIRROR_BASE. Publishing configuration and credentials use STUFF_CONFIG_HOME, STUFF_CACHE_HOME, STUFF_STATE_HOME, XDG_CONFIG_HOME, XDG_CACHE_HOME, XDG_STATE_HOME, HOME, STUFF_CREDENTIAL_FILE, STUFF_COORDINATOR_URL, STUFF_COORDINATOR_TOKEN, STUFF_S3_GATEWAY_URL, STUFF_S3_ACCESS_KEY_ID, STUFF_S3_SECRET_ACCESS_KEY, STUFF_S3_REGION and R2_S3_*; see docs/PUBLISHING.md for defaults.\n\nExamples:\n");
     for command in HELP_COMMANDS { let _ = writeln!(out, "  {}", command.example); }
-    out.push_str("\nExit codes: 0 success; 1 health check or runtime failure; 2 usage or configuration error;\n  3 conflict; 4 integrity failure; 5 transport failure.\n\n");
+    out.push_str("\nExit codes: 0 success; 1 health check or runtime failure; 2 usage or configuration error;\n  3 conflict; 4 integrity failure; 5 transport failure. Cargo archive uses its own\n  maintenance error codes; see stuff archive cargo --help.\n\n");
     out
 }
 

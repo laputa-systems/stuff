@@ -50,7 +50,7 @@ test test_inputs_and_unnamed_paths_run_everything {
     ["docs/stack.md "],
     ["TODO.md"],
     ["crates/stuff-worker/pnpm-lock.yaml"],
-    ["crates/mycrates/README.md"],
+    ["crates/mynpm/README.md"],
     ["Cargo.lock"],
     ["Cargo.toml"],
     ["rust-toolchain.toml"],
@@ -164,7 +164,7 @@ test test_every_document_a_job_or_check_reads_is_not_skipped {
     "docs/oci-benchmarks.md",
     "docs/policy-development.md",
     "docs/PUBLISHING.md",
-    "crates/mycrates/README.md",
+    "crates/mynpm/README.md",
   ] {
     assert "fleet" in changes.groups_of(table, path), path
   }

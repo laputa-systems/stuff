@@ -464,3 +464,101 @@ fn python_str_repr(text: &str) -> String {
     out.push(quote);
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::{RejectionKind, crate_file::parse_packaged_manifest};
+    use super::*;
+
+    const CRATES_IO: &str = "\"registry\":\"https://github.com/rust-lang/crates.io-index\"";
+
+    fn index(deps: &[&str], fields: &str, manifest: &str) -> Result<IndexEntry, Rejection> {
+        let metadata = format!("{{\"name\":\"foo\",\"vers\":\"1.0.0\",\"deps\":[{}]{fields}}}", deps.join(","));
+        let manifest = format!("[package]\nname = \"foo\"\nversion = \"1.0.0\"\n{manifest}");
+        build_entry(&PublishRequest::from_json(&metadata)?, &parse_packaged_manifest(&manifest)?, &"ab".repeat(32))
+    }
+
+    fn dep(name: &str, req: &str, fields: &str) -> String {
+        // Cargo always sends this field; an absent one reads as false.
+        let default_features = if fields.contains("default_features") { "" } else { ",\"default_features\":true" };
+        let separator = if fields.is_empty() { "" } else { "," };
+        format!("{{\"name\":\"{name}\",\"version_req\":\"{req}\"{default_features}{separator}{fields}}}")
+    }
+
+    #[test]
+    fn published_dependencies_match_every_equivalent_manifest_spelling() {
+        let crates_io = |name, req, extra: &str| dep(name, req, &format!("{CRATES_IO}{extra}"));
+        for (deps, manifest) in [
+            (vec![crates_io("serde", "^1.0", "")], "[dependencies]\nserde = \"1.0\""),
+            (vec![crates_io("serde_json", "^1", ",\"explicit_name_in_toml\":\"json\"")],
+                "[dependencies]\njson = { package = \"serde_json\", version = \"1\" }"),
+            (vec![dep("native", "^1.0", "")], "[dependencies]\nnative = { version = \"1.0\", registry = \"mine\" }"),
+            (vec![crates_io("t", "^3", ",\"kind\":\"dev\"")], "[dev-dependencies]\nt = \"3\""),
+            (vec![crates_io("cc", "^1", ""), crates_io("cc", "^1", ",\"kind\":\"build\"")],
+                "[dependencies]\ncc = \"1\"\n[build-dependencies]\ncc = \"1\""),
+            (vec![crates_io("w", "^0.3", ",\"target\":\"cfg(windows)\""), crates_io("w", "^0.3", ",\"target\":\"cfg(unix)\"")],
+                "[target.'cfg(windows)'.dependencies]\nw = \"0.3\"\n[target.'cfg(unix)'.dependencies]\nw = \"0.3\""),
+            (vec![crates_io("w", "^0.3", ",\"target\":\"cfg(any(unix, windows))\"")],
+                "[target.'cfg(any(unix,windows))'.dependencies]\nw = \"0.3\""),
+        ] {
+            let deps: Vec<&str> = deps.iter().map(String::as_str).collect();
+            index(&deps, "", manifest).unwrap_or_else(|error| panic!("{manifest}: {}", error.detail));
+        }
+        index(&[], ",\"features\":{\"a\":[\"x\",\"y\"]}", "[features]\na = [\"y\", \"x\"]").unwrap();
+    }
+
+    #[test]
+    fn metadata_that_disagrees_with_the_archive_is_an_integrity_error() {
+        let manifest = "links = \"native\"\nrust-version = \"1.70\"\n[dependencies]\nbar = \"1.0\"";
+        let agreed = ",\"links\":\"native\",\"rust_version\":\"1.70\"";
+        index(&[&dep("bar", "^1.0", "")], agreed, manifest).unwrap();
+        for (deps, fields) in [
+            (vec![dep("bar", "^1.0", "")], ",\"links\":\"other\",\"rust_version\":\"1.70\""),
+            (vec![dep("bar", "^1.0", "")], ",\"links\":\"native\",\"rust_version\":\"1.71\""),
+            (vec![], agreed),
+            (vec![dep("bar", "^1.0", "\"kind\":\"dev\"")], agreed),
+            (vec![dep("bar", "^1.0", "\"optional\":true")], agreed),
+            (vec![dep("bar", "^1.0", "\"features\":[\"f\"]")], agreed),
+            (vec![dep("bar", "^1.0", "\"default_features\":false")], agreed),
+            (vec![dep("bar", "^2.0", "")], agreed),
+            (vec![dep("bar", "^1.0", "\"registry\":\"https://other.example/index\"")], agreed),
+        ] {
+            let deps: Vec<&str> = deps.iter().map(String::as_str).collect();
+            let error = index(&deps, fields, manifest).expect_err("metadata differs");
+            assert_eq!(error.kind, RejectionKind::Integrity, "{deps:?} {fields}: {}", error.detail);
+        }
+        for (fields, manifest) in [
+            (",\"features\":{\"a\":[\"x\"]}", "[features]\na = [\"y\"]"),
+            (",\"features\":{}", "[features]\nextra = []"),
+        ] {
+            assert_eq!(index(&[], fields, manifest).unwrap_err().kind, RejectionKind::Integrity, "{manifest}");
+        }
+    }
+
+    #[test]
+    fn metadata_types_and_names_are_checked() {
+        for text in [
+            r#"{"name":"a","vers":"1.0.0"}"#,
+            r#"{"name":1,"vers":"1.0.0","deps":[]}"#,
+            r#"{"name":"a","vers":"1.0.0","deps":{}}"#,
+            r#"{"name":"a","vers":"1.0.0","deps":[],"features":{"f":"x"}}"#,
+            r#"{"name":"a","vers":"1.0.0","deps":[{"name":"b","version_req":1}]}"#,
+        ] {
+            assert_eq!(PublishRequest::from_json(text).expect_err(text).kind, RejectionKind::Input, "{text}");
+        }
+        for name in ["a", "serde_json", "My-Crate2", &"x".repeat(64)] {
+            names::validate_crate_name(name).unwrap_or_else(|error| panic!("{name}: {}", error.detail));
+        }
+        for name in ["", "1a", "_a", "a b", "a/b", "café", "a.b", &"x".repeat(65)] {
+            assert_eq!(names::validate_crate_name(name).expect_err(name).kind, RejectionKind::Input, "{name}");
+        }
+    }
+
+    #[test]
+    fn dependency_or_optional_feature_syntax_selects_index_format_2() {
+        for (feature, version) in [("dep:bar", 2), ("bar?/std", 2), ("bar/std", 1)] {
+            let features = format!(",\"features\":{{\"x\":[\"{feature}\"]}}");
+            assert_eq!(index(&[], &features, &format!("[features]\nx = [\"{feature}\"]")).unwrap().v, Some(version), "{feature}");
+        }
+    }
+}

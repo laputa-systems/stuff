@@ -21,8 +21,15 @@ fn main() {
         print_help();
         return;
     }
-    if argv.iter().any(|a| a == "-h" || a == "--help") {
-        if argv.first().is_some_and(|arg| arg == "-h" || arg == "--help") {
+    let bare_archive = match argv.as_slice() {
+        [command] => command == "archive",
+        [command, registry] => command == "archive" && registry == "cargo",
+        _ => false,
+    };
+    if bare_archive || argv.iter().any(|a| a == "-h" || a == "--help") {
+        if argv.first().is_some_and(|arg| arg == "archive") {
+            out!("{}", stuff::archive::help_text());
+        } else if argv.first().is_some_and(|arg| arg == "-h" || arg == "--help") {
             print_help();
         } else {
             let help = stuff::cli::help_text();
@@ -37,11 +44,19 @@ fn main() {
     let parsed = match parse_args(&argv) {
         Ok(p) => p,
         Err(e) => {
-            eprintln!("stuff: {e}");
-            if !is_publishing(&argv) {
-                eprintln!(
-                    "usage: stuff <ls|search|diff|doctor|preflight|render|publish|republish|rollback|repair|credentials|lock-path> [options]"
-                );
+            if argv.first().is_some_and(|arg| arg == "archive") {
+                match &e {
+                    Error::Usage(detail) => eprintln!("input: {detail}"),
+                    _ => eprintln!("stuff: {e}"),
+                }
+                eprintln!("usage: stuff archive cargo <COMMAND> [OPTIONS]; see --help");
+            } else {
+                eprintln!("stuff: {e}");
+                if !is_publishing(&argv) {
+                    eprintln!(
+                        "usage: stuff <ls|search|diff|doctor|preflight|render|publish|republish|rollback|repair|credentials|lock-path|archive> [options]"
+                    );
+                }
             }
             std::process::exit(e.exit_code());
         }
@@ -99,6 +114,13 @@ fn is_publishing(argv: &[String]) -> bool {
 
 fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
     match parsed.command {
+        Command::Archive => {
+            let request = stuff::archive::parse(&parsed.positionals)?;
+            match stuff::archive::run(&request) {
+                Ok(report) => { out!("{report}"); Ok(0) }
+                Err(error) => { eprintln!("{}", error.detail); Ok(stuff::archive::exit_code(error.kind)) }
+            }
+        }
         Command::Ls => run_ls(parsed, environment),
         Command::Search => run_search(parsed, environment),
         Command::Diff => run_diff(parsed).map(|()| 0),
