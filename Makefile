@@ -14,26 +14,12 @@ worker-dev-test: ## Prove Rust rebuilds, last-good serving and dev shutdown
 build: ## Build the full workspace
 	cargo build --workspace
 
-# `FREIGHT=DIR/freight` runs the Rust tests with a checkout of Freight, as CI does on Linux. Cargo
-# stays for macOS, where Freight cannot run tests yet.
-ifdef FREIGHT
-RUST_TEST = CARGO_INCREMENTAL=0 $(FREIGHT) test --workspace --no-fail-fast \
-	--memory-mib 8192 --job-memory-mib 2048 $(if $(RUSTC_WRAPPER),--wrapper $(RUSTC_WRAPPER))
-RUST_TEST_BUILD = $(RUST_TEST) --no-run
-else
-RUST_TEST = cargo test --locked --workspace
-RUST_TEST_BUILD = cargo build --locked --workspace --tests
-endif
-
 test: test-mycrates test-helpers test-native-deploy repomod-test ## Run the full workspace test suite ([FREIGHT=DIR/freight])
-	$(RUST_TEST)
-ifdef FREIGHT
-	$(RUST_TEST) --doc
-endif
+	sh fleet/xsh xsh/ci/rust_tests.xsh
 
 .PHONY: build-tests
-build-tests: ## Build the Rust tests, so that make test needs no network for them ([FREIGHT=DIR/freight])
-	$(RUST_TEST_BUILD)
+build-tests: ## Build the Rust tests for offline execution ([FREIGHT=DIR/freight])
+	sh fleet/xsh xsh/ci/rust_tests.xsh -- --build
 
 test-ci: ## Run make test without a network, as CI does (run make build-tests first)
 	sh deploy/offline.sh $(MAKE) test
