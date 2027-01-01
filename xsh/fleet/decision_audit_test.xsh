@@ -2,6 +2,15 @@
 use decision_audit
 use decisions
 
+test default_inbox_keeps_shared_active_blockers {
+  let tiers: Map[Int] = {"org/active": 1, "org/scoped": 2, "org/frozen": 3, "org/excluded": 4}
+  assert decisions.active_inbox_scope("org/active", [], tiers)
+  assert decisions.active_inbox_scope("org/frozen", ["org/scoped"], tiers)
+  assert !decisions.active_inbox_scope("org/frozen", ["org/excluded"], tiers)
+  assert !decisions.active_inbox_scope("org/excluded", [], tiers)
+  assert !decisions.active_inbox_scope("org/unknown", [], tiers)
+}
+
 test only_an_answerable_choice_without_prerequisites_gets_a_label {
   let classes: Map[Str, decision_audit.Classification] = {"A-1/api": {repo: "org/a", fingerprint: "old", review: .Compatibility}}
   for kind in ["decision", "hold", "action"] {

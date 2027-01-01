@@ -39,7 +39,7 @@
             if (!item.name)
                 continue;
             const matches = scope === "fleet" || item.profile === "both" || item.profile === scope;
-            item.row.hidden = !matches || (tiers.size > 0 && !tiers.has(window.fleetIndex?.tiers[item.name] ?? 4));
+            item.row.hidden = !matches || !tiers.has(window.fleetIndex?.tiers[item.name] ?? 4);
             if (item.row.hidden) {
                 continue;
             }
@@ -171,8 +171,8 @@
         return parts.join("&");
     }
     function chosenTiers() {
-        return new Set((new URLSearchParams(window.location.search).get("tier") ?? "")
-            .split(",").map(Number).filter((tier) => tier >= 1 && tier <= 4));
+        return new Set((new URLSearchParams(window.location.search).get("tier") ?? "1,2")
+            .split(",").filter(Boolean).map(Number).filter((tier) => tier >= 1 && tier <= 4));
     }
     function each(repo, visit) {
         repo.steps.forEach(([date, code], index) => {

@@ -1,5 +1,5 @@
 {
- "commit": "62f2643f9221fa03ceb2a89267270ee4f8efd099",
+ "commit": "3e64c7f1bfd98d51a53281b196327a4fd5b20e02",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -324,6 +324,54 @@
     "shape": "legacy"
    },
    {
+    "command": "mkdir -p .work/tmp/forkrt",
+    "kind": "ci-run",
+    "line": 59,
+    "name": "run",
+    "path": ".github/workflows/f4-repro.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh toolchain/setup_cross.sh",
+    "kind": "ci-run",
+    "line": 79,
+    "name": "run",
+    "path": ".github/workflows/f4-repro.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "root=/tmp/f4-repro",
+    "kind": "ci-run",
+    "line": 89,
+    "name": "run",
+    "path": ".github/workflows/f4-repro.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp/forkrt",
+    "kind": "ci-run",
+    "line": 61,
+    "name": "run",
+    "path": ".github/workflows/f4-semantics.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh toolchain/setup_cross.sh",
+    "kind": "ci-run",
+    "line": 81,
+    "name": "run",
+    "path": ".github/workflows/f4-semantics.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "root=/tmp/f4-semantics",
+    "kind": "ci-run",
+    "line": 91,
+    "name": "run",
+    "path": ".github/workflows/f4-semantics.yml",
+    "shape": "script"
+   },
+   {
     "command": "sh toolchain/setup_cross.sh",
     "kind": "ci-run",
     "line": 47,
@@ -398,7 +446,7 @@
    {
     "command": "head -3 /etc/os-release",
     "kind": "ci-run",
-    "line": 42,
+    "line": 54,
     "name": "run",
     "path": ".github/workflows/fork-runtime-build.yml",
     "shape": "script"
@@ -406,15 +454,15 @@
    {
     "command": "mkdir -p .github",
     "kind": "ci-run",
-    "line": 83,
+    "line": 99,
     "name": "run",
     "path": ".github/workflows/fork-runtime-build.yml",
     "shape": "script"
    },
    {
-    "command": "sudo apt-get update -q",
+    "command": "sudo timeout 900 apt-get update -q",
     "kind": "ci-run",
-    "line": 94,
+    "line": 110,
     "name": "run",
     "path": ".github/workflows/fork-runtime-build.yml",
     "shape": "script"
@@ -422,7 +470,7 @@
    {
     "command": "export KACHE_CACHE_DIR=\"$RUNNER_TEMP/darling-kache\"",
     "kind": "ci-run",
-    "line": 101,
+    "line": 120,
     "name": "run",
     "path": ".github/workflows/fork-runtime-build.yml",
     "shape": "script"
@@ -430,15 +478,7 @@
    {
     "command": "if [ ! -f /swapfile ]; then",
     "kind": "ci-run",
-    "line": 119,
-    "name": "run",
-    "path": ".github/workflows/fork-runtime-build.yml",
-    "shape": "script"
-   },
-   {
-    "command": "cd darling",
-    "kind": "ci-run",
-    "line": 130,
+    "line": 138,
     "name": "run",
     "path": ".github/workflows/fork-runtime-build.yml",
     "shape": "script"
@@ -446,7 +486,7 @@
    {
     "command": "echo \"icu=$(git -C darling rev-parse HEAD:src/external/icu)\" >> \"$GITHUB_OUTPUT\"",
     "kind": "ci-run",
-    "line": 141,
+    "line": 153,
     "name": "run",
     "path": ".github/workflows/fork-runtime-build.yml",
     "shape": "script"
@@ -454,7 +494,15 @@
    {
     "command": "git -C darling/src/external/icu lfs pull",
     "kind": "ci-run",
-    "line": 153,
+    "line": 165,
+    "name": "run",
+    "path": ".github/workflows/fork-runtime-build.yml",
+    "shape": "script"
+   },
+   {
+    "command": "build=\"$RUNNER_TEMP/darling-build\"",
+    "kind": "ci-run",
+    "line": 196,
     "name": "run",
     "path": ".github/workflows/fork-runtime-build.yml",
     "shape": "script"
@@ -462,7 +510,15 @@
    {
     "command": "prefix=\"${{ inputs.install_prefix }}\"",
     "kind": "ci-run",
-    "line": 178,
+    "line": 215,
+    "name": "run",
+    "path": ".github/workflows/fork-runtime-build.yml",
+    "shape": "script"
+   },
+   {
+    "command": "prefix=\"${{ inputs.install_prefix }}\"",
+    "kind": "ci-run",
+    "line": 247,
     "name": "run",
     "path": ".github/workflows/fork-runtime-build.yml",
     "shape": "script"
@@ -470,7 +526,7 @@
    {
     "command": "if command -v kache >/dev/null; then kache daemon stop; fi",
     "kind": "ci-run",
-    "line": 222,
+    "line": 354,
     "name": "run",
     "path": ".github/workflows/fork-runtime-build.yml",
     "shape": "script"
@@ -546,7 +602,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 134,
+    "lines": 135,
     "path": "launcher/action_install_runtime.py"
    },
    {
@@ -558,7 +614,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 85,
+    "lines": 86,
     "path": "launcher/action_provenance.py"
    },
    {
@@ -635,6 +691,18 @@
    },
    {
     "executable": false,
+    "language": "python",
+    "lines": 75,
+    "path": "qualification/semantics/compare.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 47,
+    "path": "qualification/semantics/run_native.sh"
+   },
+   {
+    "executable": false,
     "language": "shell",
     "lines": 17,
     "path": "qualification/usr/fetch-darwin-cargo.sh"
@@ -654,7 +722,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 58,
+    "lines": 74,
     "path": "qualification/xsh/scripts/candidate_run.sh"
    },
    {
@@ -672,13 +740,13 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 69,
+    "lines": 75,
     "path": "qualification/xsh/scripts/oracle_run.sh"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 523,
+    "lines": 803,
     "path": "qualification/xsh/scripts/run_suite.py"
    },
    {
@@ -696,19 +764,25 @@
    {
     "executable": false,
     "language": "python",
+    "lines": 217,
+    "path": "runtime/license/source_manifest.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
     "lines": 361,
     "path": "runtime/loader/dev_harness.py"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 908,
+    "lines": 917,
     "path": "runtime/loader/loader.py"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 881,
+    "lines": 941,
     "path": "runtime/loader/test_loader.py"
    },
    {
@@ -726,13 +800,13 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 2011,
+    "lines": 2021,
     "path": "runtime/manifest/manifest_tool.py"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 960,
+    "lines": 988,
     "path": "runtime/manifest/test_manifest_tool.py"
    },
    {
@@ -810,14 +884,20 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 509,
+    "lines": 592,
     "path": "tools/eval/negative_controls.py"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 2708,
+    "lines": 2740,
     "path": "tools/eval/run.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 174,
+    "path": "tools/runtime/incremental_targets.py"
    }
   ]
  },
@@ -828,14 +908,16 @@
   },
   "python": {
    "oracle": 1,
-   "orchestration": 34
+   "orchestration": 37
   },
   "shell": {
    "application": 4,
-   "orchestration": 15
+   "bootstrap": 1,
+   "orchestration": 16
   },
   "xsh": {
-   "application": 11
+   "application": 11,
+   "orchestration": 4
   }
  },
  "interpreters": [
@@ -961,6 +1043,13 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "qualification/semantics/compare.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": "qualification/usr/run_cases.py",
    "role": "orchestration",
    "surface": "shebang"
@@ -976,6 +1065,13 @@
    "count": 1,
    "interpreter": "python",
    "path": "qualification/xsh/scripts/run_suite.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "runtime/license/source_manifest.py",
    "role": "orchestration",
    "surface": "shebang"
   },
@@ -1080,6 +1176,20 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "tools/runtime/incremental_targets.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "qualification/xsh/scripts/candidate_run.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": "toolchain/relink/test-negative.sh",
    "role": "orchestration",
    "surface": "shell"
@@ -1136,6 +1246,20 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": ".github/workflows/f4-repro.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/f4-semantics.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": ".github/workflows/f4-usr-run.yml",
    "role": "orchestration",
    "surface": "workflow"
@@ -1146,6 +1270,13 @@
    "path": ".github/workflows/f4-xsh-debug.yml",
    "role": "orchestration",
    "surface": "workflow"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/fork-runtime-build.yml",
+   "role": "orchestration",
+   "surface": "workflow"
   }
  ],
  "problems": [],
@@ -1153,9 +1284,10 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 25,
-   "script": 34,
-   "tool": 4
+   "legacy": 27,
+   "script": 39,
+   "tool": 4,
+   "xsh": 15
   },
   "make_recipes": {
    "script": 6,
@@ -1169,11 +1301,11 @@
  ],
  "totals": {
   "by_language": {
-   "python": 34,
-   "shell": 15
+   "python": 37,
+   "shell": 16
   },
-  "ci_runs": 59,
-  "eligible_files": 49,
+  "ci_runs": 66,
+  "eligible_files": 53,
   "executables": 18,
   "interpreters": [
    "python"

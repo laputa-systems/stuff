@@ -51,7 +51,7 @@ export type Cell = {label: Str, value: Int, href: Str, tip: Str, classes: Str}
 export type Block = {label: Str, tip: Str, children: List[Any]}
 
 const search_icon = r"""<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z"/><path d="m15.2 15.2 4.3 4.3"/></svg>"""
-const tier_filter = "<div class=\"tier-filter\" id=\"tier-filter\" role=\"group\" aria-label=\"Filter by tier\" hidden><span>Tier</span><button type=\"button\" data-tier=\"1\" aria-pressed=\"false\">1</button><button type=\"button\" data-tier=\"2\" aria-pressed=\"false\">2</button><button type=\"button\" data-tier=\"3\" aria-pressed=\"false\">3</button><button type=\"button\" data-tier=\"4\" aria-pressed=\"false\">4</button><span class=\"note\" id=\"tier-note\" role=\"status\" hidden></span></div>"
+const tier_filter = "<div class=\"tier-filter\" id=\"tier-filter\" role=\"group\" aria-label=\"Filter by tier\" hidden><span>Tier</span><button type=\"button\" data-tier=\"1\" aria-pressed=\"true\">1</button><button type=\"button\" data-tier=\"2\" aria-pressed=\"true\">2</button><button type=\"button\" data-tier=\"3\" aria-pressed=\"false\">3</button><button type=\"button\" data-tier=\"4\" aria-pressed=\"false\">4</button><button type=\"button\" data-tier-reset>Reset to 1 and 2</button><span class=\"note\" id=\"tier-note\" role=\"status\" hidden></span></div>"
 
 pure tone_name(tone: Tone) -> Str {
   match tone {

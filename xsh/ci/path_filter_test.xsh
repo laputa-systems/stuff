@@ -731,10 +731,13 @@ esac
   }
   let jobs = [
     {name, run_id: 51, run_attempt: 2, head_sha: commit, status: "completed", conclusion: "success"}
-    for name in ["gate", "fleet-policy", "rust (ubuntu-26.04)"]
+    for name in ["gate", "changes", "fleet-policy", "python-free (ubuntu-26.04)", "python-free (ubuntu-26.04-arm)",
+      "rust (ubuntu-26.04)", "ecosystem-smoke (ubuntu-26.04)", "ecosystem-smoke (ubuntu-26.04-arm)",
+      "mypypi-linux-native (ubuntu-26.04)", "mypypi-linux-native (ubuntu-26.04-arm)",
+      "dynamic-musl (ubuntu-26.04)", "dynamic-musl (ubuntu-26.04-arm)", "pipeline-independence", "worker-runtime"]
   ]
   let page = json.encode({total_count: 1, workflow_runs: [release_run]})?
-  let proof = json.encode({total_count: 3, jobs})?
+  let proof = json.encode({total_count: jobs.len(), jobs})?
   let path = e"PATH"?
   cd (root) {
     env ({PATH: f"{fake}:{path}", ANCHOR: commit, FIXTURE: f"{fake}"}) {
@@ -767,11 +770,17 @@ esac
         proof.replace("rust (ubuntu-26.04)", with: "rust"), proof.replace("ubuntu-26.04", with: "xcode-27"),
         proof.replace(commit, with: head), proof.replace("\"run_id\":51", with: "\"run_id\":52"),
         proof.replace("\"run_attempt\":2", with: "\"run_attempt\":1"),
-        json.encode({total_count: 3, jobs: jobs[..2]})?,
+        json.encode({total_count: jobs.len(), jobs: jobs[..2]})?,
       ] {
         (fake / "jobs").write(invalid)
         let refused = run.capture --text $ctx.xsh_bin @args
         assert ! refused.status.ok, invalid
+      }
+      for job in jobs {
+        let remaining = [other for other in jobs if other.name != job.name]
+        (fake / "jobs").write(json.encode({total_count: remaining.len(), jobs: remaining})?)
+        let refused = run.capture --text $ctx.xsh_bin @args
+        assert ! refused.status.ok, job.name
       }
       (fake / "jobs").write(proof)
       commit_files(root, {"src/lib.rs": "another product edit"})
@@ -780,6 +789,25 @@ esac
       let newer = git(root, "rev-parse", "HEAD")?
       let mixed = run.capture --text $ctx.xsh_bin $script -- release $table $REPO $WORKFLOW master $newer
       assert ! mixed.status.ok and "cannot query" in mixed.stderr, mixed.stderr
+      commit_files(root, {"xsh/repomod/new.xsh": "fleet edit"})
+      let fleet_commit = git(root, "rev-parse", "HEAD")?
+      let fleet_run = {
+        id: 51, path: WORKFLOW, event: "push", head_sha: fleet_commit, head_branch: "master", status: "completed",
+        conclusion: "success", run_number: 5, run_attempt: 2,
+      }
+      let fleet_jobs = [
+        {name, run_id: 51, run_attempt: 2, head_sha: fleet_commit, status: "completed", conclusion: "success"}
+        for name in ["gate", "changes", "fleet-policy", "python-free (ubuntu-26.04)", "python-free (ubuntu-26.04-arm)", "fleet-tests"]
+      ]
+      (fake / "runs").write(json.encode({total_count: 1, workflow_runs: [fleet_run]})?)
+      (fake / "jobs").write(json.encode({total_count: fleet_jobs.len(), jobs: fleet_jobs})?)
+      env ({ANCHOR: fleet_commit}) {
+        let qualified = run.capture --text $ctx.xsh_bin $script -- release $table $REPO $WORKFLOW master $fleet_commit
+        assert qualified.status.ok, qualified.stderr
+        (fake / "jobs").write(json.encode({total_count: fleet_jobs.len() - 1, jobs: fleet_jobs[..fleet_jobs.len() - 1]})?)
+        let refused = run.capture --text $ctx.xsh_bin $script -- release $table $REPO $WORKFLOW master $fleet_commit
+        assert ! refused.status.ok, refused.stdout
+      }
     }
   }?
 }

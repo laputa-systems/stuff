@@ -42,18 +42,40 @@ probe='(() => {
     if (text.scrollWidth > text.clientWidth + 1) found.push("clipped: " + text.textContent.trim().slice(0, 40));
   }
   const chart = document.querySelector("[data-trend-chart]");
+  const tierBar = document.getElementById("tier-filter");
+  if (tierBar) {
+    const first = tierBar.querySelector("button[data-tier=\"1\"]");
+    const second = tierBar.querySelector("button[data-tier=\"2\"]");
+    const third = tierBar.querySelector("button[data-tier=\"3\"]");
+    const reset = tierBar.querySelector("button[data-tier-reset]");
+    if (first?.getAttribute("aria-pressed") !== "true" || second?.getAttribute("aria-pressed") !== "true" ||
+        third?.getAttribute("aria-pressed") !== "false") found.push("wrong default tiers");
+    first.click();
+    second.click();
+    if (new URLSearchParams(location.search).get("tier") !== "") found.push("empty selection did not persist");
+    third.click();
+    if (third.getAttribute("aria-pressed") !== "true") found.push("tier 3 did not opt in");
+    reset.click();
+    if (first.getAttribute("aria-pressed") !== "true" || second.getAttribute("aria-pressed") !== "true" ||
+        third.getAttribute("aria-pressed") !== "false" || new URLSearchParams(location.search).has("tier")) found.push("tier reset failed");
+  }
   if (chart && !chart.querySelector("path")) found.push("no code history drawn");
   if (chart) {
     const headline = document.querySelector(".line-summary strong");
-    const tier = document.querySelector("button[data-tier=\"1\"]");
+    const tier = document.querySelector("button[data-tier=\"2\"]");
+    const third = document.querySelector("button[data-tier=\"3\"]");
+    const reset = document.querySelector("button[data-tier-reset]");
     const history = document.querySelector("[data-trend-summary]");
     const before = history.textContent;
-    if (headline?.textContent !== "1,346,501 code lines in 3 repositories") found.push("wrong desktop total");
-    tier.click();
-    if (headline?.textContent !== "1,292,328 code lines in 1 repository" || history.textContent === before ||
-        document.querySelectorAll("#repositories [data-item]:not([hidden])").length !== 1) found.push("tier did not narrow Lines");
-    tier.click();
-    if (headline?.textContent !== "1,346,501 code lines in 3 repositories") found.push("tier reset lost desktop");
+    const initial = "1,292,328 code lines in 1 repository";
+    if (headline?.textContent !== initial) found.push("wrong default desktop total");
+    if (document.querySelector("button[data-tier=\"1\"]")?.getAttribute("aria-pressed") !== "true" ||
+        tier?.getAttribute("aria-pressed") !== "true" || third?.getAttribute("aria-pressed") !== "false") found.push("wrong default tiers");
+    third.click();
+    if (headline?.textContent !== "1,346,501 code lines in 3 repositories" || history.textContent === before ||
+        document.querySelectorAll("#repositories [data-item]:not([hidden])").length !== 3) found.push("tier 3 did not expand Lines");
+    reset.click();
+    if (headline?.textContent !== initial || tier.getAttribute("aria-pressed") !== "true" || third.getAttribute("aria-pressed") !== "false") found.push("tier reset lost default desktop selection");
   }
   return found.join("; ");
 })()'

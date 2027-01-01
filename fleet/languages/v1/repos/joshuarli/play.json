@@ -1,12 +1,12 @@
 {
- "commit": "40e537122fcefe5648ebd7271c45abebff0e1792",
+ "commit": "19034df059a4eba7a7d59ae419d5dd16de85eb86",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
     "kind": "ci-run",
-    "line": 52,
+    "line": 53,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -14,7 +14,7 @@
    {
     "command": "if [ -f \"$RUNNER_TEMP/player-linux-image.tar\" ]; then",
     "kind": "ci-run",
-    "line": 94,
+    "line": 104,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -22,7 +22,7 @@
    {
     "command": "if [ -f \"$RUNNER_TEMP/player-linux-image.tar\" ]; then",
     "kind": "ci-run",
-    "line": 186,
+    "line": 197,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "gh run download \"$GITHUB_RUN_ID\" -R \"$GITHUB_REPOSITORY\" -n player-linux-binary -D .work/player",
     "kind": "ci-run",
-    "line": 201,
+    "line": 212,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -38,7 +38,7 @@
    {
     "command": "scripts/linux-container.sh tests/run.sh shard \"$SHARD\"",
     "kind": "ci-run",
-    "line": 213,
+    "line": 224,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -46,7 +46,7 @@
    {
     "command": "scripts/linux-container.sh sh -c 'scripts/build-ffmpeg-vendored.sh x86_64-unknown-linux-musl && scri...",
     "kind": "ci-run",
-    "line": 217,
+    "line": 228,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -54,7 +54,7 @@
    {
     "command": "python3 -m unittest discover -s tests -p test_release_archives.py",
     "kind": "ci-run",
-    "line": 233,
+    "line": 244,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -62,7 +62,7 @@
    {
     "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" build=\"$BUILD\" test=\"$TEST\"",
     "kind": "ci-run",
-    "line": 270,
+    "line": 281,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -102,7 +102,7 @@
    {
     "command": "scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
     "kind": "ci-run",
-    "line": 51,
+    "line": 52,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "legacy"
@@ -110,7 +110,7 @@
    {
     "command": "scripts/ci/test-changes.sh",
     "kind": "ci-run",
-    "line": 53,
+    "line": 54,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "legacy"
@@ -118,7 +118,7 @@
    {
     "command": "if [ -f \"$RUNNER_TEMP/player-linux-image.tar\" ]; then",
     "kind": "ci-run",
-    "line": 94,
+    "line": 95,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "script"
@@ -126,7 +126,7 @@
    {
     "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" rust=\"$RUST\"",
     "kind": "ci-run",
-    "line": 137,
+    "line": 141,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "legacy"
@@ -134,7 +134,7 @@
    {
     "command": "scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
     "kind": "ci-run",
-    "line": 52,
+    "line": 53,
     "name": "run",
     "path": ".github/workflows/macos.yml",
     "shape": "legacy"
@@ -142,7 +142,7 @@
    {
     "command": "xcodebuild -version",
     "kind": "ci-run",
-    "line": 73,
+    "line": 74,
     "name": "run",
     "path": ".github/workflows/macos.yml",
     "shape": "script"
@@ -150,23 +150,15 @@
    {
     "command": "scripts/release.sh",
     "kind": "ci-run",
-    "line": 96,
+    "line": 97,
     "name": "run",
     "path": ".github/workflows/macos.yml",
     "shape": "legacy"
    },
    {
-    "command": "app=dist/Player.app",
-    "kind": "ci-run",
-    "line": 100,
-    "name": "run",
-    "path": ".github/workflows/macos.yml",
-    "shape": "script"
-   },
-   {
     "command": "python3 -m unittest discover -s tests -p test_release_archives.py",
     "kind": "ci-run",
-    "line": 117,
+    "line": 104,
     "name": "run",
     "path": ".github/workflows/macos.yml",
     "shape": "script"
@@ -174,7 +166,7 @@
    {
     "command": "scripts/checkasm.sh aarch64-apple-darwin",
     "kind": "ci-run",
-    "line": 122,
+    "line": 109,
     "name": "run",
     "path": ".github/workflows/macos.yml",
     "shape": "legacy"
@@ -182,7 +174,7 @@
    {
     "command": "smoke=$(mktemp -d)",
     "kind": "ci-run",
-    "line": 126,
+    "line": 113,
     "name": "run",
     "path": ".github/workflows/macos.yml",
     "shape": "script"
@@ -190,28 +182,12 @@
    {
     "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" build=\"$BUILD\"",
     "kind": "ci-run",
-    "line": 168,
+    "line": 155,
     "name": "run",
     "path": ".github/workflows/macos.yml",
     "shape": "legacy"
    },
    {
-    "command": "mkdir -p release",
-    "kind": "ci-run",
-    "line": 44,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
-    "command": "cat > release-notes.md <<EOF",
-    "kind": "ci-run",
-    "line": 54,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
     "command": "rm -rf \"$MAKEVAR\"",
     "kind": "make-recipe",
     "line": 14,
@@ -240,21 +216,13 @@
     "kind": "make-recipe",
     "line": 20,
     "name": "uninstall",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "cargo check --workspace --all-targets",
-    "kind": "make-recipe",
-    "line": 43,
-    "name": "lint",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "mkdir -p .work/tmp .work/fixtures .work/deps",
     "kind": "make-recipe",
-    "line": 50,
+    "line": 53,
     "name": "test",
     "path": "Makefile",
     "shape": "script"
@@ -262,7 +230,7 @@
    {
     "command": "scripts/release.sh",
     "kind": "make-recipe",
-    "line": 72,
+    "line": 75,
     "name": "release",
     "path": "Makefile",
     "shape": "legacy"
@@ -270,7 +238,7 @@
    {
     "command": "scripts/linux-container.sh scripts/build-deps-linux.sh",
     "kind": "make-recipe",
-    "line": 75,
+    "line": 78,
     "name": "linux",
     "path": "Makefile",
     "shape": "script"
@@ -278,7 +246,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 81,
+    "line": 84,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -300,7 +268,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 180,
+    "lines": 192,
     "path": "scripts/audit-linux.sh"
    },
    {
@@ -318,7 +286,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 183,
+    "lines": 229,
     "path": "scripts/build-deps-linux.sh"
    },
    {
@@ -330,7 +298,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 358,
+    "lines": 377,
     "path": "scripts/build-ffmpeg-vendored.sh"
    },
    {
@@ -342,19 +310,19 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 86,
+    "lines": 88,
     "path": "scripts/build-rust-fontconfig-linux.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 31,
+    "lines": 33,
     "path": "scripts/build.sh"
    },
    {
     "executable": true,
     "language": "python",
-    "lines": 303,
+    "lines": 308,
     "path": "scripts/bundle.py"
    },
    {
@@ -402,13 +370,13 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 45,
+    "lines": 46,
     "path": "scripts/fetch-gluon.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 139,
+    "lines": 140,
     "path": "scripts/ffmpeg-manifest.sh"
    },
    {
@@ -432,13 +400,13 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 28,
+    "lines": 31,
     "path": "scripts/linux-check.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 49,
+    "lines": 67,
     "path": "scripts/linux-container.sh"
    },
    {
@@ -486,7 +454,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 84,
+    "lines": 90,
     "path": "scripts/release-linux.sh"
    },
    {
@@ -531,8 +499,13 @@
   },
   "shell": {
    "application": 1,
+   "bootstrap": 1,
    "orchestration": 30,
    "vendored": 4
+  },
+  "xsh": {
+   "application": 1,
+   "orchestration": 2
   }
  },
  "interpreters": [
@@ -754,7 +727,7 @@
    "surface": "shell"
   },
   {
-   "count": 3,
+   "count": 1,
    "interpreter": "python",
    "path": "scripts/release-linux.sh",
    "role": "orchestration",
@@ -789,12 +762,14 @@
   "ci_runs": {
    "legacy": 15,
    "make": 4,
-   "script": 11,
-   "tool": 6
+   "script": 8,
+   "tool": 11,
+   "xsh": 3
   },
   "make_recipes": {
    "legacy": 1,
-   "script": 8
+   "script": 7,
+   "xsh": 1
   }
  },
  "state": "complete",
@@ -807,7 +782,7 @@
    "python": 8,
    "shell": 30
   },
-  "ci_runs": 26,
+  "ci_runs": 23,
   "eligible_files": 38,
   "executables": 32,
   "interpreters": [
@@ -818,6 +793,6 @@
    "bash",
    "python"
   ],
-  "make_recipes": 9
+  "make_recipes": 8
  }
 }

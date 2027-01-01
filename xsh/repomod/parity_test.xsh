@@ -38,6 +38,10 @@ proc observed(id: Str, case: Path, scratch: Path) -> Result[List[finding.Finding
     return env (overlay) { rule.check(id, root, target)? }
   }
 
+  let catalog = case / "catalog.toml"
+  if catalog.is_file() ?? false {
+    return env ({REPOMOD_CATALOG: f"{catalog}"}) { rule.check(id, root, target)? }
+  }
   rule.check(id, root, target)
 }
 

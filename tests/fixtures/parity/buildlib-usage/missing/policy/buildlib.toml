@@ -1,0 +1,18 @@
+version = 1
+
+[native]
+version = "0.17.0"
+revision = "e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660"
+archive = "buildlib-xsh.zip"
+sha256 = "7f43a4dbdd7d4503b1a7a2d38ae5ffcbd0df1137f7f9dd6e1c728ef7912db53f"
+size = 316606
+
+[artifact]
+wheel_version = "0.16.1"
+wheel_filename = "laputa_buildlib-0.16.1-py3-none-any.whl"
+wheel_sha256 = "452bf33d3d7e9b9f653bad99358724db2394446dfad5f6b17b004f9be60fd71e"
+wheel_size = 178629
+
+[enrolled."laputa-systems/chromium-build"]
+entrypoints = ["scripts/release_assets.py", "scripts/sources_lock.py"]
+bootstrap = false

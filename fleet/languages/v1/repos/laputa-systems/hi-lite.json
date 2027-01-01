@@ -1,12 +1,12 @@
 {
- "commit": "eaa34dec42ff3ca4004c23d233f971fcc1530b31",
+ "commit": "9352d8a68c587d05e8ce3fef22a7ce95b4f1b1b0",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "mkdir -p .work/coverage .work/tmp",
     "kind": "make-recipe",
-    "line": 10,
+    "line": 14,
     "name": "coverage",
     "path": "Makefile",
     "shape": "script"
@@ -14,7 +14,7 @@
    {
     "command": "./tools/bump_minor_release.sh",
     "kind": "make-recipe",
-    "line": 19,
+    "line": 23,
     "name": "publish",
     "path": "Makefile",
     "shape": "legacy"
@@ -22,7 +22,7 @@
    {
     "command": "python3 tools/bench.py run",
     "kind": "make-recipe",
-    "line": 22,
+    "line": 26,
     "name": "bench",
     "path": "Makefile",
     "shape": "legacy"
@@ -30,7 +30,7 @@
    {
     "command": "python3 tools/bench.py check",
     "kind": "make-recipe",
-    "line": 25,
+    "line": 29,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -38,7 +38,7 @@
    {
     "command": "python3 tools/bench.py list",
     "kind": "make-recipe",
-    "line": 28,
+    "line": 32,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "legacy"
@@ -46,7 +46,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 32,
+    "line": 36,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -113,7 +113,8 @@
  "shapes": {
   "ci_runs": {
    "make": 2,
-   "tool": 2
+   "tool": 2,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 4,

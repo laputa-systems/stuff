@@ -1,12 +1,12 @@
 {
- "commit": "9f58fca61b4aa5d501295dbeed5eeeecc66d0561",
+ "commit": "4cf947560def0f646491cf7459f9e53ab145f664",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 39,
+    "line": 38,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -14,23 +14,15 @@
    {
     "command": "sh .github/workflows/scripts/require-green-ci.sh",
     "kind": "ci-run",
-    "line": 55,
+    "line": 54,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "legacy"
    },
    {
-    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -e CI  -e RAGE_GIT_SHA=\"$RAGE_GI...",
-    "kind": "ci-run",
-    "line": 110,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 146,
+    "line": 121,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -38,7 +30,7 @@
    {
     "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
-    "line": 167,
+    "line": 142,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -46,7 +38,7 @@
    {
     "command": "expected_artifacts=$'rage-aarch64-apple-darwin\\nrage-aarch64-unknown-linux-musl\\nrage-x86_64-unknown...",
     "kind": "ci-run",
-    "line": 471,
+    "line": 446,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -54,7 +46,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 514,
+    "line": 489,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -62,7 +54,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 537,
+    "line": 512,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -85,6 +77,9 @@
   "shell": {
    "orchestration": 1,
    "vendored": 4
+  },
+  "xsh": {
+   "vendored": 1
   }
  },
  "interpreters": [
@@ -103,8 +98,9 @@
   "ci_runs": {
    "legacy": 1,
    "make": 4,
-   "script": 7,
-   "tool": 3
+   "script": 6,
+   "tool": 2,
+   "xsh": 1
   },
   "make_recipes": {}
  },
@@ -120,7 +116,7 @@
   "by_language": {
    "shell": 1
   },
-  "ci_runs": 8,
+  "ci_runs": 7,
   "eligible_files": 1,
   "executables": 0,
   "interpreters": [

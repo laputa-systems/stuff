@@ -6,6 +6,16 @@ use fleet_markup as markup
 use fleet_portfolio as portfolio
 use fleet_text as text
 
+## Show the latest eligible work alongside the matched historical cohort.
+export pure orchestration(rows: List[history.OrchestrationProgress], from: Str, to: Str) -> Result[Str, Error] {
+  return Ok(ui.empty_state("No language inventory", "No complete repository observations are available.")) when rows.is_empty()
+  markup.table(
+    [markup.column("Measure"), markup.numeric("Latest"), markup.numeric("Before, matched"), markup.numeric("After, matched"), markup.numeric("Repositories compared")],
+    [markup.Row(cells: [ui.escape(row.metric), markup.thousands(row.current), if let before = row.before { markup.thousands(before) } else { "Not comparable" }, if let after = row.after { markup.thousands(after) } else { "Not comparable" }, f"{row.compared}"], tiers: [], id: "", href: "") for row in rows],
+    if from == "" { f"Eligible orchestration, {to}" } else { f"Eligible orchestration, {from} to {to}" },
+  )
+}
+
 pure value(row: history.Comparison, amount: Float) -> Str {
   if row.unit == "seconds" { markup.duration(amount) } else { markup.thousands(amount.round() ?? 0) }
 }
@@ -104,6 +114,7 @@ export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
         "Progress",
         "Each comparison covers only repositories measured the same way at both dates, under today's policy. Earlier values come from Stuff's Git history, or for code size from each repository's own.",
       ),
+      ui.panel("Eligible orchestration remaining", orchestration(past.orchestration, past.orchestration_from, past.dates.get("Language inventory") ?? "")?, meta: "Latest includes complete observations; historical values include only repositories measured at both dates.", panel_id: "orchestration", flush: true),
       ui.panel("Then and now", comparisons(past.comparisons)?, panel_id: "comparisons", flush: true),
       gaps,
       ui.panel(

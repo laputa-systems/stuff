@@ -1,12 +1,28 @@
 {
- "commit": "b86f6a9da679681bcd51e62e8b0aa7d88b00935b",
+ "commit": "f5084aad73227894a715bde982534f1b4a7fa2f5",
  "compiled": [],
  "eligible": {
   "entries": [
    {
-    "command": "python3 -m unittest discover -s tests -p 'test_*.py' --verbose",
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 14,
+    "name": "run",
+    "path": ".github/actions/forge/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$RUNNER_TEMP/forge-cargo\"",
     "kind": "ci-run",
     "line": 45,
+    "name": "run",
+    "path": ".github/actions/forge/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -m unittest discover -s tests -p 'test_*.py' --verbose",
+    "kind": "ci-run",
+    "line": 49,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -14,7 +30,7 @@
    {
     "command": "tools/graph-gate.sh",
     "kind": "ci-run",
-    "line": 51,
+    "line": 55,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -22,7 +38,7 @@
    {
     "command": "tools/advisory-scan.sh",
     "kind": "ci-run",
-    "line": 53,
+    "line": 57,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -30,7 +46,7 @@
    {
     "command": "tests/consumer/check.sh",
     "kind": "ci-run",
-    "line": 71,
+    "line": 77,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -38,7 +54,7 @@
    {
     "command": "sh scripts/check-features.sh",
     "kind": "ci-run",
-    "line": 73,
+    "line": 79,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -46,7 +62,7 @@
    {
     "command": "sh scripts/check-normal-dependencies.sh",
     "kind": "ci-run",
-    "line": 75,
+    "line": 81,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -54,7 +70,7 @@
    {
     "command": "tools/stage.sh",
     "kind": "ci-run",
-    "line": 89,
+    "line": 101,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -62,7 +78,7 @@
    {
     "command": "sudo apt-get update && sudo apt-get install -y musl-tools",
     "kind": "ci-run",
-    "line": 102,
+    "line": 120,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -70,7 +86,7 @@
    {
     "command": "check() {",
     "kind": "ci-run",
-    "line": 147,
+    "line": 150,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -78,7 +94,7 @@
    {
     "command": "cargo miri test --locked -p laputa-async-task --test local_task --test metadata --test schedule_life...",
     "kind": "ci-run",
-    "line": 191,
+    "line": 196,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -86,7 +102,7 @@
    {
     "command": "sh scripts/verify-protocols.sh",
     "kind": "ci-run",
-    "line": 220,
+    "line": 229,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -94,7 +110,7 @@
    {
     "command": "sh scripts/verify-protocols.sh --check-ledger",
     "kind": "ci-run",
-    "line": 222,
+    "line": 231,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -102,7 +118,7 @@
    {
     "command": "sh scripts/check-msrv.sh",
     "kind": "ci-run",
-    "line": 236,
+    "line": 251,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -482,7 +498,7 @@
    "orchestration": 2
   },
   "python": {
-   "application": 7,
+   "application": 8,
    "orchestration": 7
   },
   "shell": {
@@ -863,8 +879,9 @@
   "ci_runs": {
    "legacy": 10,
    "make": 2,
-   "script": 3,
-   "tool": 6
+   "script": 5,
+   "tool": 6,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 4,
@@ -882,7 +899,7 @@
    "python": 7,
    "shell": 43
   },
-  "ci_runs": 13,
+  "ci_runs": 15,
   "eligible_files": 50,
   "executables": 32,
   "interpreters": [

@@ -1,12 +1,12 @@
 {
- "commit": "faf916f3d4c584eb67ac93e3bd697514ce8dd398",
+ "commit": "7bd06e7500653df3dc5654cccf7fe8e1a23f93f7",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 36,
+    "line": 37,
     "name": "run",
     "path": ".github/workflows/conformance.yml",
     "shape": "legacy"
@@ -14,7 +14,7 @@
    {
     "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
-    "line": 38,
+    "line": 39,
     "name": "run",
     "path": ".github/workflows/conformance.yml",
     "shape": "legacy"
@@ -22,7 +22,7 @@
    {
     "command": "python3 .github/scripts/check_needs.py",
     "kind": "ci-run",
-    "line": 108,
+    "line": 109,
     "name": "run",
     "path": ".github/workflows/conformance.yml",
     "shape": "legacy"
@@ -30,7 +30,7 @@
    {
     "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 45,
+    "line": 46,
     "name": "run",
     "path": ".github/workflows/test.yml",
     "shape": "legacy"
@@ -38,7 +38,7 @@
    {
     "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
-    "line": 47,
+    "line": 48,
     "name": "run",
     "path": ".github/workflows/test.yml",
     "shape": "legacy"
@@ -46,7 +46,7 @@
    {
     "command": "python3 .github/scripts/check_needs.py",
     "kind": "ci-run",
-    "line": 406,
+    "line": 407,
     "name": "run",
     "path": ".github/workflows/test.yml",
     "shape": "legacy"
@@ -129,7 +129,8 @@
   "ci_runs": {
    "legacy": 6,
    "make": 1,
-   "tool": 18
+   "tool": 18,
+   "xsh": 1
   },
   "make_recipes": {}
  },

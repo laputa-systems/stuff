@@ -1,12 +1,12 @@
 {
- "commit": "56fae867b1e00917b230a26d395c65be2e74b2f3",
+ "commit": "7ca3ad4415cc26f8d5202cd74c5853136780a20b",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 46,
+    "line": 47,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -14,7 +14,7 @@
    {
     "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
-    "line": 48,
+    "line": 49,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -22,7 +22,7 @@
    {
     "command": "sed -n 's/^StorePath: //p' .nix-inputs/*.narinfo | nix copy --stdin --from \"file://$PWD/.nix-inputs\"",
     "kind": "ci-run",
-    "line": 89,
+    "line": 90,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "sed -n 's/^StorePath: //p' .nix-inputs/*.narinfo | nix copy --stdin --from \"file://$PWD/.nix-inputs\"",
     "kind": "ci-run",
-    "line": 89,
+    "line": 90,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -38,7 +38,7 @@
    {
     "command": "deps=$(git rev-parse HEAD:backends/lean/lean-toolchain HEAD:backends/lean/lake-manifest.json HEAD:te...",
     "kind": "ci-run",
-    "line": 113,
+    "line": 114,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -46,7 +46,7 @@
    {
     "command": "if [ \"$EVENT\" = push ]; then base=$BEFORE; else base=origin/main; fi",
     "kind": "ci-run",
-    "line": 123,
+    "line": 124,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -54,7 +54,7 @@
    {
     "command": "nix develop --command bash -c \"make extract-lean-std\"",
     "kind": "ci-run",
-    "line": 196,
+    "line": 197,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -62,7 +62,7 @@
    {
     "command": "nix develop --command bash -c \"make extract-lean-keywords\"",
     "kind": "ci-run",
-    "line": 208,
+    "line": 209,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -70,7 +70,7 @@
    {
     "command": "./scripts/ci-check-charon-pin-is-forward.sh",
     "kind": "ci-run",
-    "line": 234,
+    "line": 235,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -78,7 +78,7 @@
    {
     "command": "./scripts/ci-check-charon-pin-is-merged.sh",
     "kind": "ci-run",
-    "line": 247,
+    "line": 248,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -86,7 +86,7 @@
    {
     "command": "python3 .github/scripts/check_needs.py",
     "kind": "ci-run",
-    "line": 283,
+    "line": 284,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -166,13 +166,13 @@
    {
     "executable": true,
     "language": "python",
-    "lines": 50,
+    "lines": 53,
     "path": ".github/scripts/path_filter.py"
    },
    {
     "executable": true,
     "language": "python",
-    "lines": 91,
+    "lines": 101,
     "path": ".github/scripts/workflow_scripts_test.py"
    }
   ]
@@ -235,7 +235,8 @@
    "legacy": 5,
    "make": 1,
    "script": 14,
-   "tool": 11
+   "tool": 11,
+   "xsh": 1
   },
   "make_recipes": {}
  },

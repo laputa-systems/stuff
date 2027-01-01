@@ -276,12 +276,6 @@ upstream = "ast-grep/ast-grep"
 [producers."laputa-systems/ast-grep".commands]
 ast-grep = { help = { source = "crates/cli/src/owned.footer", test = "crates/cli/tests/owned_help_test.rs" } }
 
-[producers."laputa-systems/chromium-build"]
-upstream = "chromium/chromium"
-
-[producers."laputa-systems/chromium-build".commands]
-chromium = { help = { source = "config/patches/macos-native/004-owned-footer.patch", test = "tests/test_owned_footer_product.py" } }
-
 [producers."laputa-systems/cmake-build"]
 upstream = "Kitware/CMake"
 

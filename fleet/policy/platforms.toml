@@ -221,16 +221,6 @@ reason = "Recorded benchmark provenance, kept verbatim as evidence."
 paths = ["benchmarks/results/*/provenance.json"]
 
 [[exempt]]
-repository = "laputa-systems/chromium-build"
-reason = "Build-only glibc sysroot for Chromium's prebuilt host tools; the product is musl."
-paths = ["Dockerfile", "scripts/rust-host-linker"]
-
-[[exempt]]
-repository = "laputa-systems/chromium-build"
-reason = "The test proves that source verification refuses a glibc Rust triple."
-paths = ["tests/test_verify_source.py"]
-
-[[exempt]]
 repository = "laputa-systems/manganese"
 reason = "Build-only glibc sysroot for the oracle's prebuilt Chromium host tools, as in chromium-build; oracle/build is hash-frozen and the product is musl."
 paths = ["oracle/build/**", "oracle/harness/numerics/host-linker"]

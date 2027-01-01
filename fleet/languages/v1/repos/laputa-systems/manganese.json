@@ -1,5 +1,5 @@
 {
- "commit": "3f992d54ac018455812535fa376b3f689c5d2e4c",
+ "commit": "88640b16b49282acd21f29a480da1cffed29a2c8",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -1636,7 +1636,7 @@
  "error": null,
  "files": {
   "javascript": {
-   "oracle": 34
+   "oracle": 51
   },
   "make": {
    "oracle": 2,
@@ -1645,15 +1645,15 @@
   },
   "python": {
    "application": 1,
-   "oracle": 668
+   "oracle": 713
   },
   "shell": {
-   "oracle": 66,
+   "oracle": 75,
    "orchestration": 15,
    "vendored": 2
   },
   "xsh": {
-   "oracle": 5
+   "oracle": 6
   }
  },
  "interpreters": [
@@ -1768,7 +1768,8 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 2
+   "make": 2,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 144,

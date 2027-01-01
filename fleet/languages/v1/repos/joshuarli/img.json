@@ -1,12 +1,12 @@
 {
- "commit": "e5ad56bc9ff086f8f1b54eeade54bdee6286c6ad",
+ "commit": "1965e71038038d4b055f97f1f4d8b00cec3becd0",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 40,
+    "line": 41,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -14,7 +14,7 @@
    {
     "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
-    "line": 42,
+    "line": 43,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -22,7 +22,7 @@
    {
     "command": "cache=\"$RUNNER_TEMP/img-ci\"",
     "kind": "ci-run",
-    "line": 122,
+    "line": 123,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "python3 .github/scripts/check_needs.py",
     "kind": "ci-run",
-    "line": 161,
+    "line": 162,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -198,13 +198,13 @@
    {
     "executable": true,
     "language": "python",
-    "lines": 50,
+    "lines": 53,
     "path": ".github/scripts/path_filter.py"
    },
    {
     "executable": true,
     "language": "python",
-    "lines": 91,
+    "lines": 101,
     "path": ".github/scripts/workflow_scripts_test.py"
    },
    {
@@ -471,7 +471,8 @@
    "legacy": 4,
    "make": 3,
    "script": 9,
-   "tool": 9
+   "tool": 9,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 5,

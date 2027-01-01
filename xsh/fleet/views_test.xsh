@@ -43,9 +43,14 @@ pure fixture() -> intent.Object {
         ctl: [
           "tool",
         ],
+        pending: [],
       },
     },
     policy: {
+      "org/venus": {tier: 1},
+      "org/runtime": {tier: 1},
+      "org/node": {tier: 1},
+      "org/ctl": {tier: 1},
       "owner/continuous": {
         standing: "continuous",
       },
@@ -537,4 +542,50 @@ test tier_selection_is_explicit_and_defaults_to_four [error] {
   assert chosen.repositories == ["owner/continuous"]
   let invalid: intent.Object = {select: {tiers: [5]}}
   assert views.normalize_snapshot(invalid, inventory) is Err(_)
+}
+
+test readiness_limits_mixed_campaigns_to_eligible_repositories [error] {
+  var data = fixture()
+  var policies = intent.object_at(data, "policy")?
+  policies = policies.set("org/venus", {tier: 1}).set("org/runtime", {tier: 3}).set("org/ctl", {tier: 2})
+  data = data.set("policy", policies)
+  let active: intent.Object = {repositories: ["org/venus", "org/runtime"], objective: "Qualify desktop", disposition: "active"}
+  let unnamed: intent.Object = {repositories: ["org/ctl"], disposition: "active"}
+  let named = unnamed.set("objective", "Serve a named consumer")
+  let frozen: intent.Object = {repositories: ["org/runtime"], objective: "Routine work", disposition: "active"}
+  data = data.set("campaigns", {mixed: active, unnamed, named, frozen})
+  let metadata: intent.Object = {"org/venus": {archived: false}, "org/runtime": {archived: false}, "org/ctl": {archived: false}}
+  let result = project(data, {metadata}, ["org/venus", "org/runtime", "org/ctl"], ["campaigns", "ready", "blockers"])?
+  let ready = rows(result, "ready")?
+  assert ids(ready)? == ["mixed", "named"]
+  assert intent.field(row(ready, "mixed")?, "repositories").require(List[Str])? == ["org/venus"]
+  let campaigns = rows(result, "campaigns")?
+  assert intent.field(row(campaigns, "mixed")?, "repositories").require(List[Str])? == ["org/venus", "org/runtime"]
+  assert intent.field(row(campaigns, "frozen")?, "readiness") is "investment_excluded"
+  assert intent.field(row(campaigns, "unnamed")?, "readiness") is "investment_excluded"
+}
+
+test readiness_keeps_other_participants_holds_and_observation_requirements [error] {
+  var data = fixture()
+  let policies = intent.object_at(data, "policy")?
+  let held: intent.Object = {tier: 2, standing: "scoped-hold", pause: {scope: "research"}}
+  data = data.set("policy", policies.set("org/runtime", held))
+  let active: intent.Object = {repositories: ["org/venus", "org/runtime"], objective: "Qualify desktop", disposition: "active"}
+  data = data.set("campaigns", {mixed: active})
+  let observed: intent.Object = {metadata: {"org/venus": {archived: false}, "org/runtime": {archived: false}}}
+  let held_result = project(data, observed, ["org/venus"], ["ready", "blockers"])?
+  assert rows(held_result, "ready")?.is_empty()
+  assert intent.field(row(rows(held_result, "blockers")?, "mixed")?, "readiness") is "scope_review_required"
+  let tier_request: intent.Object = {select: {tiers: [1]}, views: ["ready"], freshness: "offline"}
+  let tiered = views.normalize_snapshot(tier_request, views.inventory(data)?)?
+  let tier_result = views.project(data, "fixture", observed, tiered, "2026-01-01T00:00:00Z")?
+  assert rows(intent.object_at(tier_result, "results")?, "ready")?.is_empty()
+  data = data.set("policy", policies)
+  let missing = project(data, {metadata: {"org/venus": {archived: false}}}, ["org/venus"], ["ready", "blockers"])?
+  assert rows(missing, "ready")?.is_empty()
+  assert intent.field(row(rows(missing, "blockers")?, "mixed")?, "readiness") is "repository_unverified"
+  data = data.set("campaigns", {mixed: active.set("repositories", ["org/venus", "org/pending"])})
+  let pending = project(data, observed, ["org/venus"], ["ready", "blockers"])?
+  assert rows(pending, "ready")?.is_empty()
+  assert intent.field(row(rows(pending, "blockers")?, "mixed")?, "readiness") is "management_excluded"
 }

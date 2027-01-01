@@ -150,7 +150,12 @@ are verified. Leave production switches to the separate rollout process.
 
 ### Static musl for owned Linux builds
 
-Every Linux-native executable we build and ship must link musl statically by default. The owner decision of 2026-12-16 permits a narrowly scoped product-contract exception for Node and CPython where their existing in-process native module/embedding ABI requires dynamic musl; do not commission alternative loaders or drop supported functionality to satisfy static linkage. Keep exact musl dependency closure, ABI and consumer smoke requirements. These products remain explicit dynamic exceptions, not static passes. The exception is executable: `release-policy.toml` `[[binary.dynamic_musl]]` names each approved product, its executables and its necessary modules, and `scripts/dynamic_musl_cli.xsh` qualifies the exact locked archive (see [Dynamic-musl exceptions](#dynamic-musl-exceptions)). It is not a static pass and grants no other product a bypass. This
+The [P0 native runtime migration](roadmap.md#consumer-owned-crabc-runtime-p0)
+requires Crabc libc and its native allocator through the final link. Verify
+the new provider path before removing the old gate. While a Linux executable
+still uses musl, its release must meet the following transitional contract.
+
+Every unmigrated Linux-native executable we build and ship must link musl statically by default. The owner decision of 2026-12-16 permits a narrowly scoped product-contract exception for Node and CPython where their existing in-process native module/embedding ABI requires dynamic musl; do not commission alternative loaders or drop supported functionality to satisfy static linkage. Keep exact musl dependency closure, ABI and consumer smoke requirements. These products remain explicit dynamic exceptions, not static passes. The exception is executable: `release-policy.toml` `[[binary.dynamic_musl]]` names each approved product, its executables and its necessary modules, and `scripts/dynamic_musl_cli.xsh` qualifies the exact locked archive (see [Dynamic-musl exceptions](#dynamic-musl-exceptions)). It is not a static pass and grants no other product a bypass. This
 includes main programs, interpreters, toolchain binaries, helpers and subprocesses,
 regardless of whether the product ships as an archive, package, container image,
 or private artifact. A dynamically linked musl executable is migration debt, not
@@ -265,11 +270,23 @@ checkout, evaluating each diff separately with the CI path table. Only a
 change that selects no product group can inherit evidence. A mixed commit,
 a move out of a covered directory or an unrecognized path ends the walk.
 The nearest product change must have a successful default-branch push of
-`.github/workflows/ci.yml`. Its newest attempt must show successful `gate`,
-`fleet-policy` and `rust (ubuntu-26.04)` jobs, with `fleet-tests` also sufficient in place
-of `rust` for a fleet-only change. Missing history, truncated pages and
-skipped product jobs fail preflight. Lint or policy alone cannot qualify a
-release. The preflight reads evidence and never starts a release itself.
+`.github/workflows/ci.yml`. On its latest attempt, the release preflight checks
+each required job against the run, attempt and commit. Both paths require
+`gate`, `changes`, `fleet-policy` and both Linux `python-free` jobs.
+
+- A fleet-only run also requires `fleet-tests`.
+- A full run requires `rust (ubuntu-26.04)`, `pipeline-independence`,
+  `worker-runtime` and both Linux architectures for each of `ecosystem-smoke`,
+  `mypypi-linux-native` and `dynamic-musl`. This also applies when a full build
+  ran for a fleet change.
+
+Missing history, truncated pages, duplicate required jobs or a skipped
+required job fail preflight. The preflight only reads evidence. It never
+starts a release.
+
+The default-branch push exception currently covers only the `native.yml`
+workflow in `laputa-systems/xts`. Apply it with the next eligible change.
+Other repositories keep their existing push triggers until reviewed.
 
 `gha-macos` requires GitHub Actions macOS runners to use the `xcode-27` image
 (`xcode-27` or `xcode-27-xlarge`); it flags `macos-latest`, version-pinned macOS labels, and

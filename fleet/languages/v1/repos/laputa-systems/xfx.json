@@ -1,0 +1,145 @@
+{
+ "commit": "8caa338e0233d5155e505be8d5801a63338b50fa",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "revision=$$(git -C \"$MAKEVAR\" rev-parse HEAD) && test \"$$revision\" = 12ec751eb459b63b7dc98f3336f4f07...",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "tools",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "XSH_MODULE_PATH=\"$MAKEVAR\" \"$MAKEVAR/xsht\" check dev tests $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "printf '%s  %s\\n' 006224af85c529fd5c85f019d8daeffcc865952945237b705bac736f98dbc0ee dev/substrate.jso...",
+    "kind": "make-recipe",
+    "line": 38,
+    "name": "substrate",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sha256sum -c conformance/inputs.sha256",
+    "kind": "make-recipe",
+    "line": 42,
+    "name": "baseline",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sha256sum -c conformance/inputs.sha256",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "$(OPERATIONS)",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 4,
+    "path": "dev/consumer-run"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 273,
+    "path": "dev/linux-qual.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "dev/linux/build-sandbox.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 4,
+    "path": "dev/linux/consumer-run-linux"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 244,
+    "path": "dev/linux/run-grade-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": "dev/linux/sandbox-exec-linux"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "integrations/live-qual/prepare.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 98,
+    "path": "integrations/live-qual/stage.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 3
+  },
+  "shell": {
+   "bootstrap": 1,
+   "orchestration": 8
+  },
+  "typescript": {
+   "application": 8
+  },
+  "xsh": {
+   "application": 116,
+   "orchestration": 3
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/xfx",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "script": 5,
+   "tool": 4
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 8
+  },
+  "ci_runs": 0,
+  "eligible_files": 8,
+  "executables": 8,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 5
+ }
+}

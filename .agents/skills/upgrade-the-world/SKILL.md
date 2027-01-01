@@ -19,6 +19,12 @@ It does not approve the following, which still need the owner:
 - catalog tag edits
 - skipping a test
 
+Apply [investment tiers](../../../docs/fleet.md#investment-tiers) before
+creating work. Routine upgrades cover Tier 1. Include a Tier 2 dependency
+only for a named consumer need and stop at its acceptance test. Preserve
+frozen inputs for comparison without scheduling upgrades or filing follow-ups
+against Tier 3 or 4. A maintained consumer owns replacement or promotion.
+
 Run every command from the repository root of the canonical stuff checkout's main worktree. Stop before starting if `repomod/` or `fleet/` has uncommitted changes: `fix` runs the working tree's rules against the live catalog, and planning reads the working tree's policy. Read [upgrade planning](../../../docs/upgrades.md) first; it defines the manifest, the plan, the milestones and the evidence rules this procedure follows.
 
 ## Scope

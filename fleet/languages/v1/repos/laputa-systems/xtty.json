@@ -1,0 +1,237 @@
+{
+ "commit": "c7b867503eb15b059e7c5dd12ffbd7b83fb741ee",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "python3 scripts/test-darwin.py",
+    "kind": "ci-run",
+    "line": 40,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/engine.sh",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "engine",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/build-forge.sh \"$(or $MAKEVAR,target/forge)\"",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "build-linux",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/build-linux.sh",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "build-musl",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/build-crabc.sh",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "build-crabc",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/test-crabc.sh",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "test-crabc",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/test-archive.sh",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/test-linux.sh $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "test-linux",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/qualify.sh \"$(or $MAKEVAR,aarch64)\" $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "qualify",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/bundle-macos.sh target",
+    "kind": "make-recipe",
+    "line": 35,
+    "name": "bundle",
+    "path": "Makefile",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 65,
+    "path": "scripts/build-crabc.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 77,
+    "path": "scripts/build-forge.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 28,
+    "path": "scripts/build-linux.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 36,
+    "path": "scripts/bundle-macos.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "scripts/check-pie.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 52,
+    "path": "scripts/engine.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 76,
+    "path": "scripts/oracle-container.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 35,
+    "path": "scripts/oracle.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 119,
+    "path": "scripts/qualify-container.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 58,
+    "path": "scripts/qualify.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 49,
+    "path": "scripts/test-archive.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 7,
+    "path": "scripts/test-container.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 114,
+    "path": "scripts/test-crabc.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 41,
+    "path": "scripts/test-darwin.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 26,
+    "path": "scripts/test-linux.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 14
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/xtty",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "tool": 2
+  },
+  "make_recipes": {
+   "legacy": 8,
+   "script": 1,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 1,
+   "shell": 14
+  },
+  "ci_runs": 1,
+  "eligible_files": 15,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
+  "make_recipes": 9
+ }
+}

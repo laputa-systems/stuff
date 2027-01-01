@@ -986,6 +986,18 @@ proc clock() -> Int {
 }
 
 proc perform(operation: Operation, request: Request) -> Result[claims.Outcome] {
+  if operation == Acquire {
+    let repository = match request.target {
+      GitHubTarget(numeric) => numeric.repository,
+      TicketIssue(ticket) => ticket.repository,
+    }
+    let inventory = views.inventory(api.load_catalog(catalog_file())?)?
+    let folded = {[row.key.lower()]: row.value for row in inventory}
+    guard let row = folded.get(repository.lower()) else { fail f"repository is not in the fleet catalog: {repository}" }
+    let tier = intent.field(row, "tier").require(Int)?
+    fail f"autonomous claims are excluded for tier {tier}: {repository}" unless tier in [1, 2]
+    fail f"tier 2 claims require --summary naming the consumer, outcome and stop condition: {repository}" when tier == 2 and (request.lane.summary ?? "").trim() == ""
+  }
   let connection = if operation == Show { github.client() } else { token_client()? }
   let target = match request.target {
     GitHubTarget(numeric) => numeric,
@@ -1479,26 +1491,36 @@ proc todo_sync(
   all_repos: Bool,
   apply: Bool,
   claim_label_only: Bool,
+  note: Str,
 ) -> Result[todo_issues.RunReport] {
+  let _ = claims.lane_text(note, "--summary")?
   let data = api.load_catalog(catalog)?
   let inventory = views.inventory(data)?
   let archived = [row.key.lower() for row in inventory if intent.field(row.value, "recorded_archived") is true]
   let all_names = [row.key for row in inventory]
   let eligible = pull_scope(inventory, all_names)?
   let managed = [name.lower() for name in eligible]
-  let selected = if ! all_repos { repos } else if claim_label_only { eligible } else { all_names }
+  let automatic = [row.key for row in inventory if intent.field(row.value, "tier") is 1]
+  let tiers = {[row.key.lower()]: intent.field(row.value, "tier").require(Int)? for row in inventory}
+  let selected = if ! all_repos { repos } else { automatic }
   var names = []
   var folded = []
   for repo in selected {
     let name = claims.repository_name(repo)?
     let key = name.lower()
     fail f"not a managed, unarchived repository: {name}" when claim_label_only and key not in managed
+    if apply {
+      let tier = tiers.get(key) ?? 4
+      fail f"automatic todo sync is excluded for tier {tier}: {name}" unless tier in [1, 2]
+      fail f"tier 2 todo sync requires --summary naming the consumer, outcome and stop condition: {name}" when tier == 2 and note.trim() == ""
+    }
     if key not in folded {
       names = [@names, name]
       folded = [@folded, key]
     }
   }
 
+  return Ok(todo_issues.RunReport([], false)) when names.is_empty()
   let connection = github.client()
   fail github.token_advice(connection) when connection.token == ""
   todo_issues.sync(connection, data, names, archived, apply, managed, claim_label_only)
@@ -1571,17 +1593,21 @@ cli main todo sync(
   repos: List[Str] = [],
   all_repos = false,
   claim_label_only = false,
+  note = "",
   apply = false,
   machine = false,
 ) [fs, net, process, env, time, error, io] with {
   name: "fleet todo sync",
-  help: "Mirror the published TODO.md to GitHub issues and provision claimed in managed repositories. --claim-label-only skips TODO mirroring. Use --repo OWNER/NAME (repeatable) or --all. Dry run unless --apply.",
+  help: "Mirror the published TODO.md to GitHub issues and provision claimed in managed repositories. --claim-label-only skips TODO mirroring. Use --repo OWNER/NAME (repeatable) or --all. Tier 2 apply requires --summary naming the consumer, outcome and stop condition. Dry run unless --apply.",
   parameters: {
     repos: {
       form: "--repo REPO",
     },
     all_repos: {
       form: "--all",
+    },
+    note: {
+      form: "--summary TEXT",
     },
     machine: {
       form: "--json",
@@ -1593,7 +1619,7 @@ cli main todo sync(
     exit 2
   }
 
-  let synced = todo_sync(catalog, repos, all_repos, apply, claim_label_only)
+  let synced = todo_sync(catalog, repos, all_repos, apply, claim_label_only, note)
   guard let report = synced else { |problem|
     if machine {
       print (codec.encode("json", {error: problem.message})?)

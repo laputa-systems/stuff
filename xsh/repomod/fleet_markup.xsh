@@ -80,6 +80,7 @@ export pure reason(row: portfolio.Reason) -> Str {
     ui.escape(row.reference)
   }
   match row.code {
+    "investment_excluded" => "No repository in the selected scope is eligible for autonomous work"
     "management_excluded" => f"{reference} is archived or unmanaged"
     "scope_review_required" => f"{reference} has a scoped hold"
     "repository_unverified" => f"{reference} was not observed"

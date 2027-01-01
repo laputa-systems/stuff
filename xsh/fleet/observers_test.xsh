@@ -166,7 +166,7 @@ test campaign_observations_drive_drift_overlap_and_readiness [fs, net, process, 
   assert intent.field(drift[0], "ref").require(Str)? == source
   assert intent.field(drift[0], "reviewed") is "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   assert intent.field(drift[0], "observed") is "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-  let data: intent.Object = {version: 4, repos: {acme: {tool: ["tool"]}}, campaigns: {venus: campaign}}
+  let data: intent.Object = {version: 4, repos: {acme: {tool: ["tool"]}}, policy: {"acme/tool": {tier: 1}}, campaigns: {venus: campaign}}
   let raw: intent.Object = {
     views: ["brief", "campaigns", "ready", "conflicts"],
     freshness: "refresh",

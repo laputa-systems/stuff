@@ -12,6 +12,12 @@ from labels, search, a cached read or a local ledger.
 
 ## Admission and identity
 
+Apply the current [investment policy](../../../docs/fleet.md#investment-tiers)
+before acquiring through either interface. Require an unarchived, managed
+Tier 1 or Tier 2 repository. For Tier 2 put the consumer, objective and exit
+condition in the summary. Never use the connector fallback to bypass a CLI
+refusal. Preserve release of existing leases after reclassification.
+
 Require all eight operations before participation, a reliable UTC clock and a
 way to pause and repeat fresh reads. Resolve OWNER/REPO#NUMBER to the exact issue
 or PR. Get the authenticated login. Enumerate issue comments (including on PRs),

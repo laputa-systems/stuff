@@ -73,7 +73,7 @@ test a_campaign_withheld_now_or_before_has_no_history [error] {
   let rule = text.visibility(["acme/open"], ["acme/open", "acme/secret"])
   let rows = history.transitions(old, new, "2026-12-02", set.from(["acme/open"]), rule)?
   assert [row.campaign for row in rows] == ["now-hidden"]
-  let record = history.History(events: rows, comparisons: [], gaps: [], dates: {})
+  let record = history.History(events: rows, comparisons: [], gaps: [], dates: {}, orchestration: [], orchestration_from: "")
   assert history.limited(record, set.from(["was-hidden"])).events.is_empty()
 }
 

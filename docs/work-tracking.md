@@ -26,6 +26,10 @@ Run these public commands from Stuff. The first command lists answerable decisio
 owner actions, ordered by distinct blocked references and then stable ID. Each line
 shows the question, recommended option when present and direct blockers. Use
 `decision show` for the rationale, alternatives, evidence and fulfillment history.
+The default inbox hides decisions belonging only to Tier 3 or 4 projects; a decision
+shared with a Tier 1 or 2 project stays visible. `--all`, `--repo`, status filters
+and individual detail views retain those records. JSON coverage reports the number
+hidden as `suppressed`; source coverage still includes every enrolled source.
 
 ```sh
 fleet/fleet decisions
