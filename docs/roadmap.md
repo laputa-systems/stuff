@@ -2370,6 +2370,23 @@ Reviewed 2026-12-25 at the owner's request, from a proposal for a campaign of ei
 4. The same packages export a Server image, which iac deploys to a disposable GCP instance.
 5. Boxes runs there, administered over IPv6 and Tailscale.
 
+### Dependency closures
+
+Reviewed 2027-01-01 at the owner's request. There is no new replacement campaign. Laputa's [closure order](https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#closure-order) separates runtime, construction, bootstrap, maintenance and qualification dependencies, and puts the existing campaigns in sequence. The Developer profile converges on Base plus Git, Buildlib, one Rust toolchain and one C toolchain. The installer (LAP-264) keeps priority.
+
+| Order | Work | Fleet dependency |
+| --- | --- | --- |
+| 1 | Recipe tools leave the Developer profile (LAP-272) | none |
+| 2 | One trimmed Rust toolchain (LAP-273) | none |
+| 3 | CMake (LAP-267 to LAP-270), then Mesa (LAP-271) | Producers of imported archives report what their own builds execute |
+| 4 | Reproducible regeneration, Linux first (LAP-274) | none |
+| 5 | pkg-config metadata in Gluon and PM (LAP-275) | Gluon |
+| 6 | Rust without LLVM, then the full bootstrap | Forge, Freight, XLD and Crabc at their own gates |
+
+macOS has the same rule for its build hosts under [STUF-328](../work/tickets/STUF-328.json): no Xcode, no Command Line Tools, and recorded exceptions.
+
+**Maintenance counts.** A dependency is gone only when the next upstream version can be taken without it. Checked-in generator output needs its generator, pinned inputs and a command that reproduces it. Apply this to other repositories when one vendors generated sources.
+
 ### Boundaries
 
 - Laputa's 2026-12-17 stabilization direction stands. This campaign is system scope, not desktop scope.
