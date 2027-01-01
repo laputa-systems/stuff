@@ -14,6 +14,7 @@ use super::semver::Version;
 use super::wirejson::{compact, json_string};
 use super::{Rejection, RejectionKind, input, integrity, names};
 
+pub mod migrate;
 pub mod pins;
 
 const STALE_UPLOAD_AGE: u64 = 3600;
