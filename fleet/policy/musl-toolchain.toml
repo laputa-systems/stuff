@@ -173,10 +173,6 @@ kind = "cmake-build"
 lock = "bootstrap.lock.json"
 dockerfile = "docker/builder.Dockerfile"
 
-[adapters."laputa-systems/chromium-build"]
-kind = "chromium-build"
-lock = "config/packages.amd64.lock"
-
 [adapters."laputa-systems/node-build"]
 kind = "node-build"
 workflow = ".github/workflows/release.yml"

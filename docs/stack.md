@@ -237,14 +237,13 @@ has locked sources, a qualification lock, bootstrap and provenance docs, native 
 release procedure. `big-pile-of-zig` is the offline Zig monorepo that the roadmap records as an
 adoption gap: it does not yet consume `zig-build`.
 
-`chromium-build` builds ungoogled Chromium through an amd64-only Linux musl backend and a native
-macOS arm64 backend. It pins Chromium, ungoogled-chromium, and Helium inputs, carries first-party
-patches, builds in Docker on Linux and natively on macOS, and supports profiles and gates A–F. The
-Rust components are HarfRust as a potential HarfBuzz replacement and Helium's native `adblock-rust`
-experiment, built by a patched `gnrt` and Chromium's Rust crate machinery. It uses `ccache`/`kache` for compiler caching. Linux
-builds are local and not released from CI; the macOS release contract is a tar.xz plus a manifest.
-The current release blocker is runner capacity: Chromium needs an Apple Silicon runner with at least
-80 GiB free after fetching inputs.
+[chromium-build](https://github.com/laputa-systems/chromium-build) is archived.
+Laputa still pins Hydrogen, Manganese uses its frozen build for comparison, and
+bctl refers to a pinned installer. Preserve the releases, checksums, source and
+notices for these consumers. The archive receives no browser security updates.
+Manganese owns future browser work, including the shared `view` file picker.
+Replacing Hydrogen on Workstation requires installed-image, security, profile
+migration, extension and CDP qualification.
 
 `ffmpeg-build` owns the custom FFmpeg sources, pins, profiles, codec recipes, packaging, audits, and
 releases. The `runtime` archive is the shared FFmpeg (`ffmpeg`, `ffprobe`, libav shared libraries,

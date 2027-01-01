@@ -1,0 +1,8 @@
+version = 4
+
+[workspace]
+root = "~/repos"
+personal_owner = "joshuarli"
+
+[repos."laputa-systems"]
+chromium-build = ["build", "python"]
