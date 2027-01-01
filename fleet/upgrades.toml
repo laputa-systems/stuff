@@ -180,7 +180,7 @@ promotion = "tools-lock"
 
 [[repos."joshuarli/kache".canaries]]
 consumer = "joshuarli/bt"
-reason = "bt's Linux test job wraps rustc in the kache pinned in .github/tools.lock.json and fails unless kache resolves under the buildlib tool cache. Declared gap: chromium-build's workflows install no kache (only scripts/macos_backend.py uses one, for Shadowdriver acceptance on a local macOS host) and bctl has no hosted CI, so neither can be a hosted canary until each gains a workflow that installs kache from a tools lock"
+reason = "bt's Linux test job wraps rustc in the kache pinned in .github/tools.lock.json and fails unless kache resolves under the buildlib tool cache. bctl has no hosted CI. The archived chromium-build remains a historical consumer."
 platforms = ["x86_64-unknown-linux-musl"]
 
 [repos."laputa-systems/fd"]
@@ -241,13 +241,6 @@ upstream = "FFmpeg/FFmpeg"
 lock = "sources.lock.json"
 input = "ffmpeg"
 reason = "Builds the FFmpeg runtime from the release tag archive and locked codec sources"
-
-[repos."laputa-systems/chromium-build".tracking]
-strategy = "release-source"
-upstream = "chromium/chromium"
-lock = "sources.lock.json"
-input = "linux/chromium"
-reason = "Builds Chromium from locked source archives"
 
 [repos."laputa-systems/stuff"]
 promotion = "owned-tools-image"

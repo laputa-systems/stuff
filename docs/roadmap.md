@@ -429,7 +429,11 @@ The [December 25 handoff](https://github.com/laputa-systems/stuff/blob/91760e4bc
 10. **Stats campaign.** All parts are deployed. Open: a 24-hour reading of the agent on `boxes` (the command is in the host notes; the restart interrupts the receiver, so start it again), then the final report to the owner. Traffic of about 40 MB a month misses the 20 MB target and is accepted.
 11. **Then:** arm64emu-user. The deep-path defect is fixed ([#51](https://github.com/laputa-systems/arm64emu-user/pull/51)), and its first regular job is Crabc's `crabc-rs` tests on pull requests and main ([crabc #71](https://github.com/joshuarli/crabc/pull/71)): 252 binaries in about 70 s, with the same result for every test as native arm64. It is a regression check only and never counts as release, parity, performance or memory-ordering evidence (owner). That job passed on Crabc's main on 2026-12-25, so the Rust port can start when a lane is free. The list of timing exemptions is down from 69 to 20. Also: XSH's pin in XTS; and the Asterinas work of item 8.
 
-Paused, and only the owner restarts them: bctl, Manganese, Chromium 159 until just before the first real install.
+Only the owner can restart bctl or Manganese. On 2027-01-01 the owner retired
+[chromium-build](https://github.com/laputa-systems/chromium-build), including
+the Chromium upgrade, file chooser, static build and Kache work. This supersedes
+earlier assignments. Keep the [frozen Hydrogen inputs](stack.md) available to
+their existing consumers.
 
 **Owner-approved licensing campaign (2026-12-22):** complete the [fleet licensing and distribution policy](licensing.md) implementation sequence, including repository provenance review and artifact-level release gates. Preserve upstream grants; no LLC formation or copyright transfers. Scope: Tier 1 and selected Tier 2, with inventory across both tiers.
 

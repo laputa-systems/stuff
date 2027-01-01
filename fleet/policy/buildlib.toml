@@ -24,10 +24,6 @@ bootstrap_revision = "c15befa75a744f5b6f6e3b48de2b0691a8894096"
 entrypoints = ["tools/build.xsh", "tools/release.xsh", "tools/toolchain.xsh"]
 tasks = true
 
-[enrolled."laputa-systems/chromium-build"]
-entrypoints = ["scripts/release_assets.py", "scripts/sources_lock.py"]
-bootstrap = false
-
 [enrolled."joshuarli/sc4"]
 entrypoints = ["scripts/setup-game-wine", "scripts/setup-game-wine.py"]
 bootstrap = true
