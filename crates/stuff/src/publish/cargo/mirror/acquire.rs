@@ -397,17 +397,26 @@ mod tests {
         });
         assert_eq!(fixture.peak.load(Ordering::SeqCst), 3); store.verify().unwrap();
     }
-    /// Serve one connection with `respond` and return the URL to request.
-    fn serve(respond: impl FnOnce(&mut std::net::TcpStream) + Send + 'static) -> String {
+    /// Serves one connection; dropping it waits for the server to finish.
+    struct Served { url: String, address: std::net::SocketAddr, thread: Option<thread::JoinHandle<()>> }
+    impl Drop for Served {
+        fn drop(&mut self) {
+            // Releases `accept` when the client never connected.
+            let _ = std::net::TcpStream::connect(self.address);
+            let served = self.thread.take().unwrap().join();
+            if !thread::panicking() { served.unwrap(); }
+        }
+    }
+    fn serve(respond: impl FnOnce(&mut std::net::TcpStream) + Send + 'static) -> Served {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let url = format!("http://{}/crate", listener.local_addr().unwrap());
-        thread::spawn(move || {
+        let address = listener.local_addr().unwrap();
+        let thread = thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
             let mut request = Vec::new(); let mut byte = [0];
             while !request.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap() == 1 { request.push(byte[0]); }
             respond(&mut stream);
         });
-        url
+        Served { url: format!("http://{address}/crate"), address, thread: Some(thread) }
     }
     fn send(text: &'static str) -> impl FnOnce(&mut std::net::TcpStream) + Send + 'static {
         move |stream| stream.write_all(text.as_bytes()).unwrap()
@@ -417,14 +426,14 @@ mod tests {
         let end = Instant::now() + Duration::from_secs(20);
         let get = |url: &str, max| HttpTransport.get(url, max, end, None);
         let five = "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello";
-        assert_eq!(get(&serve(send(five)), 5).unwrap().body, b"hello");
-        assert_eq!(get(&serve(send(five)), 4).err().unwrap().kind, RejectionKind::Limit);
+        assert_eq!(get(&serve(send(five)).url, 5).unwrap().body, b"hello");
+        assert_eq!(get(&serve(send(five)).url, 4).err().unwrap().kind, RejectionKind::Limit);
         let unframed = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\nhello";
-        assert_eq!(get(&serve(send(unframed)), 4).err().unwrap().kind, RejectionKind::Limit);
-        let moved = get(&serve(send("HTTP/1.1 302 Found\r\nLocation: /next\r\nContent-Length: 0\r\n\r\n")), 5).unwrap();
+        assert_eq!(get(&serve(send(unframed)).url, 4).err().unwrap().kind, RejectionKind::Limit);
+        let moved = get(&serve(send("HTTP/1.1 302 Found\r\nLocation: /next\r\nContent-Length: 0\r\n\r\n")).url, 5).unwrap();
         assert_eq!((moved.status, moved.location.as_deref()), (302, Some("/next")));
         let cut = "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\nhello";
-        assert_eq!(get(&serve(send(cut)), 9).err().unwrap().kind, RejectionKind::Network);
+        assert_eq!(get(&serve(send(cut)).url, 9).err().unwrap().kind, RejectionKind::Network);
     }
     #[test]
     fn http_transport_stops_a_trickling_body_and_silent_headers_at_the_deadline() {
@@ -434,13 +443,13 @@ mod tests {
         });
         let silent = || serve(|stream| { let _ = stream.read(&mut [0]); });
         let started = Instant::now(); let late = started + Duration::from_secs(60);
-        for url in [trickle(), silent()] {
+        for served in [trickle(), silent()] {
             let soon = Instant::now() + Duration::from_millis(300);
-            assert!(HttpTransport.get(&url, 200_000, soon, Some(late)).err().unwrap().detail.contains("request_timeout_secs"));
+            assert!(HttpTransport.get(&served.url, 200_000, soon, Some(late)).err().unwrap().detail.contains("request_timeout_secs"));
         }
-        for url in [trickle(), silent()] {
+        for served in [trickle(), silent()] {
             let soon = Instant::now() + Duration::from_millis(300);
-            assert!(HttpTransport.get(&url, 200_000, late, Some(soon)).err().unwrap().detail.contains("fetch_timeout_secs"));
+            assert!(HttpTransport.get(&served.url, 200_000, late, Some(soon)).err().unwrap().detail.contains("fetch_timeout_secs"));
         }
         assert!(started.elapsed() < Duration::from_secs(30));
     }

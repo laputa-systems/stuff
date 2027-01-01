@@ -74,7 +74,7 @@ ingest_cargo() {
   "$bin" archive cargo init --state-dir "$state" --site-dir "$site" >/dev/null || return 1
   "$bin" archive cargo config set-public-base-url "$CRATES_URL" --state-dir "$state" || return 1
   entries "$CARGO_LIST" | while IFS= read -r lock; do
-    echo "mycrates import-lock $lock"
+    echo "stuff archive cargo import-lock $lock"
     "$bin" archive cargo import-lock "$lock" --project "$(project_of "$lock")" --state-dir "$state" || exit 1
   done || return 1
   "$bin" archive cargo fetch --state-dir "$state" || return 1

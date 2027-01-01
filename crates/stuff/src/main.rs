@@ -21,9 +21,14 @@ fn main() {
         print_help();
         return;
     }
-    if argv.iter().any(|a| a == "-h" || a == "--help") {
+    let bare_archive = match argv.as_slice() {
+        [command] => command == "archive",
+        [command, registry] => command == "archive" && registry == "cargo",
+        _ => false,
+    };
+    if bare_archive || argv.iter().any(|a| a == "-h" || a == "--help") {
         if argv.first().is_some_and(|arg| arg == "archive") {
-            out!("{}", stuff::archive::HELP);
+            out!("{}", stuff::archive::help_text());
         } else if argv.first().is_some_and(|arg| arg == "-h" || arg == "--help") {
             print_help();
         } else {

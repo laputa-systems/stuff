@@ -2,6 +2,7 @@
 
 //! Cargo archive maintenance. Publication remains the responsibility of `stuff publish`.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use crate::error::{Error, Result};
@@ -27,88 +28,126 @@ pub struct Request {
     pub mirror_url: Option<String>,
 }
 
-pub const HELP: &str = "Cargo archive maintenance (never publishes)\n\nUsage: stuff archive cargo <COMMAND> [OPTIONS]\n\n  init [--state-dir DIR] [--site-dir DIR]\n  config set-public-base-url URL [--state-dir DIR]\n  plan [--state-dir DIR]\n  import-lock LOCKFILE [--project NAME] [--state-dir DIR]\n  add NAME@VERSION [--state-dir DIR] [--config PATH]\n  adopt --from-site DIR [--state-dir DIR]\n  fetch [--state-dir DIR] [--config PATH]\n  build-site [--state-dir DIR] [--site-dir DIR] [--config PATH]\n  verify [--state-dir DIR]\n  doctor [--state-dir DIR]\n  validate [--project NAME] [--project-dir DIR | --manifest-path PATH]\n           [--mirror-url URL] [--state-dir DIR] [--config PATH]\n  migrate-state [--state-dir DIR]\n\nDefaults: state DIR is .work/state, site DIR is .work/site, config PATH is\nSTATE/config.json; validate defaults to the configured public crates-io mirror.\nExit codes: 0 success, 1 operation, 2 input, 3 integrity, 4 conflict,\n5 limit, 6 network.\n";
+struct Opt {
+    flag: &'static str,
+    value: &'static str,
+    help: &'static str,
+}
+
+const STATE_DIR: Opt = Opt { flag: "--state-dir", value: "DIR", help: "Archive state (default: .work/state)." };
+const SITE_DIR: Opt = Opt { flag: "--site-dir", value: "DIR", help: "Generated site (default: .work/site)." };
+const CONFIG: Opt = Opt { flag: "--config", value: "PATH", help: "Configuration (default: config.json in the state directory)." };
+const PROJECT: Opt = Opt { flag: "--project", value: "NAME", help: "Project name of the pins." };
+const FROM_SITE: Opt = Opt { flag: "--from-site", value: "DIR", help: "Required published site to read." };
+const PROJECT_DIR: Opt = Opt { flag: "--project-dir", value: "DIR", help: "Cargo project to resolve; excludes --manifest-path." };
+const MANIFEST_PATH: Opt = Opt { flag: "--manifest-path", value: "PATH", help: "Cargo manifest to resolve; excludes --project-dir." };
+const MIRROR_URL: Opt = Opt { flag: "--mirror-url", value: "URL", help: "Index to resolve from (default: the configured public crates-io mirror)." };
+
+enum Input {
+    None(Action),
+    One(&'static str, fn(String) -> Action),
+}
+
+struct Spec {
+    name: &'static str,
+    input: Input,
+    options: &'static [Opt],
+    help: &'static str,
+    example: &'static str,
+}
+
+/// Every archive command. The parser and the help both read this table.
+static COMMANDS: &[Spec] = &[
+    Spec { name: "init", input: Input::None(Action::Init), options: &[STATE_DIR, SITE_DIR], help: "Create the state and site directories.", example: "init" },
+    Spec { name: "config set-public-base-url", input: Input::One("URL", Action::SetPublicBaseUrl), options: &[STATE_DIR], help: "Set the origin that the site's links use.", example: "config set-public-base-url https://crates.example" },
+    Spec { name: "plan", input: Input::None(Action::Plan), options: &[STATE_DIR], help: "List pinned packages that are not archived yet.", example: "plan" },
+    Spec { name: "import-lock", input: Input::One("LOCKFILE", Action::ImportLock), options: &[PROJECT, STATE_DIR], help: "Pin the packages of a Cargo.lock.", example: "import-lock Cargo.lock --project demo" },
+    Spec { name: "add", input: Input::One("NAME@VERSION", Action::Add), options: &[STATE_DIR, CONFIG], help: "Archive one upstream package.", example: "add itoa@1.0.15" },
+    Spec { name: "adopt", input: Input::None(Action::Adopt), options: &[FROM_SITE, STATE_DIR], help: "Import the packages of a published site.", example: "adopt --from-site site" },
+    Spec { name: "fetch", input: Input::None(Action::Fetch), options: &[STATE_DIR, CONFIG], help: "Download and verify every planned package.", example: "fetch" },
+    Spec { name: "build-site", input: Input::None(Action::BuildSite), options: &[STATE_DIR, SITE_DIR, CONFIG], help: "Build a local site from the archive.", example: "build-site --site-dir site" },
+    Spec { name: "verify", input: Input::None(Action::Verify), options: &[STATE_DIR], help: "Check every archived blob and record.", example: "verify" },
+    Spec { name: "doctor", input: Input::None(Action::Doctor), options: &[STATE_DIR], help: "Report missing packages and unsupported sources.", example: "doctor" },
+    Spec { name: "validate", input: Input::None(Action::Validate), options: &[PROJECT, PROJECT_DIR, MANIFEST_PATH, MIRROR_URL, STATE_DIR, CONFIG], help: "Resolve pinned projects with Cargo, using only the mirror.", example: "validate --project demo --project-dir ." },
+    Spec { name: "migrate-state", input: Input::None(Action::MigrateState), options: &[STATE_DIR], help: "Convert old state files to JSON.", example: "migrate-state" },
+];
+
+pub fn help_text() -> String {
+    let mut out = String::from("Cargo archive maintenance (never publishes)\n\nUsage: stuff archive cargo <COMMAND> [OPTIONS]\n\n");
+    let mut described = Vec::new();
+    for spec in COMMANDS {
+        let argument = match &spec.input { Input::None(_) => String::new(), Input::One(name, _) => format!(" {name}") };
+        let _ = writeln!(out, "  {}{argument}\n    {}", spec.name, spec.help);
+        for option in spec.options {
+            let help = if described.contains(&option.flag) { "Described above." } else {
+                described.push(option.flag);
+                option.help
+            };
+            let _ = writeln!(out, "    {} {}  {help}", option.flag, option.value);
+        }
+        let _ = writeln!(out, "    Example: stuff archive cargo {}\n", spec.example);
+    }
+    out.push_str("Exit codes: 0 success, 1 operation, 2 input, 3 integrity, 4 conflict, 5 limit, 6 network.\nSee stuff --help for publishing commands and repository information.\n");
+    out
+}
 
 pub fn parse(args: &[String]) -> Result<Request> {
     if args.first().map(String::as_str) != Some("cargo") {
         return Err(Error::usage("archive requires the cargo registry"));
     }
-    let name = args.get(1).ok_or_else(|| Error::usage("archive cargo requires a command"))?.as_str();
-    let (name, start) = if name == "config" {
-        if args.get(2).map(String::as_str) != Some("set-public-base-url") {
-            return Err(Error::usage("archive cargo config requires set-public-base-url"));
-        }
-        ("set-public-base-url", 3)
-    } else { (name, 2) };
-    if !matches!(name, "init" | "set-public-base-url" | "plan" | "import-lock" | "add" | "adopt" | "fetch" | "build-site" | "verify" | "doctor" | "validate" | "migrate-state") {
-        return Err(Error::usage(format!("unknown cargo archive command '{name}'")));
-    }
+    let words = &args[1..];
+    let spec = COMMANDS.iter()
+        .find(|spec| spec.name.split(' ').enumerate().all(|(i, word)| words.get(i).is_some_and(|given| given == word)))
+        .ok_or_else(|| match words.first().map(String::as_str) {
+            None => Error::usage("archive cargo requires a command"),
+            Some("config") => Error::usage("archive cargo config requires set-public-base-url"),
+            Some(name) => Error::usage(format!("unknown cargo archive command '{name}'")),
+        })?;
+    let name = spec.name;
     let mut request = Request {
         action: Action::Plan, state_dir: None, site_dir: None, config: None,
         project: None, from_site: None, project_dir: None, manifest_path: None, mirror_url: None,
     };
     let mut positional = None;
-    let mut i = start;
+    let mut rest = words[name.split(' ').count()..].iter();
     let mut end_options = false;
-    while i < args.len() {
-        let arg = &args[i];
-        if !end_options && arg == "--" { end_options = true; i += 1; continue; }
-        if !end_options && arg.starts_with('-') {
-            let (flag, inline) = arg.split_once('=').map_or((arg.as_str(), None), |(f, v)| (f, Some(v)));
-            let allowed = match flag {
-                "--state-dir" => true,
-                "--site-dir" => matches!(name, "init" | "build-site"),
-                "--config" => matches!(name, "add" | "fetch" | "build-site" | "validate"),
-                "--project" => matches!(name, "import-lock" | "validate"),
-                "--from-site" => name == "adopt",
-                "--project-dir" | "--manifest-path" | "--mirror-url" => name == "validate",
-                _ => false,
-            };
-            if !allowed { return Err(Error::usage(format!("{name} does not take option {flag}"))); }
-            let value = match inline {
-                Some(value) => value,
-                None => {
-                    i += 1;
-                    args.get(i).filter(|v| !v.starts_with('-')).ok_or_else(|| Error::usage(format!("{flag} requires a value")))?
-                }
-            };
-            if value.is_empty() { return Err(Error::usage(format!("{flag} requires a value"))); }
-            macro_rules! set {
-                ($field:ident, $value:expr) => {{
-                    if request.$field.is_some() { return Err(Error::usage(format!("{flag} may only be specified once"))); }
-                    request.$field = Some($value);
-                }};
+    while let Some(arg) = rest.next() {
+        if !end_options && arg == "--" { end_options = true; continue; }
+        if end_options || !arg.starts_with('-') {
+            if positional.replace(arg.clone()).is_some() {
+                return Err(Error::usage(format!("{name} takes at most one positional argument")));
             }
-            match flag {
-                "--state-dir" => set!(state_dir, PathBuf::from(value)),
-                "--site-dir" => set!(site_dir, PathBuf::from(value)),
-                "--config" => set!(config, PathBuf::from(value)),
-                "--project" => set!(project, value.to_string()),
-                "--from-site" => set!(from_site, PathBuf::from(value)),
-                "--project-dir" => set!(project_dir, PathBuf::from(value)),
-                "--manifest-path" => set!(manifest_path, PathBuf::from(value)),
-                "--mirror-url" => set!(mirror_url, value.to_string()),
-                _ => unreachable!(),
-            }
-        } else if positional.replace(arg.clone()).is_some() {
-            return Err(Error::usage(format!("{name} takes at most one positional argument")));
+            continue;
         }
-        i += 1;
+        let (flag, inline) = arg.split_once('=').map_or((arg.as_str(), None), |(f, v)| (f, Some(v)));
+        let option = spec.options.iter().find(|option| option.flag == flag)
+            .ok_or_else(|| Error::usage(format!("{name} does not take option {flag}")))?;
+        let value = inline.or_else(|| rest.next().map(String::as_str).filter(|v| !v.starts_with('-')))
+            .filter(|v| !v.is_empty())
+            .ok_or_else(|| Error::usage(format!("{flag} requires a value")))?;
+        let repeated = match option.flag {
+            "--project" => request.project.replace(value.to_string()).is_some(),
+            "--mirror-url" => request.mirror_url.replace(value.to_string()).is_some(),
+            path => {
+                let field = match path {
+                    "--state-dir" => &mut request.state_dir,
+                    "--site-dir" => &mut request.site_dir,
+                    "--config" => &mut request.config,
+                    "--from-site" => &mut request.from_site,
+                    "--project-dir" => &mut request.project_dir,
+                    "--manifest-path" => &mut request.manifest_path,
+                    _ => unreachable!("{path} is in COMMANDS but has no field"),
+                };
+                field.replace(PathBuf::from(value)).is_some()
+            }
+        };
+        if repeated { return Err(Error::usage(format!("{flag} may only be specified once"))); }
     }
-    let argument = |value: Option<String>| value.ok_or_else(|| Error::usage(format!("{name} requires an argument")));
-    request.action = match name {
-        "set-public-base-url" => Action::SetPublicBaseUrl(argument(positional)?),
-        "import-lock" => Action::ImportLock(argument(positional)?),
-        "add" => Action::Add(argument(positional)?),
-        _ => {
-            if positional.is_some() { return Err(Error::usage(format!("{name} does not take positional arguments"))); }
-            match name {
-                "init" => Action::Init, "plan" => Action::Plan, "adopt" => Action::Adopt,
-                "fetch" => Action::Fetch, "build-site" => Action::BuildSite, "verify" => Action::Verify, "doctor" => Action::Doctor,
-                "validate" => Action::Validate, "migrate-state" => Action::MigrateState,
-                _ => unreachable!(),
-            }
-        }
+    request.action = match (&spec.input, positional) {
+        (Input::None(action), None) => action.clone(),
+        (Input::One(_, action), Some(value)) => action(value),
+        (Input::None(_), Some(_)) => return Err(Error::usage(format!("{name} does not take positional arguments"))),
+        (Input::One(..), None) => return Err(Error::usage(format!("{name} requires an argument"))),
     };
     if matches!(request.action, Action::Adopt) && request.from_site.is_none() {
         return Err(Error::usage("adopt requires --from-site DIR"));
@@ -150,7 +189,9 @@ pub fn run(request: &Request) -> std::result::Result<String, Rejection> {
         Action::ImportLock(path) => pins::import_lock(&store, Path::new(path), request.project.as_deref()),
         Action::Add(target) => acquire::add(&store, &Config::load(&config_path)?, target),
         Action::Adopt => {
-            let summary = cargo::adopt_site(&store, request.from_site.as_deref().expect("validated --from-site"))?;
+            let site = request.from_site.as_deref()
+                .ok_or_else(|| Rejection::new(RejectionKind::Input, "adopt requires --from-site DIR"))?;
+            let summary = cargo::adopt_site(&store, site)?;
             Ok(format!("adopted {} native and {} upstream index entries ({} new blobs)\n", summary.native, summary.upstream, summary.blobs))
         }
         Action::Fetch => acquire::fetch(&store, &Config::load(&config_path)?),
@@ -229,10 +270,22 @@ mod tests {
         assert_eq!(parsed.command, crate::cli::Command::Archive);
         assert_eq!(parse(&parsed.positionals).unwrap().state_dir, Some(PathBuf::from("local")));
         assert!(crate::cli::help_text().contains("stuff archive cargo"));
-        for name in ["init", "config", "plan", "import-lock", "add", "adopt", "fetch", "build-site", "verify", "doctor", "validate", "migrate-state"] {
-            assert!(HELP.contains(name));
+    }
+
+    #[test]
+    fn every_documented_example_and_option_parses() {
+        for spec in COMMANDS {
+            let example = std::iter::once("cargo").chain(spec.example.split(' ')).collect::<Vec<_>>();
+            assert!(parse_words(&example).is_ok(), "{example:?}");
+            for option in spec.options {
+                let mut words = vec!["cargo"];
+                words.extend(spec.name.split(' '));
+                if matches!(spec.input, Input::One(..)) { words.push("value"); }
+                if spec.name == "adopt" && option.flag != "--from-site" { words.extend(["--from-site", "site"]); }
+                words.extend([option.flag, "value"]);
+                assert!(parse_words(&words).is_ok(), "{words:?}");
+            }
         }
-        assert!(!HELP.contains("serve-publish"));
     }
 
     #[test]

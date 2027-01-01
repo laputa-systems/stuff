@@ -6,10 +6,12 @@ mod support;
 
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
 
 use sha2::{Digest, Sha256};
 use support::lower_hex;
@@ -34,12 +36,28 @@ struct Server {
     url: String,
     checksum: String,
     requests: Arc<Mutex<Vec<String>>>,
+    address: SocketAddr,
+    stop: Arc<AtomicBool>,
+    accepting: Option<JoinHandle<()>>,
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::SeqCst);
+        // Wakes the accept loop so it sees the flag.
+        let _ = TcpStream::connect(self.address);
+        let served = self.accepting.take().expect("the accept loop").join();
+        if !std::thread::panicking() {
+            served.expect("serve every request");
+        }
+    }
 }
 
 impl Server {
     fn start(site: PathBuf) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind the test server");
-        let url = format!("http://{}", listener.local_addr().expect("server address"));
+        let address = listener.local_addr().expect("server address");
+        let url = format!("http://{address}");
         let archive = crate_archive("mirrordep", "1.0.0");
         let checksum = lower_hex(Sha256::digest(&archive));
         let requests = Arc::new(Mutex::new(Vec::new()));
@@ -47,27 +65,29 @@ impl Server {
         let line = format!(
             "{{\"name\":\"mirrordep\",\"vers\":\"1.0.0\",\"deps\":[],\"cksum\":\"{checksum}\",\"features\":{{}},\"yanked\":false}}\n"
         );
-        std::thread::spawn(move || {
+        let stop = Arc::new(AtomicBool::new(false));
+        let stopping = stop.clone();
+        let accepting = std::thread::spawn(move || std::thread::scope(|scope| {
             for stream in listener.incoming() {
+                if stopping.load(Ordering::SeqCst) { break; }
                 let stream = stream.expect("accept a connection");
-                let (log, site) = (log.clone(), site.clone());
-                let (base, line, archive) = (base.clone(), line.clone(), archive.clone());
-                std::thread::spawn(move || {
-                    let path = request_path(&stream);
+                let (log, site, base, line, archive) = (&log, &site, &base, &line, &archive);
+                scope.spawn(move || {
+                    let Some(path) = request_path(&stream) else { return };
                     log.lock().unwrap().push(path.clone());
                     let body = match path.as_str() {
                         "/upstream/config.json" => {
                             Some(format!("{{\"dl\":\"{base}/upstream/dl/{{crate}}/{{version}}\"}}").into_bytes())
                         }
-                        "/upstream/mi/rr/mirrordep" => Some(line.into_bytes()),
-                        "/upstream/dl/mirrordep/1.0.0" => Some(archive),
+                        "/upstream/mi/rr/mirrordep" => Some(line.clone().into_bytes()),
+                        "/upstream/dl/mirrordep/1.0.0" => Some(archive.clone()),
                         _ => fs::read(site.join(path.trim_start_matches('/'))).ok(),
                     };
                     respond(stream, body);
                 });
             }
-        });
-        Server { url, checksum, requests }
+        }));
+        Server { url, checksum, requests, address, stop, accepting: Some(accepting) }
     }
 
     fn upstream_requests(&self) -> usize {
@@ -75,13 +95,14 @@ impl Server {
     }
 }
 
-fn request_path(stream: &TcpStream) -> String {
+/// The requested path, or nothing when the client hangs up without a request.
+fn request_path(stream: &TcpStream) -> Option<String> {
     let mut lines = BufReader::new(stream).lines();
-    let request = lines.next().expect("a request line").expect("read the request line");
+    let request = lines.next()?.ok()?;
     for line in lines {
         if line.expect("read a header").is_empty() { break; }
     }
-    request.split(' ').nth(1).expect("a request path").to_string()
+    Some(request.split(' ').nth(1).expect("a request path").to_string())
 }
 
 fn respond(mut stream: TcpStream, body: Option<Vec<u8>>) {
