@@ -119,7 +119,7 @@ pure policy(profile: Str) -> Result[plan.Policy, Error] {
     "joshuarli/usr": {id: 8, profile, merge_queue: "required",
       required_checks: [{context: "ci", app_id: 42}], exceptions: []},
   }}
-  raw.require_exact()
+  json.decode(json.encode(raw)?)?.require_exact(plan.Policy)
 }
 
 pure snap(observation: queue.Observation) -> plan.Snapshot {

@@ -62,7 +62,7 @@ cli main plan(repository: Str, snapshot = "", human = false) [fs, env, net, proc
   } else {
     print (json.encode(report)?)
   }
-  exit 4 if ! [finding for finding in report.findings if finding.status == "unsupported"].is_empty()
-  exit 1 if ! [finding for finding in report.findings if finding.status == "drift"].is_empty()
-  exit 2 if ! report.gaps.is_empty() or ! [finding for finding in report.findings if finding.status == "unknown"].is_empty()
+  exit 4 if ! [finding for finding in report.findings if finding.status == .Unsupported].is_empty()
+  exit 1 if ! [finding for finding in report.findings if finding.status == .Drift].is_empty()
+  exit 2 if ! report.gaps.is_empty() or ! [finding for finding in report.findings if finding.status == .Unknown].is_empty()
 }

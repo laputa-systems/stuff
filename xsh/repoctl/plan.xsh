@@ -3,17 +3,22 @@ use fleet.intent
 use queue
 use settings
 
+enum Profile: Str { Ordinary = "ordinary", Mirror = "mirror", Release = "release" }
+enum Queue: Str { Required = "required" }
+enum Scope: Str { MergeQueue = "merge_queue", RequiredChecks = "required_checks" }
+## How one declared setting compares with the effective rules.
+export enum Outcome: Str { Matched = "matched", Drift = "drift", Unknown = "unknown", Unsupported = "unsupported" }
 type Check = {context: Str, app_id: Int}
-type Exception = {scope: Str, reason: Str, evidence: Str, owner_decision: Str, review_before: Int, removal_condition: Str}
+type Exception = {scope: Scope, reason: Str, evidence: Str, owner_decision: Str, review_before: Int, removal_condition: Str}
 ## The intentionally narrow policy covers queue membership and named required checks only.
 export type RepositoryPolicy = {
-  id: Int, profile: Str, merge_queue: Str, required_checks: List[Check], exceptions: List[Exception],
+  id: Int, profile: Profile, merge_queue: Queue, required_checks: List[Check], exceptions: List[Exception],
 }
 ## Every policy is keyed by the existing fleet catalog identity.
 export type Policy = {schema: Str, repositories: Map[RepositoryPolicy]}
 ## Offline input is normalized observer output, not an authorization or a signed attestation.
 export type Snapshot = {schema: Str, captured_at: Int, expires_at: Int, observation: queue.Observation}
-type Finding = {resource: Str, status: Str, detail: Str}
+type Finding = {resource: Scope, status: Outcome, detail: Str}
 ## A plan reports evidence and gaps; it contains no write instructions.
 export type Report = {
   schema: Str, actor_scope: Str, policy_digest: Str, catalog_digest: Str, observation_digest: Str,
@@ -32,8 +37,6 @@ export pure validate(policy: Policy, inventory: Map[intent.Object], now: Int) ->
     let identity = f"{value.id}"
     fail "repository ID appears more than once" when identity in ids
     ids = ids.add(identity)
-    fail "invalid repository profile" unless value.profile in ["ordinary", "mirror", "release"]
-    fail "invalid merge queue declaration" unless value.merge_queue == "required"
     var seen: Set[Str] = set.empty()
     for check in value.required_checks {
       fail "invalid required check" when check.context.trim() == "" or check.app_id <= 0
@@ -42,7 +45,6 @@ export pure validate(policy: Policy, inventory: Map[intent.Object], now: Int) ->
       seen = seen.add(key)
     }
     for exception in value.exceptions {
-      fail "invalid exception scope" unless exception.scope in ["merge_queue", "required_checks"]
       fail "incomplete exception" when exception.reason.trim() == "" or exception.evidence.trim() == "" or
         exception.owner_decision.trim() == "" or exception.removal_condition.trim() == ""
       fail "expired exception" when exception.review_before <= now
@@ -89,9 +91,9 @@ export proc resolve(policy: Policy, inventory: Map[intent.Object], snapshot: Sna
     }
     if observation.effective != null {
       let queues = [rule for rule in observation.effective if rule.queue]
-      let queue_status = if ! queues.is_empty() { "matched" } else if observation.eligibility == .Personal { "unsupported" } else { "drift" }
-      findings += [{resource: "merge_queue", status: queue_status, detail: "effective rule membership"}]
-      if queue_status == "unsupported" { gaps += ["merge_queue_unsupported_for_personal_owner"] }
+      let queue_status: Outcome = if ! queues.is_empty() { .Matched } else if observation.eligibility == .Personal { .Unsupported } else { .Drift }
+      findings += [{resource: .MergeQueue, status: queue_status, detail: "effective rule membership"}]
+      if queue_status == .Unsupported { gaps += ["merge_queue_unsupported_for_personal_owner"] }
       for check in declared.required_checks |> sort-by .context {
         var found = false
         var unknown = false
@@ -105,8 +107,8 @@ export proc resolve(policy: Policy, inventory: Map[intent.Object], snapshot: Sna
             }
           }
         }
-        let status = if found { "matched" } else if unknown { "unknown" } else { "drift" }
-        findings += [{resource: "required_check", status, detail: f"{check.context}:{check.app_id}"}]
+        let status: Outcome = if found { .Matched } else if unknown { .Unknown } else { .Drift }
+        findings += [{resource: .RequiredChecks, status, detail: f"{check.context}:{check.app_id}"}]
       }
     }
   }
