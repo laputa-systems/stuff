@@ -1,36 +1,20 @@
 {
- "commit": "e5cf0eae5a22092e9033cd3f337409a6ecf9b39c",
+ "commit": "c471ac966b32e6aafa51f4c6c9ee715c1db9b773",
  "compiled": [],
  "eligible": {
   "entries": [
    {
+    "command": "if [ \"$GITHUB_EVENT_NAME\" = pull_request ]; then",
+    "kind": "ci-run",
+    "line": 47,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
     "command": "scripts/ci/test-table.sh",
     "kind": "ci-run",
-    "line": 51,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/gates/linux/qualification_image.py load",
-    "kind": "ci-run",
-    "line": 159,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/gates/linux/qualification_image.py save",
-    "kind": "ci-run",
-    "line": 190,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/gates/linux/check_record.py qualification-out/linux-qualification",
-    "kind": "ci-run",
-    "line": 195,
+    "line": 66,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -38,7 +22,7 @@
    {
     "command": "./zig build zxsh-build -Dtarget=aarch64-macos --summary all",
     "kind": "ci-run",
-    "line": 209,
+    "line": 225,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -46,7 +30,7 @@
    {
     "command": "./zig build test-unit-zxsh -Dtarget=x86_64-linux-musl --summary all",
     "kind": "ci-run",
-    "line": 226,
+    "line": 242,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -54,39 +38,7 @@
    {
     "command": "./zig build zxsh-endings -Dtarget=x86_64-linux-musl --summary all",
     "kind": "ci-run",
-    "line": 230,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/gates/linux/test_qualification_image.py",
-    "kind": "ci-run",
-    "line": 272,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/gates/linux/test_check_sharded_record.py",
-    "kind": "ci-run",
-    "line": 276,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/gates/linux/check_sharded_record.py qualification-shards-amd64",
-    "kind": "ci-run",
-    "line": 283,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/gates/linux/check_sharded_record.py qualification-shards-arm64",
-    "kind": "ci-run",
-    "line": 290,
+    "line": 246,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -494,7 +446,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 199,
+    "lines": 202,
     "path": "libs/ssh/test/rekey-peers.sh"
    },
    {
@@ -674,8 +626,20 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 113,
+    "lines": 115,
     "path": "scripts/check.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 93,
+    "path": "scripts/ci/allocation-test-debt.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 121,
+    "path": "scripts/ci/test-allocation-test-debt.sh"
    },
    {
     "executable": true,
@@ -710,7 +674,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 432,
+    "lines": 509,
     "path": "scripts/gate-linux.sh"
    },
    {
@@ -728,7 +692,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 59,
+    "lines": 61,
     "path": "scripts/lint-proof.sh"
    },
    {
@@ -738,9 +702,9 @@
     "path": "scripts/offline-check.sh"
    },
    {
-    "executable": false,
+    "executable": true,
     "language": "python",
-    "lines": 234,
+    "lines": 439,
     "path": "scripts/test-zxsh-build-cache.py"
    },
    {
@@ -776,31 +740,31 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 87,
+    "lines": 93,
     "path": "scripts/verify-linux-container.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 238,
+    "lines": 242,
     "path": "scripts/verify-ssh-peers.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 263,
+    "lines": 262,
     "path": "scripts/verify.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 243,
+    "lines": 277,
     "path": "scripts/xsh-oracle.sh"
    },
    {
-    "executable": false,
+    "executable": true,
     "language": "python",
-    "lines": 112,
+    "lines": 239,
     "path": "scripts/zxsh-build-cache.py"
    },
    {
@@ -818,7 +782,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 366,
+    "lines": 407,
     "path": "scripts/zxsh-endings.py"
    },
    {
@@ -848,7 +812,7 @@
    {
     "executable": true,
     "language": "python",
-    "lines": 526,
+    "lines": 557,
     "path": "scripts/zxsh-inventory.py"
    },
    {
@@ -860,13 +824,13 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 25,
+    "lines": 26,
     "path": "scripts/zxsh-parity-gate.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
-    "lines": 5070,
+    "lines": 5127,
     "path": "scripts/zxsh-parity.py"
    },
    {
@@ -1052,7 +1016,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 67,
+    "lines": 76,
     "path": "tests/gates/linux/container-inner.sh"
    },
    {
@@ -1076,7 +1040,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 6,
+    "lines": 9,
     "path": "tests/peers/ssh/entry-dropbear.sh"
    },
    {
@@ -1148,7 +1112,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 69,
+    "lines": 199,
     "path": "tools/qualification/compare.py"
    },
    {
@@ -1160,7 +1124,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 70,
+    "lines": 72,
     "path": "tools/qualification/run.sh"
    },
    {
@@ -1181,19 +1145,20 @@
    "orchestration": 1
   },
   "python": {
-   "application": 187,
+   "application": 182,
    "orchestration": 60,
    "vendored": 4
   },
   "shell": {
    "application": 112,
+   "bootstrap": 2,
    "oracle": 1,
-   "orchestration": 106,
+   "orchestration": 108,
    "vendored": 1
   },
   "xsh": {
-   "application": 5881,
-   "orchestration": 78
+   "application": 5899,
+   "orchestration": 83
   }
  },
  "interpreters": [
@@ -2514,7 +2479,7 @@
    "surface": "shell"
   },
   {
-   "count": 2,
+   "count": 1,
    "interpreter": "python",
    "path": "scripts/gate-linux.sh",
    "role": "orchestration",
@@ -2528,18 +2493,11 @@
    "surface": "shell"
   },
   {
-   "count": 4,
+   "count": 5,
    "interpreter": "python",
    "path": "tools/qualification/run.sh",
    "role": "orchestration",
    "surface": "shell"
-  },
-  {
-   "count": 7,
-   "interpreter": "python",
-   "path": ".github/workflows/ci.yml",
-   "role": "orchestration",
-   "surface": "workflow"
   }
  ],
  "problems": [],
@@ -2547,9 +2505,10 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 16,
+   "legacy": 9,
    "make": 4,
-   "script": 1
+   "script": 2,
+   "xsh": 17
   },
   "make_recipes": {
    "legacy": 3,
@@ -2566,11 +2525,11 @@
  "totals": {
   "by_language": {
    "python": 60,
-   "shell": 106
+   "shell": 108
   },
-  "ci_runs": 17,
-  "eligible_files": 166,
-  "executables": 80,
+  "ci_runs": 11,
+  "eligible_files": 168,
+  "executables": 81,
   "interpreters": [
    "bash",
    "perl",

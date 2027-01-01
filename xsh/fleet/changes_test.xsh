@@ -170,6 +170,50 @@ test the_window_comes_from_cursor_then_since_then_24_hours [time, error] {
   assert ! crossed.notes.is_empty()
 }
 
+test delayed_acknowledgement_preserves_newer_heads_and_claimant { |ctx|
+  let path = state_file(ctx.temp_root, ".json")
+  let scope = changes.scope([], [], [])
+  let current = changes.Cursor(schema: changes.cursor_schema, claimant: alice, scope:, as_of: "2027-01-15T05:00:00Z", heads: {"acme/tool": "new"}, claims: {})
+  changes.write_cursor(path, current)
+  changes.write_cursor(path, current)
+  for stale in [
+    changes.Cursor(schema: changes.cursor_schema, claimant: alice, scope:, as_of: "2027-01-15T01:00:00Z", heads: {"acme/tool": "old"}, claims: {}),
+    changes.Cursor(schema: changes.cursor_schema, claimant: "other", scope:, as_of: "2027-01-15T06:00:00Z", heads: {}, claims: {}),
+  ] {
+    assert changes.write_cursor(path, stale) is Err(_)
+    assert changes.read_cursor(path)? == current
+  }
+}
+
+test resume_after_a_lost_merge_response_replays_until_acknowledged { |ctx|
+  let root = test.temp_dir(ctx, name: "restart")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let now = time.now() / 1000
+  let baseline = claims.stamp(now - 108000)?
+  let opened = claims.stamp(now - 110000)?
+  let merged = claims.stamp(now - 100000)?
+  let stored = changes.Cursor(schema: changes.cursor_schema, claimant: alice, scope: changes.scope([], [], []), as_of: baseline, heads: {}, claims: {})
+  changes.write_cursor(state_file(root, ".json"), stored)
+  let pr = pull_request(tool, 2, "Merged", opened, merged, merged, merged, false)
+  control(fake, {changes: base_changes([tool, lib]).set("issues", [pr])})
+  let args = ["--as", alice, "--json"]
+  let read = run_changes(entry, catalog, port, ctx.xsh_bin, args)?
+  assert [change_label(row) for row in rows_of(read)?] == ["pr_merged #2"]
+  let replay = run_changes(entry, catalog, port, ctx.xsh_bin, args)?
+  assert [change_label(row) for row in rows_of(replay)?] == ["pr_merged #2"]
+  let stamp = intent.field(parse(replay)?, "as_of").require(Str)?
+  let ack = run_changes(entry, catalog, port, ctx.xsh_bin, [@args, "--ack", stamp])?
+  assert ack.code == 0, ack.stderr
+  let resumed = run_changes(entry, catalog, port, ctx.xsh_bin, args)?
+  assert resumed.code == 0 and rows_of(resumed)?.is_empty(), resumed.stderr
+}
+
 test baseline_on_first_read_records_head_without_a_compare { |ctx|
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?

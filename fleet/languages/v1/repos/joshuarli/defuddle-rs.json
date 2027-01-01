@@ -1,12 +1,12 @@
 {
- "commit": "9f8b2e4159008dd56c7e809e679d2f8109d331d3",
+ "commit": "5237675b5ec83508b20967d8f98f9ff5d9808884",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "node --version",
     "kind": "ci-run",
-    "line": 67,
+    "line": 68,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -147,7 +147,8 @@
   "ci_runs": {
    "make": 2,
    "script": 1,
-   "tool": 2
+   "tool": 2,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 3,

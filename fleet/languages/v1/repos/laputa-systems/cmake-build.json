@@ -1,5 +1,5 @@
 {
- "commit": "e1c32d51aed8941a0606e938b505e6dabdedf5de",
+ "commit": "1eee5b0e4b188babeb4ad5f45561508221eaced2",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -30,7 +30,7 @@
    {
     "command": "export TMPDIR=\"$PWD/.work/tmp\"",
     "kind": "ci-run",
-    "line": 33,
+    "line": 34,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -357,7 +357,8 @@
   "ci_runs": {
    "legacy": 1,
    "make": 3,
-   "script": 22
+   "script": 22,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 1,

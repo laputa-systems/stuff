@@ -2,6 +2,23 @@
 
 const pattern = "owner|approv|authoriz|permission|decision|decide|choice|pause|hold|consent|sign.?off|await|pending|block|defer|confirm|review|joshua|go[ -]ahead|green light|manual intervention|provision|needs you|requires action|to[ -]?do|fixme|handoff|milestone|acceptance criteria"
 
+## Route engineering review without changing the decision or its authority.
+export enum Review: Str {
+  Reference = "reference-conformance",
+  Compatibility = "preserve-contract",
+  Optional = "decline-optional-cost",
+  Independent = "independent-review",
+}
+
+## Each classification covers only the reviewed version of a question.
+export type Classification = {repo: Str, fingerprint: Str, review: Review}
+
+## No inferred classes from keywords, recommendation text or an earlier revision.
+export pure route(classes: Map[Str, Classification], repo: Str, id: Str, fingerprint: Str) -> Review? {
+  guard let item = classes.get(id) else { return null }
+  if item.repo == repo and item.fingerprint == fingerprint { item.review } else { null }
+}
+
 ## A lexical hint that requires independent review.
 export enum Kind: Str { OwnerCandidate = "owner-candidate", HoldCandidate = "hold-candidate", DecisionCandidate = "decision-candidate", WorkCandidate = "work-candidate" }
 type Candidate = {path: Str, line: Int, kind: Kind}

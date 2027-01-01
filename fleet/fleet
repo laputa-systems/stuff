@@ -229,7 +229,7 @@ acquire() {
 }
 
 case "${0##*/}" in
-    xsh|xsht)
+    xsh|xsht|repoctl)
         tool=${0##*/}
         ;;
     repomod)

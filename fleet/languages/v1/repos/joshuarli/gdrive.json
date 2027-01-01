@@ -1,12 +1,12 @@
 {
- "commit": "f2d32ef0764f25958f8aff0c2d222f160eeec574",
+ "commit": "7c8586a7a851c6ee67d1867e98df3d3d63c9f150",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "make test release && sh scripts/verify-macos.sh target/dist/gdrive",
     "kind": "ci-run",
-    "line": 54,
+    "line": 55,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -14,7 +14,7 @@
    {
     "command": "rustup show active-toolchain || rustup toolchain install",
     "kind": "ci-run",
-    "line": 30,
+    "line": 31,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "script"
@@ -163,7 +163,8 @@
    "legacy": 1,
    "make": 5,
    "script": 9,
-   "tool": 1
+   "tool": 1,
+   "xsh": 1
   },
   "make_recipes": {
    "script": 4,

@@ -4,7 +4,7 @@ repomod checks repository policy across the `fleet/catalog.toml` fleet and opens
 
 ## Mandatory construction stack
 
-Maximum dogfooding is P0. Every eligible first-party workload across all tiers
+Maximum dogfooding is P0. Every maintained Tier 1 and admitted Tier 2 workload
 must use each qualified component by default in local development, agent
 worktrees, hosted CI and release builds. No new avoidable incumbent dependency
 or silent fallback. Fix deficiencies at the producer and migrate consumers as
@@ -18,7 +18,7 @@ soon as their gates pass. Existing debt remains visible until retirement.
 | Compile cache | Kache for supported cacheable compilation | Invocation, hit, miss and passthrough counts with reasons |
 | Rust code generation | Forge with `FORGE_NO_LLVM_FALLBACK=1` | Actual backend identity and zero fallback, including when using a cache |
 | Link | Owned linker, moving to XLD where qualified | Executed linker identity, inputs and final artifact hash |
-| Linux runtime | Crabc for eligible native binaries | Pinned sysroot, provider trace and final ELF inspection bound to the same output |
+| Linux runtime | Crabc for eligible native binaries | Crabc sysroot and native allocator, provider trace and final ELF inspection bound to the same output |
 
 Buildlib schedules non-Rust work directly. Use one compiler wrapper. Forge's
 internal cache is transitional debt under FKC-00. Keep macOS on its native ABI.
@@ -69,52 +69,48 @@ Merged, qualified, published, adopted, and accepted are separate evidence stages
 
 ### Investment tiers
 
-Repository policy optionally declares an integer `tier` (1–4). This is an
-investment and dispatch partition, not a campaign priority or authorization.
-Unassigned, ignored, pending and recorded archived repositories default to 4.
-Existing standing, pause, assignment, prerequisite, claim, review, and
-deployment restrictions remain authoritative.
+The catalog's integer `tier` controls autonomous investment. Existing holds,
+assignments, claims and approval gates still apply. An unassigned, ignored,
+pending or archived project defaults to Tier 4. Promotion requires owner
+direction. Repository tags describe the software and do not grant investment.
 
 | Tier | Purpose | Dispatch posture |
 | --- | --- | --- |
-| 1 | Immediate strategic universe and load-bearing partners | Existing strategic coordinator; no secondary swarm |
-| 2 | Active secondary projects | Bounded backlog, qualification, bug fixes and compliance |
-| 3 | Independent projects and stewardship | Routine maintenance; independent development under project-local authorization |
-| 4 | Dormant, excluded, or awaiting classification | No autonomous work |
+| 1 | Strategic products and infrastructure | Proactive development and maintenance |
+| 2 | Supporting components and bounded research | A named consumer or objective with an acceptance test and stop condition |
+| 3 | Independent projects, frozen incumbents and references | None. Work requires a specific owner request |
+| 4 | Archived, excluded or awaiting admission | None. Admission must precede fleet work |
 
-Tier 3 is an investment and fleet dispatch classification, not a project
-maturity or development-intensity ceiling. A Tier 3 project may be heavily WIP,
-under active independent development, or maintenance-only. Independent owners
-and explicitly authorized project agents may pursue substantial features,
-refactors, research, and project-local campaigns without promoting the project
-to Tier 2 or diverting the Tier 1 coordinator. Keep the owning repository's
-roadmap and acceptance criteria authoritative.
+Run recurring maintenance only on Tier 1. For Tier 2 record the consumer,
+deliverable and exit condition in the claim summary. Stop on acceptance or
+when the evidence rules out the approach. A red build, upstream release,
+policy finding or open ticket alone cannot initiate Tier 2 work.
 
-Routine Tier 3 fleet maintenance remains demand-driven: red CI, a lint or
-policy finding, a security advisory, an upstream release a consumer needs, or
-a broken consumer. Fix it narrowly, verify it on its native platform, integrate
-where authorized, and stop. Tier membership alone does not authorize a
-maintenance swarm to initiate or take over independent feature work, groom
-unassigned backlogs, or widen scope. Respect explicit holds, standing policies,
-existing assignments and claims. A repo-local roadmap need not become a
-fleet-dispatched campaign; use the existing campaign and authorization
-mechanisms when central coordination is explicitly requested.
+Exclude Tiers 3 and 4 from autonomous repairs, updates, upstream sync,
+CI optimization, compliance migrations, backlog grooming and dogfooding.
+Their historical records remain inspectable. A maintained consumer must
+replace an unsuitable frozen dependency or request its promotion. Keep
+security, provenance, testing and release checks for everything built,
+deployed or shipped, including frozen inputs.
+
+A component's lifecycle is independent of tier. A primary implementation
+owns its supported path. During transition, limit incumbent work to existing
+callers and preserve differential tests and rollback. Freeze it when those
+are its only roles. Retire it by removing launchers, pins and dependencies
+after the successor passes real acceptance. A frozen oracle grants no claim
+on its repository. See [programs and exits](roadmap.md#strategic-programs).
 
 ```sh
 fleet/fleet brief --tier 2 --tier 3 --freshness offline --json
 fleet/fleet show --tier 2 --tier 3 --inventory managed --freshness offline --json
-fleet/fleet ready --tier 2 --tier 3
+fleet/fleet ready --tier 1 --tier 2
 fleet/fleet prs --tier 2 --tier 3
 ```
 
-Tier filters are a union; they intersect other selectors. Tier-scoped campaign
-views omit campaigns that span outside the selected repositories. Tier 4 is
-inventory-only for dispatch purposes. Use the repository IDs from the filtered
-inventory as an explicit allowlist when calling repomod or claiming issues;
-those commands retain their existing authorization model. Re-read the catalog
-before each claim and reject work outside the current allowlist. Never treat
-tier membership or readiness as permission to resume a paused campaign or
-to publish or deploy. Untiered calls preserve their prior scope.
+Tier filters form a union and intersect other selectors. Explicit inspection
+of frozen records does not permit dispatch. Check current investment policy
+at acquisition. Existing leases can still be released. Neither readiness
+nor tier permits resuming a pause, publishing or deploying.
 
 The JSON snapshot selector accepts `"tiers": [2, 3]`. Changes to repository
 tier use the existing revision-checked policy apply operation.
@@ -916,12 +912,22 @@ and these reasons. Rows are listed by their first reason, in this order:
 
 | Reason | When | What to do |
 | --- | --- | --- |
-| `ready_to_merge` | CI green, mergeable, not a draft | Review and merge it. |
-| `needs_base_merge` | Conflicting with its base | Merge the base into the branch. |
-| `needs_fix` | CI red | Fix the branch. |
+| `ready_to_merge` | Outside the queue, CI green, mergeable with a CLEAN state, not a draft | Review current gates and enqueue where required. |
+| `needs_base_merge` | Outside the queue and conflicting with its base | Resolve the conflict after checking fresh queue membership. |
+| `needs_fix` | Outside the queue with CI red | Fix the branch. |
 | `claim_expired` | Its claim is held but past expiry and grace | Take it over or ask the holder. |
 | `unchecked` | No checks ran, mergeable, not a draft | Verify it locally; [private repositories](#private-repositories-merge-without-hosted-ci) merge this way. |
 | `stale` | No push for 24 hours, or `--stale-hours` | Find out whether anyone is still on it. |
+| `queued` | GitHub reports an active merge queue entry | Observe the entry. Leave the branch unchanged and confirm the terminal PR state. |
+| `queue_unknown` | Queue membership unread, including REST fallback | Refresh through GraphQL before suggesting a merge or a base update. |
+
+The reader checks a successful GitHub rollup against its counts of check
+runs and commit statuses. A rerun in progress keeps the row pending.
+Incomplete counts and skipped-only results cannot establish success.
+
+The nullable `queued` field reports membership at observation time. A false
+value says nothing about whether the base requires a queue. A cached row
+never authorizes a write. Verify the current head, rules and entry before acting.
 
 The claim is the one on the pull request. Without one, it is a claim on an issue whose
 `--branch` is the pull request's head branch in the same repository. GitHub no longer reports
@@ -974,7 +980,11 @@ baseline; a read never advances the cursor. Review the rendered read, then run
 `fleet changes --as NAME --ack AS_OF` with that exact printed `as_of` and the same filter. `--ack`
 does no GitHub read and writes the cursor atomically only when the pending record has that
 `as_of`, the same canonical filter, no errors, and a window start no later than the stored
-cursor's `as_of`. Otherwise it refuses with exit 4 and changes nothing. The cursor at
+cursor's `as_of`. Otherwise it refuses with exit 4 and changes nothing.
+A storage conflict with a different claimant or a newer cursor returns exit 1
+without overwriting the stored observation. Repeating an identical acknowledgement
+succeeds. Serialize reads and acknowledgements for a claimant. The timestamp
+has second precision and cannot distinguish concurrent reads. The cursor at
 `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json` holds
 `{schema, claimant, scope, as_of, heads: {repo: sha}, claims: {subject: [ClaimMark]}}` with
 cursor schema `stuff.fleet.changes-cursor.v3`. A v2 cursor retains its window, filter and
@@ -1887,10 +1897,9 @@ fleet/repomod merge
 
 ### Private repositories merge without hosted CI
 
-GitHub Actions does not run on the owner's private `joshuarli` repositories. Jobs fail before
-they start, with the annotation "recent account payments have failed or your spending limit needs
-to be increased". These repositories stay private; never make one public to get CI. Do not block
-a private repository's pull request on hosted CI. Run the repository's own gates locally or on a
+The owner does not pay for GitHub Actions on private `joshuarli` repositories. Keep them
+private. Do not request billing changes, retry jobs refused for billing, or block a private
+pull request on hosted CI. Run the repository's own gates locally or on a
 suitable host, record the commands and results in the pull request body, and merge with a merge
 commit. A failed check carrying the billing annotation is not a test result. Public repositories
 keep their CI gates, except graviola.

@@ -1,5 +1,5 @@
 {
- "commit": "a3e57355fd938b20b88659c81be66b5e772ecee4",
+ "commit": "590feee57e7c3b0c96aa47f37dfdd2474bda3948",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -14,7 +14,7 @@
    {
     "command": "sh scripts/bench.sh $MAKEVAR",
     "kind": "make-recipe",
-    "line": 25,
+    "line": 26,
     "name": "bench",
     "path": "Makefile",
     "shape": "legacy"
@@ -22,7 +22,7 @@
    {
     "command": "sh scripts/bench.sh --check $MAKEVAR",
     "kind": "make-recipe",
-    "line": 28,
+    "line": 29,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -30,7 +30,7 @@
    {
     "command": "sh scripts/bench.sh --list",
     "kind": "make-recipe",
-    "line": 31,
+    "line": 32,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "legacy"
@@ -38,7 +38,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 35,
+    "line": 36,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -178,7 +178,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 9,
+    "lines": 15,
     "path": "tinyland/harness/remote-only.sh"
    },
    {
@@ -238,7 +238,7 @@
    "orchestration": 26
   },
   "xsh": {
-   "application": 1
+   "application": 10
   }
  },
  "interpreters": [
@@ -479,7 +479,8 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 2
+   "make": 2,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 4,

@@ -1,5 +1,5 @@
 {
- "commit": "2914a14f032a79daf3342f867559837444f4f196",
+ "commit": "33143c7abb18b239c2cbed9314a99c9df21a752a",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -22,7 +22,7 @@
    {
     "command": "if [[ -z \"$DEFAULT_BRANCH\" || \"$REF\" != \"refs/heads/$DEFAULT_BRANCH\" ]]; then",
     "kind": "ci-run",
-    "line": 60,
+    "line": 59,
     "name": "run",
     "path": ".github/workflows/buildlib-release.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "built=$(scripts/release/archives-built.sh)",
     "kind": "ci-run",
-    "line": 81,
+    "line": 80,
     "name": "run",
     "path": ".github/workflows/buildlib-release.yml",
     "shape": "script"
@@ -38,7 +38,7 @@
    {
     "command": "scripts/release/ci-run.sh $LINUX_TARGETS",
     "kind": "ci-run",
-    "line": 128,
+    "line": 127,
     "name": "run",
     "path": ".github/workflows/buildlib-release.yml",
     "shape": "legacy"
@@ -46,7 +46,7 @@
    {
     "command": "scripts/release/verify-archives.sh dist \"$RELEASE_SHA\" $LINUX_TARGETS",
     "kind": "ci-run",
-    "line": 140,
+    "line": 139,
     "name": "run",
     "path": ".github/workflows/buildlib-release.yml",
     "shape": "legacy"
@@ -54,7 +54,7 @@
    {
     "command": "scripts/release/sha256sums.sh dist",
     "kind": "ci-run",
-    "line": 143,
+    "line": 142,
     "name": "run",
     "path": ".github/workflows/buildlib-release.yml",
     "shape": "legacy"
@@ -62,23 +62,15 @@
    {
     "command": "scripts/release/publish-linux.sh \"$GITHUB_REPOSITORY\" \"$RELEASE_SHA\" \"$RELEASE_TAG\" dist",
     "kind": "ci-run",
-    "line": 148,
+    "line": 147,
     "name": "run",
     "path": ".github/workflows/buildlib-release.yml",
     "shape": "legacy"
    },
    {
-    "command": "command -v gtar >/dev/null || brew install gnu-tar",
-    "kind": "ci-run",
-    "line": 170,
-    "name": "run",
-    "path": ".github/workflows/buildlib-release.yml",
-    "shape": "script"
-   },
-   {
     "command": "scripts/release/publish-darwin.sh \"$GITHUB_REPOSITORY\" \"$RELEASE_SHA\" \"$RELEASE_TAG\" darwin",
     "kind": "ci-run",
-    "line": 200,
+    "line": 207,
     "name": "run",
     "path": ".github/workflows/buildlib-release.yml",
     "shape": "legacy"
@@ -246,7 +238,7 @@
    {
     "command": "scripts/ci/verify-receipts.sh scripts/ci/checks.txt receipts x86_64-unknown-linux-gnu aarch64-unknow...",
     "kind": "ci-run",
-    "line": 488,
+    "line": 485,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -300,10 +292,10 @@
    "vendored": 3
   },
   "shell": {
-   "vendored": 109
+   "vendored": 112
   },
   "xsh": {
-   "vendored": 11
+   "vendored": 12
   }
  },
  "interpreters": [
@@ -328,8 +320,9 @@
  "shapes": {
   "ci_runs": {
    "legacy": 28,
-   "script": 8,
-   "tool": 9
+   "script": 7,
+   "tool": 9,
+   "xsh": 2
   },
   "make_recipes": {}
  },
@@ -343,7 +336,7 @@
  ],
  "totals": {
   "by_language": {},
-  "ci_runs": 36,
+  "ci_runs": 35,
   "eligible_files": 0,
   "executables": 0,
   "interpreters": [

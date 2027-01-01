@@ -59,7 +59,7 @@ export proc prepare(
   }
 
   let filters = selection.Filters(repos: consumers, owners: [], tags: [], rules: [], include_private: true)
-  let candidates = [candidate for candidate in selection.repositories(inventory, filters)? if candidate != name]
+  let candidates = [candidate for candidate in selection.tiered(inventory, selection.repositories(inventory, filters)?, .Maintenance, ! consumers.is_empty())? if candidate != name]
   let remotes = if let fake = fixtures { fake.remotes } else { github.metadata([name, @candidates], connection)? }
   # Python resolves visibility for each candidate before synchronization.
   for candidate in candidates {

@@ -1,5 +1,5 @@
 {
- "commit": "7169cc9b12266da31936b8034e786813160db1af",
+ "commit": "83f862ac38e7d243c5b4dc4b425e55b0004e7027",
  "compiled": [],
  "eligible": {
   "entries": [],
@@ -25,31 +25,31 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 664,
+    "lines": 645,
     "path": "dev/n2/controller/inside.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 54,
+    "lines": 48,
     "path": "dev/n2/controller/run.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 628,
+    "lines": 623,
     "path": "dev/n3/netns/adapter-receipt.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 440,
+    "lines": 437,
     "path": "dev/n3/netns/inside.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 42,
+    "lines": 41,
     "path": "dev/n3/netns/run.sh"
    },
    {
@@ -67,13 +67,13 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 1049,
+    "lines": 1021,
     "path": "dev/n4/synthetic/inside.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 128,
+    "lines": 124,
     "path": "dev/n4/synthetic/run.sh"
    },
    {
@@ -109,50 +109,140 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 1817,
+    "lines": 1784,
     "path": "dev/n4b/inside.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 252,
+    "lines": 242,
     "path": "dev/n4b/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 760,
+    "path": "dev/n5/bench/run.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 97,
+    "lines": 166,
+    "path": "dev/n5/closure/closure-size.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 204,
+    "path": "dev/n5/closure/common.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 197,
+    "path": "dev/n5/closure/direct-throughput.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 160,
+    "path": "dev/n5/closure/idle-memory.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 1057,
+    "path": "dev/n5/closure/inside-direct-throughput.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 520,
+    "path": "dev/n5/closure/inside-memory-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 446,
+    "path": "dev/n5/closure/inside-memory-macos.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 245,
+    "path": "dev/n5/closure/inside-size-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 256,
+    "path": "dev/n5/closure/inside-size-macos.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 31,
+    "path": "dev/n5/closure/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 51,
+    "path": "dev/n5/fuzz/inside.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 178,
+    "path": "dev/n5/fuzz/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 96,
     "path": "dev/n5/native/inside.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 424,
+    "lines": 422,
     "path": "dev/n5/native/run.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 1013,
+    "lines": 271,
+    "path": "dev/n5/soak/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 296,
+    "path": "dev/n6/keytool-convergence/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 514,
+    "path": "dev/n6/vm/guest-checks.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 2763,
+    "path": "dev/n6/vm/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 1066,
     "path": "dev/native/adapter-selftest-inner.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 103,
+    "lines": 100,
     "path": "dev/native/adapter-selftest.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 398,
-    "path": "dev/native/keytool-checks.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 93,
-    "path": "dev/native/keytool-selftest.sh"
    },
    {
     "executable": true,
@@ -271,12 +361,6 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 40,
-    "path": "native/keytool/build.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
     "lines": 117,
     "path": "tests/netns/lib.sh"
    },
@@ -289,13 +373,13 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 1452,
+    "lines": 1418,
     "path": "tests/netns/n2.sh"
    },
    {
     "executable": false,
     "language": "shell",
-    "lines": 2296,
+    "lines": 4064,
     "path": "tests/netns/n3.sh"
    },
    {
@@ -319,7 +403,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 102,
+    "lines": 208,
     "path": "tests/netns/run-n3.sh"
    },
    {
@@ -331,13 +415,13 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 779,
+    "lines": 916,
     "path": "tests/netns/tailscale_bench.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 182,
+    "lines": 305,
     "path": "tests/netns/tailscale_bench_host.sh"
    },
    {
@@ -352,18 +436,28 @@
  "files": {
   "shell": {
    "bootstrap": 1,
-   "orchestration": 57
+   "orchestration": 71
   },
   "xsh": {
-   "application": 150
+   "application": 238
   }
  },
- "interpreters": [],
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "dev/n6/vm/run.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  }
+ ],
  "problems": [],
  "repository": "laputa-systems/xnet",
  "schema": 1,
  "shapes": {
-  "ci_runs": {},
+  "ci_runs": {
+   "xsh": 1
+  },
   "make_recipes": {}
  },
  "state": "complete",
@@ -374,13 +468,17 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 57
+   "shell": 71
   },
   "ci_runs": 0,
-  "eligible_files": 57,
-  "executables": 52,
-  "interpreters": [],
-  "legacy_runtimes": [],
+  "eligible_files": 71,
+  "executables": 60,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
   "make_recipes": 0
  }
 }

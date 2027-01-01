@@ -94,6 +94,12 @@ reason = "Preserved upstream pi TypeScript snapshots that the build packs unchan
 
 [[exception]]
 repository = "joshuarli/usr"
+path = "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/install-files.py"
+role = "vendored"
+reason = "Upstream Instabox sandbox installer preserved by usr tools/python-allowlist/allowlist.txt."
+
+[[exception]]
+repository = "joshuarli/usr"
 path = "dotfiles/base/.config/sh/config.sh"
 role = "config"
 reason = "The login shell's configuration, which a shell must read as shell."
@@ -139,6 +145,12 @@ repository = "laputa-systems/laputa"
 path = "ci/xsh-release"
 role = "bootstrap"
 reason = "Acquires and verifies the pinned XSH release against its committed digests and installs it; the Makefile and CI hand off to it."
+
+[[exception]]
+repository = "laputa-systems/freight"
+path = "freight"
+role = "bootstrap"
+reason = "Chooses the subcommand's task and hands off to bootstrap/buildlib-tasks, which verifies the pinned XSH runtime and execs it."
 
 [[exception]]
 repository = "laputa-systems/python-build"

@@ -761,6 +761,12 @@ proc selected(data: intent.Object, repos: List[Str], tags: List[Str]) -> Result[
   selection.repositories(views.inventory(data)?, filters)
 }
 
+proc maintenance(data: intent.Object, repos: List[Str], tags: List[Str]) -> Result[List[Str]] {
+  let inventory = views.inventory(data)?
+  let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private: true)
+  selection.tiered(inventory, selection.repositories(inventory, filters)?, .Maintenance, ! repos.is_empty())
+}
+
 cli main clean(
   catalog = catalog_file(),
   repos: List[Str] = [],
@@ -778,7 +784,7 @@ cli main clean(
   }
   let result = try {
     let data = api.load_catalog(catalog)?
-    clean.run_clean(data, selected(data, repos, tags)?, dry_run, workers)?
+    clean.run_clean(data, maintenance(data, repos, tags)?, dry_run, workers)?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
@@ -995,7 +1001,7 @@ cli main merge(
 } {
   let result = try {
     let data = api.load_catalog(catalog)?
-    merge.run_merge(selected(data, repos, tags)?, dry_run, workers)?
+    merge.run_merge(maintenance(data, repos, tags)?, dry_run, workers)?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
@@ -1175,9 +1181,11 @@ proc topic_command(catalog: Path, repos: List[Str], tags: List[Str], workers: In
   let data = api.load_catalog(catalog)?
   let inventory = views.inventory(data)?
   let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private: true)
+  let matched = selection.repositories(inventory, filters)?
+  let names = if apply_changes { selection.tiered(inventory, matched, .Maintenance, ! repos.is_empty())? } else { matched }
   var targets = {
     name: intent.field(inventory.get(name)?, "tags").require(List[Str])?
-    for name in selection.repositories(inventory, filters)?
+    for name in names
   }
   topics.run_topics(github.client(), targets, apply_changes, workers)
 }
@@ -1237,7 +1245,7 @@ cli main push(
 
   let result = try {
     let data = api.load_catalog(catalog)?
-    push.run_push(data, selected(data, repos, tags)?, workers)?
+    push.run_push(data, maintenance(data, repos, tags)?, workers)?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")

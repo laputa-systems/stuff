@@ -1,5 +1,5 @@
 {
- "commit": "b9afcdf1c760be34c6a9172a4a9cf4f5cae28f08",
+ "commit": "de729852d0be4dc2acedf91155a57ea700bed2e9",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -30,7 +30,7 @@
    {
     "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
     "kind": "ci-run",
-    "line": 30,
+    "line": 31,
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "script"
@@ -428,7 +428,8 @@
    "legacy": 1,
    "make": 7,
    "script": 13,
-   "tool": 3
+   "tool": 3,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 2,

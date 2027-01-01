@@ -135,6 +135,7 @@ test pull_requests_with_unread_claims_are_not_shown_as_unclaimed { |ctx|
   assert pulls.len() == 2, machine.stdout
   for row in pulls {
     let denied = intent.field(row, "repository") is "denied/tool"
+    assert intent.field(row, "queued") is false and intent.field(row, "ci") is "green", machine.stdout
     assert intent.field(row, "claim") is null and intent.field(row, "claim_unread") == denied, machine.stdout
   }
 }
@@ -152,6 +153,9 @@ root = "{ctx.temp_root}"
 personal_owner = "hidden"
 [repos.hidden]
 tool = ["tool"]
+[policy."hidden/tool"]
+tier = 1
+standing = "campaign-led"
 [campaigns.change]
 repositories = ["hidden/tool"]
 scope = "ABC-1"

@@ -1,12 +1,12 @@
 {
- "commit": "f49709678cdb436850a64e4ccd73a125b80ed955",
+ "commit": "47d71d7ee9f18e3703cba4b302e6971b166d558a",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "sudo apt-get update -qq && sudo apt-get install -y -qq strace",
     "kind": "ci-run",
-    "line": 30,
+    "line": 31,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -51,11 +51,11 @@
    "orchestration": 1
   },
   "shell": {
-   "bootstrap": 1,
+   "bootstrap": 2,
    "orchestration": 1
   },
   "xsh": {
-   "application": 38
+   "application": 61
   }
  },
  "interpreters": [],
@@ -66,7 +66,8 @@
   "ci_runs": {
    "make": 3,
    "script": 1,
-   "tool": 2
+   "tool": 2,
+   "xsh": 1
   },
   "make_recipes": {
    "script": 3,

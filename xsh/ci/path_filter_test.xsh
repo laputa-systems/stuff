@@ -474,6 +474,28 @@ test test_a_pull_request_is_diffed_against_the_base_it_merges_into { |ctx|
   let _ = expect_ci(ctx, "an edit of a document that checks read", spec, false, "pull_request", fleet: true)?
 }
 
+test repoctl_keeps_the_fleet_suite_and_mixed_changes_keep_registry_checks { |ctx|
+  let root = base_repository(ctx)?
+  let tool = merge(root, "tool", {"xsh/repoctl/queue.xsh": "policy", "xsh/repoctl/queue_test.xsh": "cases"})?
+  let _ = expect_ci(ctx, "repoctl PR", tool, false, "pull_request", fleet: true)?
+  let _ = expect_ci(ctx, "repoctl push", tool, false, "push",
+                    before: tool.base, rows: [run_row(number: 4)], tip: tool.base, fleet: true)?
+  let _ = expect_ci(ctx, "repoctl group", tool, true, "merge_group")?
+  let mixed = merge(root, "mixed", {"xsh/repoctl/cli.xsh": "entry", "crates/stuff/src/cli.rs": "registry"})?
+  let _ = expect_ci(ctx, "repoctl with registry", mixed, true, "push",
+                    before: mixed.base, rows: [run_row(number: 5)], tip: mixed.base)?
+}
+
+test test_merge_groups_run_every_gate_even_on_a_light_diff { |ctx|
+  let root = base_repository(ctx)?
+  let docs = merge(root, "docs", {"docs/roadmap.md": "more\n"})?
+  let _ = expect_ci(ctx, "a light group", docs, true, "merge_group")?
+  let code = merge(root, "source", {"src/lib.rs": "fn main() { 1; }\n"})?
+  let _ = expect_ci(ctx, "a code group", code, true, "merge_group")?
+  let both = merge(root, "both", {"docs/roadmap.md": "more\n", "src/other.rs": "x\n"})?
+  let _ = expect_ci(ctx, "a mixed group", both, true, "merge_group")?
+}
+
 test test_a_move_out_of_a_covered_path_counts { |ctx|
   let root = base_repository(ctx)?
   let _ = git(root, "switch", "-q", "-c", "move")?
@@ -685,6 +707,81 @@ test test_a_source_push_runs_everything_with_or_without_a_passing_tip { |ctx|
     rows: passing,
     tip: source.base,
   )?
+}
+
+test release_proves_the_nearest_product_push_and_exact_attempt { |ctx|
+  let root = base_repository(ctx)?
+  let fake = test.temp_dir(ctx, name: "release-gh")?
+  let script = fp"{fs.cwd()?}/xsh/ci/path_filter.xsh"
+  let table = fp"{fs.cwd()?}/.github/ci-changed-paths.txt"
+  let product = merge(root, "product", {"src/lib.rs": "changed", "docs/roadmap.md": "mixed"})?
+  let commit = product.merge
+  let _ = merge(root, "docs", {"docs/roadmap.md": "light"})?
+  let end = merge(root, "tickets", {"work/tickets/T.json": "{}"})?
+  (fake / "gh").write(r"""#!/bin/sh
+case "$*" in
+  "api --method GET repos/o/r/actions/runs?head_sha=$ANCHOR&event=push&per_page=100") cat "$FIXTURE/runs" ;;
+  "api --method GET repos/o/r/actions/runs/51/attempts/2/jobs?per_page=100") cat "$FIXTURE/jobs" ;;
+  *) exit 70 ;;
+esac
+""", mode: 0o755)
+  let release_run = {
+    id: 51, path: WORKFLOW, event: "push", head_sha: commit, head_branch: "master", status: "completed",
+    conclusion: "success", run_number: 4, run_attempt: 2,
+  }
+  let jobs = [
+    {name, run_id: 51, run_attempt: 2, head_sha: commit, status: "completed", conclusion: "success"}
+    for name in ["gate", "fleet-policy", "rust (ubuntu-26.04)"]
+  ]
+  let page = json.encode({total_count: 1, workflow_runs: [release_run]})?
+  let proof = json.encode({total_count: 3, jobs})?
+  let path = e"PATH"?
+  cd (root) {
+    env ({PATH: f"{fake}:{path}", ANCHOR: commit, FIXTURE: f"{fake}"}) {
+      let head = end.merge
+      let args = [f"{script}", "--", "release", f"{table}", REPO, WORKFLOW, "master", head]
+      (fake / "runs").write(page)
+      (fake / "jobs").write(proof)
+      let valid = run.capture --text $ctx.xsh_bin @args
+      assert valid.status.ok and commit in valid.stdout, valid.stderr
+      let failed_retry = {
+        id: 51, path: WORKFLOW, event: "push", head_sha: commit, head_branch: "master", status: "completed",
+        conclusion: "failure", run_number: 4, run_attempt: 3,
+      }
+      (fake / "runs").write(json.encode({total_count: 2, workflow_runs: [failed_retry, release_run]})?)
+      let failed = run.capture --text $ctx.xsh_bin @args
+      assert ! failed.status.ok and "product push did not pass" in failed.stderr, failed.stderr
+      for invalid in [
+        page.replace(WORKFLOW, with: OTHER_WORKFLOW), page.replace("master", with: "topic"),
+        page.replace("push", with: "workflow_dispatch"), page.replace(commit, with: head),
+        page.replace("success", with: "skipped"), page.replace("completed", with: "queued"),
+        json.encode({total_count: 2, workflow_runs: [release_run]})?, "{",
+      ] {
+        (fake / "runs").write(invalid)
+        let refused = run.capture --text $ctx.xsh_bin @args
+        assert ! refused.status.ok, invalid
+      }
+      (fake / "runs").write(page)
+      for invalid in [
+        proof.replace("rust (ubuntu-26.04)", with: "fleet-tests"), proof.replace("success", with: "cancelled"),
+        proof.replace("rust (ubuntu-26.04)", with: "rust"), proof.replace("ubuntu-26.04", with: "xcode-27"),
+        proof.replace(commit, with: head), proof.replace("\"run_id\":51", with: "\"run_id\":52"),
+        proof.replace("\"run_attempt\":2", with: "\"run_attempt\":1"),
+        json.encode({total_count: 3, jobs: jobs[..2]})?,
+      ] {
+        (fake / "jobs").write(invalid)
+        let refused = run.capture --text $ctx.xsh_bin @args
+        assert ! refused.status.ok, invalid
+      }
+      (fake / "jobs").write(proof)
+      commit_files(root, {"src/lib.rs": "another product edit"})
+      let stale = run.capture --text $ctx.xsh_bin @args
+      assert ! stale.status.ok and "checkout" in stale.stderr
+      let newer = git(root, "rev-parse", "HEAD")?
+      let mixed = run.capture --text $ctx.xsh_bin $script -- release $table $REPO $WORKFLOW master $newer
+      assert ! mixed.status.ok and "cannot query" in mixed.stderr, mixed.stderr
+    }
+  }?
 }
 
 test test_the_command_line_is_checked { |ctx|

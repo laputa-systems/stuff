@@ -59,11 +59,15 @@ proc comments(repository: Str) -> Result[Answer] {
 }
 
 pure pull(repository: Str) -> intent.Object {
+  let checks: intent.Object = {state: "SUCCESS", contexts: {
+    totalCount: 1, checkRunCountsByState: [{state: "SUCCESS", count: 1}], statusContextCountsByState: [],
+  }}
   {
     number: 12,
     url: f"https://github.com/{repository}/pull/12",
     title: "One open change",
     isDraft: false,
+    isInMergeQueue: false,
     mergeable: "MERGEABLE",
     mergeStateStatus: "CLEAN",
     createdAt: "2026-12-01T00:00:00Z",
@@ -71,7 +75,7 @@ pure pull(repository: Str) -> intent.Object {
     headRefName: "feat/change",
     headRepository: {nameWithOwner: repository},
     author: {login: "someone"},
-    commits: {nodes: [{commit: {oid: head_sha, committedDate: "2026-12-01T00:00:00Z", statusCheckRollup: {state: "SUCCESS"}}}]},
+    commits: {nodes: [{commit: {oid: head_sha, committedDate: "2026-12-01T00:00:00Z", statusCheckRollup: checks}}]},
   }
 }
 

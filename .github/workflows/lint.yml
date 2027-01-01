@@ -2,6 +2,8 @@ name: lint
 
 on:
   pull_request:
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main, master]
 
@@ -27,13 +29,22 @@ jobs:
       contents: read
       actions: read
     steps:
+      - name: Verify merge group revisions
+        if: github.event_name == 'merge_group'
+        env:
+          GROUP_BASE: >-
+            ${{ github.event.merge_group.head_sha == github.sha &&
+                github.event.merge_group.base_sha != github.sha &&
+                github.event.merge_group.base_sha != '0000000000000000000000000000000000000000' &&
+                github.event.merge_group.base_sha }}
+        run: expr "$GROUP_BASE" ':' '[0-9a-f]\{40\}$'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || github.sha }}
+          ref: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || github.sha }}
           path: .ci-base
           persist-credentials: false
       - id: paths

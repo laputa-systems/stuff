@@ -1,12 +1,12 @@
 {
- "commit": "5243044836a96a142cd93c25d346737b47343b2c",
+ "commit": "e14d48948afd6d7abc45a97e70ea68a0b2746b45",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "CHROMIUM_BUILDER_IMAGE=controller-tests ./chromium-build --profile ${{ matrix.profile }} --platform ...",
     "kind": "ci-run",
-    "line": 83,
+    "line": 84,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -1314,7 +1314,8 @@
   "ci_runs": {
    "legacy": 8,
    "make": 4,
-   "script": 23
+   "script": 23,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 11,

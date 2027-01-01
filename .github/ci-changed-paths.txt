@@ -33,6 +33,7 @@ xsh/repomod/dynamic_musl*            *
 xsh/repomod/elf_reader.xsh           *
 xsh/fleet/intent.xsh                 *
 xsh/repomod/**                       fleet
+xsh/repoctl/**                       fleet
 xsh/fleet/**                         fleet
 xsh/upgrades/**                      fleet
 xsh/work-pilot/**                    fleet

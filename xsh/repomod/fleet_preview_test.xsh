@@ -157,7 +157,9 @@ test preview_covers_every_campaign_state [fs, process, env, time, error] { |ctx|
   let rows = {item.id: item for item in data.portfolio.campaigns}
   assert set.from([era for item in data.portfolio.campaigns for era in item.eras]) == set.from([1, 2, 3, 4, 5, 6])
   assert rows.get("forge-xsh")?.eras == [2, 5]
-  assert rows.get("archive-speed")?.ready and portfolio.tiers(rows.get("archive-speed")?, data.portfolio) == [3]
+  assert ! rows.get("archive-speed")?.ready
+  assert [item.code for item in rows.get("archive-speed")?.reasons] == ["investment_excluded"]
+  assert portfolio.tiers(rows.get("archive-speed")?, data.portfolio) == [3]
   assert portfolio.blocked(rows.get("self-hosting")?)
   assert [need.campaign for need in rows.get("image-formats")?.requires] == [portfolio.not_shown]
   assert [reason.reference for reason in rows.get("self-hosting")?.reasons if reason.code == "dependency_blocked"] == ["forge-xsh"]

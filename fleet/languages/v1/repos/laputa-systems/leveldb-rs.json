@@ -1,5 +1,5 @@
 {
- "commit": "059a733d5206ada8ac1fe865221cd2a0ddcb7c40",
+ "commit": "7a5f2427220312b7bf5cfd9cfb9151dbaf8182e7",
  "compiled": [],
  "eligible": {
   "entries": [],
@@ -21,7 +21,8 @@
  "shapes": {
   "ci_runs": {
    "make": 1,
-   "tool": 1
+   "tool": 1,
+   "xsh": 1
   },
   "make_recipes": {}
  },

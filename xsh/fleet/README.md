@@ -30,6 +30,16 @@ per-claimant cursor in `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/`;
 `as_of` to `--ack`. Both run tests over the fake GitHub (`claims_fake_github.xsh`) and skip
 where XSH has no Linux sockets.
 
+`ready` lists only selected Tier 1 and objective-bearing Tier 2 repositories in each ready
+campaign's `repositories`; the `campaigns` view retains the full original list and adds
+`eligible_repositories`. Holds and observations of other eligible participants still block
+readiness. New claims reject Tier 3, Tier 4 and repositories absent from the catalog. Tier 2
+claims require `--summary` describing the consumer, outcome and stop condition. Existing
+claims can still be renewed or released. `todo sync --all` selects Tier 1 only; an explicit
+Tier 2 `--repo` requires the same `--summary` to apply, and explicit dry runs remain available
+for inspection. The tools check that the summary is nonempty, not whether it substantiates the
+stated objective.
+
 The installed `fleet` command rejects `REPOMOD_FLEET_ENGINE=python`. It runs the release pinned in
 [`fleet/xsh-runtime.toml`](../../fleet/xsh-runtime.toml), not the `xsh` on `PATH`.
 XSH reads local Git status and the existing status caches. Online snapshots use the GitHub

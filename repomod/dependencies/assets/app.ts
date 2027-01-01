@@ -199,8 +199,8 @@
 
     const tierBar = document.getElementById("tier-filter");
     const tierNote = document.getElementById("tier-note");
-    const tiers = new Set((new URLSearchParams(window.location.search).get("tier") ?? "")
-        .split(",").map(Number).filter((tier) => tierBar !== null && tier >= 1 && tier <= 4));
+    const tiers = new Set((new URLSearchParams(window.location.search).get("tier") ?? "1,2")
+        .split(",").filter(Boolean).map(Number).filter((tier) => tier >= 1 && tier <= 4));
     const updates: (() => void)[] = [];
     const reveals = new Map<Element, (row: HTMLElement) => void>();
     const tiersOf = new Map<HTMLElement, number[]>();
@@ -228,15 +228,19 @@
     }
     function inTier(row: HTMLElement): boolean {
         const found = rowTiers(row);
-        return tiers.size === 0 || found.length === 0 || found.some((tier) => tiers.has(tier));
+        return tierBar === null || found.length === 0 || found.some((tier) => tiers.has(tier));
     }
     function carryTiers(href: string): string {
         if (!/^(?:\.\.\/)*[a-z][\w./-]*\.html(?:[?#]|$)/i.test(href)) {
             return href;
         }
         const [address = "", hash] = href.split("#", 2);
-        const path = address.split("?", 1)[0] ?? "";
-        const query = tiers.size === 0 ? "" : "?tier=" + Array.from(tiers).sort((a, b) => a - b).join(",");
+        const [path = "", search = ""] = address.split("?", 2);
+        const params = new URLSearchParams(search);
+        const selected = Array.from(tiers).sort((a, b) => a - b).join(",");
+        if (selected === "1,2") params.delete("tier");
+        else params.set("tier", selected);
+        const query = params.size === 0 ? "" : "?" + params.toString();
         return path + query + (hash === undefined ? "" : "#" + hash);
     }
     function applyTiers(): void {
@@ -267,8 +271,8 @@
             button.setAttribute("aria-pressed", String(tiers.has(Number(button.dataset["tier"]))));
         }
         if (tierNote !== null) {
-            tierNote.hidden = lines || tiers.size === 0;
-            tierNote.textContent = judged === 0
+            tierNote.hidden = false;
+            tierNote.textContent = lines ? "Line totals and charts reflect the selected tiers." : judged === 0
                 ? "Nothing on this page belongs to one repository, so the tier filter has no effect here."
                 : matching + " of " + judged + " rows match" +
                     (untiered > 0 ? "; " + untiered + " name no repository and stay" : "") +
@@ -283,7 +287,7 @@
         document.dispatchEvent(new Event("fleet-tiers"));
     }
     function saveTiers(): void {
-        window.history.replaceState(null, "", carryTiers(window.location.pathname.split("/").pop() || "index.html") + window.location.hash);
+        window.history.replaceState(null, "", carryTiers((window.location.pathname.split("/").pop() || "index.html") + window.location.search) + window.location.hash);
         applyTiers();
     }
     for (const table of document.querySelectorAll<HTMLTableElement>(".ui-data-table")) {
@@ -370,6 +374,13 @@
     if (tierBar !== null) {
         tierBar.hidden = false;
         tierBar.addEventListener("click", (event) => {
+            if (event.target instanceof Element && event.target.closest("button[data-tier-reset]")) {
+                tiers.clear();
+                tiers.add(1);
+                tiers.add(2);
+                saveTiers();
+                return;
+            }
             const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-tier]") : null;
             if (button === null) {
                 return;
@@ -381,7 +392,7 @@
             saveTiers();
         });
     }
-    if (tiers.size > 0) {
+    if (tierBar !== null) {
         applyTiers();
     }
     const tip = document.createElement("div");
@@ -554,8 +565,9 @@
         if (target === null) {
             return;
         }
-        if (target.closest(".tier-hidden") !== null) {
-            tiers.clear();
+        const hidden = target.closest<HTMLElement>(".tier-hidden");
+        if (hidden !== null) {
+            for (const tier of rowTiers(hidden)) tiers.add(tier);
             saveTiers();
         }
         const scope = target.closest("[data-table-scope]");

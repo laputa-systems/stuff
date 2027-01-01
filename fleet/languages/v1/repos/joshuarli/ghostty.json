@@ -1,5 +1,5 @@
 {
- "commit": "ec2dbee3a0c438517c0aebface9178e75838ae38",
+ "commit": "795ce7747408a1540d80a265c94728ead7649c32",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -12,17 +12,9 @@
     "shape": "script"
    },
    {
-    "command": "app=\"macos/build/ReleaseLocal/Ghostty.app\"",
+    "command": "ditto \"zig-out/Ghostty.app\" \"$RUNNER_TEMP/$APP_NAME.app\"",
     "kind": "ci-run",
-    "line": 66,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
-    "command": "rm -rf pkg",
-    "kind": "ci-run",
-    "line": 75,
+    "line": 62,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -30,7 +22,7 @@
    {
     "command": "(cd dist && shasum -a 256 \"$ARTIFACT\" \"$LINUX_ARTIFACT_X64\" \"$LINUX_SOFTWARE_ARTIFACT_X64\" \"$LINUX_A...",
     "kind": "ci-run",
-    "line": 223,
+    "line": 208,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -38,7 +30,7 @@
    {
     "command": "(cd dist && shasum -a 256 \"$ARTIFACT\" \"$LINUX_ARTIFACT_X64\" \"$LINUX_SOFTWARE_ARTIFACT_X64\" \"$LINUX_A...",
     "kind": "ci-run",
-    "line": 223,
+    "line": 208,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -46,7 +38,7 @@
    {
     "command": "if gh release view \"$RELEASE_TAG\" --repo \"$GITHUB_REPOSITORY\" >/dev/null 2>&1; then",
     "kind": "ci-run",
-    "line": 233,
+    "line": 218,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -54,7 +46,7 @@
    {
     "command": "if gh release view \"${{ inputs.release_tag }}\" --repo \"$GITHUB_REPOSITORY\" >/dev/null 2>&1; then",
     "kind": "ci-run",
-    "line": 251,
+    "line": 236,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -85,7 +77,7 @@
   },
   "shell": {
    "orchestration": 2,
-   "vendored": 8
+   "vendored": 9
   }
  },
  "interpreters": [
@@ -109,9 +101,10 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 2,
-   "script": 7,
-   "tool": 8
+   "make": 3,
+   "script": 6,
+   "tool": 6,
+   "xsh": 1
   },
   "make_recipes": {}
  },
@@ -125,7 +118,7 @@
   "by_language": {
    "shell": 2
   },
-  "ci_runs": 7,
+  "ci_runs": 6,
   "eligible_files": 2,
   "executables": 2,
   "interpreters": [

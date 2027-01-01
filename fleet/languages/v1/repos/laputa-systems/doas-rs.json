@@ -1,12 +1,12 @@
 {
- "commit": "8237e47270649d0c6067f71405319d358f001d73",
+ "commit": "ad2ddd8410da39da0b4b572105c6395ba1047eb8",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "mkdir -p .work/tmp .work/coverage",
     "kind": "make-recipe",
-    "line": 18,
+    "line": 22,
     "name": "coverage",
     "path": "Makefile",
     "shape": "script"
@@ -14,7 +14,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 24,
+    "line": 28,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -51,7 +51,8 @@
  "shapes": {
   "ci_runs": {
    "make": 2,
-   "tool": 2
+   "tool": 2,
+   "xsh": 1
   },
   "make_recipes": {
    "script": 2,

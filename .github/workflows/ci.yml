@@ -4,6 +4,8 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -28,16 +30,26 @@ defaults:
 
 jobs:
   fleet-policy:
-    if: ${{ !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push') }}
+    if: ${{ !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'merge_group') }}
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
     permissions:
       contents: read
     env:
-      POLICY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      POLICY_BASE: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha || github.event.before }}
       FLEET_POLICY_BASE_TREE: ${{ github.workspace }}/policy
       FLEET_WORK_READER_PATH: ${{ github.workspace }}/decision-reader/tools/work/work.xsh
     steps:
+      - &verify-group
+        name: Verify merge group revisions
+        if: github.event_name == 'merge_group'
+        env:
+          GROUP_BASE: >-
+            ${{ github.event.merge_group.head_sha == github.sha &&
+                github.event.merge_group.base_sha != github.sha &&
+                github.event.merge_group.base_sha != '0000000000000000000000000000000000000000' &&
+                github.event.merge_group.base_sha }}
+        run: expr "$GROUP_BASE" ':' '[0-9a-f]\{40\}$'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -84,6 +96,7 @@ jobs:
       build: ${{ steps.paths.outputs.build }}
       fleet: ${{ steps.paths.outputs.fleet }}
     steps:
+      - *verify-group
       # The parents are read from the commit, which a depth of 1 would graft.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,7 +104,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || github.sha }}
+          ref: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || github.sha }}
           path: .ci-base
           persist-credentials: false
       - id: paths
@@ -103,7 +116,7 @@ jobs:
 
   python-free:
     needs: changes
-    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && (needs.changes.outputs.build == 'true' || needs.changes.outputs.fleet == 'true') }}
+    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'merge_group') && (needs.changes.outputs.build == 'true' || needs.changes.outputs.fleet == 'true') }}
     timeout-minutes: 10
     name: python-free (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
@@ -514,18 +527,19 @@ jobs:
   # from release.yml run their own set of jobs and need no gate.
   gate:
     needs: [changes, fleet-policy, fleet-fast, fleet-tests, python-free, rust, ecosystem-smoke, mypypi-linux-native, dynamic-musl, pipeline-independence, worker-runtime]
-    if: ${{ always() && !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push') }}
+    if: ${{ always() && !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'merge_group') }}
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
     permissions:
       contents: read
     steps:
+      - *verify-group
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || github.sha }}
+          ref: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || github.sha }}
           path: .ci-base
           persist-credentials: false
       - name: Require the one fleet suite the filter selected

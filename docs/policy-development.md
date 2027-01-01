@@ -150,7 +150,12 @@ are verified. Leave production switches to the separate rollout process.
 
 ### Static musl for owned Linux builds
 
-Every Linux-native executable we build and ship must link musl statically by default. The owner decision of 2026-12-16 permits a narrowly scoped product-contract exception for Node and CPython where their existing in-process native module/embedding ABI requires dynamic musl; do not commission alternative loaders or drop supported functionality to satisfy static linkage. Keep exact musl dependency closure, ABI and consumer smoke requirements. These products remain explicit dynamic exceptions, not static passes. The exception is executable: `release-policy.toml` `[[binary.dynamic_musl]]` names each approved product, its executables and its necessary modules, and `scripts/dynamic_musl_cli.xsh` qualifies the exact locked archive (see [Dynamic-musl exceptions](#dynamic-musl-exceptions)). It is not a static pass and grants no other product a bypass. This
+The [P0 native runtime migration](roadmap.md#consumer-owned-crabc-runtime-p0)
+requires Crabc libc and its native allocator through the final link. Verify
+the new provider path before removing the old gate. While a Linux executable
+still uses musl, its release must meet the following transitional contract.
+
+Every unmigrated Linux-native executable we build and ship must link musl statically by default. The owner decision of 2026-12-16 permits a narrowly scoped product-contract exception for Node and CPython where their existing in-process native module/embedding ABI requires dynamic musl; do not commission alternative loaders or drop supported functionality to satisfy static linkage. Keep exact musl dependency closure, ABI and consumer smoke requirements. These products remain explicit dynamic exceptions, not static passes. The exception is executable: `release-policy.toml` `[[binary.dynamic_musl]]` names each approved product, its executables and its necessary modules, and `scripts/dynamic_musl_cli.xsh` qualifies the exact locked archive (see [Dynamic-musl exceptions](#dynamic-musl-exceptions)). It is not a static pass and grants no other product a bypass. This
 includes main programs, interpreters, toolchain binaries, helpers and subprocesses,
 regardless of whether the product ships as an archive, package, container image,
 or private artifact. A dynamically linked musl executable is migration debt, not
@@ -244,14 +249,33 @@ default branch from local Git and leaves an unactionable manual finding when it 
 It also keeps ticket and prose pull requests light. In a repository with
 its own `fleet-policy` workflow, every other pull request workflow must list `work/**` in
 `paths-ignore`, because `fleet-policy` checks those records. Repositories in
-`fleet/policy/ci-paths.toml` also ignore `docs/**`, `TODO.md` and `AGENTS.md`
-outside their lint workflow. Add a repository there only after searching it: a build
+the `docs` list of `fleet/policy/ci-paths.toml` also ignore `docs/**`, `TODO.md` and `AGENTS.md`
+outside their lint workflow. The narrower `roadmap` list excludes only
+`docs/roadmap.md` from product checks while retaining lint and all other docs.
+Add a repository there only after searching it: a build
 or test that reads its own docs must keep running. The same file lists repositories
 whose required check is a product job; a skipped workflow would leave it pending. The
-rule never filters pushes to the default branch: releases require passing CI on the
-exact commit, and that run catches a repository listed by mistake. Outside lint, the filter
+rule filters default-branch pushes only for an audited repository and product workflow
+listed under `[nonrelease]` in that file. Check that the repository cuts no releases
+and that product tests read none of the ignored paths. The product and reader workflows
+must be the only two workflows, both targeting the same default branch. The policy
+workflow must cover every push there. Adding another workflow invalidates that
+qualification. Restore full product pushes before introducing releases. Outside lint, the filter
 also covers `fleet-policy.yml`, so raising its pin runs no product CI. The fixer adds the
 filter to a trigger that has none and extends one it wrote; other filters are left alone.
+
+Stuff's release preflight keeps its check for red or unfinished runs on the
+requested SHA. It also walks the default branch's first parents from that
+checkout, evaluating each diff separately with the CI path table. Only a
+change that selects no product group can inherit evidence. A mixed commit,
+a move out of a covered directory or an unrecognized path ends the walk.
+The nearest product change must have a successful default-branch push of
+`.github/workflows/ci.yml`. Its newest attempt must show successful `gate`,
+`fleet-policy` and `rust (ubuntu-26.04)` jobs, with `fleet-tests` also sufficient in place
+of `rust` for a fleet-only change. Missing history, truncated pages and
+skipped product jobs fail preflight. Lint or policy alone cannot qualify a
+release. The preflight reads evidence and never starts a release itself.
+
 `gha-macos` requires GitHub Actions macOS runners to use the `xcode-27` image
 (`xcode-27` or `xcode-27-xlarge`); it flags `macos-latest`, version-pinned macOS labels, and
 other `xcode-*` labels in runner declarations and matrix values. Its fixer rewrites them to

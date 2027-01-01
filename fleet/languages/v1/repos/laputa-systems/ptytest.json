@@ -1,12 +1,12 @@
 {
- "commit": "2e109bde61efbf2cd5e890365670a2997defeba2",
+ "commit": "8176d979ebd8c4439d8743093b0ea24133ea6432",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "rustc -Vv",
     "kind": "ci-run",
-    "line": 49,
+    "line": 50,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -14,7 +14,7 @@
    {
     "command": "rustc -Vv",
     "kind": "ci-run",
-    "line": 93,
+    "line": 94,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -22,7 +22,7 @@
    {
     "command": "printf '\\n.work/\\n' >> \"$(git rev-parse --git-path info/exclude)\"",
     "kind": "ci-run",
-    "line": 45,
+    "line": 46,
     "name": "run",
     "path": ".github/workflows/mutation-trial.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "mkdir -p .work/coverage",
     "kind": "make-recipe",
-    "line": 10,
+    "line": 14,
     "name": "coverage",
     "path": "Makefile",
     "shape": "script"
@@ -38,7 +38,7 @@
    {
     "command": "./tools/bump_minor_release.sh",
     "kind": "make-recipe",
-    "line": 15,
+    "line": 19,
     "name": "publish",
     "path": "Makefile",
     "shape": "legacy"
@@ -46,7 +46,7 @@
    {
     "command": "$MAKEVAR -B tools/mutants_gate.py \"$(or $MAKEVAR,origin/main)\"",
     "kind": "make-recipe",
-    "line": 21,
+    "line": 25,
     "name": "mutants-diff",
     "path": "Makefile",
     "shape": "legacy"
@@ -54,7 +54,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 25,
+    "line": 29,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -95,7 +95,8 @@
   "ci_runs": {
    "make": 4,
    "script": 3,
-   "tool": 6
+   "tool": 6,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 2,

@@ -1,12 +1,12 @@
 {
- "commit": "8ecfbfeccd89b5f4d7de6d6fb19ee94ecf99e937",
+ "commit": "587d17d0f1dca84fe88726aaad8988e1e3a61d00",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "apt-get update -qq",
     "kind": "ci-run",
-    "line": 35,
+    "line": 36,
     "name": "run",
     "path": ".github/workflows/test.yml",
     "shape": "script"
@@ -30,7 +30,8 @@
  "shapes": {
   "ci_runs": {
    "make": 2,
-   "script": 1
+   "script": 1,
+   "xsh": 1
   },
   "make_recipes": {}
  },

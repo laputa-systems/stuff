@@ -1,12 +1,12 @@
 {
- "commit": "8cfd2bb906543a5fecfcd532fe0b714670acfa07",
+ "commit": "4803ba274312aef279ac7b03e43b7a7eaf540884",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 40,
+    "line": 41,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -14,7 +14,7 @@
    {
     "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
-    "line": 42,
+    "line": 43,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -22,7 +22,7 @@
    {
     "command": "sudo apt-get update",
     "kind": "ci-run",
-    "line": 82,
+    "line": 95,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -30,7 +30,7 @@
    {
     "command": "python3 .github/scripts/check_needs.py",
     "kind": "ci-run",
-    "line": 111,
+    "line": 162,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -38,7 +38,7 @@
    {
     "command": "if [[ \"$EVENT_NAME\" != workflow_dispatch || \"$REF\" != refs/heads/main ]]; then",
     "kind": "ci-run",
-    "line": 34,
+    "line": 33,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -46,23 +46,15 @@
    {
     "command": "sh .github/workflows/scripts/require-green-ci.sh",
     "kind": "ci-run",
-    "line": 47,
+    "line": 46,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "legacy"
    },
    {
-    "command": "docker run --rm --init  --platform \"$PLATFORM\"  -e CI  -e TARGET  -v \"$GITHUB_WORKSPACE:/slsk\"  -w /...",
-    "kind": "ci-run",
-    "line": 101,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
     "command": "if [[ \"$EVENT_NAME\" != workflow_dispatch || \"$REF\" != refs/heads/main ]]; then",
     "kind": "ci-run",
-    "line": 142,
+    "line": 132,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -70,7 +62,7 @@
    {
     "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
-    "line": 162,
+    "line": 152,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -78,7 +70,7 @@
    {
     "command": "expected_artifacts=$'slsk-aarch64-apple-darwin\\nslsk-aarch64-unknown-linux-musl\\nslsk-x86_64-unknown...",
     "kind": "ci-run",
-    "line": 405,
+    "line": 395,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -86,7 +78,7 @@
    {
     "command": "if [[ \"$EVENT_NAME\" != workflow_dispatch || \"$REF\" != refs/heads/main ]]; then",
     "kind": "ci-run",
-    "line": 448,
+    "line": 438,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -94,7 +86,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 470,
+    "line": 460,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -110,13 +102,13 @@
    {
     "executable": true,
     "language": "python",
-    "lines": 50,
+    "lines": 53,
     "path": ".github/scripts/path_filter.py"
    },
    {
     "executable": true,
     "language": "python",
-    "lines": 91,
+    "lines": 101,
     "path": ".github/scripts/workflow_scripts_test.py"
    },
    {
@@ -139,6 +131,9 @@
   "shell": {
    "orchestration": 1,
    "vendored": 4
+  },
+  "xsh": {
+   "vendored": 1
   }
  },
  "interpreters": [
@@ -184,9 +179,10 @@
  "shapes": {
   "ci_runs": {
    "legacy": 4,
-   "make": 5,
-   "script": 8,
-   "tool": 3
+   "make": 7,
+   "script": 7,
+   "tool": 3,
+   "xsh": 1
   },
   "make_recipes": {}
  },
@@ -202,7 +198,7 @@
    "python": 3,
    "shell": 1
   },
-  "ci_runs": 12,
+  "ci_runs": 11,
   "eligible_files": 4,
   "executables": 3,
   "interpreters": [

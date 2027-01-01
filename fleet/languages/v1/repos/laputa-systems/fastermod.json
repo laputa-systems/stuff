@@ -1,12 +1,12 @@
 {
- "commit": "6c35941e9d606062541dda38a78c5c8df3ccf7af",
+ "commit": "130b77ff6040a43c34193d969019fd07a49ab884",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "printf '\\n.work/\\n' >> \"$(git rev-parse --git-path info/exclude)\"",
     "kind": "ci-run",
-    "line": 46,
+    "line": 47,
     "name": "run",
     "path": ".github/workflows/mutation-trial.yml",
     "shape": "script"
@@ -78,7 +78,7 @@
    {
     "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
     "kind": "make-recipe",
-    "line": 29,
+    "line": 33,
     "name": "release",
     "path": "Makefile",
     "shape": "script"
@@ -86,7 +86,7 @@
    {
     "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 39,
+    "line": 43,
     "name": "verify-release",
     "path": "Makefile",
     "shape": "script"
@@ -94,7 +94,7 @@
    {
     "command": "cp target/$MAKEVAR/dist/$MAKEVAR ~/.local/bin/$MAKEVAR",
     "kind": "make-recipe",
-    "line": 51,
+    "line": 55,
     "name": "install",
     "path": "Makefile",
     "shape": "script"
@@ -102,7 +102,7 @@
    {
     "command": "$MAKEVAR -B tools/mutants_gate.py \"$(or $MAKEVAR,origin/main)\"",
     "kind": "make-recipe",
-    "line": 63,
+    "line": 67,
     "name": "mutants-diff",
     "path": "Makefile",
     "shape": "legacy"
@@ -110,7 +110,7 @@
    {
     "command": "$MAKEVAR -B tools/bench_tier.py check $MAKEVAR",
     "kind": "make-recipe",
-    "line": 67,
+    "line": 71,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -118,7 +118,7 @@
    {
     "command": "$MAKEVAR -B tools/bench_tier.py list",
     "kind": "make-recipe",
-    "line": 70,
+    "line": 74,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "legacy"
@@ -126,7 +126,7 @@
    {
     "command": "$MAKEVAR -B tools/bench_tier.py run $MAKEVAR",
     "kind": "make-recipe",
-    "line": 73,
+    "line": 77,
     "name": "bench-tier",
     "path": "Makefile",
     "shape": "legacy"
@@ -134,7 +134,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 77,
+    "line": 81,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -211,7 +211,8 @@
    "legacy": 1,
    "make": 5,
    "script": 8,
-   "tool": 3
+   "tool": 3,
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 4,

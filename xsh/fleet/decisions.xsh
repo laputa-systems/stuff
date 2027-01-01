@@ -1,6 +1,7 @@
 ##! Project reviewed public decision sources through the pinned usr work reader.
 use api
 use checkout
+use decision_audit
 use decision_sources
 use intent
 use views
@@ -99,6 +100,11 @@ pure visible(status: DecisionStatus, filter: Filter) -> Bool {
   }
 }
 
+## Keep decisions shared with an active project in the default inbox.
+export pure active_inbox_scope(repository: Str, blocked: List[Str], tiers: Map[Int]) -> Bool {
+  ! [name for name in [repository, @blocked] if (tiers.get(name) ?? 4) <= 2].is_empty()
+}
+
 type Rank = {negative_impact: Int, id: Str}
 type Policy = {version: Int, public: List[Str]}
 
@@ -106,7 +112,17 @@ pure rank(row: Decision) -> Rank {
   Rank(-row.blocked.len(), row.id)
 }
 
-pure summary(row: Decision) -> Str {
+## Only these fields can affect a nonbinding review label.
+export type ReviewInput = {id: Str, repo: Str, fingerprint: Str, kind: DecisionKind, status: DecisionStatus, prerequisites: List[Str]}
+
+## Preserve holds, actions and evidence gates even if a classification exists.
+export pure review_label(row: ReviewInput, classes: Map[Str, decision_audit.Classification]) -> Str {
+  return "" unless row.kind == .Choice and row.status == .Answerable and row.prerequisites.is_empty()
+  guard let review = decision_audit.route(classes, repo: row.repo, id: row.id, fingerprint: row.fingerprint) else { return "" }
+  f" · maintainer review ({review}, no authority)"
+}
+
+pure summary(row: Decision, classes: Map[Str, decision_audit.Classification]) -> Str {
   let blocks = [if item.repo == row.repo { item.id } else { f"{item.repo}#{item.id}" } for item in row.blocked]
   let choice = if let option = row.recommendation {
     f" · recommend {option}"
@@ -115,11 +131,11 @@ pure summary(row: Decision) -> Str {
   } else if row.status != .Answerable {
     f" · {row.status}"
   } else { "" }
-  f"{row.id}{choice} · {row.question} · blocks {blocks.join(", ")}"
+  f"{row.id}{review_label(row, classes)}{choice} · {row.question} · blocks {blocks.join(", ")}"
 }
 
-proc render(row: Decision) {
-  print f"\n{row.id} · {row.status} · {row.repo}"
+proc render(row: Decision, classes: Map[Str, decision_audit.Classification]) {
+  print f"\n{row.id} · {row.status} · {row.repo}{review_label(row, classes)}"
   print $row.question
   print $row.reason
   print f"Blocks { [f"{item.repo} · {item.id}" for item in row.blocked].join(", ") }"
@@ -228,7 +244,11 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
     }
   }
   let filter: Filter = if all or id != "" { All } else if holds { Holds } else if waiting { EvidenceOnly } else { Inbox }
-  let selected = [row for row in rows if (id == "" or id == row.id) and (repo == "" or row.repo == repo) and visible(row.status, filter)] |> sort-by(rank) |> collect()
+  let tiers = {item.key: intent.field(item.value, "tier").require(Int)? for item in inventory}
+  let matching = [row for row in rows if (id == "" or id == row.id) and (repo == "" or row.repo == repo) and visible(row.status, filter)]
+  let default_scope = filter == .Inbox and repo == "" and id == ""
+  let selected = [row for row in matching if !default_scope or active_inbox_scope(row.repo, [item.repo for item in row.blocked], tiers)] |> sort-by(rank) |> collect()
+  let suppressed = matching.len() - selected.len()
   guard id == "" or selected.len() == 1 else { fail "unknown or unavailable decision" }
   if option != "" {
     let row = selected[0]
@@ -247,16 +267,18 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
   let outside = if owner { 0 } else { outside_view(data, [name for name in managed if name not in enrolled]) }
   let coverage = {complete: false, catalog: inventory.len(), managed: managed.len(), missing, enrolled: names.len(), loaded: inputs.len(),
     unreadable, no_records, local_changes, checkout_unknown, divergent,
-    unenrolled: [name for name in managed if name not in enrolled].len(), outside_view: outside, freshness, visibility, observations}
+    unenrolled: [name for name in managed if name not in enrolled].len(), outside_view: outside, suppressed, freshness, visibility, observations}
   if machine {
     print ${json.encode({schema: "stuff.fleet.decisions.v1", coverage, inputs, reader_commit: work_reader.reader_commit, decisions: selected})?}
   } else {
+    let classes = codec.read("toml", root / "fleet/policy/decision-review.toml")?.require(Map[Str, decision_audit.Classification])?
     print f"INCOMPLETE · {visibility} · {inputs.len()} of {names.len()} sources loaded · {coverage.freshness}"
     if all {
       for input in inputs { print f"  {input.repo} @ {input.revision}" }
       for item in observations { print f"{item.repo} · {item.disposition}" when item.disposition != .Loaded }
     }
     print f"{selected.len()} shown · {rows.len()} recorded · {unreadable.len()} unreadable · {no_records.len()} without records · use --all for holds and evidence gates"
+    if suppressed > 0 { print f"{suppressed} frozen or excluded project decisions hidden · use --all or --repo to inspect" }
     if outside > 0 { print f"Managed repositories with decision records outside this view: {outside} · use --owner in a private session" }
     if brief {
       for row in selected { print f"{row.id} · {row.status} · {row.question}" }
@@ -264,9 +286,9 @@ export proc show(repo: Str, all: Bool, holds: Bool, waiting: Bool, machine: Bool
     } else if id == "" and filter == .Inbox {
       let detail = if owner { " --owner" } else { "" }
       print f"Read-only · fleet/fleet decision show ID{detail} for options, risks and evidence"
-      for row in selected { print (summary(row)) }
+      for row in selected { print (summary(row, classes)) }
     } else {
-      for row in selected { render(row) }
+      for row in selected { render(row, classes) }
     }
   }
 }

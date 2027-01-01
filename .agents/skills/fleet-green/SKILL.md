@@ -12,6 +12,11 @@ Produce a decision-ready report on the fleet's red CI and the structured baselin
 
 If `repomod/` or `fleet/` has uncommitted changes, stop before syncing: `status` reads the working tree's catalog, so the report would describe a catalog that is not published.
 
+Apply [investment tiers](../../../docs/fleet.md#investment-tiers) to the
+repair queue. Report routine repairs for Tier 1 and only the named consumer
+requirement for Tier 2. Keep other tiers outside the queue even on red CI.
+Preserve the full observation set required by the upgrade baseline.
+
 ## 1. Survey
 
 ```sh
