@@ -120,6 +120,40 @@ ambiguous response before retrying. Never update a queued branch or bypass
 the queue. Only a confirmed merge of the admitted PR counts as integration.
 Compare latency, rework and runner-seconds with the current baseline.
 
+## Read-only plan
+
+`fleet/repoctl plan OWNER/REPO` compares `fleet/policy/github/settings.json` and the
+catalog with the effective GitHub rules. It only reads. `--human` prints text instead of
+the `stuff.repoctl.plan.v1` JSON.
+
+The policy file declares Stuff alone: an effective merge queue and the `fleet-policy`
+check from GitHub Actions App 15368. It is a proposal and grants no authority to change
+production. A repository it does not name is reported as unspecified.
+
+- **Identity.** The policy records the numeric repository ID, so a deleted, recreated or
+  renamed repository is refused.
+- **Checks.** A required check matches on its name and App ID. A missing App ID is unknown,
+  not a match.
+- **Gaps.** Queue parameters without a declared value, unobserved settings, classic
+  protection that cannot be read, catalog pauses and recorded exceptions stay visible.
+  A merge queue on a personal repository is unsupported.
+- **Evidence.** The report carries digests of the policy, the catalog and the observation,
+  and the time it expires.
+
+`--snapshot FILE` replays a saved observation offline. The file holds
+`schema: "stuff.repoctl.snapshot.v1"`, `captured_at` and `expires_at` in Unix milliseconds,
+and the `observation` object of an earlier plan. Snapshots from the future, past their
+expiry, valid for more than 15 minutes or for another repository ID are refused. Nothing
+authenticates the file.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | everything matches and nothing is missing |
+| 1 | drift |
+| 2 | a gap or an unknown |
+| 3 | invalid input |
+| 4 | unsupported, reported ahead of the others |
+
 ## Desired state
 
 A deterministic typed policy resolver combines the global baseline, explicitly selected capability/profile, inherited organization policy, existing catalog classification, and narrow per-repository overrides. Disallow ambiguous precedence, unknown keys, unmanaged-to-managed transitions by accident, or unspecified fields being treated as false. Separate desired values from effective observation; distinguish managed, inherited, unsupported, inaccessible, held, unmanaged, drifted and unknown. Exceptions have scope, reason, evidence, owner decision when needed, review date and removal condition. Stable repository IDs detect rename/transfer/recreation. Never equate absent, redacted or 403/404 with disabled.
