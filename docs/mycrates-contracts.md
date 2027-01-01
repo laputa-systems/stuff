@@ -1,10 +1,10 @@
 # mycrates contracts
 
-The wire and on-disk formats that `mycrates` produces and consumes. The Cloudflare Worker, Cargo, the `stuff` CLI, and `deploy/r2-*.py` read these artifacts, so the implementation is free to change but the bytes are not.
+The wire and on-disk formats of the Cargo registry and its archives. The serving Worker, Cargo, the `stuff` CLI, and `deploy/r2-*.py` read these artifacts, so the implementation is free to change but the bytes are not.
 
-`stuff publish cargo` is the only Cargo publishing entry point. The upload API and `serve-publish` described below are the legacy Python oracle (`publish.py`, `server.py`), kept for the golden tests and the kept maintenance commands; they are not a publishing entry point.
+`stuff publish cargo` is the only Cargo publishing entry point. `stuff archive cargo` maintains a local archive in the same formats and never publishes.
 
-Executable form: `crates/mycrates/tests/golden/` holds inputs and the exact outputs the original Rust implementation produced for them. `tests/test_golden.py` fails on any byte of difference. `tests/test_contracts.py` checks the structural rules below against generated artifacts.
+Executable form: `crates/stuff/tests/fixtures/cargo-golden/` holds inputs and the exact outputs the original Rust implementation produced for them. `cargo_golden.rs` and `cargo_render.rs` in `crates/stuff/tests/` fail on any byte of difference.
 
 ## State directory
 
@@ -30,7 +30,7 @@ Pretty JSON, two-space indent, no trailing newline, fields in this order. Unknow
 | `version` | 1 | 1 |
 | `public_base_url` | string | `http://localhost:8080` |
 | `upstream.index_url` | string | `https://index.crates.io/` |
-| `limits.*` | integers: `max_compressed`, `max_expanded`, `max_entries`, `max_ratio`, `concurrent_requests`, `fetch_bytes`, `fetch_timeout_secs`, `request_timeout_secs`, `redirects`, `serve_connections`, `serve_writes`, `upload_timeout_secs` | see [mycrates README](../crates/mycrates/README.md#configuration) |
+| `limits.*` | integers: `max_compressed`, `max_expanded`, `max_entries`, `max_ratio`, `concurrent_requests`, `fetch_bytes`, `fetch_timeout_secs`, `request_timeout_secs`, `redirects`, `serve_connections`, `serve_writes`, `upload_timeout_secs` | 1073741824, 4294967296, 200000, 1000, 4, 10737418240, 3600, 300, 5, 64, 4, 300; the last three are kept for older files and unused |
 | `auth_required` | bool | false |
 
 ### Native record
@@ -59,7 +59,7 @@ Pretty JSON, two-space indent, no trailing newline, fields in this order. Unknow
 
 ### Legacy TOML records
 
-The Rust implementation wrote native records and pins as TOML (`native/<name>/<version>.toml`, `pins/<project>.toml`). Every command except `migrate-state` refuses a state directory that still holds them. `mycrates migrate-state` rewrites each as JSON with the same fields and removes the TOML file. The index lines a migrated state publishes are byte-identical to the ones the TOML state published.
+The Rust implementation wrote native records and pins as TOML (`native/<name>/<version>.toml`, `pins/<project>.toml`). Every command except `migrate-state` refuses a state directory that still holds them. `stuff archive cargo migrate-state` rewrites each as JSON with the same fields and removes the TOML file. The index lines a migrated state publishes are byte-identical to the ones the TOML state published.
 
 ## Sparse index entry
 
@@ -76,7 +76,9 @@ Each dependency: `name`, `req`, `features`, `optional`, `default_features`, then
 - Strings escape only `"`, `\`, `\n`, `\r`, `\t`, and other control characters below 0x20 as `\u00xx` with lowercase hex. Everything else is emitted as UTF-8.
 - Upstream lines are the crates.io lines, trimmed, unchanged.
 
-## Upload and yank API
+## Upload API
+
+`stuff publish cargo` runs `cargo publish` against its own loopback server, which speaks Cargo's upload API. Nothing else serves it.
 
 `PUT /api/v1/crates/new` carries `u32le(json length) json u32le(crate length) crate`, with `Content-Length` equal to the total. Chunked bodies get 411.
 
@@ -93,9 +95,7 @@ A disagreement is HTTP 422 with an `integrity:` detail. Registry `https://github
 
 Responses are JSON. Success is 200 with `{"warnings":{"invalid_categories":[],"invalid_badges":[],"other":[]}}`; failures are `{"errors":[{"detail":"<kind>: <message>"}]}`. Status by kind: input 400, integrity 422, conflict 409, limit 413, network 502, other 500, plus 401 (token), 404, 408 (timeout), 411 (length), 503 (admission).
 
-`DELETE /api/v1/crates/<name>/<version>/yank` and `PUT .../unyank` flip `yanked` in the native record and republish; success is `{"ok":true}`, an unknown version is 404.
-
-All writes need the token (`Authorization: <token>` or `Bearer <token>`, compared as SHA-256 digests in constant time). Reads need it only when `auth_required` is true.
+Uploads need the run's token (`Authorization: <token>` or `Bearer <token>`).
 
 ## Site layout
 
@@ -111,7 +111,7 @@ site/
   current -> generations/<id>        relative symlink, replaced atomically
 ```
 
-`<base>` is `public_base_url` without a trailing slash (`api` keeps it as configured). This is the Python oracle's layout. `stuff publish cargo` puts `dl` on `cargo.download_base_url` instead, which equals `public_base_url` unless it is configured separately (see [registry access](PUBLISHING.md#registry-access)).
+`<base>` is `public_base_url` without a trailing slash (`api` keeps it as configured). `stuff archive cargo build-site` writes this layout. `stuff publish cargo` puts `dl` on `cargo.download_base_url` instead, which equals `public_base_url` unless it is configured separately (see [registry access](PUBLISHING.md#registry-access)).
 
 ## Generation identity
 

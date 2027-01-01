@@ -101,7 +101,7 @@ pub fn scan(
                 *byte = b'/';
             }
         }
-        if raw_type == b'5' {
+        if raw_type == b'5' && !path.ends_with(b"/") {
             path.push(b'/');
         }
         validate_archive_path(&path)?;
@@ -437,8 +437,144 @@ fn python_bytes_repr(byte: u8) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{Limits, scan, validate_archive_path};
+    use super::super::RejectionKind;
+    use super::{Limits, parse_packaged_manifest, scan, validate_archive_path};
     use std::io::Write;
+
+    fn gzip(bytes: &[u8]) -> Vec<u8> {
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(bytes).unwrap();
+        encoder.finish().unwrap()
+    }
+
+    fn tarball(entries: &[(&str, tar::EntryType, &[u8])]) -> Vec<u8> {
+        let mut tar = tar::Builder::new(Vec::new());
+        for (path, kind, data) in entries {
+            let mut header = tar::Header::new_gnu();
+            // Write the name field itself: set_path refuses the paths under test.
+            header.as_old_mut().name[..path.len()].copy_from_slice(path.as_bytes());
+            header.set_entry_type(*kind);
+            header.set_size(data.len() as u64);
+            header.set_mode(0o644);
+            header.set_cksum();
+            tar.append(&header, *data).unwrap();
+        }
+        gzip(&tar.into_inner().unwrap())
+    }
+
+    const FILE: tar::EntryType = tar::EntryType::Regular;
+    const PATH: &str = "demo-0.1.0/Cargo.toml";
+    const MANIFEST: &[u8] = b"[package]\nname = \"demo\"\nversion = \"0.1.0\"\n";
+
+    fn rejects(archive: &[u8], limits: &Limits, kind: RejectionKind, detail: &str) {
+        let error = scan(archive, "demo", "0.1.0", limits).expect_err(detail);
+        assert_eq!(error.kind, kind, "{}", error.detail);
+        assert!(error.detail.contains(detail), "expected {detail:?}, got {:?}", error.detail);
+    }
+
+    #[test]
+    fn only_plain_entries_under_the_crate_prefix_are_accepted() {
+        let all = Limits::default();
+        let directory = [("demo-0.1.0/", tar::EntryType::Directory, &b""[..]), (PATH, FILE, MANIFEST)];
+        assert!(scan(&tarball(&directory), "demo", "0.1.0", &all).is_ok());
+        for path in ["other-0.1.0/Cargo.toml", "demo-0.1.0x/Cargo.toml", "Cargo.toml"] {
+            rejects(&tarball(&[(path, FILE, MANIFEST)]), &all, RejectionKind::Integrity, "wrong prefix");
+        }
+        for path in ["demo-0.1.0/../evil", "/etc/passwd", "demo-0.1.0/a/../../b", "demo-0.1.0//x", "demo-0.1.0/./x"] {
+            rejects(&tarball(&[(PATH, FILE, MANIFEST), (path, FILE, b"x")]), &all, RejectionKind::Integrity, "");
+        }
+        for kind in [tar::EntryType::Symlink, tar::EntryType::Link, tar::EntryType::Fifo, tar::EntryType::Char] {
+            let link = [(PATH, FILE, MANIFEST), ("demo-0.1.0/link", kind, &b""[..])];
+            rejects(&tarball(&link), &all, RejectionKind::Integrity, "unsupported entry type");
+        }
+        let twice = [(PATH, FILE, MANIFEST), ("demo-0.1.0/a", FILE, b"a"), ("demo-0.1.0/a", FILE, b"b")];
+        rejects(&tarball(&twice), &all, RejectionKind::Integrity, "duplicate archive path");
+    }
+
+    #[test]
+    fn the_archive_manifest_names_the_requested_crate() {
+        let all = Limits::default();
+        rejects(&tarball(&[("demo-0.1.0/a", FILE, b"a")]), &all, RejectionKind::Integrity, "missing Cargo.toml");
+        rejects(&tarball(&[(PATH, FILE, MANIFEST), (PATH, FILE, MANIFEST)]), &all, RejectionKind::Integrity, "duplicate");
+        let other = b"[package]\nname = \"evil\"\nversion = \"0.1.0\"\n";
+        rejects(&tarball(&[(PATH, FILE, other)]), &all, RejectionKind::Integrity, "name/version mismatch");
+        rejects(&tarball(&[(PATH, FILE, b"[[[[[")]), &all, RejectionKind::Integrity, "");
+    }
+
+    #[test]
+    fn every_scan_limit_is_enforced() {
+        let zeros = vec![0; 200_000];
+        let archive = tarball(&[(PATH, FILE, MANIFEST), ("demo-0.1.0/a", FILE, b"a"), ("demo-0.1.0/big", FILE, &zeros)]);
+        let all = Limits::default();
+        for (limits, detail) in [
+            (Limits { max_ratio: 10, ..all.clone() }, "expansion ratio"),
+            (Limits { max_expanded: 1000, ..all.clone() }, "expanded size"),
+            (Limits { max_entries: 2, ..all.clone() }, "too many entries"),
+            (Limits { max_compressed: 100, ..all.clone() }, "compressed size"),
+            (Limits { max_manifest_bytes: 10, ..all.clone() }, "manifest too large"),
+        ] {
+            rejects(&archive, &limits, RejectionKind::Limit, detail);
+        }
+    }
+
+    #[test]
+    fn damaged_archives_are_integrity_errors() {
+        let whole = tarball(&[(PATH, FILE, MANIFEST), ("demo-0.1.0/a", FILE, b"a")]);
+        let mut flipped = whole.clone();
+        flipped[40..80].iter_mut().for_each(|byte| *byte ^= 0xff);
+        for damaged in [whole[..whole.len() / 2].to_vec(), b"not gzip at all".to_vec(), gzip(&b"not a tar".repeat(100)), flipped] {
+            rejects(&damaged, &Limits::default(), RejectionKind::Integrity, "");
+        }
+    }
+
+    #[test]
+    fn packaged_dependencies_keep_their_section_target_and_rename() {
+        let parsed = parse_packaged_manifest(r#"
+            [package]
+            name = "p"
+            version = "1.0.0"
+            links = "l"
+            rust-version = "1.70"
+            [dependencies]
+            a = "1"
+            b = { package = "real", version = "^2", features = ["x"], optional = true, default-features = false }
+            [dev-dependencies]
+            c = "3"
+            [build-dependencies]
+            d = "4"
+            [target.'cfg(unix)'.dependencies]
+            e = "5"
+        "#).unwrap();
+        assert_eq!((parsed.links.as_deref(), parsed.rust_version.as_deref()), (Some("l"), Some("1.70")));
+        let found: Vec<_> = parsed.dependencies.iter().map(|d| (
+            d.alias.as_str(), d.package.as_deref(), d.kind.as_ref().map(|k| k.as_str()),
+            d.target.as_deref(), d.optional, d.default_features,
+        )).collect();
+        assert_eq!(found, [
+            ("a", None, None, None, false, true),
+            ("b", Some("real"), None, None, true, false),
+            ("c", None, Some("dev"), None, false, true),
+            ("d", None, Some("build"), None, false, true),
+            ("e", None, None, Some("cfg(unix)"), false, true),
+        ]);
+    }
+
+    #[test]
+    fn manifests_that_cannot_be_published_are_rejected() {
+        for body in [
+            "[dependencies]\nx = { git = \"https://example.test/x\" }",
+            "[dependencies]\nx = { path = \"../x\", version = \"1\" }",
+            "[dependencies]\nx = { version = \"1\", kind = \"weird\" }",
+            "[target.'cfg(unix)'.patch]\nx = \"1\"",
+            "[dependencies]\nx = \"not a version\"",
+            "[dependencies]\nx = 5",
+            "[features]\nf = \"not a list\"",
+        ] {
+            let text = format!("[package]\nname = \"p\"\nversion = \"1.0.0\"\n{body}\n");
+            let error = parse_packaged_manifest(&text).expect_err(body);
+            assert_eq!(error.kind, RejectionKind::Integrity, "{body}");
+        }
+    }
 
     #[test]
     fn cargo_archive_scans_concatenated_gzip_and_rejects_invalid_input() {
@@ -450,11 +586,6 @@ mod tests {
         header.set_cksum();
         tar.append_data(&mut header, "example-1.0.0/Cargo.toml", &manifest[..]).unwrap();
         let bytes = tar.into_inner().unwrap();
-        let gzip = |input: &[u8]| {
-            let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
-            encoder.write_all(input).unwrap();
-            encoder.finish().unwrap()
-        };
         let mut archive = gzip(&bytes[..128]);
         archive.extend(gzip(&bytes[128..]));
         let result = scan(&archive, "example", "1.0.0", &Limits::default()).unwrap();
@@ -475,7 +606,7 @@ mod tests {
     }
 
     #[test]
-    fn default_limits_match_the_python_scan_defaults() {
+    fn default_limits_bound_a_scan() {
         let limits = Limits::default();
         assert_eq!(limits.max_compressed, 1024 * 1024 * 1024);
         assert_eq!(limits.max_expanded, 4 * 1024 * 1024 * 1024);

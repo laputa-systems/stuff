@@ -67,19 +67,19 @@ project_of() {
 }
 
 ingest_cargo() {
-  bin=$STUFF_DIR/crates/mycrates/bin/mycrates
+  bin=$BIN_DIR/stuff
   state=$OUT_DIR/mycrates/state
   site=$OUT_DIR/mycrates/site
   mkdir -p "$state" "$site" || return 1
-  "$bin" init --state-dir "$state" --site-dir "$site" >/dev/null || return 1
-  "$bin" config set-public-base-url "$CRATES_URL" --state-dir "$state" || return 1
+  "$bin" archive cargo init --state-dir "$state" --site-dir "$site" >/dev/null || return 1
+  "$bin" archive cargo config set-public-base-url "$CRATES_URL" --state-dir "$state" || return 1
   entries "$CARGO_LIST" | while IFS= read -r lock; do
-    echo "mycrates import-lock $lock"
-    "$bin" import-lock "$lock" --project "$(project_of "$lock")" --state-dir "$state" || exit 1
+    echo "stuff archive cargo import-lock $lock"
+    "$bin" archive cargo import-lock "$lock" --project "$(project_of "$lock")" --state-dir "$state" || exit 1
   done || return 1
-  "$bin" fetch --state-dir "$state" || return 1
-  "$bin" verify --state-dir "$state" || return 1
-  "$bin" publish --state-dir "$state" --site-dir "$site" || return 1
+  "$bin" archive cargo fetch --state-dir "$state" || return 1
+  "$bin" archive cargo verify --state-dir "$state" || return 1
+  "$bin" archive cargo build-site --state-dir "$state" --site-dir "$site" || return 1
 }
 
 ingest_npm() {
@@ -151,7 +151,7 @@ CONFIG
 }
 
 mkdir -p "$OUT_DIR" || exit 1
-cargo build -p mynpm -p mypypi --manifest-path "$STUFF_DIR/Cargo.toml" || exit 1
+cargo build -p stuff -p mynpm -p mypypi --manifest-path "$STUFF_DIR/Cargo.toml" || exit 1
 FAILED=""
 run() {
   name=$1

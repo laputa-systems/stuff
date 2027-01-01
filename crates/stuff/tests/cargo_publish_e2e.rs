@@ -4,21 +4,20 @@ mod support;
 
 use rustc_hash::FxHashMap;
 use std::fs;
-use std::io::{BufRead, BufReader, Read, Write};
-use std::net::TcpStream;
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use deser_value::Value;
 use stuff::publish::restore::{self, Restore};
 use stuff::publish::cargo::wirejson::json_string;
+use stuff::publish::cargo::{CargoUrls, Publisher, Store, adopt_site};
 use stuff::publish::{
     CargoPublish, Environment, Options, PublishRequest, Registry, Request, Status,
 };
 use support::{FakeS3, ACCESS_KEY, SECRET_KEY};
 
-const TOKEN: &str = "stuff-cargo-publish-token";
 const PUBLIC_BASE_URL: &str = "https://crates.example.test";
 const REGISTRY: &str = "stuff-e2e";
 const PACKAGE: &str = "stuff-cargo-publish-fixture";
@@ -112,101 +111,6 @@ fn dry_run_request(manifest: &Path) -> Request {
     }
 }
 
-struct PythonServer {
-    child: Child,
-    port: u16,
-}
-
-impl PythonServer {
-    fn start(work: &Path) -> Self {
-        let state = work.join("python-state");
-        let site = work.join("python-site");
-        let config = state.join("config.json");
-        fs::create_dir_all(&state).expect("create python state");
-        fs::copy(
-            repo_root().join("crates/mycrates/tests/golden/adopt-publish/config.json"),
-            &config,
-        )
-        .expect("copy the python config");
-        let script = repo_root().join("crates/mycrates/bin/mycrates");
-        let mut command = Command::new("python3");
-        command
-            .arg(&script)
-            .arg("serve-publish")
-            .args(["--bind", "127.0.0.1:0"])
-            .arg("--state-dir")
-            .arg(&state)
-            .arg("--site-dir")
-            .arg(&site)
-            .arg("--config")
-            .arg(&config)
-            .env("MYCRATES_TOKEN", TOKEN)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::inherit());
-        let mut child = command.spawn().expect("start the python oracle server");
-        let stdout = child.stdout.take().expect("python stdout");
-        let mut line = String::new();
-        BufReader::new(stdout)
-            .read_line(&mut line)
-            .expect("read the python server address");
-        let port = line
-            .trim()
-            .rsplit_once(':')
-            .and_then(|(_, port)| port.parse().ok())
-            .unwrap_or_else(|| panic!("unexpected python server output: {line:?}"));
-        Self { child, port }
-    }
-
-    fn publish(&self, payload: &[u8]) {
-        let mut stream =
-            TcpStream::connect(("127.0.0.1", self.port)).expect("connect to the python server");
-        let head = format!(
-            "PUT /api/v1/crates/new HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nAuthorization: Bearer {TOKEN}\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-            self.port,
-            payload.len()
-        );
-        stream.write_all(head.as_bytes()).expect("write head");
-        stream.write_all(payload).expect("write payload");
-        stream.flush().expect("flush payload");
-        let mut response = Vec::new();
-        stream.read_to_end(&mut response).expect("read response");
-        let text = String::from_utf8_lossy(&response);
-        assert!(
-            text.starts_with("HTTP/1.1 200 "),
-            "python publish failed: {text}"
-        );
-    }
-}
-
-impl Drop for PythonServer {
-    fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-    }
-}
-
-fn python_publish(work: &Path) -> String {
-    let output = Command::new("python3")
-        .arg(repo_root().join("crates/mycrates/bin/mycrates"))
-        .arg("publish")
-        .arg("--state-dir")
-        .arg(work.join("python-state"))
-        .arg("--site-dir")
-        .arg(work.join("python-site"))
-        .arg("--config")
-        .arg(work.join("python-state/config.json"))
-        .output()
-        .expect("run the python publisher");
-    assert!(
-        output.status.success(),
-        "python publish failed:\n{}\n{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    String::from_utf8_lossy(&output.stdout).trim().to_string()
-}
-
 fn single_native_record(state_dir: &Path) -> (String, String, String) {
     let native = state_dir.join("native");
     let crate_dir = fs::read_dir(&native)
@@ -249,23 +153,6 @@ fn single_native_record(state_dir: &Path) -> (String, String, String) {
     (text("name"), text("vers"), text("checksum"))
 }
 
-fn publish_payload(state_dir: &Path, name: &str, vers: &str, checksum: &str) -> Vec<u8> {
-    let archive = fs::read(state_dir.join("blobs").join(format!("{checksum}.crate")))
-        .expect("read the ingested crate archive");
-    let metadata = format!(
-        "{{\"name\":{},\"vers\":{},\"deps\":[],\"features\":{{}},\"links\":null,\"rust_version\":null,\"checksum\":{},\"yanked\":false}}",
-        json_string(name),
-        json_string(vers),
-        json_string(checksum)
-    );
-    let mut payload = Vec::new();
-    payload.extend_from_slice(&(metadata.len() as u32).to_le_bytes());
-    payload.extend_from_slice(metadata.as_bytes());
-    payload.extend_from_slice(&(archive.len() as u32).to_le_bytes());
-    payload.extend_from_slice(&archive);
-    payload
-}
-
 fn generation_id(site: &Path) -> String {
     let target = fs::read_link(site.join("current")).expect("current symlink");
     target
@@ -273,31 +160,6 @@ fn generation_id(site: &Path) -> String {
         .and_then(|text| text.strip_prefix("generations/"))
         .expect("current points into generations")
         .to_string()
-}
-
-fn generation_files(site: &Path, generation: &str) -> FxHashMap<PathBuf, Vec<u8>> {
-    let mut files = FxHashMap::default();
-    collect_files(
-        &site.join("generations").join(generation),
-        &site.join("generations").join(generation),
-        &mut files,
-    );
-    files
-}
-
-fn collect_files(root: &Path, directory: &Path, files: &mut FxHashMap<PathBuf, Vec<u8>>) {
-    for entry in fs::read_dir(directory).expect("read generation directory") {
-        let entry = entry.expect("generation entry");
-        let path = entry.path();
-        if entry.file_type().expect("generation type").is_dir() {
-            collect_files(root, &path, files);
-        } else {
-            files.insert(
-                path.strip_prefix(root).expect("relative path").to_path_buf(),
-                fs::read(&path).expect("read generation file"),
-            );
-        }
-    }
 }
 
 fn put_paths(fake: &FakeS3, after: usize) -> Vec<String> {
@@ -399,31 +261,14 @@ fn cargo_publish_round_trips_and_republishes_unchanged() {
 
     let (name, vers, checksum) = single_native_record(&state_dir);
     assert_eq!((name.as_str(), vers.as_str()), (PACKAGE, "0.1.0"));
-    let python = PythonServer::start(work.path());
-    python.publish(&publish_payload(&state_dir, &name, &vers, &checksum));
-    let reported = python_publish(work.path());
-    assert!(reported.contains("noop: true"), "{reported}");
-    let python_site = work.path().join("python-site");
-    let python_generation = generation_id(&python_site);
-    assert_eq!(
-        python_generation, rust_generation,
-        "generation ids differ: {reported}"
-    );
-    let python_files = generation_files(&python_site, &python_generation);
-    let rust_files = generation_files(&rust_site, &rust_generation);
-    let mut rust_keys: Vec<_> = rust_files.keys().collect();
-    rust_keys.sort();
-    let mut python_keys: Vec<_> = python_files.keys().collect();
-    python_keys.sort();
-    assert_eq!(rust_keys, python_keys);
-    for (relative, expected) in &python_files {
-        assert_eq!(&rust_files[relative], expected, "{}", relative.display());
-    }
-    println!(
-        "generation {rust_generation} matches the python oracle ({} files)",
-        rust_files.len()
-    );
-    drop(python);
+    let rebuilt = work.path().join("rebuilt");
+    let store = Store::new(rebuilt.join("state"));
+    adopt_site(&store, &rust_site).expect("adopt the published site");
+    let built = Publisher::new(&store, rebuilt.join("site"), CargoUrls::on_one_host(PUBLIC_BASE_URL), false)
+        .publish()
+        .expect("build a site from the adopted records");
+    assert_eq!(built.generation_id, rust_generation, "the published bytes do not reproduce their generation");
+    assert!(rebuilt.join("site/blobs").join(format!("{checksum}.crate")).is_file());
 
     // What a stopped publish leaves beside the archives.
     fs::write(rust_site.join("blobs/.tmp.install.1.2.3"), "half an archive").expect("leftover");

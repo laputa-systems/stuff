@@ -16,12 +16,6 @@ version = 1
 
 [[exception]]
 repository = "laputa-systems/stuff"
-path = "crates/mycrates/*"
-role = "oracle"
-reason = "The Python mycrates package is the archive tool and publication parity oracle for the native Cargo writer."
-
-[[exception]]
-repository = "laputa-systems/stuff"
 path = "tests/fixtures/parity/*"
 role = "oracle"
 reason = "Golden checkout trees recorded for the native rules' parity tests; their scripts are fixture data."

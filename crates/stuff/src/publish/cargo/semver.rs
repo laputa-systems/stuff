@@ -200,10 +200,21 @@ mod tests {
     }
 
     #[test]
+    fn precedence_follows_the_semver_example_order() {
+        let ordered = ["0.9.0", "1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-alpha.beta", "1.0.0-beta", "1.0.0-beta.2",
+            "1.0.0-beta.11", "1.0.0-rc.1", "1.0.0", "1.0.1", "1.10.0", "2.0.0", "10.0.0"];
+        for pair in ordered.windows(2) {
+            assert_eq!(compare_text(pair[0], pair[1]), Ordering::Less, "{pair:?}");
+            assert_eq!(compare_text(pair[1], pair[0]), Ordering::Greater, "{pair:?}");
+        }
+    }
+
+    #[test]
     fn rejects_leading_zeroes_and_malformed_cores() {
-        assert!(Version::parse("1.02.3").is_err());
-        assert!(Version::parse("1.2").is_err());
-        assert!(Version::parse("1.2.3-").is_err());
-        assert!(Version::parse("").is_err());
+        let long = format!("{}0", "1.".repeat(200));
+        for text in ["", "1", "1.0", "1.0.0.0", "01.0.0", "1.02.3", "1.0.0-", "1.0.0+", "1.0.0-01", "1.0.0-a..b", "a.b.c",
+            "1.0.0+a_b", "1.0.0 ", "+1.0.0", "18446744073709551616.0.0", &long] {
+            assert!(Version::parse(text).is_err(), "{text}");
+        }
     }
 }

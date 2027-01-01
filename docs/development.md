@@ -24,9 +24,9 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 | `python3`, `procps` | distribution | `python3` and `/bin/kill` subprocesses in the Rust tests |
 | `git`, `curl`, `ca-certificates`, `xz-utils` | distribution | clones, including buildlib's source at the revision CI pins, verified downloads, the Node archive |
 | `libatomic1` | distribution | the upstream Node binary on ARM64, which links it |
-| uv | `deploy/uv-version` | Ruff installation and mycrates tests |
+| uv | `deploy/uv-version` | Ruff installation and the packaging tests |
 | XSH | `fleet/xsh-runtime.toml` | `fleet/xsh` verifies and caches the runtime used to install the tools |
-| Rust nightly | `rust-toolchain.toml` | the workspace, hosted on `<arch>-unknown-linux-musl`; also set as rustup's default, because mycrates tests run cargo outside the repository |
+| Rust nightly | `rust-toolchain.toml` | the workspace, hosted on `<arch>-unknown-linux-musl`; also set as rustup's default, because archive validation runs cargo outside the repository |
 | `todo` | the usr revision `.github/workflows/lint.yml` pins | the `TODO.md` check in `make lint`; an existing `~/.local/bin/todo` is kept |
 | Node, pnpm | [`fleet/policy/tools-lock.toml`](../fleet/policy/tools-lock.toml), with the nodejs.org checksum in [`mirror/manifest.toml`](../mirror/manifest.toml), and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
 
@@ -169,21 +169,20 @@ Use `sh fleet/xsht test xsh/repomod/` for native tests and `make repomod-mutants
 for the [decision controls](repomod-mutation.md) on the committed tree.
 
 Run these from the repository root. The main targets are `make build`, `make test`
-(Rust workspace, mycrates and repomod) and `make lint` (`cargo check`, XSHT and TypeScript).
+(Rust workspace, packaging helpers and repomod) and `make lint` (`cargo check`, XSHT and TypeScript).
 `make clean` removes the root Cargo target, the Worker build output, and the root pytest and
 Ruff caches. It preserves installed dependencies and refuses symlinked outputs or Worker parents.
 
 | Area | Commands |
 | --- | --- |
 | Rust tests | `make test` runs them with Cargo. `make test FREIGHT=DIR/freight` runs them with a checkout of [Freight](https://github.com/laputa-systems/freight#run-the-tests), as CI does on Linux at the commit that `ci.yml` pins. Freight cannot run tests on macOS yet. To run without a network, build first with `make build-tests`, then use `make test-ci`, each with the same `FREIGHT`. |
-| Python oracle | `make test-mycrates` (needs Cargo for the native publication proof) |
 | repomod | `fleet/repomod --help`; `make repomod-test`, `make repomod-lint`. Set `TMPDIR` to `.work/tmp` for scratch data. |
 | Buildlib lint tasks | `fleet/buildlib-tasks fleet/tasks.xsh tasks --json`, `plan lint --json`, `run repomod-lint`, `run lint` run `fleet/tasks.xsh` through the Buildlib consumer entry vendored verbatim from `a32b3f13`. The first run downloads and verifies the pinned XSH runtime and the immutable `release-a32b3f13` Buildlib module archive from `fleet/buildlib-tasks.lock` into `${XDG_CACHE_HOME:-$HOME/.cache}/buildlib-xsh` (or `$RUNNER_TEMP/buildlib-xsh`) without Python; warm runs verify the cache and need no network. `fleet/tasks.xsh` is the authority for `make lint`, `make rust-check`, `make repomod-lint` and `make ts-lint`; their Makefile rules only delegate to `run TASK`, forward a numeric `-jN` as `--jobs N`, and take no prerequisites. `make -n` therefore prints the one delegating command (use `plan lint --json` for the commands), a failing step exits 2 through Make, and the runner starts no further step after a failure. `sh tests/tasks/parity` reruns the parity table against the pre-shim recipes in `tests/tasks/legacy.mk` and the three-sample warm wall-time comparison; restoring those recipes to the Makefile is the rollback. |
 | Engine baseline | `sh fleet/xsh xsh/bench/engines.xsh --runs=5` measures fleet reads, repomod upgrade commands and a lint of a scratch clone on the pinned XSH runtime, isolated from canonical checkouts and GitHub: wall time, CPU time of the process tree and peak memory of its largest process. Add `--base=DIR`, the root of another Stuff tree such as an unpacked `git archive`, to run both trees in alternating order; it fails when the CPU time of a command grew by more than `--limit` percent (default 10) and names commands whose output changed. The first wall-time numbers are in [the recorded baseline](evidence/engine-baseline-20261217.md). |
 | Fleet dashboard | `make deps` (syncs checkouts, snapshots tracked inventory, renders and serves); `make bench`; `make preview` (canonical preview dataset). See [fleet dashboard](dependency-dashboard.md). |
 | Search | `make test-search`; after changing `crates/stuff-catalog/web/`, `make search-bundle` and commit `assets/search.js` (install Worker dependencies first). |
 | Browser assets | `make ts-assets` after editing `repomod/dependencies/assets/*.ts`; commit sources and compiled `.js` together. |
-| Catalog styles | `make catalog-css` after bumping `@laputa-systems/ui-dashboard` in `crates/stuff-worker/package.json`; commit `crates/stuff-catalog/assets/ui-dashboard/` and regenerate the mycrates golden generation. |
+| Catalog styles | `make catalog-css` after bumping `@laputa-systems/ui-dashboard` in `crates/stuff-worker/package.json`; commit `crates/stuff-catalog/assets/ui-dashboard/` and regenerate the golden generation in `crates/stuff/tests/fixtures/cargo-golden/`. |
 | Worker | `make worker-test`, `make worker-check`; build instructions are in [its README](../crates/stuff-worker/README.md). |
 | Publication round trip | Build `stuff` and run `pnpm run build:native` in `crates/stuff-worker`, then run `STUFF_BIN="$PWD/target/debug/stuff" node --test crates/stuff-worker/test/publication-roundtrip.test.mjs` with Cargo, Python and uv on `PATH`. It publishes a unique crate and wheel through a local gateway and coordinator backed by disposable fake S3, then installs each from a fresh client cache. |
 | Offline maintenance | `make test-r2`, `make test-publish-lock`; `make test-r2-live` accesses real R2 and is opt-in. |

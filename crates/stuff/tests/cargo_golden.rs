@@ -6,7 +6,7 @@ use deser_value::Value;
 use stuff::publish::cargo::{PUBLISH_RESPONSE, PublishRequest, accept};
 
 fn golden_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../mycrates/tests/golden/publish")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cargo-golden/publish")
 }
 
 fn run_case(name: &str) {

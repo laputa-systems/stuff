@@ -12,7 +12,7 @@ For the complete publication command reference and examples, run `stuff --help` 
 | Owner-only publishing service credentials | Authenticate the gateway and coordinator | `~/.config/stuff/credentials.json`, mode 600 |
 | Owner-only Alpine index signing key | Sign the mirror's Alpine repository indexes | `~/.config/stuff/alpine-signing-key.pem`, mode 600 |
 | Publication state | Extend the live registry instead of replacing it | A publish reads the live generation; local state is optional |
-| Python 3.11+ | Run the kept R2 maintenance scripts and the `mycrates` oracle | `python3 --version` |
+| Python 3.11+ | Run the kept R2 maintenance scripts | `python3 --version` |
 | Rust nightly | `cargo publish` for crates | `cargo --version` |
 | Node and npm | `mynpm` fetches npm packages | `node --version` |
 | uv and CPython 3.15 | `mypypi` resolves and builds wheels | `uv --version` |
@@ -622,11 +622,26 @@ A machine with no local state reads the live generation and manifest, verifies t
 
 `deploy/r2-pull.py BUCKET DEST` only reads the bucket. It fetches the current generation and the shared stores and checks each object against its listing ETag, using the multipart ETag algorithm for objects uploaded in parts. After the download it checks every entry of the generation's manifest (key, size, ETag) against the pulled tree; a generation published before manifests existed is pulled without that check. With the publishing service credentials, or explicit archive `R2_S3_*`, it lists through the S3 API and downloads `R2_PULL_JOBS` objects in parallel. `R2_PULL_CF_ONLY=1` forces the paced `cf` transport.
 
-The Python `mycrates` adoption sequence (`mycrates init`, `adopt`, and `verify`) belongs to the legacy oracle and its golden tests; it is not a publishing entry point.
+## Maintain a Cargo archive
 
-## Legacy mycrates tools
+`stuff archive cargo` keeps a local archive of the crates.io packages that lockfiles pin, and builds a static site from it. It never publishes. `stuff archive cargo --help` lists every command, default and exit code.
 
-`mycrates migrate-state` converts a Rust-tool state directory's TOML records to JSON; other commands refuse a directory that still holds TOML. `stuff publish cargo` migrates its own legacy state automatically. See [mycrates state migration](mycrates-migration.md) and the [mycrates README](../crates/mycrates/README.md). The legacy Python write path's token and `auth_required` rules are in [mycrates contracts](mycrates-contracts.md#upload-and-yank-api).
+From a directory outside the project, archive the project's dependencies, then check that Cargo resolves the project from the result alone:
+
+```sh
+stuff archive cargo init
+stuff archive cargo config set-public-base-url http://127.0.0.1:8000
+stuff archive cargo import-lock PROJECT/Cargo.lock --project demo
+stuff archive cargo fetch
+stuff archive cargo verify
+stuff archive cargo build-site
+make -C STUFF serve SITE_DIR="$PWD/.work/site" &
+stuff archive cargo validate --project demo --project-dir PROJECT
+```
+
+`import-lock` lists the Git, path and other-registry packages it leaves out. `fetch` takes an archive only when its bytes match both the lockfile and the index, keeps what it already stored when a later package fails, and stays within the [configured limits](mycrates-contracts.md#configjson). `validate` runs `cargo metadata --locked` and `cargo fetch --locked` on a copy of the project with the network denied except for the mirror. An archive holds only the versions its lockfiles name, so it can't resolve an unlocked project. `deploy/import-cargo-locks.sh STATE_DIR LOCKFILE...` imports many lockfiles, each under its own project name.
+
+To rebuild an archive from a site that `r2-pull.py` fetched, run `init`, `config set-public-base-url`, then `adopt --from-site SITE`. It refuses a blob that doesn't match its index checksum, and `build-site` then reproduces the same generation. `migrate-state` converts the TOML records of the oldest archives; every other command refuses them. `stuff publish cargo` [migrates its own legacy state](mycrates-migration.md).
 
 ## Deploy the serving application
 

@@ -230,7 +230,7 @@ fn built_help_is_complete_offline_and_examples_parse() {
     let commands = [
         "ls", "search", "diff", "doctor", "preflight", "render", "publish", "publish cargo",
         "publish npm", "publish pypi", "publish oci", "publish mirror", "republish", "rollback", "repair",
-        "credentials", "lock-path",
+        "credentials", "lock-path", "archive",
     ];
     for command in commands {
         assert!(top.stdout.contains(&format!("  stuff {command} ")), "missing {command}");

@@ -10,7 +10,7 @@ use stuff::publish::cargo::{
 };
 
 fn golden_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../mycrates/tests/golden/adopt-publish")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cargo-golden/adopt-publish")
 }
 
 fn scratch() -> tempfile::TempDir {
@@ -183,4 +183,81 @@ fn a_missing_blob_is_an_integrity_error() {
     let error = adopt_site(&Store::new(&state), &source).expect_err("missing blob must fail");
     assert_eq!(error.kind, RejectionKind::Integrity);
     assert!(error.detail.contains("missing blob"), "{}", error.detail);
+}
+
+/// The input site's published generation, and the refusal to adopt the site after `damage` changed it.
+fn refusal(damage: impl FnOnce(&Path, &Path)) -> stuff::publish::cargo::Rejection {
+    let scratch = scratch();
+    let (source, state) = input_site(scratch.path());
+    damage(&source, &source.join("generations/golden1"));
+    adopt_site(&Store::new(&state), &source).expect_err("the damaged site must be refused")
+}
+
+fn relink_current(source: &Path, target: &str) {
+    fs::remove_file(source.join("current")).expect("unlink current");
+    std::os::unix::fs::symlink(target, source.join("current")).expect("relink current");
+}
+
+#[test]
+fn blobs_the_current_generation_does_not_name_are_left_behind() {
+    let scratch = scratch();
+    let (source, state) = input_site(scratch.path());
+    let orphan = "f".repeat(64);
+    fs::write(source.join("blobs").join(format!("{orphan}.crate")), "orphan").expect("write an orphan");
+    assert_eq!(adopt(&source, &state).blobs, 10);
+    assert!(!Store::new(&state).blob_path(&orphan).exists());
+}
+
+#[test]
+fn a_damaged_index_is_an_integrity_error() {
+    let moved = refusal(|_, generation| {
+        let shard = generation.join("registry/3");
+        fs::create_dir(shard.join("b")).expect("create the wrong shard");
+        fs::rename(shard.join("a/abc"), shard.join("b/abc")).expect("move an index file");
+    });
+    let uppercase = refusal(|_, generation| {
+        let path = generation.join("registry/2/ab");
+        let line = fs::read_to_string(&path).expect("read an index line");
+        let checksum = line.split("\"cksum\":\"").nth(1).and_then(|rest| rest.get(..64)).expect("a checksum");
+        fs::write(&path, line.replace(checksum, &checksum.to_uppercase())).expect("change the checksum's case");
+    });
+    let symlink = refusal(|source, generation| {
+        std::os::unix::fs::symlink(source, generation.join("registry/link")).expect("link out of the index");
+    });
+    for (error, expected) in [
+        (moved, "is stored at 3/b/abc"),
+        (uppercase, "not lowercase SHA-256 hex"),
+        (symlink, "unexpected index entry"),
+    ] {
+        assert_eq!(error.kind, RejectionKind::Integrity, "{}", error.detail);
+        assert!(error.detail.contains(expected), "{}", error.detail);
+    }
+}
+
+#[test]
+fn a_site_needs_a_current_symlink_to_a_plain_generation() {
+    let absent = refusal(|source, _| fs::remove_file(source.join("current")).expect("unlink current"));
+    assert_eq!(absent.kind, RejectionKind::Input, "{}", absent.detail);
+    for (target, expected) in [
+        ("generations/../../etc", "unsafe current target"),
+        ("generations/missing", "generation is missing"),
+    ] {
+        let error = refusal(|source, _| relink_current(source, target));
+        assert_eq!(error.kind, RejectionKind::Integrity, "{}", error.detail);
+        assert!(error.detail.contains(expected), "{}", error.detail);
+    }
+}
+
+#[test]
+fn a_version_adopted_with_other_bytes_is_a_conflict() {
+    let scratch = scratch();
+    let (source, state) = input_site(scratch.path());
+    adopt(&source, &state);
+    let index = source.join("generations/golden1/registry");
+    let line = fs::read_to_string(index.join("2/ab")).expect("read an index line");
+    let other = fs::read_to_string(index.join("1/a")).expect("read another index line");
+    let checksum = |line: &str| line.split("\"cksum\":\"").nth(1).and_then(|rest| rest.get(..64)).expect("a checksum").to_string();
+    fs::write(index.join("2/ab"), line.replace(&checksum(&line), &checksum(&other))).expect("name other bytes");
+    let error = adopt_site(&Store::new(&state), &source).expect_err("a version never changes its bytes");
+    assert_eq!(error.kind, RejectionKind::Conflict, "{}", error.detail);
 }

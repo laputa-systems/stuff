@@ -420,9 +420,9 @@ includes a catalog, landing page, and `llms.txt`. The static mirror publishes a 
 deterministic `.tar.xz` archives, verbatim pinned APKs, and a signed Alpine package repository
 that keeps every `apk add name=version` pin in the fleet installable after Alpine retires it.
 
-The implementation crates under `crates/` are `mycrates` (Cargo sparse registry and legacy oracle),
-`mynpm` (npm lockfile import, fetch, verify, publish), `mypypi` (wheel resolution, build, validation,
-publish), `myoci` (OCI Distribution 1.1 CLI and native server), and `mymirror` (deterministic
+The implementation crates under `crates/` are `stuff` (the publisher, with the Cargo sparse registry
+and its archive maintenance), `mynpm` (npm lockfile import, fetch, verify, publish), `mypypi` (wheel
+resolution, build, validation, publish), `myoci` (OCI Distribution 1.1 CLI and native server), and `mymirror` (deterministic
 artifact mirror). The serving stack is `stuff-store`, `stuff-http`, `stuff-server`, `stuff-catalog`,
 `stuff-url`, `stuff-cargo-shard`, and `stuff-oci`. The Cloudflare Worker serves the registry
 layouts and static mirror through R2-compatible bindings; URL routing and response planning are Rust
