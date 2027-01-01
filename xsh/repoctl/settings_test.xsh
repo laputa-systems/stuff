@@ -123,7 +123,7 @@ pure policy(profile: Str) -> Result[plan.Policy, Error] {
 }
 
 pure snap(observation: queue.Observation) -> plan.Snapshot {
-  plan.Snapshot(schema: "stuff.repoctl.snapshot.v1", captured_at: 1000, expires_at: 2000, observation:)
+  plan.Snapshot(schema: .SnapshotV1, captured_at: 1000, expires_at: 2000, observation:)
 }
 
 pure rules(app: Int?) -> List[Any] { [
@@ -147,7 +147,12 @@ test deterministic_evidence_and_app_identity [fs, error] {
   assert "\"status\":\"drift\"" in json.encode(plan.resolve(p, catalog(), snap(wrong), 1500, "policy", "catalog")?)?
   let redacted = queue.resolve(name, repository, ok(rules(null)), ok({}))?
   assert "\"status\":\"unknown\"" in json.encode(plan.resolve(p, catalog(), snap(redacted), 1500, "policy", "catalog")?)?
+  let classic = ok({required_status_checks: {strict: true, checks: [{context: "ci", app_id: 42}]}})
+  let protected = queue.resolve(name, repository, ok([rules(42)[1]]), classic)?
+  assert "\"status\":\"drift\"" not in json.encode(plan.resolve(p, catalog(), snap(protected), 1500, "policy", "catalog")?)?
   let denied = github.Reply(status: 403, value: null, problem: "denied")
+  let unreadable = json.encode(plan.resolve(p, catalog(), snap(queue.resolve(name, repository, ok([rules(42)[1]]), denied)?), 1500, "policy", "catalog")?)?
+  assert "\"status\":\"unknown\"" in unreadable and "\"status\":\"drift\"" not in unreadable
   let missing = queue.resolve(name, repository, denied, denied)?
   let unknown = json.encode(plan.resolve(p, catalog(), snap(missing), 1500, "policy", "catalog")?)?
   assert "effective_rules" in unknown and "classic_protection" in unknown
@@ -201,4 +206,26 @@ test both_namespaces_all_profiles_follow_pages_without_writes [fs, net, process,
     }
   }
   assert log.read_text()?.trim() == "10"
+}
+
+proc plan_exit(xsh: Path, file: Path, id: Int, owner: Str, observed: List[Any], expires: Int) [fs, process, env, error] -> Result[Int, Error] {
+  let name = "laputa-systems/stuff"
+  let observation = queue.resolve(name, plan_repo(name, id, owner), ok(observed), ok({}))?
+  file.write(json.encode(plan.Snapshot(schema: .SnapshotV1, captured_at: expires - 600000, expires_at: expires, observation:))?)
+  let ran = run.capture --text --timeout=60s $xsh xsh/repoctl/cli.xsh plan $name --snapshot $file
+  ran.status.exit_code()
+}
+
+test the_command_exits_by_the_worst_finding [fs, process, env, time, error] { |ctx|
+  let committed: plan.Policy = json.read(p"fleet/policy/github/settings.json")?.require_exact()?
+  let declared = committed.repositories.get("laputa-systems/stuff")?
+  let wanted = declared.required_checks[0]
+  let check: List[Any] = [{type: "required_status_checks", ruleset_id: 9, ruleset_source: "laputa-systems", ruleset_source_type: "Organization",
+    parameters: {strict_required_status_checks_policy: true, required_status_checks: [{context: wanted.context, integration_id: wanted.app_id}]}}]
+  let file = ctx.temp_root / "snapshot.json"
+  let later = time.now() + 300000
+  assert plan_exit(ctx.xsh_bin, file, declared.id, "Organization", check + [rules(42)[1]], later)? == 2
+  assert plan_exit(ctx.xsh_bin, file, declared.id, "Organization", check, later)? == 1
+  assert plan_exit(ctx.xsh_bin, file, declared.id, "User", [], later)? == 4
+  assert plan_exit(ctx.xsh_bin, file, declared.id, "Organization", check, time.now() - 1)? == 3
 }

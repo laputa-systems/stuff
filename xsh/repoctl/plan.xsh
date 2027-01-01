@@ -3,6 +3,11 @@ use fleet.intent
 use queue
 use settings
 
+## The policy file format this reader accepts.
+export enum PolicySchema: Str { PolicyV1 = "stuff.repoctl.policy.v1" }
+## The snapshot file format this reader accepts.
+export enum SnapshotSchema: Str { SnapshotV1 = "stuff.repoctl.snapshot.v1" }
+enum PlanSchema: Str { PlanV1 = "stuff.repoctl.plan.v1" }
 enum Profile: Str { Ordinary = "ordinary", Mirror = "mirror", Release = "release" }
 enum Queue: Str { Required = "required" }
 enum Scope: Str { MergeQueue = "merge_queue", RequiredChecks = "required_checks" }
@@ -15,20 +20,19 @@ export type RepositoryPolicy = {
   id: Int, profile: Profile, merge_queue: Queue, required_checks: List[Check], exceptions: List[Exception],
 }
 ## Every policy is keyed by the existing fleet catalog identity.
-export type Policy = {schema: Str, repositories: Map[RepositoryPolicy]}
+export type Policy = {schema: PolicySchema, repositories: Map[RepositoryPolicy]}
 ## Offline input is normalized observer output, not an authorization or a signed attestation.
-export type Snapshot = {schema: Str, captured_at: Int, expires_at: Int, observation: queue.Observation}
+export type Snapshot = {schema: SnapshotSchema, captured_at: Int, expires_at: Int, observation: queue.Observation}
 type Finding = {resource: Scope, status: Outcome, detail: Str}
 ## A plan reports evidence and gaps; it contains no write instructions.
 export type Report = {
-  schema: Str, actor_scope: Str, policy_digest: Str, catalog_digest: Str, observation_digest: Str,
+  schema: PlanSchema, actor_scope: Str, policy_digest: Str, catalog_digest: Str, observation_digest: Str,
   captured_at: Int, expires_at: Int, policy: RepositoryPolicy?, observation: queue.Observation,
   findings: List[Finding], gaps: List[Str],
 }
 
 ## Validate all declarations, including exceptions for repositories not selected in this run.
 export pure validate(policy: Policy, inventory: Map[intent.Object], now: Int) -> Result[Unit, Error] {
-  fail "unknown policy schema" unless policy.schema == "stuff.repoctl.policy.v1"
   var ids: Set[Str] = set.empty()
   for row in policy.repositories {
     fail "policy identity is outside the catalog" unless row.key in inventory
@@ -56,7 +60,6 @@ export pure validate(policy: Policy, inventory: Map[intent.Object], now: Int) ->
 ## Bind a comparison to an unexpired observation and refuse changed repository identities.
 export proc resolve(policy: Policy, inventory: Map[intent.Object], snapshot: Snapshot, now: Int, policy_digest: Str, catalog_digest: Str) [fs, error] -> Result[Report, Error] {
   validate(policy, inventory, now)
-  fail "unknown snapshot schema" unless snapshot.schema == "stuff.repoctl.snapshot.v1"
   fail "stale or invalid snapshot" when snapshot.captured_at <= 0 or snapshot.captured_at > now or
     snapshot.expires_at <= now or snapshot.expires_at <= snapshot.captured_at or
     snapshot.expires_at - snapshot.captured_at > 900000
@@ -96,7 +99,16 @@ export proc resolve(policy: Policy, inventory: Map[intent.Object], snapshot: Sna
       if queue_status == .Unsupported { gaps += ["merge_queue_unsupported_for_personal_owner"] }
       for check in declared.required_checks |> sort-by .context {
         var found = false
-        var unknown = false
+        # Unreadable classic protection may require the check too.
+        var unknown = observation.protection_status != 200
+        if observation.classic != null {
+          for actual in observation.classic.checks {
+            if actual.context == check.context {
+              if actual.app_id == check.app_id { found = true }
+              if actual.app_id == null { unknown = true }
+            }
+          }
+        }
         for rule in observation.effective {
           if rule.checks != null {
             for actual in rule.checks.required_status_checks {
@@ -113,7 +125,7 @@ export proc resolve(policy: Policy, inventory: Map[intent.Object], snapshot: Sna
     }
   }
   let digest = hash.sha256(bytes.from_text(json.encode(observation)?)).hex()
-  Ok(Report(schema: "stuff.repoctl.plan.v1", actor_scope: "read_only", policy_digest:, catalog_digest:,
+  Ok(Report(schema: .PlanV1, actor_scope: "read_only", policy_digest:, catalog_digest:,
     observation_digest: digest, captured_at: snapshot.captured_at, expires_at: snapshot.expires_at,
     policy: declared, observation:, findings:, gaps: gaps |> sort() |> collect()))
 }

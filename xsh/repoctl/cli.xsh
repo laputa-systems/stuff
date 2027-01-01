@@ -44,7 +44,7 @@ cli main plan(repository: Str, snapshot = "", human = false) [fs, env, net, proc
   let now = time.now()
   plan.validate(policy, inventory, now)
   let captured = if snapshot == "" {
-    plan.Snapshot(schema: "stuff.repoctl.snapshot.v1", captured_at: now, expires_at: now + 900000,
+    plan.Snapshot(schema: .SnapshotV1, captured_at: now, expires_at: now + 900000,
       observation: queue.observe(github.client(), repository)?)
   } else {
     json.read(fp"{snapshot}")?.require_exact(plan.Snapshot)?

@@ -132,8 +132,9 @@ production. A repository it does not name is reported as unspecified.
 
 - **Identity.** The policy records the numeric repository ID, so a deleted, recreated or
   renamed repository is refused.
-- **Checks.** A required check matches on its name and App ID. A missing App ID is unknown,
-  not a match.
+- **Checks.** A required check matches on its name and App ID, in a ruleset or in classic
+  protection. A missing App ID is unknown, and so is a check that is absent while classic
+  protection cannot be read.
 - **Gaps.** Queue parameters without a declared value, unobserved settings, classic
   protection that cannot be read, catalog pauses and recorded exceptions stay visible.
   A merge queue on a personal repository is unsupported.
@@ -148,7 +149,7 @@ authenticates the file.
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | everything matches and nothing is missing |
+| 0 | everything matches and nothing is missing; no report reaches this yet, because each lists settings the plan does not read |
 | 1 | drift |
 | 2 | a gap or an unknown |
 | 3 | invalid input |
