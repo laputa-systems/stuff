@@ -17,7 +17,8 @@ build: ## Build the full workspace
 # `FREIGHT=DIR/freight` runs the Rust tests with a checkout of Freight, as CI does on Linux. Cargo
 # stays for macOS, where Freight cannot run tests yet.
 ifdef FREIGHT
-RUST_TEST = CARGO_INCREMENTAL=0 $(FREIGHT) test --workspace --no-fail-fast $(if $(RUSTC_WRAPPER),--wrapper $(RUSTC_WRAPPER))
+RUST_TEST = CARGO_INCREMENTAL=0 $(FREIGHT) test --workspace --no-fail-fast \
+	--memory-mib 8192 --job-memory-mib 2048 $(if $(RUSTC_WRAPPER),--wrapper $(RUSTC_WRAPPER))
 RUST_TEST_BUILD = $(RUST_TEST) --no-run
 else
 RUST_TEST = cargo test --locked --workspace
@@ -26,6 +27,9 @@ endif
 
 test: test-mycrates test-helpers test-native-deploy repomod-test ## Run the full workspace test suite ([FREIGHT=DIR/freight])
 	$(RUST_TEST)
+ifdef FREIGHT
+	$(RUST_TEST) --doc
+endif
 
 .PHONY: build-tests
 build-tests: ## Build the Rust tests, so that make test needs no network for them ([FREIGHT=DIR/freight])

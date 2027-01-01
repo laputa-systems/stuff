@@ -49,7 +49,7 @@ That is a qualified generation loop using pinned inputs, not yet a full source b
 | Programmable system | XSH, XSH core and standard library, XMCP, big-pile-of-xsh | typed automation, process and host APIs, developer tooling, protocol libraries |
 | OS and userland | Laputa, Crabc, Tinyland, Asterinas, Millipede | distro, libc, init, package manager, desktop, language research |
 | Virtualization and browsers | `ctrs`, `bctl`, `shadowdriver` | Docker Desktop/OrbStack/Colima + browser VM runners + CDP automation |
-| Toolchain and build | Forge, `llvm-prebuilt-musl`, `mold`, `kache`, `ccache`, Gluon, `cmake-build`, `git-build`, `ssh-build`, Buildlib, Freight (experiment) | compiler backends, linker/cache, native build graphs, upstream build compatibility |
+| Toolchain and build | Forge, `llvm-prebuilt-musl`, `mold`, `kache`, `ccache`, Gluon, `cmake-build`, `git-build`, `ssh-build`, Buildlib, Freight | compiler backends, linker/cache, native build graphs, upstream build compatibility |
 | Language runtimes | `python-build`, `node-build`, `ffmpeg-build`, `pi-build`, `zig-build` | CPython, Node, FFmpeg, Pi, Zig |
 | Libraries | `smolith`, `rustls`, `webpki`, `graviola`, compression, fonts, storage, verification, testing | Tokio/hyper, OpenSSL/BoringSSL, C libraries, test and bench tooling |
 | Distribution | `stuff` registries | crates.io/npm/PyPI/Docker Hub + artifact hosting |
@@ -229,8 +229,9 @@ qualified against real native builds. LLVM remains the reference and fallback wh
 promotion depends on consumer evidence. [Freight](https://github.com/laputa-systems/freight)
 builds Rust projects in XSH while keeping Cargo manifests and locks, using
 Buildlib for execution. It plans builds without Cargo and runs their tests in place of
-`cargo test` and nextest; Stuff's Linux CI runs its Rust tests with it. Cargo remains authoritative
-for builds that ship.
+`cargo test` and nextest. Stuff's Linux CI uses Freight for its full Rust test suite.
+Cargo remains the reference for Stuff and builds its shipping binaries. Kache uses
+Freight to construct and qualify its Linux release binaries.
 
 `zig-build` builds a custom Zig 0.17.1 toolchain against the owned LLVM/Clang/LLD implementation. It
 has locked sources, a qualification lock, bootstrap and provenance docs, native matrix checks, and a

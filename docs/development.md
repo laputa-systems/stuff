@@ -200,6 +200,13 @@ to test installation and refusal cases offline.
 
 `make test`'s macOS
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.
+
+On Linux, CI sets `FREIGHT` to the pinned checkout for both `make build-tests` and
+`make test-ci`. Compilers and tests share 8,192 MiB of reservations at 2,048 MiB per
+job, up to four jobs within the CPU limit. The runner's memory limit still applies.
+The workspace run includes the mirror fixtures. A separate `--doc` pass covers library
+examples. Leave `FREIGHT` unset to compare with Cargo or roll back both steps.
+
 PR CI builds the tests with the network, then runs `make test-ci` (the `rust` job in
 `.github/workflows/ci.yml`), which is `make test` under `deploy/offline.sh`. That script runs any
 command with loopback as its only network: `bwrap --unshare-net` on Linux, a `sandbox-exec` profile
