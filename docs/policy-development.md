@@ -284,9 +284,14 @@ Missing history, truncated pages, duplicate required jobs or a skipped
 required job fail preflight. The preflight only reads evidence. It never
 starts a release.
 
-The default-branch push exception currently covers only the `native.yml`
-workflow in `laputa-systems/xts`. Apply it with the next eligible change.
-Other repositories keep their existing push triggers until reviewed.
+`laputa-systems/xts` filters its default-branch pushes. `joshuarli/iphone`
+qualifies and takes the filter with its next change. A review on 2027-01-02 of
+the 105 repositories with a `fleet-policy` workflow left the rest unfiltered:
+
+- `laputa-systems/laputa-ui-dashboard` is published to npm from its default branch.
+- `laputa-systems/xd` is paused.
+- The other 101 have more than one workflow beside `fleet-policy`, so they do
+  not meet the two-workflow rule above.
 
 `gha-macos` requires GitHub Actions macOS runners to use the `xcode-27` image
 (`xcode-27` or `xcode-27-xlarge`); it flags `macos-latest`, version-pinned macOS labels, and
