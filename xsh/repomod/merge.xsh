@@ -272,6 +272,29 @@ proc ineligible(connection: github.Client, repository: Str, pull: Pull) -> Resul
   gate_reason(head, pull.sha, policy_required: fleet_policy.eligible(repository, private)?)
 }
 
+## The commit GitHub recorded when it merged this exact head, or null when it did not merge it.
+export pure merged_commit(current: intent.Object, sha: Str) -> Str? {
+  let commit = text(current, "merge_commit_sha")
+  let landed = field(current, "merged") is true and text(object(field(current, "head")), "sha").lower() == sha
+  if landed and rx"^[0-9a-fA-F]{40}$".matches(commit) { commit } else { null }
+}
+
+# A lost or unusable merge response does not say whether GitHub merged the pull request. Ask for its state
+# instead of reporting a failure that a later run could not find again.
+proc reconcile(connection: github.Client, repository: Str, pull: Pull, problem: Str) -> Outcome {
+  let observed = github.fetch(connection, [f"repos/{repository}/pulls/{pull.number}"])
+  guard let replies = observed else { |unread|
+    return Outcome(repository:, pull:, state: .Failed, detail: f"{problem}; merge result unknown: {unread.message}")
+  }
+  let reply = replies[0]
+  if reply.problem != null {
+    return Outcome(repository:, pull:, state: .Failed, detail: f"{problem}; merge result unknown: {reply.problem}")
+  }
+  let commit = merged_commit(object(reply.value), pull.sha)
+  return Outcome(repository:, pull:, state: .Merged, detail: commit) when commit != null
+  Outcome(repository:, pull:, state: .Failed, detail: problem)
+}
+
 proc submit(connection: github.Client, repository: Str, pull: Pull) -> Outcome {
   let route = f"repos/{repository}/pulls/{pull.number}/merge"
   let body: intent.Object = {merge_method: "rebase", sha: pull.sha}
@@ -299,7 +322,8 @@ proc submit(connection: github.Client, repository: Str, pull: Pull) -> Outcome {
     }
   }
 
-  Outcome(repository:, pull:, state:, detail:)
+  return Outcome(repository:, pull:, state:, detail:) when state == .Merged
+  reconcile(connection, repository, pull, detail ?? "GitHub did not confirm the merge")
 }
 
 proc merge_one(connection: github.Client, listing: Listing, dry: Bool) -> List[Outcome] {

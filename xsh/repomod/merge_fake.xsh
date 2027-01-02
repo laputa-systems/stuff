@@ -110,6 +110,41 @@ proc route(context: Any, request: fake.Request) -> Result[fake.Reply, Error] {
     value = {bad: true}
   }
 
+  if request.path.starts_with("/repos/acme/lost/") {
+    let landed = "PUT /repos/acme/lost/pulls/6/merge" in current.log
+    if request.path == "/repos/acme/lost/pulls?state=open&per_page=100" {
+      let pull = {
+        number: 6,
+        node_id: "node",
+        html_url: "https://example.invalid/6",
+        draft: false,
+        merged_at: null,
+        auto_merge: null,
+        head: {ref: branch, sha: sha, repo: {full_name: "acme/lost"}},
+      }
+      value = if landed { [] } else { [pull] }
+    } else if request.path == "/repos/acme/lost/pulls/6/merge" {
+      # GitHub merges on the first call, but its answer is lost and the retry is refused.
+      status = if landed { 405 } else { 502 }
+      value = {message: "Pull Request is not mergeable"}
+    } else if request.path == "/repos/acme/lost/pulls/6" {
+      value = {
+        state: if landed { "closed" } else { "open" },
+        merged: landed,
+        merge_commit_sha: "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        mergeable: true,
+        rebaseable: true,
+        mergeable_state: "clean",
+        base: {ref: "main"},
+        head: {sha: sha},
+      }
+    } else if request.path.ends_with("/status") {
+      value = {state: "success", total_count: 0}
+    } else if "/check-runs" in request.path {
+      value = {total_count: 1, check_runs: [{status: "completed", conclusion: "success"}]}
+    }
+  }
+
   let next = Context(port:, log:, log_file: current.log_file)
   Ok(fake.Reply(context: next, response: wire(Response(status:, value:, link:))?))
 }

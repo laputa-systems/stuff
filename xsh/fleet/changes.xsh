@@ -176,8 +176,17 @@ export proc parse_stamp(text: Str) [time, error] -> Result[Int, Error] {
   Ok(nanoseconds / 1000000000 - sign * (hours * 3600 + minutes * 60))
 }
 
-## Read a claimant's cursor, or null when none has been written.
-export proc read_cursor(location: Path) [fs, time, error] -> Result[Cursor?, Error] {
+## Read a claimant's cursor, or null when none has been written. Another claimant's cursor is refused,
+## so an interrupted run cannot resume under a borrowed identity.
+export proc read_cursor(location: Path, claimant: Str) [fs, time, error] -> Result[Cursor?, Error] {
+  let found = stored_cursor(location)?
+  if found != null {
+    fail f"cursor {location} belongs to a different claimant" unless found.claimant == claimant
+  }
+  Ok(found)
+}
+
+proc stored_cursor(location: Path) -> Result[Cursor?, Error] {
   let result = codec.read("json", location)
   if let Err(problem) = result {
     return Ok(null) when problem is NotFound
@@ -215,8 +224,7 @@ export proc read_cursor(location: Path) [fs, time, error] -> Result[Cursor?, Err
 ## A delayed acknowledgement must not rewind a newer durable observation.
 export proc write_cursor(location: Path, cursor: Cursor) [fs, time, error] -> Result[Unit, Error] {
   let at = parse_stamp(cursor.as_of)?
-  if let previous = read_cursor(location)? {
-    fail "cursor belongs to a different claimant" unless previous.claimant == cursor.claimant
+  if let previous = read_cursor(location, cursor.claimant)? {
     let before = parse_stamp(previous.as_of)?
     fail "acknowledgement predates the cursor" when at < before
     return when previous == cursor
