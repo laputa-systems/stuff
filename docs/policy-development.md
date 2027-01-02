@@ -331,6 +331,16 @@ require in-repository patterns for them. Its fixer appends missing language patt
 a regular or absent root `.gitignore`, preserving existing content; a symlinked `.gitignore` and
 tracked outputs stay manual findings.
 
+`apple-tools` warns where tracked build files call a program that needs Xcode or the Command Line
+Tools (`xcrun`, `xcodebuild`, `xcode-select`, `install_name_tool`, `otool`, `lipo`,
+`dsymutil`), use a path inside their directories, or select an `xcode-*` runner. In a repository
+whose Cargo configuration links macOS with `rust-lld`, it also warns about `-Wl,` arguments, which
+`rust-lld` rejects, and about overrides of the macOS linker. It reads workflows, Makefiles, shell,
+XSH and Rust, and skips vendored, fixture and Linux-named paths. `codesign` is part of macOS and is
+allowed. `fleet/policy/apple-tools.toml` keeps the rule advisory with `enforce = false` and holds
+`[[exception]]` entries with `repository`, `path`, `code`, `owner`, `reason` and `removal`; an
+exception that matches nothing is an error.
+
 `generated-artifacts` and `no-formatters` accept path-scoped exemptions for upstream trees that a
 repository carries byte for byte. `fleet/policy/generated-artifacts.toml` and
 `fleet/policy/no-formatters.toml` hold `version = 1` and `[[exempt]]` entries in the format of

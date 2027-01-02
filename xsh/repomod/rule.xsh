@@ -5,6 +5,7 @@
 ##! a plan and any rule-specific validation. `apply.xsh` checks the plan before committing.
 
 use action_fix
+use apple_tools
 use action_policy
 use alpine_repository
 use audit_collection
@@ -268,6 +269,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
       "legacy-scripting",
       "Warn when a migrated surface gains Python, TypeScript, JavaScript or shell orchestration beyond its baseline",
     ),
+    entry("apple-tools", "Report Apple developer tool dependencies and incompatible macOS linker options"),
     entry("mdtool", "Audit repository documentation with the local mdtool script"),
     entry("test-network-isolation", "Report test jobs whose tests run without an OS-level network denial"),
     entry("platform-support", "software targets only the supported platforms in fleet/policy/platforms.toml"),
@@ -700,6 +702,10 @@ export proc check(
     "legacy-scripting" => {
       let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
       legacy_scripting.check(directory, repository.name, repository.tags, language_policy.policy_file(catalog))
+    }
+    "apple-tools" => {
+      let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+      apple_tools.check(directory, repository.name, catalog.parent() / "policy/apple-tools.toml")
     }
     "mdtool" => mdtool.check(directory, repository.name, repository.tags, repository.ignored)
     "test-network-isolation" => network_isolation.check(directory, repository.name, repository.tags)
