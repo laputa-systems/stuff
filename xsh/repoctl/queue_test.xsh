@@ -1,6 +1,5 @@
 ##! Repository identity, check provenance and incomplete evidence.
 use fleet.github
-use outcomes
 use queue
 
 type Object = Map[Str, Any]
@@ -144,49 +143,4 @@ test missing_evidence_is_distinct_from_an_empty_rule_set [error] {
   assert queue.resolve(name, repo, denied, partial) is Err(_)
   assert queue.resolve(name, repo, ok([{type: "merge_queue"}]), missing) is Err(_)
   assert queue.resolve("other/project", repo, denied, missing) is Err(_)
-}
-pure snapshot() -> outcomes.Snapshot {
-  outcomes.Snapshot(available: true, pull: .Open, head: "head", entry: null, group: null)
-}
-
-pure queued() -> outcomes.Entry {
-  outcomes.Entry(head: "head", state: .Waiting, combined: null)
-}
-
-test submission_is_once_and_ambiguous_absence_is_not_eviction [error] {
-  let empty = snapshot()
-  assert outcomes.classify("head", .Unattempted, empty)? == .Submit
-  assert outcomes.classify("head", .Ambiguous, empty)? == .Observe
-  assert outcomes.classify("head", .Accepted, empty)? == .Observe
-  assert outcomes.classify("head", .Seen, empty)? == .Removed
-  assert outcomes.classify("head", .Ambiguous, {...empty, entry: queued()})? == .Queued
-}
-
-test follow_entry_and_check_the_combined_sha [error] {
-  let entry = queued()
-  let base = snapshot()
-  assert outcomes.classify("head", .Seen, {...base, entry: entry})? == .Queued
-  let building: outcomes.Entry = {...entry, state: .Building, combined: "group-1"}
-  assert outcomes.classify("head", .Seen, {...base, entry: building})? == .Rebuilding
-  let success = outcomes.Group("group-1", .Passed)
-  assert outcomes.classify("head", .Seen, {...base, entry: building, group: success})? == .Queued
-  let failure = outcomes.Group("group-1", .ChecksFailed)
-  assert outcomes.classify("head", .Seen, {...base, entry: building, group: failure})? == .Failed
-  let pending: outcomes.Checks = .Pending
-  assert outcomes.classify("head", .Seen, {...base, entry: building, group: {...success, checks: pending}})? == .Rebuilding
-  assert outcomes.classify("head", .Seen, {...base, entry: building, group: {...failure, sha: "head"}})? == .Rebuilding
-  assert outcomes.classify("head", .Seen, {...base, entry: {...building, combined: "group-2"}, group: success})? == .Rebuilding
-}
-
-test terminal_pull_state_and_missing_evidence [error] {
-  let base = snapshot()
-  let merged: outcomes.Pull = .PullMerged
-  let closed: outcomes.Pull = .PullClosed
-  assert outcomes.classify("head", .Seen, {...base, pull: merged})? == .Merged
-  assert outcomes.classify("head", .Seen, {...base, pull: closed})? == .Closed
-  assert outcomes.classify("head", .Seen, {...base, head: "new"})? == .Stale
-  assert outcomes.classify("head", .Seen, {...base, pull: merged, head: "new"})? == .Stale
-  assert outcomes.classify("head", .Seen, {...base, entry: {...queued(), head: "old"}})? == .Stale
-  assert outcomes.classify("head", .Seen, {...base, available: false})? == .Unavailable
-  assert outcomes.classify("", .Seen, base) is Err(_)
 }

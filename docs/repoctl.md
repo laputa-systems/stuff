@@ -21,17 +21,15 @@ absent or null checks leaves a gap because the observer cannot distinguish
 those cases. An empty list says nothing about other settings, plan
 entitlements, compliance with desired policy or authority to make changes.
 
-The typed outcome classifier in `xsh/repoctl/outcomes.xsh` is a standalone
-building block, not a live queue observer or integration client. Its caller
-must supply a complete observation tied to the pull request head, retain
-request history, and independently qualify the head and authority before
-submitting. An ambiguous request remains under observation when no entry is
-visible; an entry seen earlier and then absent is reported removed. Checks
-are interpreted only for the current combined SHA. A passing group is not a
-merged pull request. Incomplete observations are unavailable, and a changed
-head is stale even when the pull request is reported merged. The classifier
-does not fetch observations, persist request history, or perform queue writes.
-Client integration and live queue qualification remain open under STUF-320.
+Clients follow a queue entry through `github.integration` in XSH's standard
+library, the one shared contract. It takes the pull request, the head commit
+the caller qualified and the last queue entry it saw. Only a merged pull
+request on that head counts as integrated. An entry in any state, including
+one whose combined commit passed, is still queued, and an entry that
+disappeared is reported removed or replaced. usr's `pr-watch --integrated`
+and `agent-run accept` use it. `repomod merge` merges by head SHA without a
+queue, and GitHub refuses that request on a repository that requires one.
+Live queue behavior is qualified with the trial under STUF-318.
 
 Run `fleet/repoctl observe laputa-systems/stuff` from the checkout root.
 This read-only command resolves a managed catalog name to the current GitHub
@@ -113,8 +111,8 @@ Measure actual combined revisions and each required context separately
 before setting a timeout. These PR figures cannot establish queue latency
 or runner consumption.
 
-Share the queue state with green, pr-watch, the XSH gh client and CI cost
-reporting. Bind enqueue to a qualified head. Observe entry identity, group
+The shared contract above covers green, pr-watch and the XSH gh client; CI cost
+reporting has not adopted it. Bind enqueue to a qualified head. Observe entry identity, group
 SHA, removals, rebuilds, cancellation and terminal PR state. Reconcile an
 ambiguous response before retrying. Never update a queued branch or bypass
 the queue. Only a confirmed merge of the admitted PR counts as integration.
