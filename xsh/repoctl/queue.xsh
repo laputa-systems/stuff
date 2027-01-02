@@ -12,9 +12,12 @@ enum Relevant: Str { Queue = "merge_queue", RequiredChecks = "required_status_ch
 type Source = {ruleset_id: Int, ruleset_source: Str, ruleset_source_type: Origin}
 type Check = {context: Str, integration_id: Int?}
 type Checks = {strict_required_status_checks_policy: Bool, required_status_checks: List[Check]}
-enum Method: Str { Merge = "MERGE", Squash = "SQUASH", Rebase = "REBASE" }
-enum Strategy: Str { AllGreen = "ALLGREEN", HeadGreen = "HEADGREEN" }
-type Settings = {
+## Supported queue merge methods.
+export enum Method: Str { Merge = "MERGE", Squash = "SQUASH", Rebase = "REBASE" }
+## Supported queue grouping strategies.
+export enum Strategy: Str { AllGreen = "ALLGREEN", HeadGreen = "HEADGREEN" }
+## Desired or observed queue parameters.
+export type Settings = {
   merge_method: Method, grouping_strategy: Strategy, max_entries_to_build: Int,
   min_entries_to_merge: Int, max_entries_to_merge: Int,
   min_entries_to_merge_wait_minutes: Int, check_response_timeout_minutes: Int,
@@ -33,6 +36,8 @@ export type Observation = {
   repository: Str,
   id: Int,
   branch: Str,
+  archived: Bool? = null,
+  fork: Bool? = null,
   eligibility: Eligibility,
   effective: List[Rule]?,
   rules_status: Int,
@@ -117,7 +122,8 @@ export pure resolve(name: Str, repo: Object, effective: github.Reply, protection
     }
   }
   Ok(Observation(
-    repository: name, id: repo.get("id")?.require()?, branch:, eligibility:,
+    repository: name, id: repo.get("id")?.require()?, branch:, archived: repo.get("archived")?.require()?,
+    fork: repo.get("fork")?.require()?, eligibility:,
     effective: rules(effective)?, rules_status: effective.status,
     classic:, protection_status: protection.status,
   ))

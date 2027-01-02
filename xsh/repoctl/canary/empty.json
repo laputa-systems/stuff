@@ -1,0 +1,1 @@
+{"schema":"stuff.repoctl.policy.v1","repositories":{"laputa-systems/repoctl-canary":{"id":1520039032,"profile":"ordinary","apply":"allowed","merge_queue":"absent","queue_settings":null,"required_checks":[],"exceptions":[]}}}

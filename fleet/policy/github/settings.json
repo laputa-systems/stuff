@@ -1,1 +1,1 @@
-{"schema":"stuff.repoctl.policy.v1","repositories":{"laputa-systems/stuff":{"id":1439859326,"profile":"ordinary","merge_queue":"required","required_checks":[{"context":"fleet-policy","app_id":15368}],"exceptions":[]}}}
+{"schema":"stuff.repoctl.policy.v1","repositories":{"laputa-systems/stuff":{"id":1439859326,"profile":"ordinary","apply":"reserved","merge_queue":"required","queue_settings":null,"required_checks":[{"context":"fleet-policy","app_id":15368}],"exceptions":[]}}}
