@@ -1625,6 +1625,21 @@ plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22a
 assignment = "Existing VM foundation coordinator"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-fleet-virtualization-foundation", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
+
+[campaigns.xvmm-ctrs-dogfood]
+repositories = ["laputa-systems/xvmm","joshuarli/ctrs","joshuarli/usr","laputa-systems/buildlib"]
+scope = "Compute program: CTRS staged guest-local workspaces and experimental owned XVMM backend on KVM/HVF, then trusted disposable usr workers; shared supervision stays with fleet-virtualization-foundation"
+objective = "Qualified private journaled CTRS guest, normal shutdown/restart and capacity accounting, then one pinned fleet build on concurrent independent disk branches with explicit artifacts, denied egress and cleanup; preserve all incumbent and security gates"
+disposition = "active"
+priority = 1
+plan = "https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/roadmap.md#staged-workspaces-and-xvmm-2027-01-01"
+next = "Use owning records and existing XV1 controller units: correct producer/consumer recovery gaps and qualify read-only staged inputs independently; stop at the trusted disposable witness, no default switch or untrusted deployment"
+reconciliation = { sources = [
+  { ref = "https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/xvmm-guest.md", revision = "2db2ca8b8eb515a7d91d8730d5660b3ed393bc05" },
+  { ref = "https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/workspace-fds.md", revision = "2db2ca8b8eb515a7d91d8730d5660b3ed393bc05" },
+  { ref = "https://github.com/laputa-systems/xvmm/blob/f8062b762e8b325b77aef319c47bd4f446bbb0ff/docs/roadmap.md", revision = "f8062b762e8b325b77aef319c47bd4f446bbb0ff" },
+] }
+
 [campaigns.fleet-vm-developer-checkpoint]
 repositories = ["laputa-systems/buildlib","laputa-systems/laputa","joshuarli/usr"]
 scope = "P5 Developer guest checkpoint experiment, after installed Developer closure and usr proof"
