@@ -93,6 +93,12 @@ role = "oracle"
 reason = "A TypeScript and Python comparison corpus the code-mode benchmarks run XSH against."
 
 [[exception]]
+repository = "laputa-systems/xsh"
+path = "dev/darwin-ld"
+role = "config"
+reason = "The macOS linker that rustc starts while it builds xsh, before any XSH runtime exists."
+
+[[exception]]
 repository = "joshuarli/pi-build"
 path = "sources/*"
 role = "vendored"

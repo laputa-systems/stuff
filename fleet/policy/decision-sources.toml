@@ -24,7 +24,13 @@ public = [
   "laputa-systems/smolith",
   "laputa-systems/stuff",
   "laputa-systems/tinyland",
+  "laputa-systems/transfusion",
+  "laputa-systems/vanadium",
   "laputa-systems/vault",
   "laputa-systems/xgit",
+  "laputa-systems/xld",
+  "laputa-systems/xsqlite",
   "laputa-systems/xts",
+  "laputa-systems/xtty",
+  "laputa-systems/xvmm",
 ]
