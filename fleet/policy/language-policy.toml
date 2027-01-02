@@ -51,6 +51,18 @@ role = "oracle"
 reason = "Recorded checkout trees the repomod rule and fixer tests read; their scripts are fixture data."
 
 [[exception]]
+repository = "laputa-systems/xts"
+path = "tests/external/*"
+role = "oracle"
+reason = "TypeScript and JavaScript of external projects at pinned revisions; XTS compiles them and compares its output."
+
+[[exception]]
+repository = "joshuarli/stats"
+path = "packages/xsh-receiver/oracle/*"
+role = "oracle"
+reason = "The Node receiver's responses, recorded through its own modules, which the XSH receiver must match."
+
+[[exception]]
 repository = "laputa-systems/xsh"
 path = "crates/xshi/src/*"
 role = "application"
