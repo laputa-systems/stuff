@@ -43,6 +43,23 @@ pure entry_order(row: class.Entry) -> Str { f"{entry_group(row)}\0{1000000 + row
 
 pure entry_key(row: class.Entry) -> Str { f"{entry_group(row)}\0{row.content}" }
 
+# Whether SHORTER is LONGER with lines removed.
+pure only_removes(shorter: Str, longer: Str) -> Bool {
+  let wanted = shorter.split("\n")
+  var next = 0
+  for line in longer.split("\n") {
+    if next < wanted.len() and line == wanted[next] { next += 1 }
+  }
+  next == wanted.len()
+}
+
+pure first_true(flags: List[Bool]) -> Int? {
+  for index, flag in flags { return index when flag }
+  null
+}
+
+pure without(rows: List[class.Entry], at: Int) -> List[class.Entry] { rows[..at] + rows[at + 1..] }
+
 pure uncovered_entries(found: class.Inspection) -> List[class.Entry] {
   [row for row in found.entries if row.uncovered] |> sort-by(entry_order) |> collect()
 }
@@ -60,7 +77,8 @@ pure advice(row: class.Entry) -> Str {
 ## cover. The rule fails closed: a new Python, TypeScript, JavaScript or shell file is reported unless
 ## the policy declares a role for it other than orchestration, or it is POSIX sh that only acquires and
 ## execs XSH. Run blocks and recipes are compared by their normalized commands as a multiset per file,
-## so a replaced block is new; a file the baseline could not judge is left out.
+## so a replaced block is new, and one that only lost commands is not; a file the baseline could not
+## judge is left out.
 export pure additions(
   repository: Str,
   current: class.Inspection,
@@ -84,21 +102,22 @@ export pure additions(
   }
 
   let blind = set.from([item.path for item in baseline.problems])
-  var remaining: Map[Str, Int] = {}
-  for row in uncovered_entries(baseline) {
-    remaining = remaining.set(entry_key(row), (remaining.get(entry_key(row)) ?? 0) + 1)
-  }
-
+  var remaining = uncovered_entries(baseline)
+  var unmatched: List[class.Entry] = []
   for row in uncovered_entries(current) {
     continue unless class.any_match(paths, row.path)
     continue when row.path in blind
-    let left = remaining.get(entry_key(row)) ?? 0
-    if left > 0 {
-      remaining = remaining.set(entry_key(row), left - 1)
-      continue
-    }
+    let same = first_true([entry_key(old) == entry_key(row) for old in remaining])
+    if same == null { unmatched += [row] } else { remaining = without(remaining, same) }
+  }
 
-    findings += [violation(repository, row.path, row.line, advice(row))]
+  for row in unmatched {
+    let longer = first_true([entry_group(old) == entry_group(row) and only_removes(row.content, old.content) for old in remaining])
+    if longer == null {
+      findings += [violation(repository, row.path, row.line, advice(row))]
+    } else {
+      remaining = without(remaining, longer)
+    }
   }
 
   findings
