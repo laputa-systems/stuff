@@ -7,7 +7,7 @@
   },
   "title": "Merge four changes that cut a release",
   "priority": "P1",
-  "state": "open",
+  "state": "closed",
   "campaign": "typed-work-tracking",
   "problem": "Kache, Forge, Buildlib and XMCP publish a prerelease from merges to main. The ticket migrations in the first three change CI path tables, and XMCP's change adds the policy check, so merging any of them releases. Until then the first three keep TODO.md, and XMCP has no policy check.",
   "recommendation": "Merge each change together with that repository's next code change, or on its own once the owner agrees.",
@@ -20,5 +20,10 @@
   ],
   "decision_ids": [
     "STUF-306/release"
-  ]
+  ],
+  "resolution": "done",
+  "completion": {
+    "revision": "5b448efbc9563dc9cf3c9c059f8dbd80c2cfb277",
+    "verified": "The four changes are merged: Kache #376 (5b448efb), Forge #76 (33143c7a), Buildlib #200 (e5200e71) and XMCP #28 (4d11f69e). Later ticket-only changes published nothing: Kache #377, Buildlib #202, #206 and #207. Forge publishes only when its CI built archives, and XMCP ignores work/**."
+  }
 }
