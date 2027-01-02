@@ -106,7 +106,16 @@ pure recipes(source: Str) -> List[Fragment] {
     while index < input.len() {
       let line = input[index]
       index += 1
-      continue unless line.starts_with("\t")
+      if ! line.starts_with("\t") {
+        # Make joins these lines to the assignment or rule, tab or not.
+        var joined = line
+        while joined.ends_with("\\") and index < input.len() {
+          joined = input[index]
+          index += 1
+        }
+        continue
+      }
+
       let start = index
       var command = line[1..]
       while rx"(?u)\s+$".replace(command, with: "").ends_with("\\") and index < input.len() {

@@ -31,6 +31,8 @@ test make_and_docker_locations [error] {
     {text: "make -C sub  all", line: 2},
     {text: "\$MAKEVAR -o \$MAKEVAR", line: 4},
   ]
+  let joined = "FLAGS = --one \\\n\t--two \\\n\t--three\nall: a \\\n\tb\n\techo made\n"
+  assert command_surface.located("makefile", "Makefile", joined)? == [{text: "echo made", line: 6}]
   let docker = "FROM base\nRUN --mount=type=cache \\\n  echo hello\nRUN [\"echo\", \"ignored\"]\nrun echo end\n"
   assert command_surface.located("dockerfile", "Dockerfile", docker)? == [
     {text: "echo hello", line: 2},
