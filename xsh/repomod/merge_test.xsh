@@ -117,6 +117,38 @@ test dry_run_and_listing_failure_do_not_write { |ctx|
   assert "would merge 0; skipped 1" in red.stdout, red.stdout + red.stderr
 }
 
+test a_lost_merge_response_is_reconciled_once { |ctx|
+  let root = test.temp_dir(ctx, name: "lost")?
+  let port_file = root / "port"
+  let log = root / "log"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/merge_fake.xsh"} $port_file $log ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let base = f"http://127.0.0.1:{port(port_file)?}"
+  let file = root / "catalog.toml"
+  file.write_atomic(
+    "version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\nlost = [\"tool\"]\n[policy.'acme/lost']\nstanding = 'continuous'\ntier = 1\n",
+  )
+  let cli = ctx.file.parent() / "cli.xsh"
+  let first = run.capture --text --timeout=60s GITHUB_API_URL=$base GH_ENTERPRISE_TOKEN=test-token ${ctx.xsh_bin} $cli \
+    merge --catalog $file
+  assert first.status.exit_code()? == 0, first.stdout + first.stderr
+  assert "acme/lost: #6 merged eeeeeeeeeeee" in first.stdout, first.stdout
+  let writes = log.read_text()?.split("PUT ").len()
+  let again = run.capture --text --timeout=60s GITHUB_API_URL=$base GH_ENTERPRISE_TOKEN=test-token ${ctx.xsh_bin} $cli \
+    merge --catalog $file
+  assert again.status.exit_code()? == 0, again.stdout + again.stderr
+  assert again.stdout == "summary: no repomod pull requests in 1 repository\n", again.stdout
+  assert log.read_text()?.split("PUT ").len() == writes
+}
+
+test only_a_merge_of_the_same_head_counts {
+  let landed: intent.Object = {merged: true, merge_commit_sha: "dddddddddddddddddddddddddddddddddddddddd", head: {sha: head_sha}}
+  assert merge.merged_commit(landed, head_sha) == "dddddddddddddddddddddddddddddddddddddddd"
+  assert merge.merged_commit(landed.set("merged", false), head_sha) == null
+  assert merge.merged_commit(landed.set("merge_commit_sha", null), head_sha) == null
+  assert merge.merged_commit(landed, "dddddddddddddddddddddddddddddddddddddddd") == null
+}
+
 test red_head_is_skipped_without_merge { |ctx|
   let root = test.temp_dir(ctx, name: "reject")?
   let port_file = root / "port"
@@ -171,6 +203,8 @@ test gate_reads_runs_that_have_no_check_runs [error] {
   let green = [check("success")]
   let queued = evidence(green, [workflow_run(ci_path, 1, "queued", null)], [])
   assert merge.gate_reason(queued, head_sha)? == ".github/workflows/ci.yml has not completed"
+  let cancelled = evidence(green, [workflow_run(ci_path, 1, "completed", "cancelled")], [])
+  assert merge.gate_reason(cancelled, head_sha)? == ".github/workflows/ci.yml concluded cancelled"
   let broken = evidence(green, [workflow_run(ci_path, 1, "completed", "startup_failure")], [])
   assert merge.gate_reason(broken, head_sha)? == ".github/workflows/ci.yml concluded startup_failure"
   let superseded = [
