@@ -103,12 +103,13 @@ export pure additions(
 
   let blind = set.from([item.path for item in baseline.problems])
   var remaining = uncovered_entries(baseline)
-  var unmatched: List[class.Entry] = []
-  for row in uncovered_entries(current) {
-    continue unless class.any_match(paths, row.path)
-    continue when row.path in blind
-    let same = first_true([entry_key(old) == entry_key(row) for old in remaining])
-    if same == null { unmatched += [row] } else { remaining = without(remaining, same) }
+  let unmatched = collect {
+    for row in uncovered_entries(current) {
+      continue unless class.any_match(paths, row.path)
+      continue when row.path in blind
+      let same = first_true([entry_key(old) == entry_key(row) for old in remaining])
+      if same == null { yield row } else { remaining = without(remaining, same) }
+    }
   }
 
   for row in unmatched {
