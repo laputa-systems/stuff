@@ -19,7 +19,7 @@ outcome, work displaced and stop condition.
 | Laputa | Server and Desktop install offline from one ISO per architecture, update and recover. Prove XTTY, networking, Img, View, Play and FFmpeg in a usable desktop before XPS 13 9343 acceptance. |
 | Construction | Buildlib, Freight, Forge and Kache replace duplicate ordinary build paths. Adopt XLD at verified consumers. |
 | Agent infrastructure and operations | usr, XD and XFX deliver recoverable work and retire qualified FX and Pi paths. Stuff, IaC and Stats prove distribution, host recovery and resource attribution. |
-| Compute | CTRS replaces Docker on ordinary developer workloads. Qualify XVMM isolation and XNet connectivity before incumbent removal. |
+| Compute | CTRS replaces Docker on ordinary developer workloads. XVMM is the strategic owned microVM substrate, dogfooded through CTRS and trusted disposable usr workers. Qualify XVMM isolation and XNet connectivity before incumbent removal. |
 | Darwin CI | Move eligible jobs to hosted Linux ARM64 through action-macos-27-emulated and Darling. Require paired qualification and approval before replacing required jobs. Preserve native hardware and API checks. |
 | Browser | Manganese and bctl pass everyday browsing and automation acceptance before retiring incumbent routes. |
 | Cryptography | Use Graviola where supported and prove functional interoperability at each consumer. |
@@ -2142,6 +2142,53 @@ The proposed targets (clone under 100 ms, minimal Linux cold boot to command
 under 1 s, restore under 250 ms, warm command dispatch under 5 ms, macOS clone to
 command under 15 s, teardown under 1 s) are provisional. P0 replaces them with
 measured baselines per architecture and backend.
+
+
+### Owned XVMM consumer dogfooding
+
+Owner direction, 2027-01-01. This is the Compute program's bounded P1
+consumer campaign, `xvmm-ctrs-dogfood` in the
+[fleet catalog](../fleet/catalog.toml), not a replacement for the shared
+VM-supervision campaign. XVMM remains Tier 2, demand-driven; CTRS is
+its named container-engine consumer and usr its next trusted worker
+consumer. Firecracker is the initial independent correctness reference;
+Smolvm/libkrun are technology references, not new dependencies. XVMM
+owns the native VMM; Buildlib owns reusable supervision; CTRS owns
+Docker compatibility, image/container state, guest protocol and staged
+workspace transfer; usr owns worker orchestration and workload assertions.
+
+The [CTRS trials](https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/xvmm-guest.md)
+passed disposable Docker pull/run/cache reuse on x86-64 KVM and
+Apple Silicon HVF, plus two sequential independent APFS disk branches
+compiling usr's su-exec offline. The separate
+[FD probe](https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/workspace-fds.md)
+established VZ bind descriptor retention; guest-local volumes remained
+bounded through 100k open files. These are diagnostic observations, not
+production, isolation, concurrent-worker or signed XVMM conformance
+acceptances.
+
+The acceptance boundary for this campaign is a journaled, privately
+provisioned CTRS guest with verified capacity accounting, ordinary clean
+shutdown and interruption/restart recovery, followed by one pinned fleet
+build/test workload on concurrent independent prepared disk branches.
+Read-only staged inputs, separate writable caches, denied egress,
+explicit artifact publication, resource admission and cleanup must be
+observable. Qualify staged workspaces independently on current VZ;
+prefer disk branches over live-memory checkpoints until the consumer
+requires them. Existing XV1 units own producer defects; the
+[CTRS roadmap](https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#staged-workspaces-and-xvmm-2027-01-01)
+and [XVMM roadmap](https://github.com/laputa-systems/xvmm/blob/main/docs/roadmap.md)
+own implementation and evidence. Use canonical tickets where enrolled,
+not duplicate queue entries here. Stop at the trusted witness and
+reassess consumer need before extending scope.
+
+No changes to native Linux CTRS, production VZ defaults, existing
+Smolvm/libkrun or macOS holds, the P5 prerequisites, or the XVMM frozen
+640-case correctness and security ratchet. No production or untrusted
+agent deployment without the required independent qualification and
+explicit owner approval. No product performance campaign while required
+XVMM correctness is incomplete. P0 mandatory fleet work retains precedence;
+do not open a parallel generic VM toolkit or copy the consumer protocols.
 
 ### P5: Developer-guest checkpoint experiment
 
