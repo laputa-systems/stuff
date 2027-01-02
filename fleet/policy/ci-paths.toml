@@ -72,4 +72,5 @@ required = [
 
 # The product and fleet-policy workflows are the entire workflow inventory.
 [nonrelease]
+"joshuarli/iphone" = ".github/workflows/ci.yml"
 "laputa-systems/xts" = ".github/workflows/native.yml"
