@@ -215,6 +215,80 @@ The PyPI generation retention choice is decision:STUF-283/retention. Its copies 
 
 The other repos have their own handoffs: usr, Forge, Gluon, ish and python-build in `docs/roadmap.md`.
 
+### Forge/kache adoption wind-down, 2026-12-30
+
+The fleet-infra lane adopting Forge and kache in the laputa-systems Rust repos
+that have no captain stopped at the final wind-down. Nothing is in flight; all
+35 adoption PRs are merged on each repository's default branch. The recipe is
+[xsh docs/forge-adoption.md](https://github.com/laputa-systems/xsh/blob/master/docs/forge-adoption.md)
+(xsh #1780, merged `f3bfbdcb7`). Every touched Makefile selects `forge` when it
+is on PATH (`CARGO ?= $(if $(shell command -v forge 2>/dev/null),forge,cargo)`)
+and falls back to cargo. Lint jobs use `buildlib/setup` (`tools: forge`),
+`forge-restore`/`forge-save` (save on the default branch only),
+`.github/forge.env` (`FORGE_NO_LLVM_FALLBACK=1`) and the Forge lock
+`release-a64817340a324123b77c432f0c6c04350fe098a2`; `forge check` is
+metadata-only and works on the glibc runners. Linux test jobs stay on kache
+(plus kache added where it was missing: fastermod, fz, rage, srv, tm, oxwifid):
+the released Forge plugin requires a musl host for Linux code generation, so on
+a glibc `xcode-27` runner only the macOS `aarch64-apple-darwin` backend can
+compile, used by gluon `ci.yml`, vault's macOS job and expat-parity's macOS job.
+`doas-rs` and `leveldb-rs` got the Makefile only; `oxwifid` got kache CI only.
+`.github/workflows/actions.lock` is enforced at workflow startup and every
+workflow that gained a buildlib action had its lock updated; the mutation gates
+of diff-pretty, fastermod, fz, srv and ptytest classify `.github/forge.env` as a
+gate input.
+
+| Repo | PR | Merge SHA | Repo | PR | Merge SHA |
+| --- | --- | --- | --- | --- | --- |
+| jaq | 39 | `7395d820` | ast-grep | 19 | `bc76f094` |
+| cargo-mutants | 15 | `22986b0` | rustls | 14 | `65bcd2b7` |
+| rage | 29, 30 | `21ea3e5` | e | 71 | `e304be0` |
+| lexopt | 15 | `5ef10b4` | rg | 40 | `3844f94` |
+| rust-brotli | 10 | `4f13901` | crabtables | 22 | `e146643` |
+| fd | 43 | `9fd8332` | harfrust | 11 | `067731dd` |
+| kbvm | 19 | `ed73a81` | miniserde | 10 | `2edb4f8` |
+| rust-fontconfig | 15 | `8e56277` | rustix | 19 | `097e2a82` |
+| webpki | 12 | `99b358c` | zlib-rs | 17 | `a5aa589` |
+| doas-rs | 53 | `5c228fe` | vault | 92 | `8ca100a` |
+| oxish | 20 | `08b999c` | graviola | 37 | `f92404484` |
+| deser | 25 | `39c1283` | fastermod | 73 | `fabf757` |
+| rustybench | 65 | `129dafe` | fz | 88 | `f1233c3` |
+| srv | 73 | `40cf2ec` | gluon | 186 | `edbe64e` |
+| oxwifid | 4 | `c1d9633` | tm | 129 | `cf54412` |
+| ptytest | 52 | `fdfd422` | hi-lite | 49 | `eff0169` |
+| leveldb-rs | 11 | `4869eb0` | diff-pretty | 95 | `0ef3ac3` |
+| expat-parity | 16 | `ba2fb7dc` | | | |
+
+Excluded (no change): upstream-fork CI — libkrun, napi-rs, signatures, turso,
+smolvm (also stable toolchain), rolldown (1.100.1), hickory-dns (no pin) and
+forge itself (`nightly-2026-11-13`); toolchain or container mismatch — bbtree
+(`nightly-2026-10-07`), tinyland (Alpine Docker test), voxl (Nix shell),
+asterinas (bare-metal kernel targets), stuff (fleet policy), manganese (x86
+offline cross), zstd-rs (cargo-hack/MSRV stable+nightly); vanadium has no CI
+and local `forge check --locked` with `FORGE_NO_LLVM_FALLBACK=1` passes.
+Crabc is deferred everywhere: Linux AArch64 only and x86-64 in development.
+
+Next steps:
+
+- The fleet compile-cache rule (`xsh/repomod/compile_cache.xsh`) recognises only
+  `kache-restore`/`kache-save`; it does not know the forge actions and would
+  flag the forge lint jobs. Update it before relying on `repomod ci check`.
+- Linux glibc Forge codegen needs a glibc-host plugin from Forge; until it
+  ships, test jobs stay on kache. A musl container could run Forge now, as xsh
+  does.
+- On 2026-12-30 m1-max was retired: its laputa-systems checkouts, buildlib
+  caches and kache LaunchAgent/binaries were removed, and the two unpushed
+  `stuff` commits found there were pushed as PR #813 (`rescue/m1-max-nf-proof`,
+  `fce19697a`). An old uncommitted `fleet/catalog.toml` edit (adding
+  `"joshuarli/porygon" = true` and `"joshuarli/tf" = true` under `[archived]`)
+  was not included. Its Niceforge/smolrunners worker and an active opencode
+  session were still running when that lane stopped.
+
+How to resume: read `docs/forge-adoption.md` in xsh; each PR above records what
+was changed and its local validation. On sentry the buildlib-installed Forge is
+at `~/.cache/laputa-tools/forge/8ba27553fbeff491941c3398e437b2c911c2110c73face39dae14c3d830b7ad1/bin`
+and `forge doctor` passes in a checkout.
+
 ### XSH feature policy, 2026-12-27
 
 The owner lifted the general XSH feature freeze. [XSH owns the promotion criteria](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#continuous-qualified-evolution).
