@@ -13,6 +13,10 @@ repository = "laputa-systems/bun-build"
 rules = ["compile-cache", "legacy-scripting"]
 
 [[ratchets]]
+repository = "laputa-systems/transfusion"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
 repository = "laputa-systems/vanadium"
 rules = ["compile-cache", "legacy-scripting"]
 
