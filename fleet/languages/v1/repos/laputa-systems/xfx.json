@@ -1,5 +1,5 @@
 {
- "commit": "8caa338e0233d5155e505be8d5801a63338b50fa",
+ "commit": "d7d9af232f2ad5120e9bc939a2905373f6bab473",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -84,6 +84,24 @@
    {
     "executable": true,
     "language": "shell",
+    "lines": 12,
+    "path": "dev/parity/compare.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 163,
+    "path": "dev/parity/linux-capture.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 13,
+    "path": "dev/parity/qualify.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
     "lines": 33,
     "path": "integrations/live-qual/prepare.sh"
    },
@@ -101,21 +119,43 @@
    "orchestration": 1
   },
   "python": {
-   "application": 3
+   "application": 4
   },
   "shell": {
    "bootstrap": 1,
-   "orchestration": 8
+   "orchestration": 11
   },
   "typescript": {
-   "application": 8
+   "application": 17
   },
   "xsh": {
-   "application": 116,
-   "orchestration": 3
+   "application": 145,
+   "orchestration": 4
   }
  },
- "interpreters": [],
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "dev/parity/compare.sh",
+   "role": "orchestration",
+   "surface": "exec"
+  },
+  {
+   "count": 8,
+   "interpreter": "bun",
+   "path": "dev/parity/linux-capture.sh",
+   "role": "orchestration",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "dev/parity/qualify.sh",
+   "role": "orchestration",
+   "surface": "exec"
+  }
+ ],
  "problems": [],
  "repository": "laputa-systems/xfx",
  "schema": 1,
@@ -133,13 +173,17 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 8
+   "shell": 11
   },
   "ci_runs": 0,
-  "eligible_files": 8,
-  "executables": 8,
-  "interpreters": [],
-  "legacy_runtimes": [],
+  "eligible_files": 11,
+  "executables": 11,
+  "interpreters": [
+   "bun"
+  ],
+  "legacy_runtimes": [
+   "bun"
+  ],
   "make_recipes": 5
  }
 }

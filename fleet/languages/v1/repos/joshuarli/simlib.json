@@ -1,0 +1,264 @@
+{
+ "commit": "554c192822ba19d5f29b0b794702fc7ec814015c",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "grep -hE '^[a-z0-9-]+:.*## ' $MAKEVAR | awk 'BEGIN{FS=\":.*## \"}{printf \"  %-12s %s\\n\", $$1, $$2}'",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "help",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "case \"$$MAKEVAR\" in \"rustc $MAKEVAR \"*) ;; *) echo \"error: need rustc $MAKEVAR, got $$MAKEVAR\" >&2; ...",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "toolchain",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR fmt --all -- --check",
+    "kind": "make-recipe",
+    "line": 35,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/provenance.sh",
+    "kind": "make-recipe",
+    "line": 47,
+    "name": "provenance",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build --release --locked --offline --bin vertical_slice",
+    "kind": "make-recipe",
+    "line": 50,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "start=$$MAKEVAR;  make --no-print-directory lint test;  digest=$$(target/debug/vertical_slice $MAKEV...",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "quick",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test -p branching --locked --offline",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "branch-study",
+    "path": "tasks/branch-study.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test -p dual-consumer --locked --offline",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "dual-consumer",
+    "path": "tasks/dual-consumer.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test -p fidelity-study --locked --offline",
+    "kind": "make-recipe",
+    "line": 5,
+    "name": "fidelity-study",
+    "path": "tasks/fidelity-study.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test --locked --offline -p sim-core --test numerics",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "numerics",
+    "path": "tasks/numerics.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test -p policy-eval --locked --offline",
+    "kind": "make-recipe",
+    "line": 5,
+    "name": "policy-study",
+    "path": "tasks/policy-study.mk",
+    "shape": "script"
+   },
+   {
+    "command": "for triple in $MAKEVAR; do  $MAKEVAR check --locked --offline -p sim-core -p sim-evidence --target $...",
+    "kind": "make-recipe",
+    "line": 15,
+    "name": "no-std",
+    "path": "tasks/qualify.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --release --locked --offline --bin queue_bench",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "queue-bench",
+    "path": "tasks/qualify.mk",
+    "shape": "script"
+   },
+   {
+    "command": "for triple in $MAKEVAR; do  env CARGO_ENCODED_RUSTFLAGS= $MAKEVAR build --workspace --release --lock...",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "musl",
+    "path": "tasks/qualify.mk",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -z \"$MAKEVAR\" ]; then  echo \"musl-tests: skipped (no docker on PATH; set DOCKER=/path/to/docker...",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "musl-tests",
+    "path": "tasks/qualify.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR scripts/release-repro.py",
+    "kind": "make-recipe",
+    "line": 39,
+    "name": "release-repro",
+    "path": "tasks/qualify.mk",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR scripts/release-bench.py",
+    "kind": "make-recipe",
+    "line": 42,
+    "name": "release-bench",
+    "path": "tasks/qualify.mk",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR test --locked --offline -p sim-core --test rng_reference --test rng_sampling --test rng_ada...",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "rng",
+    "path": "tasks/rng.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test --locked --offline -p society -p spatial",
+    "kind": "make-recipe",
+    "line": 5,
+    "name": "transfer",
+    "path": "tasks/transfer.mk",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 218,
+    "path": "scripts/musl-tests.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 79,
+    "path": "scripts/provenance.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 581,
+    "path": "scripts/release-bench.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 97,
+    "path": "scripts/release-repro.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "build": 5,
+   "orchestration": 9
+  },
+  "python": {
+   "orchestration": 3
+  },
+  "shell": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/provenance.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/musl-tests.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/release-bench.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/release-repro.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/simlib",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "legacy": 3,
+   "make": 1,
+   "script": 16,
+   "tool": 9
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 3,
+   "shell": 1
+  },
+  "ci_runs": 0,
+  "eligible_files": 4,
+  "executables": 4,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 19
+ }
+}

@@ -1,5 +1,5 @@
 {
- "commit": "a3bb3ab78bafe2e17103eaa474a76b012df6317c",
+ "commit": "3e1c0c8e8bac0175817bd4cc8f048344056bf769",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -178,7 +178,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 166,
+    "lines": 165,
     "path": "dev/probes/run.sh"
    },
    {

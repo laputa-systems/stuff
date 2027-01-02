@@ -1,5 +1,5 @@
 {
- "commit": "f955e7331f6dc3988a225105d2f6c389823b0109",
+ "commit": "b07ffcb1891f55d1c9351d365f2586a3295ecfa5",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -20,25 +20,9 @@
     "shape": "script"
    },
    {
-    "command": "cargo build --locked --workspace --tests",
-    "kind": "ci-run",
-    "line": 271,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "script"
-   },
-   {
-    "command": "sh deploy/offline.sh cargo test --locked -p myoci --test mirror",
-    "kind": "ci-run",
-    "line": 286,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "legacy"
-   },
-   {
     "command": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true",
     "kind": "ci-run",
-    "line": 310,
+    "line": 318,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -46,7 +30,7 @@
    {
     "command": "deploy/provision-mypypi-repair.sh",
     "kind": "ci-run",
-    "line": 368,
+    "line": 376,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -54,7 +38,7 @@
    {
     "command": "deploy/ecosystem-smoke.sh",
     "kind": "ci-run",
-    "line": 374,
+    "line": 382,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -62,7 +46,7 @@
    {
     "command": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true",
     "kind": "ci-run",
-    "line": 390,
+    "line": 398,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -70,7 +54,7 @@
    {
     "command": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true",
     "kind": "ci-run",
-    "line": 439,
+    "line": 447,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -78,7 +62,7 @@
    {
     "command": "sh ../../deploy/offline.sh pnpm run test:runtime",
     "kind": "ci-run",
-    "line": 519,
+    "line": 527,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -86,7 +70,7 @@
    {
     "command": "sh ../../deploy/offline.sh node --expose-gc --test test/native.test.mjs",
     "kind": "ci-run",
-    "line": 522,
+    "line": 530,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -230,7 +214,7 @@
    {
     "command": "sh deploy/offline.sh make test",
     "kind": "make-recipe",
-    "line": 21,
+    "line": 25,
     "name": "test-ci",
     "path": "Makefile",
     "shape": "legacy"
@@ -238,7 +222,7 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "make-recipe",
-    "line": 36,
+    "line": 40,
     "name": "repomod-test",
     "path": "Makefile",
     "shape": "script"
@@ -246,7 +230,7 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "make-recipe",
-    "line": 41,
+    "line": 45,
     "name": "repomod-mutants",
     "path": "Makefile",
     "shape": "script"
@@ -254,7 +238,7 @@
    {
     "command": "sh fleet/repomod sync || { [ $$? -eq 1 ] && echo \"make deps: some checkouts did not sync; their page...",
     "kind": "make-recipe",
-    "line": 60,
+    "line": 64,
     "name": "deps",
     "path": "Makefile",
     "shape": "script"
@@ -262,7 +246,7 @@
    {
     "command": "TMPDIR=\"$$PWD/.work/tmp\" sh fleet/xsh xsh/repomod/preview.xsh",
     "kind": "make-recipe",
-    "line": 82,
+    "line": 86,
     "name": "preview",
     "path": "Makefile",
     "shape": "script"
@@ -270,23 +254,15 @@
    {
     "command": "sh tools/dashboard-layout-check.sh",
     "kind": "make-recipe",
-    "line": 86,
+    "line": 90,
     "name": "preview-check",
     "path": "Makefile",
     "shape": "legacy"
    },
    {
-    "command": "cd crates/mycrates && uv run --group dev --project ../.. pytest tests",
-    "kind": "make-recipe",
-    "line": 105,
-    "name": "test-mycrates",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
     "command": "uv run --group dev pytest deploy/native/edge/identity docker",
     "kind": "make-recipe",
-    "line": 108,
+    "line": 109,
     "name": "test-helpers",
     "path": "Makefile",
     "shape": "script"
@@ -294,7 +270,7 @@
    {
     "command": "node --test deploy/offline.test.mjs deploy/native/activate-worker.test.mjs",
     "kind": "make-recipe",
-    "line": 114,
+    "line": 115,
     "name": "test-native-deploy",
     "path": "Makefile",
     "shape": "legacy"
@@ -302,7 +278,7 @@
    {
     "command": ": \"$$MAKEVAR\" \"$$MAKEVAR\" \"$$MAKEVAR\" \"$$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 117,
+    "line": 118,
     "name": "test-darwin-cargo",
     "path": "Makefile",
     "shape": "script"
@@ -310,7 +286,7 @@
    {
     "command": "python3 docker/musl/test-cargo-trust.py \"$(or $MAKEVAR,$MAKEVAR)\" docker/musl/tls-fixtures",
     "kind": "make-recipe",
-    "line": 121,
+    "line": 122,
     "name": "test-cargo-trust",
     "path": "Makefile",
     "shape": "legacy"
@@ -318,7 +294,7 @@
    {
     "command": "deploy/ecosystem-smoke.sh",
     "kind": "make-recipe",
-    "line": 133,
+    "line": 134,
     "name": "smoke",
     "path": "Makefile",
     "shape": "legacy"
@@ -326,7 +302,7 @@
    {
     "command": "deploy/test-stuff-e2e.sh",
     "kind": "make-recipe",
-    "line": 136,
+    "line": 137,
     "name": "test-stuff-e2e",
     "path": "Makefile",
     "shape": "legacy"
@@ -334,7 +310,7 @@
    {
     "command": "cargo build -p stuff",
     "kind": "make-recipe",
-    "line": 139,
+    "line": 140,
     "name": "smoke-deployed",
     "path": "Makefile",
     "shape": "script"
@@ -342,7 +318,7 @@
    {
     "command": "deploy/test-mypypi-native.sh",
     "kind": "make-recipe",
-    "line": 143,
+    "line": 144,
     "name": "test-mypypi-native",
     "path": "Makefile",
     "shape": "legacy"
@@ -350,7 +326,7 @@
    {
     "command": "deploy/test-linux.sh sh -c 'cargo build --locked -p mypypi && cargo test --locked --no-run -p mypypi...",
     "kind": "make-recipe",
-    "line": 146,
+    "line": 147,
     "name": "build-mypypi-linux-native",
     "path": "Makefile",
     "shape": "legacy"
@@ -358,7 +334,7 @@
    {
     "command": "deploy/test-linux-offline.sh deploy/test-mypypi-native.sh",
     "kind": "make-recipe",
-    "line": 149,
+    "line": 150,
     "name": "test-mypypi-linux-native",
     "path": "Makefile",
     "shape": "legacy"
@@ -366,7 +342,7 @@
    {
     "command": "deploy/test-linux.sh deploy/ecosystem-smoke.sh",
     "kind": "make-recipe",
-    "line": 152,
+    "line": 153,
     "name": "test-smoke-linux",
     "path": "Makefile",
     "shape": "legacy"
@@ -374,7 +350,7 @@
    {
     "command": "deploy/check-pipeline-independence.sh",
     "kind": "make-recipe",
-    "line": 155,
+    "line": 156,
     "name": "pipecheck",
     "path": "Makefile",
     "shape": "legacy"
@@ -382,7 +358,7 @@
    {
     "command": "deploy/test-linux.sh deploy/check-pipeline-independence.sh",
     "kind": "make-recipe",
-    "line": 158,
+    "line": 159,
     "name": "pipecheck-linux",
     "path": "Makefile",
     "shape": "legacy"
@@ -390,7 +366,7 @@
    {
     "command": "cd $MAKEVAR && node_modules/.bin/vite build --config vite.search.config.ts",
     "kind": "make-recipe",
-    "line": 164,
+    "line": 165,
     "name": "search-bundle",
     "path": "Makefile",
     "shape": "script"
@@ -398,7 +374,7 @@
    {
     "command": "cd $MAKEVAR && pnpm install --frozen-lockfile",
     "kind": "make-recipe",
-    "line": 170,
+    "line": 171,
     "name": "catalog-css",
     "path": "Makefile",
     "shape": "script"
@@ -406,7 +382,7 @@
    {
     "command": "node --test $MAKEVAR/web/search.test.ts",
     "kind": "make-recipe",
-    "line": 179,
+    "line": 180,
     "name": "test-search",
     "path": "Makefile",
     "shape": "legacy"
@@ -414,7 +390,7 @@
    {
     "command": "cd $MAKEVAR && pnpm run build:wasm",
     "kind": "make-recipe",
-    "line": 182,
+    "line": 183,
     "name": "worker-build",
     "path": "Makefile",
     "shape": "script"
@@ -422,7 +398,7 @@
    {
     "command": "cd $MAKEVAR && sh ../../fleet/xsh scripts/build-native.xsh --test",
     "kind": "make-recipe",
-    "line": 185,
+    "line": 186,
     "name": "worker-check",
     "path": "Makefile",
     "shape": "script"
@@ -430,7 +406,7 @@
    {
     "command": "cd $MAKEVAR && pnpm run build",
     "kind": "make-recipe",
-    "line": 188,
+    "line": 189,
     "name": "worker-bundle",
     "path": "Makefile",
     "shape": "script"
@@ -438,7 +414,7 @@
    {
     "command": "cd $MAKEVAR && pnpm run test:runtime",
     "kind": "make-recipe",
-    "line": 191,
+    "line": 192,
     "name": "worker-test",
     "path": "Makefile",
     "shape": "script"
@@ -446,7 +422,7 @@
    {
     "command": "cd $MAKEVAR && node --test test/orange-packaging.test.mjs",
     "kind": "make-recipe",
-    "line": 194,
+    "line": 195,
     "name": "worker-orange-package-test",
     "path": "Makefile",
     "shape": "script"
@@ -454,7 +430,7 @@
    {
     "command": "pnpm --dir crates/stuff-worker install --frozen-lockfile",
     "kind": "make-recipe",
-    "line": 197,
+    "line": 198,
     "name": "worker-orange-test",
     "path": "Makefile",
     "shape": "script"
@@ -462,7 +438,7 @@
    {
     "command": "set -eu; iac_scope=stuff; iac_host=;  iac_scope=$$MAKEVAR;  iac_host=$$MAKEVAR;  [ -n \"$$iac_scope\" ...",
     "kind": "make-recipe",
-    "line": 204,
+    "line": 205,
     "name": "require-iac",
     "path": "Makefile",
     "shape": "script"
@@ -470,7 +446,7 @@
    {
     "command": "sh deploy/native/deploy-worker.sh",
     "kind": "make-recipe",
-    "line": 216,
+    "line": 217,
     "name": "worker-deploy",
     "path": "Makefile",
     "shape": "legacy"
@@ -478,7 +454,7 @@
    {
     "command": "STUFF_REVISION=\"$MAKEVAR\" MUSL_TARGET=\"$MAKEVAR\" MUSL_BUILD_MODE=release-static $(if $MAKEVAR,musl-c...",
     "kind": "make-recipe",
-    "line": 228,
+    "line": 229,
     "name": "release",
     "path": "Makefile",
     "shape": "script"
@@ -486,7 +462,7 @@
    {
     "command": "install -d \"$MAKEVAR/bin\"",
     "kind": "make-recipe",
-    "line": 238,
+    "line": 239,
     "name": "install",
     "path": "Makefile",
     "shape": "script"
@@ -494,7 +470,7 @@
    {
     "command": "test -n \"$MAKEVAR\" || (echo \"usage: make gc GC_BUCKETS=<bucket...>\"; exit 1)",
     "kind": "make-recipe",
-    "line": 268,
+    "line": 269,
     "name": "gc",
     "path": "Makefile",
     "shape": "script"
@@ -502,7 +478,7 @@
    {
     "command": "mkdir -p $MAKEVAR",
     "kind": "make-recipe",
-    "line": 280,
+    "line": 281,
     "name": "stuff",
     "path": "Makefile",
     "shape": "script"
@@ -510,7 +486,7 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "make-recipe",
-    "line": 286,
+    "line": 287,
     "name": "test-publish-lock",
     "path": "Makefile",
     "shape": "script"
@@ -518,7 +494,7 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "make-recipe",
-    "line": 290,
+    "line": 291,
     "name": "test-r2",
     "path": "Makefile",
     "shape": "script"
@@ -526,7 +502,7 @@
    {
     "command": "deploy/test-oci-publish.sh",
     "kind": "make-recipe",
-    "line": 304,
+    "line": 305,
     "name": "test-oci-publish",
     "path": "Makefile",
     "shape": "legacy"
@@ -534,7 +510,7 @@
    {
     "command": "deploy/test-linux.sh cargo build --locked -p stuff -p myoci",
     "kind": "make-recipe",
-    "line": 307,
+    "line": 308,
     "name": "build-oci-publish-linux",
     "path": "Makefile",
     "shape": "legacy"
@@ -542,7 +518,7 @@
    {
     "command": "deploy/test-linux-offline.sh deploy/test-oci-publish.sh",
     "kind": "make-recipe",
-    "line": 310,
+    "line": 311,
     "name": "test-oci-publish-linux",
     "path": "Makefile",
     "shape": "legacy"
@@ -550,7 +526,7 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "make-recipe",
-    "line": 313,
+    "line": 314,
     "name": "test-store-copy",
     "path": "Makefile",
     "shape": "script"
@@ -558,7 +534,7 @@
    {
     "command": "cargo build -q -p stuff",
     "kind": "make-recipe",
-    "line": 317,
+    "line": 318,
     "name": "test-r2-gc-blobs",
     "path": "Makefile",
     "shape": "script"
@@ -566,7 +542,7 @@
    {
     "command": "python3 deploy/test-r2-multipart-live.py",
     "kind": "make-recipe",
-    "line": 321,
+    "line": 322,
     "name": "test-r2-live",
     "path": "Makefile",
     "shape": "legacy"
@@ -574,7 +550,7 @@
    {
     "command": "deploy/oci-conformance.sh --fixture-layout tests/fixtures/oci/layout",
     "kind": "make-recipe",
-    "line": 324,
+    "line": 325,
     "name": "test-oci-conformance-fixture",
     "path": "Makefile",
     "shape": "legacy"
@@ -582,7 +558,7 @@
    {
     "command": "rm -rf $MAKEVAR",
     "kind": "make-recipe",
-    "line": 328,
+    "line": 329,
     "name": "test-oci-conformance",
     "path": "Makefile",
     "shape": "script"
@@ -590,7 +566,7 @@
    {
     "command": "deploy/test-oci-conformance-push.sh",
     "kind": "make-recipe",
-    "line": 335,
+    "line": 336,
     "name": "test-oci-conformance-push",
     "path": "Makefile",
     "shape": "legacy"
@@ -598,7 +574,7 @@
    {
     "command": "deploy/oci-bench.sh --runs $(or $MAKEVAR,5)",
     "kind": "make-recipe",
-    "line": 338,
+    "line": 339,
     "name": "oci-bench",
     "path": "Makefile",
     "shape": "script"
@@ -606,7 +582,7 @@
    {
     "command": "deploy/test-oci-pull.sh",
     "kind": "make-recipe",
-    "line": 341,
+    "line": 342,
     "name": "test-oci-pull",
     "path": "Makefile",
     "shape": "legacy"
@@ -614,7 +590,7 @@
    {
     "command": "deploy/test-oci-push.sh",
     "kind": "make-recipe",
-    "line": 344,
+    "line": 345,
     "name": "test-oci-push",
     "path": "Makefile",
     "shape": "legacy"
@@ -622,7 +598,7 @@
    {
     "command": "deploy/test-r2-multipart.sh",
     "kind": "make-recipe",
-    "line": 347,
+    "line": 348,
     "name": "test-r2-multipart",
     "path": "Makefile",
     "shape": "legacy"
@@ -630,7 +606,7 @@
    {
     "command": "deploy/fleet-ingest.sh $MAKEVAR $(if $MAKEVAR,--cargo $MAKEVAR) $(if $MAKEVAR,--npm $MAKEVAR) $(if $...",
     "kind": "make-recipe",
-    "line": 352,
+    "line": 353,
     "name": "fleet-ingest",
     "path": "Makefile",
     "shape": "script"
@@ -638,7 +614,7 @@
    {
     "command": "for parent in ./crates ./crates/stuff-worker; do  if test -L \"$$parent\"; then printf '%s\\n' \"make cl...",
     "kind": "make-recipe",
-    "line": 356,
+    "line": 357,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -1196,7 +1172,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 86,
+    "lines": 108,
     "path": "tools/dashboard-layout-check.sh"
    },
    {
@@ -1220,13 +1196,13 @@
   },
   "python": {
    "application": 17,
-   "oracle": 55,
+   "oracle": 12,
    "orchestration": 22
   },
   "shell": {
    "application": 2,
    "bootstrap": 7,
-   "oracle": 2,
+   "oracle": 3,
    "orchestration": 62
   },
   "typescript": {
@@ -1235,8 +1211,8 @@
    "oracle": 2
   },
   "xsh": {
-   "application": 578,
-   "orchestration": 49
+   "application": 586,
+   "orchestration": 50
   }
  },
  "interpreters": [
@@ -1295,13 +1271,6 @@
    "path": "Makefile",
    "role": "orchestration",
    "surface": "makefile"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "crates/mycrates/bin/mycrates",
-   "role": "oracle",
-   "surface": "shebang"
   },
   {
    "count": 1,
@@ -1554,17 +1523,17 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 9,
-   "make": 10,
-   "script": 16,
-   "tool": 35,
-   "xsh": 37
+   "legacy": 8,
+   "make": 11,
+   "script": 15,
+   "tool": 36,
+   "xsh": 38
   },
   "make_recipes": {
    "legacy": 24,
-   "script": 32,
-   "tool": 19,
-   "xsh": 8
+   "script": 31,
+   "tool": 18,
+   "xsh": 10
   }
  },
  "state": "complete",
@@ -1582,7 +1551,7 @@
    "python": 22,
    "shell": 62
   },
-  "ci_runs": 25,
+  "ci_runs": 23,
   "eligible_files": 92,
   "executables": 52,
   "interpreters": [
@@ -1595,6 +1564,6 @@
    "perl",
    "python"
   ],
-  "make_recipes": 56
+  "make_recipes": 55
  }
 }

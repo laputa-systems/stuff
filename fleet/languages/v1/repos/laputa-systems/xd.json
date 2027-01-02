@@ -1,5 +1,5 @@
 {
- "commit": "42939379088b2042c7744f5030e257fafa1009c0",
+ "commit": "f73c146858c31ffede69d5f4320eeb4e3c2a52ad",
  "compiled": [],
  "eligible": {
   "entries": [],
@@ -22,7 +22,7 @@
    "oracle": 2
   },
   "xsh": {
-   "application": 37
+   "application": 39
   }
  },
  "interpreters": [

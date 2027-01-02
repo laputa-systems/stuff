@@ -1,5 +1,5 @@
 {
- "commit": "88640b16b49282acd21f29a480da1cffed29a2c8",
+ "commit": "0ed145340121ebb8ed1454d666a382f5561cbf4e",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -1636,7 +1636,7 @@
  "error": null,
  "files": {
   "javascript": {
-   "oracle": 51
+   "oracle": 54
   },
   "make": {
    "oracle": 2,
@@ -1645,10 +1645,10 @@
   },
   "python": {
    "application": 1,
-   "oracle": 713
+   "oracle": 718
   },
   "shell": {
-   "oracle": 75,
+   "oracle": 93,
    "orchestration": 15,
    "vendored": 2
   },
