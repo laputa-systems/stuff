@@ -1477,22 +1477,23 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/mac/blo
 repositories = ["laputa-systems/stuff","laputa-systems/freight","joshuarli/kache","laputa-systems/buildlib"]
 scope = "P0 existing Freight/Kache construction; no deployment authority"
 objective = "Five successive real Kache changes, both native architectures, same toolchain/allocator/cache; cancellation, reproducible hardened outputs, consumer cutover and removal"
-next = "Reconcile latest hosted trials; run missing five-change/native-link/macOS gates; retain KACH-126 and KACH-151 total-cost evidence"
+next = "Beat Cargo in KACH-154's paired builds on both Linux architectures. Then qualify Darwin and retire the Cargo comparison"
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#p0-mandatory-fleet-adoption"
 assignment = "Existing Freight/Kache coordinator"
+evidence = [{ stage = "adopted", source = "https://github.com/joshuarli/kache/actions/runs/53230728438", revision = "ebc800d6f4a898ff58bf11a3e94a361f3390d421", detail = "Kache's release workflow built and published its x86_64 and ARM64 Linux archives with Freight, after five consecutive code changes passed on both. Darwin archives still use Cargo." }]
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#p0-mandatory-fleet-adoption", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.freight-foundation-adoption]
 repositories = ["laputa-systems/stuff","laputa-systems/freight","joshuarli/kache","laputa-systems/buildlib","joshuarli/crabc","laputa-systems/forge","laputa-systems/xsh"]
 scope = "Extend qualified Freight construction to Crabc, Forge and XSH using their own graphs"
 objective = "Actual normal builds use Freight and Kache, provenance, cancellation, measured cost, incumbent path removed"
-next = "After Kache acceptance, admit independent consumer gates"
+next = "Admit Crabc, Forge and XSH one at a time at their own gates, and move their test jobs under FRT-13. Kache's Linux cutover met the start condition"
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#p0-mandatory-fleet-adoption"
-requires = { start = ["freight-kache-adoption"] }
+requires = { accepted = ["freight-kache-adoption"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#p0-mandatory-fleet-adoption", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.forge-kache-consolidation]
@@ -1553,8 +1554,9 @@ repositories = ["laputa-systems/laputa"]
 priority = 1
 scope = "LAP-264 offline Server and Desktop setup on one ISO per architecture"
 objective = "Qualify both production generations headlessly before the final XPS 13 9343 trial"
-next = "Prove UEFI USB discovery, SATA installation and disk-only reboot with the existing installer"
+next = "Hand the qualified ISO to the owner for the XPS 13 9343 trial. Meanwhile repeat the install timings and cut the 664 MiB ISO toward the 512 MiB stretch goal"
 disposition = "active"
+evidence = [{ stage = "integrated", source = "https://github.com/laputa-systems/laputa/pull/441", revision = "de4c0853f5a252daf41d69d7adabde330c4845ab", detail = "Server and Desktop each installed from the USB image to an AHCI disk under UEFI and restarted from the disk alone. Emulated x86_64 only." }]
 plan = "https://github.com/laputa-systems/laputa/blob/708dda897e1e61615093ac213e6adaefd243f6c5/docs/roadmap.md#golden-path--laputa-installation--bring-up"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/laputa/blob/708dda897e1e61615093ac213e6adaefd243f6c5/docs/roadmap.md#golden-path--laputa-installation--bring-up", revision = "708dda897e1e61615093ac213e6adaefd243f6c5" }] }
 
@@ -1696,10 +1698,10 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 repositories = ["laputa-systems/stuff","laputa-systems/laputa","laputa-systems/buildlib","joshuarli/usr","joshuarli/iac"]
 scope = "Distribution Era 2 profiles and verified inputs; no deployment from SDK alone"
 objective = "Reproducible musl-sdk/runtime-minimal/dev-musl/Laputa-headless, actual compiler search/link receipts, cold/offline builds both arches, old inputs removed"
-next = "Publish the verified dev-musl artifacts, use them in Boxes on both architectures, then change the default image in iac (Buildlib BLIB-31)"
+next = "Make the published dev-musl package readable without a login, run Boxes on it on both architectures, then change the default image in iac (Buildlib BLIB-31)"
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#era-2--replace-consumer-inputs"
-requires = { start = ["distribution-independence"] }
+requires = { accepted = ["distribution-independence"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#era-2--replace-consumer-inputs", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.fleet-distribution-host-cutover]

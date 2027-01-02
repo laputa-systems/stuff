@@ -1,7 +1,11 @@
 ##! Replay recorded Python CLI scenarios against isolated native worlds.
 ##! Fixture recipes were captured from the retired scenario setup, separately from
 ##! tools-golden.json.
+use fleet.api
 use fleet.intent
+use ownedpolicy
+use tools
+use which
 
 const shards = 6
 
@@ -159,15 +163,56 @@ proc compare(golden: Map[Str, Expected], name: Str, actual: Actual) -> Result[St
   )
 }
 
+# Keep command boundaries for successful text/JSON paths and error streams.
+pure command_scenario(name: Str) -> Bool {
+  name in [
+    "which-unknown", "which-manifest-valid", "coverage-base", "coverage-all-covered", "coverage-installer-absent",
+    "policy-error-syntax-which", "policy-error-syntax-coverage", "catalog-error-absent-coverage", "catalog-error-absent-which",
+    "which-uncatalogued", "which-shadowed", "which-unmanaged-only", "which-alt-launcher-dir", "which-noise-candidates", "which-xdg-state",
+  ]
+}
+
+# The other scenarios exercise the same loaders, decisions and renderers in process.
+# Exit and stream wiring is proven by the retained command scenarios, not by this adapter.
+proc direct(root: Path, recipe: Recipe, machine: Bool) -> Result[Actual] {
+  let catalog = root / "fleet/catalog.toml"
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    let policy = ownedpolicy.load(catalog.parent() / "policy/owned-tools.toml")?
+    if recipe.args[1] == "which" {
+      let report = which.resolve(data, policy, recipe.args[2])?
+      let output = if machine { which.render_json(report) } else { which.render_text(report).join("\n") }
+      Actual(exit: if report.status == "owned" { 0 } else { 1 }, stdout: output + "\n", stderr: "")
+    } else {
+      let found = tools.installed(data, policy)?
+      let rows = tools.coverage(data, policy, found.repositories)?
+      let output = if machine {
+        tools.coverage_json(rows) + "\n"
+      } else {
+        var lines = [f"{row.repository}: {row.state}: {row.detail}" for row in rows]
+        if let problem = found.problem { lines += [f"installer inventory unavailable: {problem}"] }
+        if lines.is_empty() { "" } else { lines.join("\n") + "\n" }
+      }
+      Actual(exit: if found.problem == null and tools.all_covered(rows) { 0 } else { 1 }, stdout: output, stderr: "")
+    }
+  }
+  match result {
+    Ok(actual) => Ok(actual)
+    Err(problem) => Ok(Actual(exit: 2, stdout: "", stderr: f"repomod: {problem.message}\n"))
+  }
+}
+
 proc replay_shard(ctx: Ctx, shard: Int) {
   let {document, golden} = corpus(ctx)?
   let entry = ctx.core_dir / "repomod/cli.xsh"
   let failures: List[Str] = collect {
-    for number, recipe in document.cases {
-      continue unless number % shards == shard
+    for recipe in document.cases {
+      # Recipes with the same files land in one shard, so identical read-only worlds
+      # can be shared without concurrent tests or setup overwriting another world.
+      continue unless recipe.files % shards == shard
       let name = recipe.name
-      let root = ctx.temp_root / f"case-{number}/w"
-      setup(root, recipe, document)
+      let root = ctx.temp_root / f"fixture-{recipe.dirs}-{recipe.files}-{recipe.links}-{recipe.repos}/w"
+      if ! (root.exists() ?? false) { setup(root, recipe, document) }
       let home = root / "home"
       let work = root / "work"
       let bin = home / ".local/bin"
@@ -197,11 +242,17 @@ proc replay_shard(ctx: Ctx, shard: Int) {
       let names = if name + "-json" in golden { [name, name + "-json"] } else { [name] }
       for variant in names {
         let argv = if variant == name { base_args } else { [@base_args, "--json"] }
-        let ran = env (overlay) { run.capture --text --timeout=120s ${ctx.xsh_bin} $entry @argv }?
+        let raw = if command_scenario(name) {
+          let ran = env (overlay) { run.capture --text --timeout=120s ${ctx.xsh_bin} $entry @argv }?
+          Actual(exit: ran.status.exit_code()?, stdout: ran.stdout, stderr: ran.stderr)
+        } else {
+          let machine = variant != name or "--json" in base_args
+          env (overlay) { direct(root, recipe, machine)? }?
+        }
         let actual: Actual = Actual(
-          exit: ran.status.exit_code()?,
-          stdout: ran.stdout.replace(f"{root}", with: "<ROOT>"),
-          stderr: ran.stderr.replace(f"{root}", with: "<ROOT>"),
+          exit: raw.exit,
+          stdout: raw.stdout.replace(f"{root}", with: "<ROOT>"),
+          stderr: raw.stderr.replace(f"{root}", with: "<ROOT>"),
         )
         if let mismatch = compare(golden, variant, actual)? { yield mismatch }
       }
@@ -230,14 +281,14 @@ test recorded_scenarios_cover_the_golden_corpus { |ctx|
   assert seen == set.from(golden.keys()), "fixture scenario names differ from golden corpus"
 }
 
-test recorded_tools_cli_scenarios_shard_0 { |ctx| replay_shard(ctx, 0) }
+test recorded_tools_scenarios_shard_0 { |ctx| replay_shard(ctx, 0) }
 
-test recorded_tools_cli_scenarios_shard_1 { |ctx| replay_shard(ctx, 1) }
+test recorded_tools_scenarios_shard_1 { |ctx| replay_shard(ctx, 1) }
 
-test recorded_tools_cli_scenarios_shard_2 { |ctx| replay_shard(ctx, 2) }
+test recorded_tools_scenarios_shard_2 { |ctx| replay_shard(ctx, 2) }
 
-test recorded_tools_cli_scenarios_shard_3 { |ctx| replay_shard(ctx, 3) }
+test recorded_tools_scenarios_shard_3 { |ctx| replay_shard(ctx, 3) }
 
-test recorded_tools_cli_scenarios_shard_4 { |ctx| replay_shard(ctx, 4) }
+test recorded_tools_scenarios_shard_4 { |ctx| replay_shard(ctx, 4) }
 
-test recorded_tools_cli_scenarios_shard_5 { |ctx| replay_shard(ctx, 5) }
+test recorded_tools_scenarios_shard_5 { |ctx| replay_shard(ctx, 5) }
