@@ -216,6 +216,11 @@ new plan with those same arguments. It deletes only the owned ruleset. Read back
 make another plan; it should have no changes. This rollback does not remove inherited
 rules, classic protection or rulesets owned by someone else.
 
+On 2027-01-02 this ran end to end on the canary. The first apply created ruleset
+`31083520`, and a fresh plan found no change left. A second apply of the same plan was
+refused. The rollback plan deleted that ruleset, and the last plan found no change left
+either. An apply against `laputa-systems/stuff` was refused as reserved.
+
 ## Desired state
 
 A deterministic typed policy resolver combines the global baseline, explicitly selected capability/profile, inherited organization policy, existing catalog classification, and narrow per-repository overrides. Disallow ambiguous precedence, unknown keys, unmanaged-to-managed transitions by accident, or unspecified fields being treated as false. Separate desired values from effective observation; distinguish managed, inherited, unsupported, inaccessible, held, unmanaged, drifted and unknown. Exceptions have scope, reason, evidence, owner decision when needed, review date and removal condition. Stable repository IDs detect rename/transfer/recreation. Never equate absent, redacted or 403/404 with disabled.
