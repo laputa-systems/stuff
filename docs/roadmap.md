@@ -19,7 +19,7 @@ outcome, work displaced and stop condition.
 | Laputa | Server and Desktop install offline from one ISO per architecture, update and recover. Prove XTTY, networking, Img, View, Play and FFmpeg in a usable desktop before XPS 13 9343 acceptance. |
 | Construction | Buildlib, Freight, Forge and Kache replace duplicate ordinary build paths. Adopt XLD at verified consumers. |
 | Agent infrastructure and operations | usr, XD and XFX deliver recoverable work and retire qualified FX and Pi paths. Stuff, IaC and Stats prove distribution, host recovery and resource attribution. |
-| Compute | CTRS replaces Docker on ordinary developer workloads. Qualify XVMM isolation and XNet connectivity before incumbent removal. |
+| Compute | CTRS replaces Docker on ordinary developer workloads. XVMM is the strategic owned microVM substrate, dogfooded through CTRS and trusted disposable usr workers. Qualify XVMM isolation and XNet connectivity before incumbent removal. |
 | Darwin CI | Move eligible jobs to hosted Linux ARM64 through action-macos-27-emulated and Darling. Require paired qualification and approval before replacing required jobs. Preserve native hardware and API checks. |
 | Browser | Manganese and bctl pass everyday browsing and automation acceptance before retiring incumbent routes. |
 | Cryptography | Use Graviola where supported and prove functional interoperability at each consumer. |
@@ -2142,6 +2142,19 @@ The proposed targets (clone under 100 ms, minimal Linux cold boot to command
 under 1 s, restore under 250 ms, warm command dispatch under 5 ms, macOS clone to
 command under 15 s, teardown under 1 s) are provisional. P0 replaces them with
 measured baselines per architecture and backend.
+
+### CTRS and XVMM consumer trials
+
+Owner direction, 2027-01-01: `xvmm-ctrs-dogfood` in the [fleet catalog](../fleet/catalog.toml) is a bounded P1 campaign of the Compute program. XVMM stays Tier 2. It owns the VMM, Buildlib owns VM supervision, CTRS owns Docker compatibility, the guest protocol and staged workspaces, and usr owns worker orchestration. Firecracker is the first correctness reference. Smolvm and libkrun are references, not dependencies.
+
+[Trials](https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/xvmm-guest.md) ran stock Docker containers through CTRS on XVMM with x86-64 KVM and Apple Silicon HVF. The KVM engine run ended in a forced VM stop. A separate [probe](https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/workspace-fds.md) found that VZ binds retain host descriptors while guest volumes do not. Neither is production, isolation or conformance evidence.
+
+The campaign stops when both hold:
+
+1. A private CTRS guest with a journaled disk reports correct capacity, powers off cleanly and recovers from an interrupted shutdown.
+2. One pinned fleet build runs on concurrent independent disk branches with read-only inputs, separate caches, denied egress, explicit artifacts and cleanup.
+
+The [CTRS](https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#staged-workspaces-and-xvmm-2027-01-01) and [XVMM](https://github.com/laputa-systems/xvmm/blob/main/docs/roadmap.md) roadmaps own the steps and evidence. Staged workspaces qualify separately on VZ. Defaults, existing holds, the P5 prerequisites, P0 precedence and the 640-case XVMM gate do not change. Production or untrusted use needs its own qualification and owner approval.
 
 ### P5: Developer-guest checkpoint experiment
 
