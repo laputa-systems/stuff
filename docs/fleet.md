@@ -981,8 +981,8 @@ baseline; a read never advances the cursor. Review the rendered read, then run
 does no GitHub read and writes the cursor atomically only when the pending record has that
 `as_of`, the same canonical filter, no errors, and a window start no later than the stored
 cursor's `as_of`. Otherwise it refuses with exit 4 and changes nothing.
-A storage conflict with a different claimant or a newer cursor returns exit 1
-without overwriting the stored observation. Repeating an identical acknowledgement
+A cursor that names a different claimant returns exit 1 on reads and on `--ack`, and so does an
+acknowledgement older than the stored cursor. Neither changes the stored observation. Repeating an identical acknowledgement
 succeeds. Serialize reads and acknowledgements for a claimant. The timestamp
 has second precision and cannot distinguish concurrent reads. The cursor at
 `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/<claimant>.json` holds
@@ -1861,6 +1861,10 @@ merge, so a branch that moves is rejected instead of merging unreviewed commits.
 skipped and merge failures are reported; both leave the pull request open. `--dry-run` lists what
 would merge. The command reports listing progress and a final summary, including when no pull
 requests are found. Use `--repo`/`--tag` to select repositories.
+
+When GitHub's answer to a merge is lost or unusable, `merge` reads the pull request again. It reports
+the merge only if GitHub merged the listed head, and otherwise keeps the failure. If that read also
+fails, the detail says the merge result is unknown.
 
 `merge` judges the exact head SHA, never an earlier one, and skips the pull request with a reason
 unless all of these hold:

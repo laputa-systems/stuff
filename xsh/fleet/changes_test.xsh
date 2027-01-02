@@ -181,8 +181,10 @@ test delayed_acknowledgement_preserves_newer_heads_and_claimant { |ctx|
     changes.Cursor(schema: changes.cursor_schema, claimant: "other", scope:, as_of: "2027-01-15T06:00:00Z", heads: {}, claims: {}),
   ] {
     assert changes.write_cursor(path, stale) is Err(_)
-    assert changes.read_cursor(path)? == current
+    assert changes.read_cursor(path, alice)? == current
   }
+
+  assert changes.read_cursor(path, "other") is Err(_)
 }
 
 test resume_after_a_lost_merge_response_replays_until_acknowledged { |ctx|
@@ -787,7 +789,7 @@ test claim_comments_drive_the_feed { |ctx|
     heads: {"acme/tool": "oldhead", "acme/lib": "oldhead"},
   }
   cursor_path.write_atomic(codec.encode("json", old_cursor)?)
-  let loaded = changes.read_cursor(cursor_path)?.require(changes.Cursor)?
+  let loaded = changes.read_cursor(cursor_path, alice)?.require(changes.Cursor)?
   assert loaded.as_of == since and loaded.heads.get(tool)? == "oldhead" and loaded.claims.is_empty()
 
   let malformed: intent.Object = {body: "<!-- stuff-fleet-claim v2 -->\nnot JSON"}

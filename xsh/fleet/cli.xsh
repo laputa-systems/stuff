@@ -605,7 +605,7 @@ proc changes_ack(name: Str, wanted: changes.Scope, state: Str, ack: Str, machine
   }
 
   let location = changes.cursor_file(name, state)
-  let loaded = changes.read_cursor(location)
+  let loaded = changes.read_cursor(location, name)
   guard let cursor = loaded else { |problem|
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
     exit 1
@@ -713,7 +713,7 @@ proc changes_report(
   }
 
   let location = changes.cursor_file(name, state)
-  let loaded = changes.read_cursor(location)
+  let loaded = changes.read_cursor(location, name)
   guard let cursor = loaded else { |problem|
     io.write_stderr(f"fleet changes: {printable(problem.message)}\n")
     exit 1
