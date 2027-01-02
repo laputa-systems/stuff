@@ -1574,7 +1574,7 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 repositories = ["laputa-systems/laputa","laputa-systems/xsh"]
 scope = "Event-driven station client; incumbent retained until authenticated Wi-Fi qualified"
 objective = "Simulated WPA2-PSK with incumbent stopped; interruption/reconnect/recovery, wired failover and locked session"
-next = "Reconcile LAP-231 with the XSH release Laputa now pins, rebase the station on master, then qualify it in guests on all three kernels"
+next = "The station passes its drill with simulated radios on Linux; merge the hardening in Laputa #447, then qualify it on a real radio before it replaces wpa_supplicant"
 disposition = "active"
 plan = "https://github.com/laputa-systems/laputa/blob/master/work/tickets/laputa-station.json"
 assignment = "Existing Laputa networking lane"

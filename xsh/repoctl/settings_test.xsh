@@ -114,9 +114,9 @@ pure catalog() -> Map[intent.Object] { {
 
 pure policy(profile: Str) -> Result[plan.Policy, Error] {
   let text = """{"schema": "stuff.repoctl.policy.v1", "repositories": {
-    "laputa-systems/stuff": {"id": 7, "profile": "PROFILE", "merge_queue": "required",
+    "laputa-systems/stuff": {"id": 7, "profile": "PROFILE", "apply": "reserved", "merge_queue": "required", "queue_settings": null,
       "required_checks": [{"context": "ci", "app_id": 42}], "exceptions": []},
-    "joshuarli/usr": {"id": 8, "profile": "PROFILE", "merge_queue": "required",
+    "joshuarli/usr": {"id": 8, "profile": "PROFILE", "apply": "reserved", "merge_queue": "required", "queue_settings": null,
       "required_checks": [{"context": "ci", "app_id": 42}], "exceptions": []}
   }}"""
   json.decode(text.replace("PROFILE", with: profile))?.require_exact()
@@ -171,7 +171,8 @@ test reject_stale_identity_and_expired_exceptions [fs, error] {
   let invalid = json.decode("""{"schema":"stuff.repoctl.policy.v1","repositories":{},"extra":true}""")?
   assert invalid.require_exact(plan.Policy) is Err(_)
   let raw: Object = {schema: "stuff.repoctl.policy.v1", repositories: {"laputa-systems/stuff": {
-    id: 7, profile: "ordinary", merge_queue: "required", required_checks: [], exceptions: [{scope: "merge_queue",
+    id: 7, profile: "ordinary", apply: "reserved", merge_queue: "required", queue_settings: null,
+    required_checks: [], exceptions: [{scope: "merge_queue",
       reason: "hold", evidence: "example", owner_decision: "decision", review_before: 1500, removal_condition: "review"}],
   }}}
   let expired = raw.require_exact(plan.Policy)?

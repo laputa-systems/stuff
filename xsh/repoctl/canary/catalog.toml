@@ -1,0 +1,9 @@
+version = 4
+[workspace]
+root = "~/repos"
+personal_owner = "joshuarli"
+[repos."laputa-systems"]
+repoctl-canary = ["tool"]
+[policy."laputa-systems/repoctl-canary"]
+standing = "unclassified"
+tier = 2

@@ -21,17 +21,15 @@ absent or null checks leaves a gap because the observer cannot distinguish
 those cases. An empty list says nothing about other settings, plan
 entitlements, compliance with desired policy or authority to make changes.
 
-The typed outcome classifier in `xsh/repoctl/outcomes.xsh` is a standalone
-building block, not a live queue observer or integration client. Its caller
-must supply a complete observation tied to the pull request head, retain
-request history, and independently qualify the head and authority before
-submitting. An ambiguous request remains under observation when no entry is
-visible; an entry seen earlier and then absent is reported removed. Checks
-are interpreted only for the current combined SHA. A passing group is not a
-merged pull request. Incomplete observations are unavailable, and a changed
-head is stale even when the pull request is reported merged. The classifier
-does not fetch observations, persist request history, or perform queue writes.
-Client integration and live queue qualification remain open under STUF-320.
+Clients follow a queue entry through `github.integration` in XSH's standard
+library, the one shared contract. It takes the pull request, the head commit
+the caller qualified and the last queue entry it saw. Only a merged pull
+request on that head counts as integrated. An entry in any state, including
+one whose combined commit passed, is still queued, and an entry that
+disappeared is reported removed or replaced. usr's `pr-watch --integrated`
+and `agent-run accept` use it. `repomod merge` merges by head SHA without a
+queue, and GitHub refuses that request on a repository that requires one.
+Live queue behavior is qualified with the trial under STUF-318.
 
 Run `fleet/repoctl observe laputa-systems/stuff` from the checkout root.
 This read-only command resolves a managed catalog name to the current GitHub
@@ -113,8 +111,8 @@ Measure actual combined revisions and each required context separately
 before setting a timeout. These PR figures cannot establish queue latency
 or runner consumption.
 
-Share the queue state with green, pr-watch, the XSH gh client and CI cost
-reporting. Bind enqueue to a qualified head. Observe entry identity, group
+The shared contract above covers green, pr-watch and the XSH gh client; CI cost
+reporting has not adopted it. Bind enqueue to a qualified head. Observe entry identity, group
 SHA, removals, rebuilds, cancellation and terminal PR state. Reconcile an
 ambiguous response before retrying. Never update a queued branch or bypass
 the queue. Only a confirmed merge of the admitted PR counts as integration.
@@ -124,7 +122,11 @@ Compare latency, rework and runner-seconds with the current baseline.
 
 `fleet/repoctl plan OWNER/REPO` compares `fleet/policy/github/settings.json` and the
 catalog with the effective GitHub rules. It only reads. `--human` prints text instead of
-the `stuff.repoctl.plan.v1` JSON.
+the `stuff.repoctl.plan.v2` JSON. `--policy FILE` selects another policy and
+`--catalog FILE` selects another catalog. Without `--catalog`, the CLI uses
+`REPOMOD_CATALOG` if set, or the production catalog. The `fleet/repoctl`
+launcher currently sets `REPOMOD_CATALOG` to the production catalog, so pass
+`--catalog` explicitly for the canary.
 
 The policy file declares Stuff alone: an effective merge queue and the `fleet-policy`
 check from GitHub Actions App 15368. It is a proposal and grants no authority to change
@@ -139,13 +141,16 @@ production. A repository it does not name is reported as unspecified.
   protection that cannot be read, catalog pauses and recorded exceptions stay visible.
   A merge queue on a personal repository is unsupported.
 - **Evidence.** The report carries digests of the policy, the catalog and the observation,
-  and the time it expires.
+  and the time it expires. Its typed `changes` list names at most one create, update or
+  delete of the repository ruleset named `repoctl`. It is empty when the ruleset matches.
+  A required queue without desired parameters has a gap and no change.
 
 `--snapshot FILE` replays a saved observation offline. The file holds
 `schema: "stuff.repoctl.snapshot.v1"`, `captured_at` and `expires_at` in Unix milliseconds,
 and the `observation` object of an earlier plan. Snapshots from the future, past their
 expiry, valid for more than 15 minutes or for another repository ID are refused. Nothing
-authenticates the file.
+authenticates the file. Snapshots without an owned-ruleset observation cannot authorize
+an apply.
 
 | Exit | Meaning |
 | --- | --- |
@@ -154,6 +159,65 @@ authenticates the file.
 | 2 | a gap or an unknown |
 | 3 | invalid input |
 | 4 | unsupported, reported ahead of the others |
+
+## Apply a verified plan
+
+Stuff is reserved: repoctl refuses to change its settings, even if another policy file
+tries to allow it. The disposable `laputa-systems/repoctl-canary` is the only repository
+this apply implementation may change. A policy file grants no production authorization.
+Use an owner-operated, narrowly scoped administrative credential in `REPOCTL_ADMIN_TOKEN`.
+The ordinary GitHub client and its read credentials still do all observations. Never put
+the administrative token on a command line or in a plan.
+
+On the authorized controller, first review the JSON produced by:
+
+```sh
+fleet/repoctl plan laputa-systems/repoctl-canary \
+  --catalog xsh/repoctl/canary/catalog.toml \
+  --policy xsh/repoctl/canary/settings.json > canary-plan.json
+```
+
+Drift normally gives plan exit 1; gaps give exit 2. After review, apply the same files:
+
+```sh
+fleet/repoctl apply laputa-systems/repoctl-canary --plan canary-plan.json \
+  --catalog xsh/repoctl/canary/catalog.toml \
+  --policy xsh/repoctl/canary/settings.json
+```
+
+Apply holds a fleet cache lock for the repository ID on this host, checks the production
+reservation and reads the current catalog, policy and GitHub state again. Invocations
+using different cache roots or hosts are not serialized; avoid concurrent operators.
+The plan digest check and final re-observation detect concurrent changes visible before
+the final read, but do not prevent simultaneous writes after both clients have read.
+It refuses an unset token,
+reserved policy, malformed or expired plan, wrong schema or identity, changed file or
+observation digest, changed operations, catalog hold, archived or unmanaged repository,
+or foreign or duplicate `repoctl` rulesets. A ruleset is foreign if it has a different
+target, bypass actors, other conditions or unmanaged rules. The owned ruleset targets
+`~DEFAULT_BRANCH`, is active and has no bypass actors. Other rulesets, inherited rules
+and classic protection are never changed.
+
+Immediately before the single write, apply observes again. It does not blindly retry a
+write, even after a lost response. It reads the owned and effective rules after any
+response. The `stuff.repoctl.receipt.v1` JSON gives the operation, policy and catalog
+paths, before and after observation digests, HTTP status if available, and outcome:
+`applied`, `unchanged`, or `unresolved`. Exit 0 requires zero drift in the managed
+ruleset and a matching effective readback. An unchanged rejected write or unresolved
+read exits nonzero. A successful plan cannot be applied twice: its old observation is
+stale. Make a fresh plan to verify there are no further changes. These reads cannot form
+an atomic snapshot or detect a change that is reversed between observations.
+
+To roll the disposable trial back, review a fresh plan made with
+`--policy xsh/repoctl/canary/empty.json` and the same canary `--catalog`. Apply that
+new plan with those same arguments. It deletes only the owned ruleset. Read back and
+make another plan; it should have no changes. This rollback does not remove inherited
+rules, classic protection or rulesets owned by someone else.
+
+On 2027-01-02 this ran end to end on the canary. The first apply created ruleset
+`31083520`, and a fresh plan found no change left. A second apply of the same plan was
+refused. The rollback plan deleted that ruleset, and the last plan found no change left
+either. An apply against `laputa-systems/stuff` was refused as reserved.
 
 ## Desired state
 
