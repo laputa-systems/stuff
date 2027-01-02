@@ -13,6 +13,14 @@ repository = "laputa-systems/bun-build"
 rules = ["compile-cache", "legacy-scripting"]
 
 [[ratchets]]
+repository = "laputa-systems/vanadium"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/xld"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
 repository = "laputa-systems/xsh"
 rules = ["compile-cache", "legacy-scripting"]
 
@@ -310,6 +318,18 @@ rules = ["compile-cache", "legacy-scripting"]
 
 [[ratchets]]
 repository = "laputa-systems/manganese"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/xsqlite"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/xtty"
+rules = ["compile-cache", "legacy-scripting"]
+
+[[ratchets]]
+repository = "laputa-systems/xvmm"
 rules = ["compile-cache", "legacy-scripting"]
 
 [[ratchets]]
