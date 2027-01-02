@@ -1,5 +1,5 @@
 {
- "commit": "53a0dbb2155fde6f5765e62eccef0622079d8e4e",
+ "commit": "15b6e16e96324c3d914c1f2cbc1151c97891a5ae",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -814,19 +814,19 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 571,
+    "lines": 604,
     "path": "scripts/build_x86_64_owned_combined_sysroot.py"
    },
    {
     "executable": true,
     "language": "python",
-    "lines": 1215,
+    "lines": 1273,
     "path": "scripts/build_x86_64_owned_dynamic_sysroot.py"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 1707,
+    "lines": 1786,
     "path": "scripts/build_x86_64_owned_sysroot.py"
    },
    {
@@ -850,7 +850,7 @@
    {
     "executable": true,
     "language": "python",
-    "lines": 197,
+    "lines": 203,
     "path": "scripts/check_symbols.py"
    },
    {
@@ -868,7 +868,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 10135,
+    "lines": 10139,
     "path": "scripts/dev-x86_64.sh"
    },
    {
@@ -964,13 +964,13 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 526,
+    "lines": 692,
     "path": "scripts/tests/test_build_x86_64_owned_combined_sysroot.py"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 1534,
+    "lines": 1586,
     "path": "scripts/tests/test_build_x86_64_owned_sysroot.py"
    },
    {
@@ -988,7 +988,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 74,
+    "lines": 152,
     "path": "scripts/tests/test_dynamic_native_allocator_selection.py"
    },
    {
@@ -1048,7 +1048,7 @@
   },
   "python": {
    "application": 51,
-   "oracle": 1068,
+   "oracle": 1070,
    "orchestration": 40
   },
   "shell": {
@@ -1061,7 +1061,7 @@
   },
   "xsh": {
    "application": 8,
-   "oracle": 1,
+   "oracle": 2,
    "orchestration": 4
   }
  },
@@ -10615,6 +10615,13 @@
    "surface": "shell"
   },
   {
+   "count": 3,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_owned_atfork_registry.sh",
+   "role": "oracle",
+   "surface": "shell"
+  },
+  {
    "count": 1,
    "interpreter": "bash",
    "path": "compat/x86_64/run_owned_c_abi_compat.sh",
@@ -13373,7 +13380,7 @@
    "surface": "shell"
   },
   {
-   "count": 4,
+   "count": 8,
    "interpreter": "python",
    "path": "compat/x86_64/run_owned_atfork_registry.sh",
    "role": "oracle",
@@ -13674,7 +13681,7 @@
    "surface": "shell"
   },
   {
-   "count": 10,
+   "count": 12,
    "interpreter": "python",
    "path": "compat/x86_64/run_owned_mimalloc_startup_errno.sh",
    "role": "oracle",
@@ -13702,7 +13709,7 @@
    "surface": "shell"
   },
   {
-   "count": 5,
+   "count": 7,
    "interpreter": "python",
    "path": "compat/x86_64/run_owned_native_allocator_fork.sh",
    "role": "oracle",

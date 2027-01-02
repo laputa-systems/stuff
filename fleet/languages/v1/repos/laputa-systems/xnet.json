@@ -1,5 +1,5 @@
 {
- "commit": "83f862ac38e7d243c5b4dc4b425e55b0004e7027",
+ "commit": "f7f239302d826f0d52f6b302c9665ab1f5260fb4",
  "compiled": [],
  "eligible": {
   "entries": [],
@@ -235,7 +235,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 1066,
+    "lines": 1092,
     "path": "dev/native/adapter-selftest-inner.sh"
    },
    {
@@ -439,7 +439,7 @@
    "orchestration": 71
   },
   "xsh": {
-   "application": 238
+   "application": 239
   }
  },
  "interpreters": [

@@ -1,5 +1,5 @@
 {
- "commit": "e0bbbd71e5cd40cd2f9ae8e6d2f4e126bd73233e",
+ "commit": "af64aa5402b1a59c3b16fe4dc599955500cb88fe",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -264,7 +264,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 33,
+    "lines": 38,
     "path": "bootstrap/buildlib-xsh"
    },
    {
@@ -310,8 +310,8 @@
    "orchestration": 10
   },
   "xsh": {
-   "application": 98,
-   "orchestration": 6
+   "application": 104,
+   "orchestration": 8
   }
  },
  "interpreters": [

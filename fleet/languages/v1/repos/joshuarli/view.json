@@ -1,5 +1,5 @@
 {
- "commit": "add2aef1f1c90dcc192f523f29c1f2144e3ae47f",
+ "commit": "81b7953e92cf5abe57f1b97093da7b9c7f203a61",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -20,25 +20,9 @@
     "shape": "legacy"
    },
    {
-    "command": "mkdir -p stage out",
-    "kind": "ci-run",
-    "line": 83,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 112,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
-    "command": "test -f dist/view-aarch64-apple-darwin.tar.xz",
-    "kind": "ci-run",
-    "line": 133,
+    "line": 108,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -46,7 +30,7 @@
    {
     "command": "if response=$(gh api \"repos/$REPOSITORY/git/refs\" -f \"ref=refs/tags/$RELEASE_TAG\" -f \"sha=$GITHUB_SH...",
     "kind": "ci-run",
-    "line": 146,
+    "line": 136,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -54,7 +38,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 157,
+    "line": 147,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -133,7 +117,11 @@
    "orchestration": 1
   },
   "shell": {
+   "bootstrap": 1,
    "orchestration": 4
+  },
+  "xsh": {
+   "orchestration": 2
   }
  },
  "interpreters": [],
@@ -144,9 +132,9 @@
   "ci_runs": {
    "legacy": 1,
    "make": 2,
-   "script": 6,
+   "script": 4,
    "tool": 6,
-   "xsh": 1
+   "xsh": 3
   },
   "make_recipes": {
    "legacy": 3,
@@ -164,7 +152,7 @@
   "by_language": {
    "shell": 4
   },
-  "ci_runs": 7,
+  "ci_runs": 5,
   "eligible_files": 4,
   "executables": 3,
   "interpreters": [],

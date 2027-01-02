@@ -1,5 +1,5 @@
 {
- "commit": "3e64c7f1bfd98d51a53281b196327a4fd5b20e02",
+ "commit": "5a546eac0fcf21b9da12bbc5b4b64f91fb80b45d",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -722,7 +722,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 74,
+    "lines": 79,
     "path": "qualification/xsh/scripts/candidate_run.sh"
    },
    {
@@ -746,7 +746,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 803,
+    "lines": 900,
     "path": "qualification/xsh/scripts/run_suite.py"
    },
    {
@@ -884,13 +884,13 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 592,
+    "lines": 648,
     "path": "tools/eval/negative_controls.py"
    },
    {
     "executable": false,
     "language": "python",
-    "lines": 2740,
+    "lines": 2994,
     "path": "tools/eval/run.py"
    },
    {
@@ -1181,7 +1181,7 @@
    "surface": "shebang"
   },
   {
-   "count": 2,
+   "count": 3,
    "interpreter": "python",
    "path": "qualification/xsh/scripts/candidate_run.sh",
    "role": "orchestration",

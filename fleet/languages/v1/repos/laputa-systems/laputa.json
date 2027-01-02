@@ -1,5 +1,5 @@
 {
- "commit": "fc53169b614f395b65962d0e0e3879fdc7777b9d",
+ "commit": "b493cf990d539d5a508a508fe59502f96d5e2620",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -14,7 +14,7 @@
    {
     "command": "chmod a+x \"$HOME\"",
     "kind": "ci-run",
-    "line": 80,
+    "line": 90,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -610,7 +610,7 @@
    "application": 3
   },
   "xsh": {
-   "application": 1122,
+   "application": 1190,
    "orchestration": 14
   }
  },
@@ -845,9 +845,9 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 3,
+   "make": 4,
    "script": 2,
-   "xsh": 6
+   "xsh": 9
   },
   "make_recipes": {
    "legacy": 1,

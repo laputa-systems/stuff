@@ -897,7 +897,7 @@ objective = "Each confirmed dependency has one ID, exact sources and verified bl
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/issues/725"
-next = "Merge the four held changes under decision:STUF-306/release"
+next = "Record the answer to STUF-306/release, whose four changes merged, then classify the sources listed as unreconciled in issue 725"
 requires = { qualified = ["owner-inbox-census"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/1df80ae0c556c4331bdae272db5f06a4483c3e65/docs/work-tracking.md#owner-inbox", revision = "1df80ae0c556c4331bdae272db5f06a4483c3e65" }] }
 
@@ -1569,7 +1569,7 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 repositories = ["laputa-systems/laputa","laputa-systems/xsh"]
 scope = "Event-driven station client; incumbent retained until authenticated Wi-Fi qualified"
 objective = "Simulated WPA2-PSK with incumbent stopped; interruption/reconnect/recovery, wired failover and locked session"
-next = "Read the tickets in Laputa. Landing the station waits for the owner's answer to LAP-231/xsh"
+next = "Reconcile LAP-231 with the XSH release Laputa now pins, rebase the station on master, then qualify it in guests on all three kernels"
 disposition = "active"
 plan = "https://github.com/laputa-systems/laputa/blob/master/work/tickets/laputa-station.json"
 assignment = "Existing Laputa networking lane"
@@ -1676,10 +1676,10 @@ plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22a
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-owned-tool-maintenance", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
 [campaigns.fleet-distribution-consumer-cutover]
-repositories = ["laputa-systems/stuff","laputa-systems/laputa","laputa-systems/buildlib","joshuarli/usr"]
+repositories = ["laputa-systems/stuff","laputa-systems/laputa","laputa-systems/buildlib","joshuarli/usr","joshuarli/iac"]
 scope = "Distribution Era 2 profiles and verified inputs; no deployment from SDK alone"
 objective = "Reproducible musl-sdk/runtime-minimal/dev-musl/Laputa-headless, actual compiler search/link receipts, cold/offline builds both arches, old inputs removed"
-next = "After distribution-independence gate, move named Boxes/minimal service and native producers"
+next = "Publish the verified dev-musl artifacts, use them in Boxes on both architectures, then change the default image in iac (Buildlib BLIB-31)"
 disposition = "proposed"
 plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#era-2--replace-consumer-inputs"
 requires = { start = ["distribution-independence"] }
@@ -2440,7 +2440,7 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/b
 repositories = ["laputa-systems/stuff", "joshuarli/usr", "joshuarli/iac", "laputa-systems/xsh", "laputa-systems/buildlib", "laputa-systems/forge", "laputa-systems/laputa"]
 scope = "Centralize GitHub control-plane policy, inventory projections and API tooling; preserve existing holds and owner-only administrative authority"
 objective = "One typed desired-state resolver and administrative writer, real drift and canary evidence, modern GitHub settings qualified across all eligible tiers, redundant implementations retired"
-next = "Qualify the Stuff merge queue canary (STUF-318) and integration clients (STUF-320) alongside read-only inventory and planning (STUF-319)"
+next = "Qualify the Stuff merge queue canary (STUF-318) and integration clients (STUF-320)"
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/blob/21ad7aa72eca58d99b0501972d30dbca401eb54e/docs/repoctl.md"

@@ -1,5 +1,5 @@
 {
- "commit": "2f317b8ec4031f01ad3efdd4b94f406932445564",
+ "commit": "65c5cfb2a12a52470c9f507b6444a31b7a6072fe",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -110,6 +110,12 @@
    {
     "executable": false,
     "language": "shell",
+    "lines": 177,
+    "path": "scripts/archive-workflows.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
     "lines": 30,
     "path": "scripts/claim.sh"
    },
@@ -148,6 +154,18 @@
     "language": "shell",
     "lines": 99,
     "path": "scripts/linux.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 401,
+    "path": "scripts/niceforge-hosted-pins.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 239,
+    "path": "scripts/niceforge-hosted-xgit.sh"
    },
    {
     "executable": false,
@@ -228,14 +246,25 @@
   "make": {
    "orchestration": 1
   },
+  "python": {
+   "orchestration": 1
+  },
   "shell": {
-   "orchestration": 20
+   "orchestration": 22
   },
   "xsh": {
    "orchestration": 2
   }
  },
- "interpreters": [],
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/niceforge-hosted-pins.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  }
+ ],
  "problems": [],
  "repository": "laputa-systems/xgit",
  "schema": 1,
@@ -256,13 +285,18 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 20
+   "python": 1,
+   "shell": 22
   },
   "ci_runs": 0,
-  "eligible_files": 20,
+  "eligible_files": 23,
   "executables": 13,
-  "interpreters": [],
-  "legacy_runtimes": [],
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
   "make_recipes": 12
  }
 }
