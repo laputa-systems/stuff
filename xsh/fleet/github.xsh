@@ -36,8 +36,9 @@ export pure current_release(release: intent.Object) -> Bool {
   ! (intent.field(release, "draft") is true) and ! tag.starts_with("portable-")
 }
 
-## REST API origin and the bearer credential for that host.
-export type Client = {base: Str, token: Str}
+## REST API origin, the bearer credential for that host, and the least time between serial writes.
+## GitHub asks for at least a second between writes that create content.
+export type Client = {base: Str, token: Str, write_gap: Duration = 1s}
 
 ## The API origin these settings select, without a trailing slash: github.com unless
 ## `GITHUB_API_URL` names another.
@@ -90,7 +91,7 @@ export proc client() [process, env] -> Client {
     }
   }
 
-  {base, token: auth}
+  Client(base:, token: auth)
 }
 
 ## How to supply a token for this connection's host.
@@ -512,7 +513,7 @@ export proc send_serial(
 ) [net, time, error] -> Result[Reply, Error] {
   let request = rest_request(connection, method, route, body)?
   if method != "GET" {
-    time.sleep(1s)
+    time.sleep(connection.write_gap)
   }
 
   var answered = net.request(request)
@@ -520,7 +521,8 @@ export proc send_serial(
     guard let http = answered else { break }
     let delay = content_retry_delay(http.status, http.headers, http.body, attempt, time.now())
     guard let pause = delay else { break }
-    time.sleep(time.millis(if method != "GET" and pause < 1000 { 1000 } else { pause }))
+    let waited = time.millis(pause)
+    time.sleep(if method != "GET" and waited < connection.write_gap { connection.write_gap } else { waited })
     answered = net.request(request)
   }
 

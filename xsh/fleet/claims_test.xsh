@@ -63,7 +63,7 @@ proc await_port(port_file: Path) -> Result[Str] {
 }
 
 proc client_for(port: Str) -> github.Client {
-  github.Client(base: f"http://127.0.0.1:{port}", token: "test-token")
+  github.Client(base: f"http://127.0.0.1:{port}", token: "test-token", write_gap: 20ms)
 }
 
 proc control(connection: github.Client, settings: intent.Object) {
@@ -1523,7 +1523,7 @@ test todo_sync_fails_closed_on_invalid_backlog_and_retries_rate_limited_writes {
   let _ = publish_todo(fake, root, todo_text)?
   control(fake, {statuses: {"POST /repos/acme/tool/issues": [429]}})
   let before = time.now()
-  let applied = mirror(fake, catalog, true)?
+  let applied = mirror({...fake, write_gap: 300ms}, catalog, true)?
   assert applied.failed.is_empty() and applied.create == ["ABC-1"] and applied.close == ["ABC-2"]
   let writes = mirror_writes(fake)?
   assert writes == [
@@ -1534,7 +1534,8 @@ test todo_sync_fails_closed_on_invalid_backlog_and_retries_rate_limited_writes {
     "POST /repos/acme/tool/issues/9/comments",
     "PATCH /repos/acme/tool/issues/9",
   ]
-  assert time.now() - before >= 4000
+  # The refused write waits the gap again before its retry, although GitHub asked for no wait.
+  assert time.now() - before >= 6 * 300
 }
 
 test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |ctx|
@@ -1719,8 +1720,11 @@ test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
   assert mirror_writes(fake)?.is_empty()
   fs.unlock(lock)
 
+  let before = time.now()
   let first = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--apply"])?
   assert first.code == 0 and "applied create ABC-1 #1" in first.stdout
+  # The command itself leaves a second before each of its four writes.
+  assert time.now() - before >= 4000
   let second = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--apply"])?
   assert second.code == 0 and "unchanged 1  ABC-1" in second.stdout
   assert mirror_writes(fake)? == [
