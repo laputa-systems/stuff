@@ -1408,8 +1408,8 @@ objective = "Qualify native XSH tooling against pinned Bun, tsrs and Microsoft T
 disposition = "active"
 eras = [5]
 plan = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md"
-next = "F0/F1 bounded slice and native CI complete at bcd75e8; execute N0-N6 post-F1 gates: cursor frontend, donor-grounded graph/relations, independent command contracts, ordered resolver, real linker/install, protected oracle lane; bulk ports only after per-lane evidence; F5 held"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md", revision = "966ad47aee67cb3fa163278b18410e743c114de3" }] }
+next = "Stuff adoption: pinned XTS release (XTS-35 release packaging, XTS-36 source maps, XTS-38 qualification); Stuff gates green on pin 752192c27 (XTS-34); XTS-37 minification for Voxl; 0.8x Bun target and XSH producer loop continue independently"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md", revision = "60f16bd7a4617f250b0bbf5ddf2af1de4e0169a8" }] }
 
 [policy."laputa-systems/xgit"]
 tier = 2
