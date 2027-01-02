@@ -1625,7 +1625,6 @@ plan = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22a
 assignment = "Existing VM foundation coordinator"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/d786cb7c1f23716a6c3dcaff22aebcc79743078d/docs/roadmap.md#campaign-fleet-virtualization-foundation", revision = "d786cb7c1f23716a6c3dcaff22aebcc79743078d" }] }
 
-
 [campaigns.xvmm-ctrs-dogfood]
 repositories = ["laputa-systems/xvmm","joshuarli/ctrs","joshuarli/usr","laputa-systems/buildlib"]
 scope = "Compute program: CTRS staged guest-local workspaces and experimental owned XVMM backend on KVM/HVF, then trusted disposable usr workers; shared supervision stays with fleet-virtualization-foundation"

@@ -2143,52 +2143,18 @@ under 1 s, restore under 250 ms, warm command dispatch under 5 ms, macOS clone t
 command under 15 s, teardown under 1 s) are provisional. P0 replaces them with
 measured baselines per architecture and backend.
 
+### CTRS and XVMM consumer trials
 
-### Owned XVMM consumer dogfooding
+Owner direction, 2027-01-01: `xvmm-ctrs-dogfood` in the [fleet catalog](../fleet/catalog.toml) is a bounded P1 campaign of the Compute program. XVMM stays Tier 2. It owns the VMM, Buildlib owns VM supervision, CTRS owns Docker compatibility, the guest protocol and staged workspaces, and usr owns worker orchestration. Firecracker is the first correctness reference. Smolvm and libkrun are references, not dependencies.
 
-Owner direction, 2027-01-01. This is the Compute program's bounded P1
-consumer campaign, `xvmm-ctrs-dogfood` in the
-[fleet catalog](../fleet/catalog.toml), not a replacement for the shared
-VM-supervision campaign. XVMM remains Tier 2, demand-driven; CTRS is
-its named container-engine consumer and usr its next trusted worker
-consumer. Firecracker is the initial independent correctness reference;
-Smolvm/libkrun are technology references, not new dependencies. XVMM
-owns the native VMM; Buildlib owns reusable supervision; CTRS owns
-Docker compatibility, image/container state, guest protocol and staged
-workspace transfer; usr owns worker orchestration and workload assertions.
+[Trials](https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/xvmm-guest.md) ran stock Docker containers through CTRS on XVMM with x86-64 KVM and Apple Silicon HVF. The KVM engine run ended in a forced VM stop. A separate [probe](https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/workspace-fds.md) found that VZ binds retain host descriptors while guest volumes do not. Neither is production, isolation or conformance evidence.
 
-The [CTRS trials](https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/xvmm-guest.md)
-passed disposable Docker pull/run/cache reuse on x86-64 KVM and
-Apple Silicon HVF, plus two sequential independent APFS disk branches
-compiling usr's su-exec offline. The separate
-[FD probe](https://github.com/joshuarli/ctrs/blob/2db2ca8b8eb515a7d91d8730d5660b3ed393bc05/docs/evidence/workspace-fds.md)
-established VZ bind descriptor retention; guest-local volumes remained
-bounded through 100k open files. These are diagnostic observations, not
-production, isolation, concurrent-worker or signed XVMM conformance
-acceptances.
+The campaign stops when both hold:
 
-The acceptance boundary for this campaign is a journaled, privately
-provisioned CTRS guest with verified capacity accounting, ordinary clean
-shutdown and interruption/restart recovery, followed by one pinned fleet
-build/test workload on concurrent independent prepared disk branches.
-Read-only staged inputs, separate writable caches, denied egress,
-explicit artifact publication, resource admission and cleanup must be
-observable. Qualify staged workspaces independently on current VZ;
-prefer disk branches over live-memory checkpoints until the consumer
-requires them. Existing XV1 units own producer defects; the
-[CTRS roadmap](https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#staged-workspaces-and-xvmm-2027-01-01)
-and [XVMM roadmap](https://github.com/laputa-systems/xvmm/blob/main/docs/roadmap.md)
-own implementation and evidence. Use canonical tickets where enrolled,
-not duplicate queue entries here. Stop at the trusted witness and
-reassess consumer need before extending scope.
+1. A private CTRS guest with a journaled disk reports correct capacity, powers off cleanly and recovers from an interrupted shutdown.
+2. One pinned fleet build runs on concurrent independent disk branches with read-only inputs, separate caches, denied egress, explicit artifacts and cleanup.
 
-No changes to native Linux CTRS, production VZ defaults, existing
-Smolvm/libkrun or macOS holds, the P5 prerequisites, or the XVMM frozen
-640-case correctness and security ratchet. No production or untrusted
-agent deployment without the required independent qualification and
-explicit owner approval. No product performance campaign while required
-XVMM correctness is incomplete. P0 mandatory fleet work retains precedence;
-do not open a parallel generic VM toolkit or copy the consumer protocols.
+The [CTRS](https://github.com/joshuarli/ctrs/blob/main/docs/roadmap.md#staged-workspaces-and-xvmm-2027-01-01) and [XVMM](https://github.com/laputa-systems/xvmm/blob/main/docs/roadmap.md) roadmaps own the steps and evidence. Staged workspaces qualify separately on VZ. Defaults, existing holds, the P5 prerequisites, P0 precedence and the 640-case XVMM gate do not change. Production or untrusted use needs its own qualification and owner approval.
 
 ### P5: Developer-guest checkpoint experiment
 
