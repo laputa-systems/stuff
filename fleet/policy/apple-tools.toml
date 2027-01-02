@@ -1,0 +1,4 @@
+# Advisory until the macOS fleet has migrated. Exceptions must name a specific
+# repository, path glob and finding code, and match a live finding.
+version = 1
+enforce = false
