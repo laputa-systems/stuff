@@ -536,12 +536,15 @@ sources = [
 
 [campaigns.usr-fx]
 repositories = ["joshuarli/usr"]
-scope = "runtime-independent bridge and FX"
-objective = "Qualify runtime-independent bridge and FX"
-disposition = "paused"
-plan = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status"
-pause = { scope = "runtime-independent bridge and FX", reason = "Shelved; Pi remains", source = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", resume = "new explicit owner instruction" }
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#status", revision = "8001345fcc93437aab91d55e39d043a819cd1ee9" }] }
+scope = "Runtime-independent bridge, FX, Pi and Codex retirement through native XFX and XD (the direct OpenAI API-credit route is retained until an approved XFX equivalent exists)"
+objective = "Retire FX, Pi, Codex and the subagent-bridge execution engine through native XFX and XD"
+disposition = "active"
+plan = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#campaign-xfx--xd-adoption-and-harness-retirement"
+next = "Land the bridge-free end-to-end execution witness and close BR-06, BR-09 and BR-10 (usr draft #479 waiting on the principal's G6/G7)"
+evidence = [
+  { stage = "integrated", source = "https://github.com/joshuarli/usr/pull/479", revision = "1127cb515ccc678e205bb5431b750631f9ba79c4", detail = "Retirement ledger 90 pass / 6 verified / 10 pending / 13 blocked of 119; draft pending the principal's G6/G7; shipped candidate has xfx, xfx-worker, pi-codex-api and subagent-bridge on with fx, pi and codex off." },
+]
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/usr/blob/main/docs/roadmap.md#campaign-xfx--xd-adoption-and-harness-retirement", revision = "f0b0205601870636cc9a74767e90e5d4bccb89bb" }] }
 
 [campaigns.bpoz-zxsh]
 repositories = ["joshuarli/big-pile-of-zig"]
@@ -1373,11 +1376,11 @@ standing = "campaign-led"
 repositories = ["laputa-systems/xd"]
 scope = "XSH-native durable execution runtime for one host: tasks, signals, deadlines, joins, cancellation, effects and crash recovery on one SQLite file; no agent semantics, no Tier 1 diversion, no change to xfx or usr"
 objective = "Qualify D0 to D3 against Pi Durable and injected faults, then drive one xfx consumer (D4) and the usr fleet coordinator (D5 and D6)"
-disposition = "paused"
+disposition = "active"
+next = "Ship the bridge-free witness with the packaged XFX and XD archives and drive the usr bridge consumer through xd.lease and xd.worker records"
 plan = "https://github.com/laputa-systems/xd/blob/main/docs/roadmap.md"
-pause = { scope = "Consumer integration, D4 and later", reason = "D0 to D3 are complete. D4 needs xfx parity and its durable execution boundary (Gate X), D5 and D6 need the finished usr port from TypeScript to XSH (Gate U) and a qualified D4, and production use needs the owner's approval", source = "https://github.com/laputa-systems/xd/blob/main/docs/roadmap.md#sequencing-and-ownership", resume = "Gate X opens, or the owner approves another consumer" }
-evidence = [{ stage = "qualified", source = "https://github.com/laputa-systems/xd/pull/1", revision = "bd72abcbfc95fa801eda32babb4a35fe7cf01492", detail = "XSH release-5490e600, qualified 2026-12-25: 134 frozen cases on hosted Linux x86_64, Linux arm64 and macOS arm64, 58 deliberate defects noticed, 115 power cuts on Linux without a lost commit; 37 pinned Pi trace comparisons passed on all three hosts, D0–D3 only", gate = "parity" }]
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xd/blob/main/docs/roadmap.md", revision = "bd72abcbfc95fa801eda32babb4a35fe7cf01492" }] }
+evidence = [{ stage = "qualified", source = "https://github.com/laputa-systems/xd/pull/1", revision = "bd72abcbfc95fa801eda32babb4a35fe7cf01492", detail = "XSH release-5490e600, qualified 2026-12-25: 134 frozen cases on hosted Linux x86_64, Linux arm64 and macOS arm64, 58 deliberate defects noticed, 115 power cuts on Linux without a lost commit; 37 pinned Pi trace comparisons passed on all three hosts, D0–D3 only", gate = "parity" }, { stage = "integrated", source = "https://github.com/laputa-systems/xd/pull/33", revision = "6dea36325e2a48eeb7b61d3da17a78c27a9d8a07", detail = "xd.lease and xd.worker contract hardening with 22 delegate cases; the usr bridge consumes the records behind USR_XD_DELEGATE=1 (usr #479 BR-02..BR-04 pass)." }]
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xd/blob/main/docs/roadmap.md", revision = "dd0cc7fb77647235156ad655cc19faf20a02fe72" }] }
 
 [policy."laputa-systems/big-pile-of-xsh"]
 tier = 2
