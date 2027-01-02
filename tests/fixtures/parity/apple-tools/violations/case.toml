@@ -1,0 +1,4 @@
+repository = "acme/demo"
+tags = ["rust"]
+git = true
+[symlinks]

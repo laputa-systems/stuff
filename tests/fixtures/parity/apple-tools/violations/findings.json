@@ -1,0 +1,38 @@
+[
+  {
+    "code": "xcode-runner",
+    "column": null,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": 3,
+    "message": "xcode-runner: remove the Apple tool dependency or record a scoped exception in fleet/policy/apple-tools.toml",
+    "repository": "acme/demo",
+    "rule": "apple-tools",
+    "severity": "warning"
+  },
+  {
+    "code": "xcodebuild",
+    "column": null,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": 5,
+    "message": "xcodebuild: remove the Apple tool dependency or record a scoped exception in fleet/policy/apple-tools.toml",
+    "repository": "acme/demo",
+    "rule": "apple-tools",
+    "severity": "warning"
+  },
+  {
+    "code": "lipo",
+    "column": null,
+    "file": "scripts/fat.sh",
+    "fixable": false,
+    "kind": "violation",
+    "line": 2,
+    "message": "lipo: remove the Apple tool dependency or record a scoped exception in fleet/policy/apple-tools.toml",
+    "repository": "acme/demo",
+    "rule": "apple-tools",
+    "severity": "warning"
+  }
+]
