@@ -1434,8 +1434,8 @@ objective = "Qualify a minimal self-hosted Tailscale replacement on Alpine musl 
 disposition = "active"
 eras = [2, 3, 5]
 plan = "https://github.com/laputa-systems/xnet/blob/main/docs/roadmap.md"
-next = "N0: freeze contracts and source pins, demonstrate stock WireGuard interoperability, compare kernel/UDP-adapter/userspace backends, establish simulator and namespace harness and threat model; N1-N3 lab work follows evidence; consumer integration and production adoption gated"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xnet/blob/main/docs/roadmap.md", revision = "39350d8fd2a63925d83b928bc671406194797371" }] }
+next = "N6 (main eaf9d874; 90 cases = 77 passing / 7 implemented / 6 planned; 4h daemon soak PASS, 122 events, 0 failures): remaining N6 gates wait on producer deps — XSH-733 steps 4-5 closure specialization for the <=2 MiB size and <=5 MiB idle-PSS targets, XSH-729 Crabc-linked no_std closure TLS, allocation-free XSH networking primitives (receive-buffer reuse, typed endpoints, recvmmsg/sendmmsg batching, borrowed views; the sampler shows 107.6 GB cumulative allocation in the three drain functions, ~90 GB from the runtime per-call 64 KiB receive buffers), Crabc convergence and Laputa packaging; XSH pin release-07c42cdad, rebuilt relay/adapter requalified 2027-01-02 (compiled adapter 346.0 Mbps vs interpreted 183.6, 90.2% of C, 73/77 functions compiled). Measured gaps: hybrid adapter CPU ~16x C (C adapter stays default, A3 deferred), compiled adapter 64.6 MB / 28.1 MiB idle PSS vs the 2 MiB / 5 MiB ambitions; N7 migration is held for an owner decision"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xnet/blob/main/docs/roadmap.md", revision = "eaf9d8742430369452832376df2cabd513d991b1" }] }
 
 [policy."laputa-systems/darling"]
 tier = 1
