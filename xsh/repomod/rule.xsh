@@ -5,9 +5,9 @@
 ##! a plan and any rule-specific validation. `apply.xsh` checks the plan before committing.
 
 use action_fix
-use apple_tools
 use action_policy
 use alpine_repository
+use apple_tools
 use audit_collection
 use audit_policy
 use audit_upgrades
