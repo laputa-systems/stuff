@@ -897,7 +897,7 @@ objective = "Each confirmed dependency has one ID, exact sources and verified bl
 disposition = "active"
 priority = 1
 plan = "https://github.com/laputa-systems/stuff/issues/725"
-next = "Classify the sources listed as unreconciled in issue 725"
+next = "Record the answer to STUF-306/release, whose four changes merged, then classify the sources listed as unreconciled in issue 725"
 requires = { qualified = ["owner-inbox-census"] }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/1df80ae0c556c4331bdae272db5f06a4483c3e65/docs/work-tracking.md#owner-inbox", revision = "1df80ae0c556c4331bdae272db5f06a4483c3e65" }] }
 

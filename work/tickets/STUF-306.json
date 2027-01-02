@@ -7,10 +7,10 @@
   },
   "title": "Merge four changes that cut a release",
   "priority": "P1",
-  "state": "closed",
+  "state": "open",
   "campaign": "typed-work-tracking",
-  "problem": "Kache, Forge, Buildlib and XMCP publish a prerelease from merges to main. The ticket migrations in the first three change CI path tables, and XMCP's change adds the policy check, so merging any of them releases. Until then the first three keep TODO.md, and XMCP has no policy check.",
-  "recommendation": "Merge each change together with that repository's next code change, or on its own once the owner agrees.",
+  "problem": "The four changes are on the default branches: Kache #376, Forge #76, Buildlib #200 and XMCP #28. Ticket-only changes after them published nothing: Kache #377 and Buildlib #202, #206 and #207. Forge publishes only when its CI built archives, and XMCP ignores work/**. Only the owner's answer to STUF-306/release is missing, and the work check refuses to close the ticket without it.",
+  "recommendation": "Record the owner's answer, then close the ticket.",
   "done_when": [
     "The four changes are on the default branches.",
     "A later pull request that changes only tickets publishes nothing there."
@@ -20,10 +20,5 @@
   ],
   "decision_ids": [
     "STUF-306/release"
-  ],
-  "resolution": "done",
-  "completion": {
-    "revision": "5b448efbc9563dc9cf3c9c059f8dbd80c2cfb277",
-    "verified": "The four changes are merged: Kache #376 (5b448efb), Forge #76 (33143c7a), Buildlib #200 (e5200e71) and XMCP #28 (4d11f69e). Later ticket-only changes published nothing: Kache #377, Buildlib #202, #206 and #207. Forge publishes only when its CI built archives, and XMCP ignores work/**."
-  }
+  ]
 }
