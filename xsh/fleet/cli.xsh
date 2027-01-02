@@ -1,5 +1,6 @@
 ##! Inspect Stuff's fleet intent using offline or cached observations, and claim GitHub work.
 
+use admission
 use api
 use changes
 use claims
@@ -201,26 +202,12 @@ proc output(reply: api.Reply, machine: Bool, names: List[Str]) [error, io] {
   Ok()
 }
 
-# The repositories whose pull requests are worth reading: the managed, unarchived part of a
-# selection.
-proc pull_scope(inventory: Map[Str, intent.Object], selected: List[Str]) -> Result[List[Str]] {
-  var names = []
-  for name in selected {
-    let row = inventory.get(name)?
-    if intent.field(row, "management") is "managed" and intent.field(row, "recorded_archived") is false {
-      names = [@names, name]
-    }
-  }
-
-  Ok(names)
-}
-
 # Add the pull request count to a brief. It is left out only when nothing is known: offline
 # with no cached observation, or an empty selection.
 proc with_pulls(file: Path, request: intent.Object, reply: api.Reply) -> Result[api.Reply] {
   let inventory = views.inventory(api.load_catalog(file)?)?
   let chosen = views.normalize_snapshot(request, inventory)?
-  let names = pull_scope(inventory, chosen.repositories)?
+  let names = admission.managed(inventory, chosen.repositories)?
   return Ok(reply) when names.is_empty()
 
   let report = pulls.report(names, chosen.freshness, pulls.default_stale_hours)?
@@ -498,7 +485,7 @@ type Gathered = {report: pulls.Report, as_of: Str, repositories: Int, incomplete
 proc select_repositories(data: intent.Object, request: intent.Object) -> Result[List[Str]] {
   let inventory = views.inventory(data)?
   let chosen = views.normalize_snapshot(request, inventory)?
-  let names = pull_scope(inventory, chosen.repositories)?
+  let names = admission.managed(inventory, chosen.repositories)?
   let named = intent.field(intent.object_at(request, "select")?, "repos").require(List[Str])?
   let unmanaged = [name for name in chosen.repositories if ! named.is_empty() and ! (name in names)]
   fail f"not a managed repository: {unmanaged.join(", ")}" when ! unmanaged.is_empty()
@@ -992,11 +979,7 @@ proc perform(operation: Operation, request: Request) -> Result[claims.Outcome] {
       TicketIssue(ticket) => ticket.repository,
     }
     let inventory = views.inventory(api.load_catalog(catalog_file())?)?
-    let folded = {[row.key.lower()]: row.value for row in inventory}
-    guard let row = folded.get(repository.lower()) else { fail f"repository is not in the fleet catalog: {repository}" }
-    let tier = intent.field(row, "tier").require(Int)?
-    fail f"autonomous claims are excluded for tier {tier}: {repository}" unless tier in [1, 2]
-    fail f"tier 2 claims require --summary naming the consumer, outcome and stop condition: {repository}" when tier == 2 and (request.lane.summary ?? "").trim() == ""
+    admission.claim(inventory, repository, request.lane.summary)
   }
   let connection = if operation == Show { github.client() } else { token_client()? }
   let target = match request.target {
@@ -1496,34 +1479,11 @@ proc todo_sync(
   let _ = claims.lane_text(note, "--summary")?
   let data = api.load_catalog(catalog)?
   let inventory = views.inventory(data)?
-  let archived = [row.key.lower() for row in inventory if intent.field(row.value, "recorded_archived") is true]
-  let all_names = [row.key for row in inventory]
-  let eligible = pull_scope(inventory, all_names)?
-  let managed = [name.lower() for name in eligible]
-  let automatic = [row.key for row in inventory if intent.field(row.value, "tier") is 1]
-  let tiers = {[row.key.lower()]: intent.field(row.value, "tier").require(Int)? for row in inventory}
-  let selected = if ! all_repos { repos } else { automatic }
-  var names = []
-  var folded = []
-  for repo in selected {
-    let name = claims.repository_name(repo)?
-    let key = name.lower()
-    fail f"not a managed, unarchived repository: {name}" when claim_label_only and key not in managed
-    if apply {
-      let tier = tiers.get(key) ?? 4
-      fail f"automatic todo sync is excluded for tier {tier}: {name}" unless tier in [1, 2]
-      fail f"tier 2 todo sync requires --summary naming the consumer, outcome and stop condition: {name}" when tier == 2 and note.trim() == ""
-    }
-    if key not in folded {
-      names = [@names, name]
-      folded = [@folded, key]
-    }
-  }
-
-  return Ok(todo_issues.RunReport([], false)) when names.is_empty()
+  let selection = admission.todo(inventory, repos, all_repos, apply, claim_label_only, note)?
+  return Ok(todo_issues.RunReport([], false)) when selection.names.is_empty()
   let connection = github.client()
   fail github.token_advice(connection) when connection.token == ""
-  todo_issues.sync(connection, data, names, archived, apply, managed, claim_label_only)
+  todo_issues.sync(connection, data, selection.names, selection.archived, apply, selection.managed, claim_label_only)
 }
 
 proc todo_line(name: Str, ids: List[Str]) {

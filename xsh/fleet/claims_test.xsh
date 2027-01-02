@@ -1,11 +1,13 @@
 ##! Claim protocol behavior against a loopback GitHub stand-in.
 
+use admission
 use api
 use cache
 use claims
 use github
 use intent
 use todo_issues
+use views
 
 const now = 1800000000
 const hour = 3600
@@ -186,12 +188,16 @@ test claim_admission_uses_catalog_tier_before_network { |ctx|
   catalog.write_atomic(f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\nsupport = [\"tool\"]\nfrozen = [\"tool\"]\nunassigned = [\"tool\"]\n[policy.\"acme/tool\"]\nstanding = \"unclassified\"\ntier = 1\n[policy.\"acme/support\"]\nstanding = \"unclassified\"\ntier = 2\n[policy.\"acme/frozen\"]\nstanding = \"unclassified\"\ntier = 3\n")
   let entry = fp"{ctx.file.parent()}/cli.xsh"
   env ({REPOMOD_CATALOG: catalog.display()}) {
+    let inventory = views.inventory(api.load_catalog(catalog)?)?
     for repo in ["frozen", "unassigned", "missing"] {
-      let result = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", f"acme/{repo}#7", "--as", alice, "--summary", "consumer outcome"])?
-      assert result.code == 1, result.stderr
+      assert admission.claim(inventory, f"acme/{repo}", "consumer outcome") is Err(_), repo
     }
-    let no_objective = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/support#7", "--as", alice])?
-    assert no_objective.code == 1, no_objective.stderr
+    assert admission.claim(inventory, "acme/support", null) is Err(_)
+    assert admission.claim(inventory, "acme/tool", null) is Ok(_)
+    assert admission.claim(inventory, "acme/support", "consumer outcome and stop condition") is Ok(_)
+    # One real denial still proves the CLI reports the decision before any network request.
+    let denied = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/frozen#7", "--as", alice, "--summary", "consumer outcome"])?
+    assert denied.code == 1, denied.stderr
     assert seen(fake)?.log.is_empty()
     let accepted = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/tool#7", "--as", alice])?
     assert accepted.code == 0, accepted.stderr
@@ -217,12 +223,19 @@ test todo_sync_admission_requires_tier_and_targeted_summary { |ctx|
   catalog.write_atomic(f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\"]\nfrozen = [\"tool\"]\nunassigned = [\"tool\"]\n[policy.\"acme/tool\"]\nstanding = \"unclassified\"\ntier = 2\n[policy.\"acme/frozen\"]\nstanding = \"unclassified\"\ntier = 3\n")
   let entry = fp"{ctx.file.parent()}/cli.xsh"
   let args = ["todo", "sync", "--claim-label-only", "--apply", "--catalog", f"{catalog}"]
+  let inventory = views.inventory(api.load_catalog(catalog)?)?
   for repo in ["frozen", "unassigned"] {
-    let denied = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--repo", f"acme/{repo}", "--summary", "consumer outcome"])?
-    assert denied.code == 1, denied.stderr
+    assert admission.todo(inventory, [f"acme/{repo}"], false, true, true, "consumer outcome") is Err(_), repo
   }
-  let unnamed = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--repo", "acme/tool"])?
-  assert unnamed.code == 1 and "--summary" in unnamed.stderr, unnamed.stderr
+  let unnamed = admission.todo(inventory, ["acme/tool"], false, true, true, "")
+  if let Err(problem) = unnamed {
+    assert "--summary" in problem.message
+  } else {
+    fail "expected a summary requirement"
+  }
+  assert admission.todo(inventory, ["acme/tool"], false, true, true, "consumer outcome and stop condition") is Ok(_)
+  let denied = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--repo", "acme/frozen", "--summary", "consumer outcome"])?
+  assert denied.code == 1, denied.stderr
   assert seen(fake)?.log.is_empty()
   let all = cli_run(entry, port, root, ctx.xsh_bin, ["todo", "sync", "--all", "--apply", "--summary", "consumer outcome", "--catalog", f"{catalog}", "--json"])?
   assert all.code == 0, all.stdout + all.stderr
