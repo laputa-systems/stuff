@@ -1,5 +1,5 @@
 {
- "commit": "c424986596f074e14ae2004a88109ce0f7314017",
+ "commit": "34eee5552663e936df83b44d06a22fdd4990cc48",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -30,7 +30,7 @@
    {
     "command": "loader=\"/lib/ld-musl-$(uname -m).so.1\"",
     "kind": "ci-run",
-    "line": 62,
+    "line": 69,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -38,7 +38,7 @@
    {
     "command": "printf '/.work/\\n' >> .git/info/exclude",
     "kind": "ci-run",
-    "line": 82,
+    "line": 89,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -46,7 +46,7 @@
    {
     "command": "brew=/opt/homebrew/bin/brew",
     "kind": "ci-run",
-    "line": 158,
+    "line": 165,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -54,7 +54,7 @@
    {
     "command": "printf '/.work/\\n' >> .git/info/exclude",
     "kind": "ci-run",
-    "line": 186,
+    "line": 193,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -62,7 +62,7 @@
    {
     "command": "PATH=\"$GITHUB_WORKSPACE/.work/ci-home/.local/bin:$PATH\" sh dotfiles/grep-find-shims-test.sh",
     "kind": "ci-run",
-    "line": 191,
+    "line": 198,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -124,17 +124,9 @@
     "shape": "legacy"
    },
    {
-    "command": "sh .github/scripts/usr-hook-build-macos.sh",
-    "kind": "ci-run",
-    "line": 90,
-    "name": "run",
-    "path": ".github/workflows/usr-hook-release.yml",
-    "shape": "legacy"
-   },
-   {
     "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  --env MUSL_TARGET=${{ matrix.tar...",
     "kind": "ci-run",
-    "line": 94,
+    "line": 98,
     "name": "run",
     "path": ".github/workflows/usr-hook-release.yml",
     "shape": "script"
@@ -142,7 +134,7 @@
    {
     "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
-    "line": 150,
+    "line": 154,
     "name": "run",
     "path": ".github/workflows/usr-hook-release.yml",
     "shape": "script"
@@ -150,7 +142,7 @@
    {
     "command": "sh .github/scripts/usr-hook-archive.sh dist tools/usr-hook/THIRD-PARTY-NOTICES.txt",
     "kind": "ci-run",
-    "line": 392,
+    "line": 396,
     "name": "run",
     "path": ".github/workflows/usr-hook-release.yml",
     "shape": "legacy"
@@ -342,13 +334,13 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 38,
+    "lines": 48,
     "path": ".githooks/pre-push"
    },
    {
     "executable": false,
     "language": "shell",
-    "lines": 68,
+    "lines": 78,
     "path": ".githooks/pre-push-test.sh"
    },
    {
@@ -356,12 +348,6 @@
     "language": "shell",
     "lines": 17,
     "path": ".github/scripts/usr-hook-archive.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 11,
-    "path": ".github/scripts/usr-hook-build-macos.sh"
    },
    {
     "executable": true,
@@ -516,7 +502,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 44,
+    "lines": 41,
     "path": "dotfiles/base/.local/bin/ecount"
    },
    {
@@ -600,7 +586,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 11,
+    "lines": 5,
     "path": "dotfiles/base/.local/bin/mdl"
    },
    {
@@ -620,12 +606,6 @@
     "language": "shell",
     "lines": 111,
     "path": "dotfiles/base/.local/bin/optimize-epub"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 28,
-    "path": "dotfiles/base/.local/bin/optimize-epubs"
    },
    {
     "executable": true,
@@ -732,7 +712,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 14,
+    "lines": 5,
     "path": "dotfiles/base/.local/bin/vdl"
    },
    {
@@ -1284,12 +1264,6 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 246,
-    "path": "sync"
-   },
-   {
-    "executable": true,
-    "language": "shell",
     "lines": 21,
     "path": "tools/agent-run/tests/test.sh"
    },
@@ -1530,12 +1504,6 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 18,
-    "path": "tools/sync/omp-launch.sh"
-   },
-   {
-    "executable": false,
-    "language": "shell",
     "lines": 42,
     "path": "tools/sync/run-xsh.sh"
    },
@@ -1662,16 +1630,16 @@
   },
   "shell": {
    "application": 22,
-   "bootstrap": 45,
+   "bootstrap": 46,
    "config": 1,
-   "orchestration": 219
+   "orchestration": 215
   },
   "typescript": {
    "application": 3
   },
   "xsh": {
-   "application": 276,
-   "orchestration": 381
+   "application": 277,
+   "orchestration": 385
   }
  },
  "interpreters": [
@@ -1779,11 +1747,11 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 9,
+   "legacy": 8,
    "make": 1,
    "script": 10,
-   "tool": 6,
-   "xsh": 8
+   "tool": 5,
+   "xsh": 11
   },
   "make_recipes": {
    "legacy": 16,
@@ -1801,11 +1769,11 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 219
+   "shell": 215
   },
-  "ci_runs": 19,
-  "eligible_files": 219,
-  "executables": 150,
+  "ci_runs": 18,
+  "eligible_files": 215,
+  "executables": 147,
   "interpreters": [
    "bash",
    "node",

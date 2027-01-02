@@ -1,5 +1,5 @@
 {
- "commit": "131fdde53683dd7ef8ec7e52c487959df8d212ed",
+ "commit": "d773f682cdebd714f284be3ac63e09a9fae92a92",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -58,6 +58,38 @@
     "name": "run",
     "path": ".github/workflows/lint.yml",
     "shape": "legacy"
+   },
+   {
+    "command": "toolchain=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
+    "kind": "ci-run",
+    "line": 32,
+    "name": "run",
+    "path": ".github/workflows/menu-bar-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd menu-bar && cargo fetch --locked --target aarch64-apple-darwin",
+    "kind": "ci-run",
+    "line": 35,
+    "name": "run",
+    "path": ".github/workflows/menu-bar-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd menu-bar",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/menu-bar-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ \"${{ github.event_name }}\" = \"workflow_dispatch\" ]; then",
+    "kind": "ci-run",
+    "line": 48,
+    "name": "run",
+    "path": ".github/workflows/menu-bar-release.yml",
+    "shape": "script"
    },
    {
     "command": "toolchain=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
@@ -1484,7 +1516,7 @@
    "orchestration": 1
   },
   "python": {
-   "application": 8
+   "application": 6
   },
   "shell": {
    "orchestration": 38
@@ -1492,11 +1524,13 @@
   "typescript": {
    "application": 563,
    "config": 8,
+   "oracle": 2,
    "orchestration": 80,
    "vendored": 1
   },
   "xsh": {
-   "application": 23
+   "application": 206,
+   "orchestration": 36
   }
  },
  "interpreters": [
@@ -1718,8 +1752,8 @@
   "ci_runs": {
    "legacy": 3,
    "make": 3,
-   "script": 14,
-   "tool": 14,
+   "script": 18,
+   "tool": 18,
    "xsh": 1
   },
   "make_recipes": {
@@ -1743,7 +1777,7 @@
    "shell": 38,
    "typescript": 80
   },
-  "ci_runs": 17,
+  "ci_runs": 21,
   "eligible_files": 155,
   "executables": 34,
   "interpreters": [

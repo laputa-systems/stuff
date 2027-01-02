@@ -1,0 +1,249 @@
+{
+ "commit": "480e67aa84969d3799953d492bfe54635557074f",
+ "compiled": [],
+ "eligible": {
+  "entries": [],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "bootstrap/xsh-products"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 22,
+    "path": "tests/armv7/userspace_probe.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 22,
+    "path": "tools/apk/javac_jar.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": "tools/apk/verify.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": "tools/check.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 12,
+    "path": "tools/inspect/logical.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 37,
+    "path": "tools/inspect/split_kernel.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 149,
+    "path": "tools/inspect/symbols.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 67,
+    "path": "tools/inspect/unpack.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 61,
+    "path": "tools/kernel/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 22,
+    "path": "tools/kernel/check_config.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 62,
+    "path": "tools/mesa/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 48,
+    "path": "tools/native/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 143,
+    "path": "tools/native/compare.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 32,
+    "path": "tools/phone/boots.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "tools/play/verify.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 32,
+    "path": "tools/vm/assemble_emulator.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 56,
+    "path": "tools/vm/assemble_phone.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 78,
+    "path": "tools/vm/assemble_virt_arm.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 56,
+    "path": "tools/vm/build_bpf_probe.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 23,
+    "path": "tools/vm/build_probe.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 27,
+    "path": "tools/vm/build_userspace.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 68,
+    "path": "tools/vm/console.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 8,
+    "path": "tools/vm/internet_only.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 17,
+    "path": "tools/vm/loopback.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "build": 24
+  },
+  "python": {
+   "orchestration": 6
+  },
+  "shell": {
+   "bootstrap": 1,
+   "orchestration": 19
+  },
+  "xsh": {
+   "application": 4,
+   "orchestration": 27
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/vm/console.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "tools/inspect/unpack.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "tools/mesa/build.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/vm/assemble_emulator.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/vm/assemble_phone.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/vm/assemble_virt_arm.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/jfltespr",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "xsh": 1
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "system"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 6,
+   "shell": 19
+  },
+  "ci_runs": 0,
+  "eligible_files": 25,
+  "executables": 1,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

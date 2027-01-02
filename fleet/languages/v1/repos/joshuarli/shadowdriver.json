@@ -1,12 +1,12 @@
 {
- "commit": "5ff073fa129a0fa27729bc8f694cf089ac72459a",
+ "commit": "7d1899d817e886c767096ef788a564fa1fe92483",
  "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "channel=\"$(sed -n 's/^channel = \"\\([^\"]*\\)\"/\\1/p' rust-toolchain.toml)\"",
     "kind": "ci-run",
-    "line": 53,
+    "line": 38,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -14,63 +14,23 @@
    {
     "command": "sh tools/enable_chromium_sandbox.sh",
     "kind": "ci-run",
-    "line": 70,
+    "line": 55,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
    },
    {
-    "command": "CARGO_BUILD_WARNINGS=deny cargo check --all-targets --all-features",
-    "kind": "make-recipe",
-    "line": 15,
-    "name": "lint",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
     "command": "cargo build --locked --release -p grab --target-dir ./target",
     "kind": "make-recipe",
-    "line": 22,
+    "line": 16,
     "name": "install",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "if ! git diff --quiet -- ts/browser/generated; then  echo 'generated browser programs are stale; run...",
-    "kind": "make-recipe",
-    "line": 32,
-    "name": "browser-generated-check",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "cd py && uv sync --locked",
-    "kind": "make-recipe",
-    "line": 41,
-    "name": "py-deps",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "PATH=\"$MAKEVAR/py/.venv/bin:$$PATH\" cargo test --locked --workspace",
-    "kind": "make-recipe",
-    "line": 44,
-    "name": "rust-test",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "cd py && uv run --locked maturin develop && uv run --locked pytest tests",
-    "kind": "make-recipe",
-    "line": 48,
-    "name": "py-test",
     "path": "Makefile",
     "shape": "script"
    },
    {
     "command": "test -n \"$MAKEVAR\" || { printf '%s\\n' 'set SHADOWDRIVER_CHROMIUM_BINARY to a Chromium executable' >&...",
     "kind": "make-recipe",
-    "line": 54,
+    "line": 44,
     "name": "grab-browser-test",
     "path": "Makefile",
     "shape": "script"
@@ -78,7 +38,7 @@
    {
     "command": "sh tools/test-parallel-test.sh",
     "kind": "make-recipe",
-    "line": 66,
+    "line": 55,
     "name": "test",
     "path": "Makefile",
     "shape": "script"
@@ -86,7 +46,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 80,
+    "line": 67,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -94,25 +54,13 @@
    {
     "command": "test -n \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 88,
+    "line": 75,
     "name": "clean-browser",
     "path": "Makefile",
     "shape": "script"
    }
   ],
   "files": [
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 99,
-    "path": "py/tools/smoke_installed.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 146,
-    "path": "py/tools/verify_wheel.py"
-   },
    {
     "executable": true,
     "language": "shell",
@@ -128,7 +76,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 79,
+    "lines": 77,
     "path": "tools/test-parallel.sh"
    }
   ]
@@ -141,10 +89,6 @@
   "make": {
    "orchestration": 1
   },
-  "python": {
-   "application": 14,
-   "orchestration": 2
-  },
   "shell": {
    "bootstrap": 2,
    "orchestration": 3
@@ -153,8 +97,8 @@
    "application": 14
   },
   "xsh": {
-   "application": 3,
-   "orchestration": 5
+   "application": 5,
+   "orchestration": 7
   }
  },
  "interpreters": [],
@@ -170,9 +114,9 @@
    "xsh": 1
   },
   "make_recipes": {
-   "script": 10,
+   "script": 5,
    "tool": 6,
-   "xsh": 1
+   "xsh": 4
   }
  },
  "state": "complete",
@@ -185,14 +129,13 @@
  ],
  "totals": {
   "by_language": {
-   "python": 2,
    "shell": 3
   },
   "ci_runs": 2,
-  "eligible_files": 5,
+  "eligible_files": 3,
   "executables": 2,
   "interpreters": [],
   "legacy_runtimes": [],
-  "make_recipes": 10
+  "make_recipes": 5
  }
 }

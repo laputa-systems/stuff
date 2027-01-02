@@ -1,0 +1,7 @@
+{
+ "commit": null,
+ "error": "git cannot resolve refs/remotes/origin/HEAD to a commit: fatal: Needed a single revision",
+ "repository": "joshuarli/opencode-build",
+ "schema": 1,
+ "state": "failed"
+}
