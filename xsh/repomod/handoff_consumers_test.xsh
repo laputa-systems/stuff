@@ -4,7 +4,7 @@ use fleet.intent
 use handoff_consumers as handoff
 use handoff_resolve as resolve
 
-pure client() -> github.Client { {base: "https://unused.invalid", token: ""} }
+pure client() -> github.Client { github.Client(base: "https://unused.invalid", token: "") }
 
 pure catalog(root: Path) -> intent.Object {
   {
