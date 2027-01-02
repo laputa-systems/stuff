@@ -22,7 +22,7 @@ pure repo(branch = "main") -> Any {
   }
 }
 
-pure client() -> github.Client { {base: "https://invalid.example", token: "unused"} }
+pure client() -> github.Client { github.Client(base: "https://invalid.example", token: "unused") }
 
 test effective_rules_require_produced_checks_without_classic_protection [net, time, error] {
   let fixtures: Map[Str, github.Response] = {
