@@ -186,7 +186,7 @@ export proc read_cursor(location: Path, claimant: Str) [fs, time, error] -> Resu
   Ok(found)
 }
 
-proc stored_cursor(location: Path) [fs, time, error] -> Result[Cursor?, Error] {
+proc stored_cursor(location: Path) -> Result[Cursor?, Error] {
   let result = codec.read("json", location)
   if let Err(problem) = result {
     return Ok(null) when problem is NotFound
