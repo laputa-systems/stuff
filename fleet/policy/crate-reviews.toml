@@ -258,13 +258,6 @@ requirement = "Deterministic generated data"
 blocker = "Compare regenerated files byte for byte"
 
 [[review]]
-manifests = ["laputa-systems/laputa/mirror/Cargo.toml"]
-action = "split"
-responsibility = "Mirror backend and application state"
-requirement = "Retain native serving and authentication mechanisms"
-blocker = "Prove API parity and session lifecycle before moving policy"
-
-[[review]]
 manifests = ["laputa-systems/tinyland/alsa-io/Cargo.toml"]
 action = "retain"
 responsibility = "ALSA PCM operations"
@@ -636,22 +629,14 @@ blocker = "Check real build graphs against the current parsers and keep measured
 
 [[review]]
 manifests = [
-  "laputa-systems/laputa/mirror/fixture-signing/Cargo.toml",
-  "laputa-systems/laputa/mirror/fixture-tls/Cargo.toml",
+  "laputa-systems/laputa/tests/pm/fixtures/trust-server/fixture-signing/Cargo.toml",
+  "laputa-systems/laputa/tests/pm/fixtures/trust-server/fixture-tls/Cargo.toml",
+  "laputa-systems/laputa/tests/pm/fixtures/trust-server/pki/Cargo.toml",
 ]
 action = "exclude"
-responsibility = "Mirror signing and TLS test fixtures"
+responsibility = "Package signing and TLS test fixtures"
 requirement = "Keep independent test trust inputs and reference endpoints"
 blocker = "These fixture executables are verification inputs outside the installed product"
-
-[[review]]
-manifests = [
-  "laputa-systems/laputa/mirror/webauthn-minimal/Cargo.toml",
-]
-action = "retain"
-responsibility = "Mirror WebAuthn verification"
-requirement = "Preserve the native authenticator and cryptographic validation boundary"
-blocker = "Move account workflow policy separately from credential verification"
 
 [[review]]
 manifests = [

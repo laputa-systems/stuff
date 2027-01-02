@@ -136,6 +136,22 @@ test a_replaced_block_or_a_new_composite_action_block_is_new [error] {
   assert legacy_scripting.additions("acme/demo", moved, before, ["*"]).len() == 1
 }
 
+pure ci_block(path: Str, commands: List[Str]) -> class.Inspection {
+  let steps = [f"          {line}\n" for line in commands].join("")
+  class.inspect(tree(), [path], texts([[path, "jobs:\n  a:\n    steps:\n      - run: |\n" + steps]]))
+}
+
+test a_block_that_only_lost_commands_is_not_new [error] {
+  let ci = ".github/workflows/ci.yml"
+  let before = ci_block(ci, ["python3 fetch.py", "python3 build.py", "python3 test.py"])
+  for kept in [["python3 build.py"], ["python3 fetch.py", "python3 test.py"]] {
+    assert legacy_scripting.additions("acme/demo", ci_block(ci, kept), before, ["*"]).is_empty()
+  }
+  for changed in [["python3 test.py", "python3 fetch.py"], ["python3 fetch.py", "python3 new.py"], ["python3 test.py --all"]] {
+    assert legacy_scripting.additions("acme/demo", ci_block(ci, changed), before, ["*"]).len() == 1
+  }
+}
+
 test a_baseline_that_could_not_be_read_is_not_guessed [error] {
   let ci = ".github/workflows/ci.yml"
   let current = class.inspect(tree(), [ci], texts([[ci, "jobs:\n  a:\n    steps:\n      - run: python3 old.py\n"]]))

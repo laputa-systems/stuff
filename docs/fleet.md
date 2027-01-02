@@ -1754,8 +1754,8 @@ JavaScript or shell file is reported wherever it lives unless the policy declare
 than orchestration (an application, vendored, oracle or config `[[exception]]`) or it is the narrow
 bootstrap above; the path heuristics never excuse it. A CI run block or Make recipe that runs a script
 or inlines shell logic is new unless the baseline has the same normalized commands in the same file,
-compared as a multiset, so a replaced or edited block is reported at its own line. A workflow or
-Makefile the baseline could not read is reported as an operational warning and not compared. The
+compared as a multiset, so a replaced or edited block is reported at its own line. A block that only
+lost commands is not new. A workflow or Makefile the baseline could not read is reported as an operational warning and not compared. The
 baseline is the commit at which the surface's remaining scripting was accepted; set it to `""` once a
 surface is fully ported, and move it forward only after the new scripting is ported or declared.
 Stuff, xsh, usr, laputa and buildlib are migrated, and so are Niceforge's scripts, workflows and
