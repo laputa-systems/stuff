@@ -8,8 +8,8 @@
   "title": "Seven active repositories schedule from their own unit files",
   "priority": "P2",
   "state": "open",
-  "problem": "xld, xvmm, vanadium and xsqlite take work from unit tables read by make next. xfx and xtty use their roadmaps, and transfusion uses TODO.md and its roadmap. The fleet work view cannot show that work. None of the seven was in the catalog before 2026-12-30, so the inventory missed them. Each had commits that day or the day before.",
-  "recommendation": "Convert each one with the lane that works in it, at a point where no unit is claimed. Keep case ledgers, baselines and receipts: they are test data, not a queue. Then review the quieter additions, dsp, jfltespr and simlib.",
+  "problem": "On 2026-12-30 seven active repositories took work from unit tables or roadmap text. Six now use typed tickets, run the fleet policy check and have no second list: xld (#10), xvmm (#2), vanadium (#1), xsqlite (#11), xtty (#18) and transfusion (#63). The evaluators, ledgers, leases and recorded evidence are unchanged. xfx still uses its roadmap; another session owns that conversion. jfltespr already has tickets JFL-1 to JFL-11. simlib was concluded and frozen on 2026-12-30 and has no open work. dsp holds only a README.",
+  "recommendation": "Close this when xfx has converted. Do not touch xfx from here.",
   "done_when": [
     "Every unfinished unit in the seven repositories is a typed ticket with its dependencies, scope and acceptance.",
     "Their make next and make status targets read the typed tickets, or are gone.",
